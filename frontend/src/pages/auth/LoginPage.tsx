@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
 import { clsx } from 'clsx';
+import axios from 'axios';
 import { Loader2, Lock, User, type LucideIcon } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axios.config';
@@ -19,6 +20,12 @@ const loginSchema = z.object({
 
 type LoginForm = z.infer<typeof loginSchema>;
 
+interface LoginErrorResponse {
+    error?: {
+        message?: string;
+    };
+}
+
 interface CampoLoginProps extends React.InputHTMLAttributes<HTMLInputElement> {
     id: string;
     etiqueta: string;
@@ -26,28 +33,20 @@ interface CampoLoginProps extends React.InputHTMLAttributes<HTMLInputElement> {
     error?: string;
 }
 
-/**
- * Campo alto con icono y etiqueta en versalitas.
- *
- * No reutiliza `components/ui/Input` a propósito: ese primitivo está pintado
- * para el tema claro (fondo blanco translúcido, texto slate-900, etiqueta
- * slate-700) y ponerlo en oscuro exigiría más overrides que escribir el campo.
- * Además `Input` compone con `clsx`, que concatena sin resolver conflictos de
- * Tailwind, así que los overrides solo ganarían por el orden de la hoja.
- */
+/** Campo alto con icono y estados de foco/error propios del acceso. */
 const CampoLogin = forwardRef<HTMLInputElement, CampoLoginProps>(
     ({ id, etiqueta, icono: Icono, error, className, ...props }, ref) => (
         <div className="space-y-1.5">
             <label
                 htmlFor={id}
-                className="ml-0.5 block text-[0.62rem] font-black tracking-[0.14em] text-slate-400 uppercase"
+                className="ml-0.5 block text-[0.62rem] font-semibold tracking-[0.14em] text-neutral-600 uppercase"
             >
                 {etiqueta}
             </label>
             <div className="relative">
                 <Icono
                     aria-hidden
-                    className="pointer-events-none absolute top-1/2 left-4 w-4 h-4 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-neutral-400 sm:size-4"
                 />
                 <input
                     id={id}
@@ -55,18 +54,18 @@ const CampoLogin = forwardRef<HTMLInputElement, CampoLoginProps>(
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? `${id}-error` : undefined}
                     className={clsx(
-                        'w-full h-13 rounded-xl border-[1.5px] bg-[#0c141b] pr-4 pl-11 text-base font-medium text-slate-100 outline-none transition-colors',
-                        'placeholder:text-slate-500',
+                        'h-13 w-full rounded-xl bg-white pr-4 pl-11 text-base font-medium text-neutral-950 shadow-sm ring-1 outline-none',
+                        'placeholder:text-neutral-400',
                         error
-                            ? 'border-rose-400/60 focus:border-rose-400 focus:ring-3 focus:ring-rose-400/25'
-                            : 'border-white/15 focus:border-lime-400 focus:ring-3 focus:ring-lime-400/35',
+                            ? 'ring-rose-500/40 focus:ring-2 focus:ring-rose-500'
+                            : 'ring-black/10 focus:ring-2 focus:ring-lime-500',
                         className
                     )}
                     {...props}
                 />
             </div>
             {error && (
-                <p id={`${id}-error`} className="text-xs text-rose-400">
+                <p id={`${id}-error`} className="text-xs text-rose-600">
                     {error}
                 </p>
             )}
@@ -75,11 +74,9 @@ const CampoLogin = forwardRef<HTMLInputElement, CampoLoginProps>(
 );
 
 /**
- * El login es la única pantalla del sistema que va en oscuro. Es un momento de
- * marca a pantalla completa, con foto a sangre detrás, y en claro el texto
- * sobre la imagen se quedaría sin contraste. El `h-dvh` + `overflow-hidden`
- * tapa el degradado claro que `index.css` pinta en `body`; no hay que tocar
- * esa hoja para nada.
+ * El login usa un fondo cálido tomado del amarillo y verde del logo. El
+ * formulario queda en una superficie clara independiente para conservar el
+ * contraste, mientras el carrusel mantiene su tratamiento fotográfico oscuro.
  */
 export default function LoginPage() {
     const [isLoading, setIsLoading] = useState(false);
@@ -106,13 +103,17 @@ export default function LoginPage() {
                 navigate('/dashboard');
             }
             toast.success('¡Bienvenido de nuevo!');
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Login error:', error);
             // El error va en línea y no en un toast: el toast desaparece solo y
             // en una pantalla de entrada conviene que el motivo se quede a la
             // vista junto al formulario que hay que corregir.
             setServerError(
-                error.response?.data?.error?.message || error.message || 'Error al iniciar sesión'
+                (axios.isAxiosError<LoginErrorResponse>(error)
+                    ? error.response?.data?.error?.message || error.message
+                    : error instanceof Error
+                      ? error.message
+                      : null) || 'Error al iniciar sesión'
             );
         } finally {
             setIsLoading(false);
@@ -120,13 +121,13 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="flex h-dvh overflow-hidden bg-[#0c141b] text-slate-100">
+        <div className="isolate flex h-dvh overflow-hidden bg-[#f5f1e7] text-neutral-950 antialiased">
             <PanelPromocional />
 
-            <div className="flex flex-1 items-center justify-center overflow-y-auto border-l border-white/10 bg-[#151e27] p-6">
-                <div className="flex w-full max-w-sm flex-col gap-8">
+            <div className="flex flex-1 items-center justify-center overflow-y-auto border-l border-black/5 bg-[radial-gradient(circle_at_12%_10%,rgb(190_242_100_/_0.34),transparent_36%),radial-gradient(circle_at_92%_88%,rgb(250_204_21_/_0.20),transparent_40%),#f5f1e7] p-4 sm:p-6">
+                <div className="flex w-full max-w-md flex-col gap-8 rounded-3xl bg-white/90 p-6 shadow-[0_0_0_1px_rgb(0_0_0_/_0.05),0_20px_50px_-24px_rgb(68_64_60_/_0.35)] backdrop-blur-sm sm:p-8">
                     <div className="flex flex-col items-center gap-4">
-                        <div className="rounded-2xl border border-white/10 bg-[#0c141b] px-8 py-6 shadow-xl shadow-lime-400/25">
+                        <div className="rounded-2xl bg-[#101b24] px-8 py-6 shadow-lg shadow-lime-500/15 ring-1 ring-black/10">
                             <img
                                 src="/logo-tropical.png"
                                 alt="Sauna Tropical"
@@ -134,8 +135,8 @@ export default function LoginPage() {
                             />
                         </div>
                         <div className="text-center">
-                            <h1 className="text-2xl font-bold tracking-[-0.035em]">Iniciar sesión</h1>
-                            <p className="mt-1 text-sm text-slate-400">
+                            <h1 className="text-balance text-2xl font-semibold tracking-tight text-neutral-950">Iniciar sesión</h1>
+                            <p className="mt-1 text-pretty text-base text-neutral-500">
                                 Ingresa tus credenciales para entrar al sistema.
                             </p>
                         </div>
@@ -169,23 +170,23 @@ export default function LoginPage() {
                                 role="alert"
                                 initial={{ opacity: 0, y: -8 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="flex items-center gap-2.5 rounded-xl border border-rose-400/25 bg-rose-400/10 px-4 py-3"
+                                className="flex items-center gap-2.5 rounded-xl bg-rose-50 px-4 py-3 ring-1 ring-rose-600/15"
                             >
-                                <span aria-hidden className="w-1.5 h-1.5 shrink-0 rounded-full bg-rose-400" />
-                                <p className="text-sm font-semibold text-rose-400">{serverError}</p>
+                                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-rose-600" />
+                                <p className="text-sm font-semibold text-rose-700">{serverError}</p>
                             </motion.div>
                         )}
 
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="mt-1 flex h-13 w-full items-center justify-center rounded-xl bg-lime-400 text-xs font-black tracking-[0.12em] text-[#1a2e05] uppercase shadow-lg shadow-lime-400/25 transition-colors hover:bg-lime-300 focus-visible:ring-3 focus-visible:ring-lime-400/40 focus-visible:outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+                            className="mt-1 flex h-13 w-full items-center justify-center rounded-xl bg-lime-400 text-xs font-semibold tracking-[0.12em] text-lime-950 uppercase shadow-lg shadow-lime-500/20 transition-transform hover:bg-lime-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 active:scale-[0.96] disabled:pointer-events-none disabled:bg-lime-200 disabled:text-lime-700 disabled:shadow-none"
                         >
-                            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Iniciar sesión'}
+                            {isLoading ? <Loader2 className="size-5 animate-spin" /> : 'Iniciar sesión'}
                         </button>
                     </form>
 
-                    <p className="border-t border-white/10 pt-4 text-center text-xs text-slate-400/60">
+                    <p className="border-t border-black/10 pt-4 text-center text-xs text-neutral-500">
                         © {new Date().getFullYear()} Sauna Tropical · Desarrollado por MYN Systems.
                     </p>
                 </div>
