@@ -2,8 +2,15 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/useAuthStore';
 
+// En producción la API vive en el mismo dominio que el frontend. Usar una
+// ruta relativa evita que un .env.local de XAMPP termine incrustando
+// "localhost" en el paquete que se publica para celulares y otros equipos.
+const apiBaseUrl = import.meta.env.PROD
+    ? '/api/public'
+    : import.meta.env.VITE_API_URL || 'http://localhost/sistema_s/backend/public';
+
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || 'http://localhost/sistema_s/backend/public',
+    baseURL: apiBaseUrl,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -26,7 +33,10 @@ api.interceptors.response.use(
     (error) => {
         if (!error.response) {
             // Error de red (servidor caído, timeout, CORS)
-            return Promise.reject(new Error('No se pudo conectar con el servidor. Verifica que XAMPP esté iniciado.'));
+            const message = import.meta.env.PROD
+                ? 'No se pudo conectar con el servidor. Inténtalo nuevamente.'
+                : 'No se pudo conectar con el servidor. Verifica que XAMPP esté iniciado.';
+            return Promise.reject(new Error(message));
         }
 
         if (error.response?.status === 401) {
