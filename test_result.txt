@@ -1,0 +1,14 @@
+--- TESTING getHistorial QUERY ---
+SUCCESS! Found 12 sessions.
+S-12 | ABIERTA | Ventas: 0 | Egresos: 0 | Abre: 2026-02-23 17:32:44 | Cierra:  | Final: 
+S-11 | CERRADA | Ventas: 12 | Egresos: 0 | Abre: 2026-02-18 17:33:01 | Cierra: 2026-02-23 17:32:21 | Final: 629.40
+S-10 | CERRADA | Ventas: 6 | Egresos: 0 | Abre: 2026-02-18 10:13:59 | Cierra: 2026-02-18 17:31:45 | Final: 249.00
+S-9 | CERRADA | Ventas: 0 | Egresos: 0 | Abre: 2026-02-18 09:57:24 | Cierra: 2026-02-18 10:13:04 | Final: 10.00
+S-8 | CERRADA | Ventas: 0 | Egresos: 0 | Abre:  | Cierra: 2026-02-18 09:57:16 | Final: 10.00
+S-7 | CERRADA | Ventas: 8 | Egresos: 0 | Abre:  | Cierra: 2026-02-18 09:46:41 | Final: 205.00
+S-6 | CERRADA | Ventas: 81 | Egresos: 0 | Abre:  | Cierra: 2026-02-17 22:37:34 | Final: 2205.50
+S-5 | CERRADA | Ventas: 59 | Egresos: 0 | Abre:  | Cierra: 2026-02-03 13:23:48 | Final: 1906.50
+S-4 | CERRADA | Ventas: 0 | Egresos: 0 | Abre:  | Cierra: 2026-01-25 14:10:39 | Final: 91.00
+S-3 | CERRADA | Ventas: 0 | Egresos: 0 | Abre:  | Cierra: 2026-01-25 09:38:17 | Final: 
+S-2 | CERRADA | Ventas: 0 | Egresos: 0 | Abre:  | Cierra:  | Final: 
+S-1 | CERRADA | Ventas: 0 | Egresos: 0 | Abre:  | Cierra:  | Final: 

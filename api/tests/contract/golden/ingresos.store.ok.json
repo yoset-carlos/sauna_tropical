@@ -1,0 +1,37 @@
+{
+    "status": 201,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": {
+            "id": 2034,
+            "codigo": "ING-2026-01710",
+            "total_acceso": 12,
+            "pagado_inicio": false,
+            "boleta_generada": null,
+            "boleta_id": null
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "a046e70c55b3cb7644b8ded696cf0de9779253bf0f35a823ed947976f820f59d",
+        "filas": 9550
+    }
+}

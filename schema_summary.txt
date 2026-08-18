@@ -1,0 +1,82 @@
+
+--- TABLE: usuarios ---
+id | int(11)
+username | varchar(50)
+password_hash | varchar(255)
+nombre_completo | varchar(100)
+email | varchar(100)
+telefono | varchar(20)
+activo | tinyint(1)
+ultimo_login | datetime
+created_at | timestamp
+updated_at | timestamp
+pin_code | varchar(255)
+foto_perfil | varchar(255)
+disponible | tinyint(1)
+
+--- TABLE: sesiones_caja ---
+id | int(11)
+usuario_id | int(11)
+monto_inicial | decimal(10,2)
+monto_final | decimal(10,2)
+total_ingresos_efectivo | decimal(10,2)
+total_ingresos_yape | decimal(10,2)
+total_egresos | decimal(10,2)
+diferencia | decimal(10,2)
+fecha_apertura | datetime
+fecha_cierre | datetime
+estado | enum('ABIERTA','CERRADA')
+notas | text
+created_at | timestamp
+notas_apertura | text
+notas_cierre | text
+
+--- TABLE: boletas ---
+id | int(11)
+serie | varchar(4)
+numero | int(11)
+ingreso_id | int(11)
+cliente_nombre | varchar(150)
+cliente_dni | varchar(20)
+cliente_direccion | varchar(255)
+subtotal | decimal(10,2)
+descuento | decimal(10,2)
+cargo_perdida | decimal(10,2)
+detalle_perdidas | longtext
+total | decimal(10,2)
+metodo_pago | enum('EFECTIVO','YAPE','MIXTO')
+monto_efectivo | decimal(10,2)
+monto_yape | decimal(10,2)
+monto_plin | decimal(10,2)
+monto_transferencia | decimal(10,2)
+monto_tarjeta | decimal(10,2)
+anulada | tinyint(1)
+anulada_por | int(11)
+anulada_at | datetime
+motivo_anulacion | varchar(255)
+created_at | timestamp
+sesion_caja_id | int(11)
+usuario_id | int(11)
+
+--- TABLE: movimientos_caja ---
+id | int(11)
+sesion_caja_id | int(11)
+tipo | enum('INGRESO','EGRESO')
+concepto | varchar(255)
+monto | decimal(10,2)
+metodo_pago | enum('EFECTIVO','YAPE')
+referencia_tipo | enum('INGRESO','RESERVA','EGRESO_MANUAL')
+referencia_id | int(11)
+categoria_egreso | enum('COMPRAS','TRANSPORTE','SERVICIOS','MANTENIMIENTO','OTROS')
+notas | text
+created_at | timestamp
+
+--- TABLE: caja_movimientos ---
+id | int(11)
+sesion_caja_id | int(11)
+usuario_id | int(11)
+tipo | enum('INGRESO','EGRESO')
+monto | decimal(10,2)
+concepto | varchar(255)
+notas | text
+created_at | timestamp

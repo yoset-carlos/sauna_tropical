@@ -1,0 +1,43 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": {
+            "id": 9301,
+            "consumo_id": 9201,
+            "producto_nombre": "Sauna Familiar",
+            "cliente_nombre": "CLIENTE PRUEBA 01800",
+            "hora_inicio": null,
+            "hora_fin_estimada": null,
+            "segundos_restantes": 5400,
+            "minutos_restantes": 90,
+            "vencido": false,
+            "estado": "PENDIENTE",
+            "alerta_amarilla": false,
+            "alerta_roja": false
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "filas": 0
+    }
+}

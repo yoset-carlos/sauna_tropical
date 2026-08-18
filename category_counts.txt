@@ -1,0 +1,66 @@
+Array
+(
+    [0] => Array
+        (
+            [cat_name] => Productos Migrados
+            [categoria_id] => 10
+            [count] => 58
+        )
+
+    [1] => Array
+        (
+            [cat_name] => Bebidas
+            [categoria_id] => 1
+            [count] => 23
+        )
+
+    [2] => Array
+        (
+            [cat_name] => Snacks
+            [categoria_id] => 2
+            [count] => 19
+        )
+
+    [3] => Array
+        (
+            [cat_name] => Higiene y Cuidado
+            [categoria_id] => 11
+            [count] => 11
+        )
+
+    [4] => Array
+        (
+            [cat_name] => Alquiler
+            [categoria_id] => 4
+            [count] => 5
+        )
+
+    [5] => Array
+        (
+            [cat_name] => Comidas
+            [categoria_id] => 3
+            [count] => 5
+        )
+
+    [6] => Array
+        (
+            [cat_name] => Unassigned
+            [categoria_id] => 
+            [count] => 4
+        )
+
+    [7] => Array
+        (
+            [cat_name] => Ropa y Accesorios
+            [categoria_id] => 12
+            [count] => 3
+        )
+
+    [8] => Array
+        (
+            [cat_name] => Desechables
+            [categoria_id] => 9
+            [count] => 2
+        )
+
+)

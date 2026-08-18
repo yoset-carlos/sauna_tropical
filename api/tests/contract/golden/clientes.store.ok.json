@@ -1,0 +1,44 @@
+{
+    "status": 201,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": "<br />\n<b>Warning</b>:  Undefined array key \"es_academia\" in <b><ARCHIVO:ClientesController.php></b> on line <b><LINEA></b><br />",
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": {
+            "id": 1802,
+            "dni": "88888888",
+            "nombre_completo": "CLIENTE CONTRATO QA",
+            "telefono": "999888777",
+            "email": null,
+            "direccion": null,
+            "es_academia": 0,
+            "total_visitas": 0,
+            "total_gastado": "0.00",
+            "ultima_visita": null,
+            "notas": null,
+            "created_at": "<AHORA>",
+            "updated_at": "<AHORA>"
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "92716c9ba86cdd9db735ab591a1669bb622a86e1f4e1a994cf9e16c6d409a1f1",
+        "filas": 1484
+    }
+}

@@ -1,0 +1,14 @@
+id | int(11)
+ingreso_id | int(11)
+producto_id | int(11)
+tipo | enum('VENTA','ALQUILER','SERVICIO')
+cantidad | int(11)
+precio_unitario | decimal(10,2)
+total | decimal(10,2)
+estado_alquiler | enum('EN_USO','DEVUELTO','PERDIDO')
+hora_inicio | datetime
+hora_fin_estimada | datetime
+hora_fin_real | datetime
+extensiones | int(11)
+created_at | timestamp
+updated_at | timestamp

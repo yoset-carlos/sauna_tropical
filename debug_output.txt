@@ -1,0 +1,32 @@
+=== INGRESOS referenced by PENDIENTE servicios_activos ===
+sa_id:46 | consumo_id:264 | ingreso_id:152 | sa_estado:PENDIENTE | ingreso_exists:YES | codigo:ING-2026-00143 | ing_estado:ACTIVO | consumo_exists:YES | producto:Jacuzzi (Servicio)
+sa_id:45 | consumo_id:260 | ingreso_id:142 | sa_estado:PENDIENTE | ingreso_exists:YES | codigo:ING-2026-00133 | ing_estado:ANULADO | consumo_exists:YES | producto:Jacuzzi (Servicio)
+sa_id:44 | consumo_id:256 | ingreso_id:141 | sa_estado:EN_CURSO | ingreso_exists:YES | codigo:ING-2026-00132 | ing_estado:ANULADO | consumo_exists:YES | producto:Sill├│n Masajeador (2 Personas)
+sa_id:43 | consumo_id:252 | ingreso_id:140 | sa_estado:PENDIENTE | ingreso_exists:YES | codigo:ING-2026-00131 | ing_estado:ANULADO | consumo_exists:YES | producto:Sauna Privado (Servicio)
+sa_id:42 | consumo_id:251 | ingreso_id:139 | sa_estado:PENDIENTE | ingreso_exists:YES | codigo:ING-2026-00130 | ing_estado:ACTIVO | consumo_exists:YES | producto:Jacuzzi (Servicio)
+sa_id:41 | consumo_id:250 | ingreso_id:137 | sa_estado:PENDIENTE | ingreso_exists:YES | codigo:ING-2026-00129 | ing_estado:ACTIVO | consumo_exists:YES | producto:Jacuzzi (Servicio)
+sa_id:39 | consumo_id:248 | ingreso_id:135 | sa_estado:PENDIENTE | ingreso_exists:YES | codigo:ING-2026-00127 | ing_estado:ANULADO | consumo_exists:YES | producto:Sill├│n Masajeador (2 Personas)
+sa_id:38 | consumo_id:247 | ingreso_id:134 | sa_estado:PENDIENTE | ingreso_exists:YES | codigo:ING-2026-00126 | ing_estado:ACTIVO | consumo_exists:YES | producto:Sauna Privado (Servicio)
+
+=== SIMULATING getAllActiveTimers ===
+Found 8 non-FINALIZADO servicios
+  OK: consumo_id:247 -> Sauna Privado (Servicio) | estado:PENDIENTE | cliente:CCAMA TORRES, JIMENA
+  OK: consumo_id:248 -> Sill├│n Masajeador (2 Personas) | estado:PENDIENTE | cliente:CORTEGANA QUISPE, TERLINDA DEL ROCIO
+  OK: consumo_id:250 -> Jacuzzi (Servicio) | estado:PENDIENTE | cliente:LAZARO YNFANTES, RUTH EDOS
+  OK: consumo_id:251 -> Jacuzzi (Servicio) | estado:PENDIENTE | cliente:CALDERON ESPINOZA, MILAGROS SOLEDAD
+  OK: consumo_id:252 -> Sauna Privado (Servicio) | estado:PENDIENTE | cliente:SANTAMARIA VILLANUEVA, EBERTO
+  OK: consumo_id:256 -> Sill├│n Masajeador (2 Personas) | estado:EN_CURSO | cliente:RODRIGUEZ RUIZ, MARIANA
+  OK: consumo_id:260 -> Jacuzzi (Servicio) | estado:PENDIENTE | cliente:FLORES GUTIERREZ, KRISS ANGELA
+  OK: consumo_id:264 -> Jacuzzi (Servicio) | estado:PENDIENTE | cliente:CHUMPITAZ ALVAREZ, FABRIZIO MIGUEL
+
+=== TESTING API RESPONSE ===
+API success: YES
+Timers count: 8
+  id:38 | consumo_id:247 | Sauna Pareja 1 | estado:PENDIENTE | cliente:CCAMA TORRES, JIMENA
+  id:39 | consumo_id:248 | Sill├│n Masajeador | estado:PENDIENTE | cliente:CORTEGANA QUISPE, TERLINDA DEL ROCIO
+  id:41 | consumo_id:250 | Jacuzzi Principal | estado:PENDIENTE | cliente:LAZARO YNFANTES, RUTH EDOS
+  id:42 | consumo_id:251 | Jacuzzi Principal | estado:PENDIENTE | cliente:CALDERON ESPINOZA, MILAGROS SOLEDAD
+  id:43 | consumo_id:252 | Sill├│n Masajeador | estado:PENDIENTE | cliente:SANTAMARIA VILLANUEVA, EBERTO
+  id:44 | consumo_id:256 | Sill├│n Masajeador | estado:EN_CURSO | cliente:RODRIGUEZ RUIZ, MARIANA
+  id:45 | consumo_id:260 | Jacuzzi Principal | estado:PENDIENTE | cliente:FLORES GUTIERREZ, KRISS ANGELA
+  id:46 | consumo_id:264 | Jacuzzi Principal | estado:PENDIENTE | cliente:CHUMPITAZ ALVAREZ, FABRIZIO MIGUEL

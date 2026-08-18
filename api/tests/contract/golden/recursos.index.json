@@ -1,0 +1,91 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": [
+            {
+                "id": 10,
+                "codigo": "DCH001",
+                "nombre": "Ducha",
+                "tipo": "DUCHA",
+                "capacidad_maxima": 2,
+                "duracion_default": 20,
+                "precio": "5.00",
+                "descripcion": null,
+                "activo": 1,
+                "created_at": "2026-01-30 12:16:35"
+            },
+            {
+                "id": 5,
+                "codigo": "JAC001",
+                "nombre": "Jacuzzi",
+                "tipo": "JACUZZI",
+                "capacidad_maxima": 4,
+                "duracion_default": 60,
+                "precio": "60.00",
+                "descripcion": "Jacuzzi con hidromasaje",
+                "activo": 1,
+                "created_at": "2026-01-22 19:47:13"
+            },
+            {
+                "id": 1,
+                "codigo": "SAU001",
+                "nombre": "Sauna Familiar",
+                "tipo": "SAUNA_FAMILIAR",
+                "capacidad_maxima": 6,
+                "duracion_default": 90,
+                "precio": "35.00",
+                "descripcion": "Sauna familiar con capacidad para 6 personas",
+                "activo": 1,
+                "created_at": "2026-01-22 19:47:13"
+            },
+            {
+                "id": 3,
+                "codigo": "SAU003",
+                "nombre": "Sauna Pareja",
+                "tipo": "SAUNA_PAREJA",
+                "capacidad_maxima": 2,
+                "duracion_default": 90,
+                "precio": "35.00",
+                "descripcion": "Sauna para parejas, ambiente ├¡ntimo",
+                "activo": 1,
+                "created_at": "2026-01-22 19:47:13"
+            },
+            {
+                "id": 11,
+                "codigo": "",
+                "nombre": "Sillón Masajeador",
+                "tipo": "SILLON",
+                "capacidad_maxima": 2,
+                "duracion_default": 20,
+                "precio": "8.00",
+                "descripcion": null,
+                "activo": 1,
+                "created_at": "2026-02-05 18:24:15"
+            }
+        ]
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "filas": 0
+    }
+}

@@ -1,0 +1,3 @@
+(regex) /consumos/(\d+)$
+(regex) /solicitudes-ajuste/(\\d+)/aprobar$
+(regex) /solicitudes-ajuste/(\\d+)/rechazar$

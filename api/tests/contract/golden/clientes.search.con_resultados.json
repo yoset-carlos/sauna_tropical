@@ -1,0 +1,95 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": [
+            {
+                "id": 241,
+                "dni": "10000241",
+                "nombre_completo": "CLIENTE PRUEBA 00241",
+                "telefono": null,
+                "es_academia": 0,
+                "total_visitas": 0
+            },
+            {
+                "id": 242,
+                "dni": "10000242",
+                "nombre_completo": "CLIENTE PRUEBA 00242",
+                "telefono": null,
+                "es_academia": 0,
+                "total_visitas": 0
+            },
+            {
+                "id": 243,
+                "dni": "10000243",
+                "nombre_completo": "CLIENTE PRUEBA 00243",
+                "telefono": null,
+                "es_academia": 0,
+                "total_visitas": 0
+            },
+            {
+                "id": 245,
+                "dni": "10000245",
+                "nombre_completo": "CLIENTE PRUEBA 00245",
+                "telefono": "910000245",
+                "es_academia": 0,
+                "total_visitas": 0
+            },
+            {
+                "id": 246,
+                "dni": "10000246",
+                "nombre_completo": "CLIENTE PRUEBA 00246",
+                "telefono": null,
+                "es_academia": 0,
+                "total_visitas": 0
+            },
+            {
+                "id": 247,
+                "dni": "10000247",
+                "nombre_completo": "CLIENTE PRUEBA 00247",
+                "telefono": null,
+                "es_academia": 0,
+                "total_visitas": 0
+            },
+            {
+                "id": 248,
+                "dni": "10000248",
+                "nombre_completo": "CLIENTE PRUEBA 00248",
+                "telefono": null,
+                "es_academia": 0,
+                "total_visitas": 0
+            },
+            {
+                "id": 249,
+                "dni": "10000249",
+                "nombre_completo": "CLIENTE PRUEBA 00249",
+                "telefono": null,
+                "es_academia": 0,
+                "total_visitas": 0
+            }
+        ]
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "filas": 0
+    }
+}

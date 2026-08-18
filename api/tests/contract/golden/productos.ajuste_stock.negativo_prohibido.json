@@ -1,0 +1,33 @@
+{
+    "status": 400,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": false,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "error": {
+            "code": "ERROR",
+            "message": "Error al ajustar stock: El stock resultante no puede ser negativo"
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "714e54c5a6943717e02cbac739c1d6f3c0a6a51a0619307d8d6e5363b1d13455",
+        "filas": 335
+    }
+}

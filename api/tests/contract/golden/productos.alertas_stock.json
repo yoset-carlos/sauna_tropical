@@ -1,0 +1,487 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": [
+            {
+                "id": 3,
+                "nombre": "Coca Cola (600ml)",
+                "stock": -3,
+                "stock_minimo": 3
+            },
+            {
+                "id": 405,
+                "nombre": "Tohalla",
+                "stock": 0,
+                "stock_minimo": 3
+            },
+            {
+                "id": 415,
+                "nombre": "BAHIA BLOQUEADOR (90)",
+                "stock": 2,
+                "stock_minimo": 3
+            },
+            {
+                "id": 434,
+                "nombre": "CUSQUEÑA (620ml)",
+                "stock": -3,
+                "stock_minimo": 3
+            },
+            {
+                "id": 437,
+                "nombre": "DORITOS FLAMAS",
+                "stock": -1,
+                "stock_minimo": 3
+            },
+            {
+                "id": 458,
+                "nombre": "INTERIOR",
+                "stock": 3,
+                "stock_minimo": 3
+            },
+            {
+                "id": 465,
+                "nombre": "LOA  SABOR (625ML)",
+                "stock": 0,
+                "stock_minimo": 3
+            },
+            {
+                "id": 470,
+                "nombre": "MANITO(Guantes)",
+                "stock": 48,
+                "stock_minimo": 1000000000
+            },
+            {
+                "id": 477,
+                "nombre": "PETIT BEBE( Jabon)",
+                "stock": 3,
+                "stock_minimo": 3
+            },
+            {
+                "id": 478,
+                "nombre": "PILSEN (1Litro)",
+                "stock": -5,
+                "stock_minimo": 3
+            },
+            {
+                "id": 485,
+                "nombre": "ROSA VENUS (Jabon)",
+                "stock": 1,
+                "stock_minimo": 3
+            },
+            {
+                "id": 488,
+                "nombre": "SAN LUIS (2.5 Litros)",
+                "stock": 2,
+                "stock_minimo": 3
+            },
+            {
+                "id": 497,
+                "nombre": "sed de ganchos",
+                "stock": 2,
+                "stock_minimo": 3
+            },
+            {
+                "id": 499,
+                "nombre": "SOCOSANI(500)",
+                "stock": -28,
+                "stock_minimo": 3
+            },
+            {
+                "id": 502,
+                "nombre": "WILD ",
+                "stock": 2,
+                "stock_minimo": 3
+            },
+            {
+                "id": 506,
+                "nombre": "ZOTE (Jabon)",
+                "stock": 1,
+                "stock_minimo": 3
+            },
+            {
+                "id": 508,
+                "nombre": "ensalada de frutas",
+                "stock": -6,
+                "stock_minimo": 5
+            },
+            {
+                "id": 509,
+                "nombre": "Salchipapa Clásica",
+                "stock": -174,
+                "stock_minimo": 5
+            },
+            {
+                "id": 510,
+                "nombre": "Salchipapa Tropical",
+                "stock": -28,
+                "stock_minimo": 5
+            },
+            {
+                "id": 511,
+                "nombre": "Hamburguesa Clásica",
+                "stock": -125,
+                "stock_minimo": 5
+            },
+            {
+                "id": 512,
+                "nombre": "Ensalada de Fruta",
+                "stock": -206,
+                "stock_minimo": 5
+            },
+            {
+                "id": 513,
+                "nombre": "Ensalada de Fruta Tropical",
+                "stock": -20,
+                "stock_minimo": 0
+            },
+            {
+                "id": 514,
+                "nombre": "Helado  2 Bolas",
+                "stock": -23,
+                "stock_minimo": 5
+            },
+            {
+                "id": 515,
+                "nombre": "Helado 4  Bolas",
+                "stock": -7,
+                "stock_minimo": 5
+            },
+            {
+                "id": 520,
+                "nombre": "Limonada clasica Jarra",
+                "stock": -120,
+                "stock_minimo": 5
+            },
+            {
+                "id": 521,
+                "nombre": "frosen  1/2 Jarra",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 522,
+                "nombre": "limonada frosen  Jarra Entera",
+                "stock": -39,
+                "stock_minimo": 5
+            },
+            {
+                "id": 523,
+                "nombre": "agua de cebada  1/2 Jarra",
+                "stock": -21,
+                "stock_minimo": 5
+            },
+            {
+                "id": 524,
+                "nombre": "agua de cebada  Jarra Entera",
+                "stock": -2,
+                "stock_minimo": 5
+            },
+            {
+                "id": 525,
+                "nombre": "Chicha morada 1/2 Jarra",
+                "stock": -3,
+                "stock_minimo": 5
+            },
+            {
+                "id": 526,
+                "nombre": "Chicha morada Jarra Entera",
+                "stock": -1,
+                "stock_minimo": 5
+            },
+            {
+                "id": 527,
+                "nombre": "Agua de maracuya 1/2 Jarra",
+                "stock": -4,
+                "stock_minimo": 5
+            },
+            {
+                "id": 528,
+                "nombre": "Agua de maracuya Jarra Entera",
+                "stock": -4,
+                "stock_minimo": 5
+            },
+            {
+                "id": 529,
+                "nombre": "Limonada de hierbabuena Jarra Entera",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 530,
+                "nombre": "Limonada de hierbaluisa",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 532,
+                "nombre": "Arroz a la cubana",
+                "stock": -9,
+                "stock_minimo": 5
+            },
+            {
+                "id": 537,
+                "nombre": "Rexona",
+                "stock": 5,
+                "stock_minimo": 5
+            },
+            {
+                "id": 540,
+                "nombre": "presto barba bagus (mujer)",
+                "stock": 3,
+                "stock_minimo": 5
+            },
+            {
+                "id": 541,
+                "nombre": "peine(pequeño)sin forma ",
+                "stock": 2,
+                "stock_minimo": 5
+            },
+            {
+                "id": 542,
+                "nombre": "peine(pequeño)con forma ",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 547,
+                "nombre": "lentes (VENTA)",
+                "stock": 5,
+                "stock_minimo": 5
+            },
+            {
+                "id": 550,
+                "nombre": "power",
+                "stock": -30,
+                "stock_minimo": 5
+            },
+            {
+                "id": 551,
+                "nombre": "San Luis 1Litro",
+                "stock": 2,
+                "stock_minimo": 5
+            },
+            {
+                "id": 553,
+                "nombre": "KR (2LITROS)",
+                "stock": 3,
+                "stock_minimo": 5
+            },
+            {
+                "id": 554,
+                "nombre": "Inca Kola (1LITRO)",
+                "stock": 3,
+                "stock_minimo": 5
+            },
+            {
+                "id": 556,
+                "nombre": "Inca Kola (300ml) ",
+                "stock": 2,
+                "stock_minimo": 5
+            },
+            {
+                "id": 557,
+                "nombre": "Fanta (2.25Litros)",
+                "stock": 5,
+                "stock_minimo": 5
+            },
+            {
+                "id": 558,
+                "nombre": "Fanta (3Litros)",
+                "stock": 1,
+                "stock_minimo": 5
+            },
+            {
+                "id": 560,
+                "nombre": "Hit Botella",
+                "stock": -8,
+                "stock_minimo": 5
+            },
+            {
+                "id": 564,
+                "nombre": "jabon maras",
+                "stock": 2,
+                "stock_minimo": 5
+            },
+            {
+                "id": 601,
+                "nombre": "ACLAARANT (jabon)",
+                "stock": 5,
+                "stock_minimo": 5
+            },
+            {
+                "id": 604,
+                "nombre": "ANDREWS VERDE",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 605,
+                "nombre": "BAHIA BLOQUEADOR",
+                "stock": -2,
+                "stock_minimo": 5
+            },
+            {
+                "id": 612,
+                "nombre": "chetos",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 621,
+                "nombre": "FLOTADOR DONA",
+                "stock": 2,
+                "stock_minimo": 5
+            },
+            {
+                "id": 623,
+                "nombre": "FRUGOS EL VALLE",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 624,
+                "nombre": "HUEVO(adicional)",
+                "stock": -1,
+                "stock_minimo": 5
+            },
+            {
+                "id": 625,
+                "nombre": "inca cola(MEDIO LITRO GIGANTE)",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 629,
+                "nombre": "LIMON x 2",
+                "stock": -5,
+                "stock_minimo": 5
+            },
+            {
+                "id": 630,
+                "nombre": "JUGO DE PAPAYA Jarra Entera",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 631,
+                "nombre": "JUGO DE PIÑA Jarra Entera",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 632,
+                "nombre": "JUGO DE PIÑA  1/2 Jarra",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 633,
+                "nombre": "JUGO DE PLATANO Jarra Entera",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 634,
+                "nombre": "MATE, CAFE, TE",
+                "stock": -1,
+                "stock_minimo": 5
+            },
+            {
+                "id": 637,
+                "nombre": "PELOTA DE PISCINA",
+                "stock": 2,
+                "stock_minimo": 5
+            },
+            {
+                "id": 640,
+                "nombre": "QUESO ADICIONAL",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 645,
+                "nombre": "TAPER",
+                "stock": -2,
+                "stock_minimo": 5
+            },
+            {
+                "id": 646,
+                "nombre": "TE  Jarra Entera",
+                "stock": 0,
+                "stock_minimo": 5
+            },
+            {
+                "id": 681,
+                "nombre": "VASO DE PAPAYA",
+                "stock": -1,
+                "stock_minimo": 5
+            },
+            {
+                "id": 684,
+                "nombre": "HAMBURGUESA CLASICA",
+                "stock": -2,
+                "stock_minimo": 5
+            },
+            {
+                "id": 685,
+                "nombre": "negra",
+                "stock": 5,
+                "stock_minimo": 5
+            },
+            {
+                "id": 693,
+                "nombre": "FRUTA ESPECIAL",
+                "stock": 5,
+                "stock_minimo": 5
+            },
+            {
+                "id": 694,
+                "nombre": "lentes azul",
+                "stock": 46,
+                "stock_minimo": 50
+            },
+            {
+                "id": 701,
+                "nombre": "agua cielo 350 ml",
+                "stock": 3564,
+                "stock_minimo": 511111
+            },
+            {
+                "id": 704,
+                "nombre": "limonada extra grande",
+                "stock": -1,
+                "stock_minimo": 5
+            },
+            {
+                "id": 707,
+                "nombre": "porción de salchicha",
+                "stock": -1,
+                "stock_minimo": 5
+            }
+        ]
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "filas": 0
+    }
+}

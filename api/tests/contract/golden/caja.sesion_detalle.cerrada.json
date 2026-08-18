@@ -1,0 +1,58 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": {
+            "sesion": {
+                "id": 62,
+                "estado": "CERRADA",
+                "fecha_apertura": "2026-08-09 23:17:45",
+                "fecha_cierre": "2026-08-09 23:24:52",
+                "username_apertura": "admin",
+                "nombre_apertura": "admin",
+                "notas_apertura": "Sesion de prueba responsive",
+                "notas_cierre": null
+            },
+            "resumen": {
+                "monto_inicial": 100,
+                "ventas_efectivo": 0,
+                "ventas_yape": 0,
+                "ventas_plin": 0,
+                "ventas_transferencia": 0,
+                "ventas_tarjeta": 0,
+                "total_ventas_bruto": 0,
+                "cantidad_ventas": 0,
+                "ingresos_manuales": 0,
+                "total_ingresos": 0,
+                "total_egresos": 0,
+                "saldo_teorico": 100,
+                "saldo_fisico": 100,
+                "diferencia": 0
+            },
+            "movimientos": []
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "filas": 0
+    }
+}

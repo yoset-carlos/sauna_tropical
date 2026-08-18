@@ -1,0 +1,33 @@
+{
+    "status": 422,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": false,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "ID de ingreso requerido"
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "952c01dc097f31228382e425d5ec588048ad68141c93fa06bad7fb98c00e2dd6",
+        "filas": 1709
+    }
+}

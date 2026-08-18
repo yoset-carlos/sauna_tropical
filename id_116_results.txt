@@ -1,0 +1,162 @@
+--- TARIFAS ---
+Array
+(
+    [0] => Array
+        (
+            [id] => 1
+            [categoria] => NI├æO
+            [descripcion] => Ni├▒os de 3 a 11 a├▒os
+            [precio] => 6.00
+            [edad_minima] => 3
+            [edad_maxima] => 11
+            [activo] => 1
+            [created_at] => 2026-01-22 19:47:13
+            [updated_at] => 2026-01-27 12:32:05
+        )
+
+    [1] => Array
+        (
+            [id] => 2
+            [categoria] => ADOLESCENTE
+            [descripcion] => Adolescentes de 12 a 17 a├▒os
+            [precio] => 8.00
+            [edad_minima] => 12
+            [edad_maxima] => 17
+            [activo] => 1
+            [created_at] => 2026-01-22 19:47:13
+            [updated_at] => 2026-01-27 12:31:41
+        )
+
+    [2] => Array
+        (
+            [id] => 3
+            [categoria] => ADULTO
+            [descripcion] => Adultos de 18 a 59 a├▒os
+            [precio] => 10.00
+            [edad_minima] => 18
+            [edad_maxima] => 59
+            [activo] => 1
+            [created_at] => 2026-01-22 19:47:13
+            [updated_at] => 2026-01-25 09:08:35
+        )
+
+    [3] => Array
+        (
+            [id] => 4
+            [categoria] => ADULTO_MAYOR
+            [descripcion] => Adultos mayores de 60 a├▒os en adelante
+            [precio] => 3.00
+            [edad_minima] => 60
+            [edad_maxima] => 999
+            [activo] => 1
+            [created_at] => 2026-01-22 19:47:13
+            [updated_at] => 2026-01-27 12:31:41
+        )
+
+    [4] => Array
+        (
+            [id] => 5
+            [categoria] => ACADEMIA
+            [descripcion] => Tarifa especial para academias
+            [precio] => 3.00
+            [edad_minima] => 0
+            [edad_maxima] => 999
+            [activo] => 1
+            [created_at] => 2026-01-22 19:47:13
+            [updated_at] => 2026-01-27 12:41:25
+        )
+
+)
+
+--- CONSUMOS ID 116 ---
+Array
+(
+    [0] => Array
+        (
+            [id] => 200
+            [ingreso_id] => 116
+            [producto_id] => 409
+            [tipo] => VENTA
+            [cantidad] => 1
+            [precio_unitario] => 5.00
+            [total] => 5.00
+            [estado_alquiler] => 
+            [hora_inicio] => 
+            [hora_fin_estimada] => 
+            [hora_fin_real] => 
+            [extensiones] => 0
+            [created_at] => 2026-02-17 22:51:55
+            [updated_at] => 2026-02-17 22:51:55
+        )
+
+    [1] => Array
+        (
+            [id] => 201
+            [ingreso_id] => 116
+            [producto_id] => 411
+            [tipo] => VENTA
+            [cantidad] => 1
+            [precio_unitario] => 5.00
+            [total] => 5.00
+            [estado_alquiler] => 
+            [hora_inicio] => 
+            [hora_fin_estimada] => 
+            [hora_fin_real] => 
+            [extensiones] => 0
+            [created_at] => 2026-02-17 22:51:59
+            [updated_at] => 2026-02-17 22:51:59
+        )
+
+    [2] => Array
+        (
+            [id] => 206
+            [ingreso_id] => 116
+            [producto_id] => 411
+            [tipo] => VENTA
+            [cantidad] => 1
+            [precio_unitario] => 5.00
+            [total] => 5.00
+            [estado_alquiler] => 
+            [hora_inicio] => 
+            [hora_fin_estimada] => 
+            [hora_fin_real] => 
+            [extensiones] => 0
+            [created_at] => 2026-02-17 23:39:10
+            [updated_at] => 2026-02-17 23:39:10
+        )
+
+)
+
+--- BOLETAS ID 116 ---
+Array
+(
+    [0] => Array
+        (
+            [id] => 192
+            [serie] => B001
+            [numero] => 191
+            [ingreso_id] => 116
+            [cliente_nombre] => PIÑIN OJEDA, YOJANY
+            [cliente_dni] => 60412126
+            [cliente_direccion] => CASERIO ALTO PERU, SAN MARTIN - MOYOBAMBA - SORITOR
+            [subtotal] => 17.80
+            [descuento] => 0.00
+            [cargo_perdida] => 0.00
+            [detalle_perdidas] => 
+            [total] => 21.00
+            [metodo_pago] => MIXTO
+            [monto_efectivo] => 0.00
+            [monto_yape] => 0.00
+            [monto_plin] => 0.00
+            [monto_transferencia] => 0.00
+            [monto_tarjeta] => 0.00
+            [anulada] => 0
+            [anulada_por] => 
+            [anulada_at] => 
+            [motivo_anulacion] => 
+            [created_at] => 2026-02-16 19:05:23
+            [sesion_caja_id] => 
+            [usuario_id] => 
+        )
+
+)

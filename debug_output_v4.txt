@@ -1,0 +1,5 @@
+Created category 11 in categorias_producto.
+Created category 12 in categorias_producto.
+Valid IDs in categorias_producto: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+Valid IDs in categorias_producto: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+Categorization update complete. Modified rows (approx): 14

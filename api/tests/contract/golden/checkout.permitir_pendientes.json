@@ -1,0 +1,35 @@
+{
+    "status": 201,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": {
+            "boleta_id": 2006,
+            "numero": null,
+            "total": 37,
+            "boleta_generada": true
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "692f4b079859a1160eaa256b0ec149384dcc92a8515ad63ad96dcb39888d4a9d",
+        "filas": 8041
+    }
+}

@@ -1,0 +1,143 @@
+import { useState } from 'react';
+import { Clock, Trash2 } from 'lucide-react';
+import { Card } from '../ui';
+import api from '../../api/axios.config';
+import { ServicioTimer } from './ServicioTimer';
+import { ExtenderTiempoModal } from './ExtenderTiempoModal';
+import { AnimatePresence } from 'framer-motion';
+import toast from 'react-hot-toast';
+import { useTimers, type TimerActivo } from '../../context/TimerContext';
+
+export function PanelTimersActivos() {
+    const { timers, refreshTimers } = useTimers();
+    const [extenderId, setExtenderId] = useState<number | null>(null);
+    const [extenderNombre, setExtenderNombre] = useState<string>('');
+
+
+    const handleExtender = (timer: TimerActivo) => {
+        setExtenderId(timer.consumo_id);
+        setExtenderNombre(timer.producto_nombre);
+    };
+
+    const handleIniciar = async (timer: TimerActivo) => {
+        try {
+            await api.post('/consumos/iniciar-servicio', { consumo_id: timer.consumo_id });
+            toast.success('Servicio iniciado');
+            refreshTimers();
+        } catch (error: any) {
+            console.error('Error starting timer', error);
+            const msg = error.response?.data?.error?.message || 'Error al iniciar el servicio';
+            toast.error(msg);
+        }
+    };
+
+    const handleDelete = async (timer: TimerActivo) => {
+        if (!window.confirm(`¿Estás seguro de que deseas eliminar este servicio activo (${timer.producto_nombre})?`)) return;
+
+        try {
+            await api.post('/consumos/delete', { id: timer.consumo_id });
+            toast.success('Servicio eliminado correctamente');
+            refreshTimers();
+        } catch (error: any) {
+            console.error('Error deleting timer', error);
+            const msg = error.response?.data?.error?.message || 'Error al eliminar el servicio';
+            toast.error(msg);
+        }
+    };
+
+    if (timers.length === 0) return null;
+
+    return (
+        <Card
+            className={`p-4 shadow-xl transition-all duration-500 border-none bg-white border-stone-100 ring-1 ring-black/5`}
+        >
+            <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                    <Clock className={`w-5 h-5 text-emerald-600`} />
+                    <h3 className={`font-black uppercase tracking-tight text-base text-stone-800`}>Servicios Activos</h3>
+                </div>
+                <span className={`bg-emerald-100 text-emerald-700 text-xs font-black px-2 py-0.5 rounded-full`}>
+                    {timers.length} EN CURSO
+                </span>
+            </div>
+
+            <div className="space-y-2">
+                {timers.map((timer) => {
+                    const isPendiente = timer.estado === 'PENDIENTE';
+                    return (
+                        <div
+                            key={timer.id}
+                            className={`group relative flex items-center justify-between p-3 rounded-2xl transition-all border
+                                ${isPendiente ? 'bg-slate-50 border-slate-200' :
+                                    timer.vencido ? 'bg-red-50 border-red-100' :
+                                        timer.minutos_restantes <= 5 ? 'bg-orange-50 border-orange-100' :
+                                            timer.minutos_restantes <= 10 ? 'bg-amber-50 border-amber-100' :
+                                                'bg-stone-50 border-stone-100'
+                                } hover:scale-[1.01]`}
+                        >
+                            <div className="flex items-center gap-3">
+                                <div className={`w-2 h-2 rounded-full ${isPendiente ? 'bg-slate-400' :
+                                    timer.vencido ? 'bg-red-500 animate-pulse' :
+                                        timer.minutos_restantes <= 5 ? 'bg-orange-500 animate-bounce' :
+                                            timer.minutos_restantes <= 10 ? 'bg-amber-500' : 'bg-emerald-500'
+                                    }`} />
+                                <div>
+                                    <p className={`text-sm font-black leading-none mb-1 text-stone-800`}>
+                                        {timer.producto_nombre}
+                                        {isPendiente && <span className="text-[10px] ml-2 text-slate-500 font-normal uppercase bg-slate-200 px-1 rounded">No Iniciado</span>}
+                                    </p>
+                                    <p className={`text-xs font-black uppercase mb-0.5 text-emerald-600`}>{timer.cliente_nombre}</p>
+                                    {!isPendiente && (
+                                        <p className={`text-xs font-bold uppercase text-stone-400`}>Fin: {timer.hora_fin_estimada.substring(11, 16)}</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                {isPendiente ? (
+                                    <button
+                                        onClick={() => handleIniciar(timer)}
+                                        className="h-8 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold uppercase shadow-sm transition-colors flex items-center gap-1"
+                                    >
+                                        <Clock className="w-3 h-3" /> Iniciar
+                                    </button>
+                                ) : (
+                                    <ServicioTimer
+                                        consumoId={timer.consumo_id}
+                                        showLabel={false}
+                                        className={`text-xs font-black`}
+                                        onClick={() => handleExtender(timer)}
+                                    />
+                                )}
+
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleDelete(timer);
+                                    }}
+                                    className={`p-2 rounded-lg transition-colors text-stone-400 hover:text-red-600 hover:bg-red-50`}
+                                    title="Eliminar servicio"
+                                >
+                                    <Trash2 className="w-4 h-4" />
+                                </button>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+
+            <AnimatePresence>
+                {extenderId && (
+                    <ExtenderTiempoModal
+                        consumoId={extenderId}
+                        servicioNombre={extenderNombre}
+                        onClose={() => {
+                            setExtenderId(null);
+                            refreshTimers();
+                        }}
+                    />
+                )}
+            </AnimatePresence>
+        </Card>
+    );
+}

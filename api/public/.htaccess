@@ -1,0 +1,32 @@
+<IfModule mime_module>
+    # cPanel sirve PHP 7 por defecto en algunas cuentas; el legacy ya forzaba 8.2.
+# NOTA: aqui iba un 'AddHandler application/x-httpd-ea-php82 .php'.
+# Es una directiva propia de cPanel/EasyApache: fuera de ese entorno Apache no
+# conoce ese handler y sirve los .php como TEXTO PLANO, exponiendo el codigo.
+# En cPanel la version de PHP se fija desde MultiPHP Manager, que escribe esa
+# linea por su cuenta en el .htaccess de la cuenta, asi que no debe versionarse.
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Propagar la cabecera Authorization a PHP. Se hace por dos vías porque el
+    # Apache de cPanel la descarta con CGI/FCGI y el frontend depende de ella
+    # (con X-Auth-Token como respaldo).
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
+    # NO se incluye el redirect de barra final que trae Laravel por defecto:
+    # el legacy la recorta en silencio, y un 301 cambia la URL observable y puede
+    # convertir un POST en GET en clientes que no reemiten tras la redirección.
+
+    # Enviar al front controller
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>

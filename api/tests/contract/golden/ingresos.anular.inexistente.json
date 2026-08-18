@@ -1,0 +1,33 @@
+{
+    "status": 500,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": false,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "error": {
+            "code": "SERVER_ERROR",
+            "message": "Error al anular: Ingreso no encontrado"
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "9bd9a5e61086121082a000cac707ee404cfd205d2102e96975a9440af73abf03",
+        "filas": 3667
+    }
+}

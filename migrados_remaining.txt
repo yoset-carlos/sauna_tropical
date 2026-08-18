@@ -1,0 +1,6 @@
+Array
+(
+    [0] => Limonada normal
+    [1] => HEAD&SHOULDERS GRANDE
+    [2] => HEAD&SHOULDERS PEQUEÑO
+)

@@ -1,0 +1,119 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": [
+            {
+                "id": 1,
+                "username": "admin",
+                "nombre_completo": "USUARIO PRUEBA 001",
+                "activo": 1,
+                "created_at": "2026-01-22 19:47:13",
+                "foto_perfil": null,
+                "disponible": 1,
+                "roles": "ADMINISTRADOR",
+                "role_ids": "1"
+            },
+            {
+                "id": 2,
+                "username": "jimena",
+                "nombre_completo": "USUARIO PRUEBA 002",
+                "activo": 1,
+                "created_at": "2026-01-27 15:17:58",
+                "foto_perfil": "",
+                "disponible": 1,
+                "roles": "COCINA",
+                "role_ids": "4"
+            },
+            {
+                "id": 4,
+                "username": "mari2010",
+                "nombre_completo": "USUARIO PRUEBA 004",
+                "activo": 1,
+                "created_at": "2026-02-18 14:21:32",
+                "foto_perfil": "",
+                "disponible": 1,
+                "roles": "ADMINISTRADOR, RECEPCIONISTA, COCINA",
+                "role_ids": "1,3,4"
+            },
+            {
+                "id": 5,
+                "username": "Nayra27",
+                "nombre_completo": "USUARIO PRUEBA 005",
+                "activo": 1,
+                "created_at": "2026-02-18 16:45:15",
+                "foto_perfil": "",
+                "disponible": 1,
+                "roles": "ADMINISTRADOR",
+                "role_ids": "1"
+            },
+            {
+                "id": 6,
+                "username": "RUTH N",
+                "nombre_completo": "USUARIO PRUEBA 006",
+                "activo": 1,
+                "created_at": "2026-02-18 17:20:20",
+                "foto_perfil": "",
+                "disponible": 1,
+                "roles": "COCINA",
+                "role_ids": "4"
+            },
+            {
+                "id": 7,
+                "username": "zenovia14",
+                "nombre_completo": "USUARIO PRUEBA 007",
+                "activo": 1,
+                "created_at": "2026-02-19 15:55:54",
+                "foto_perfil": "",
+                "disponible": 1,
+                "roles": "COCINA",
+                "role_ids": "4"
+            },
+            {
+                "id": 8,
+                "username": "cocina",
+                "nombre_completo": "USUARIO PRUEBA 008",
+                "activo": 1,
+                "created_at": "2026-03-15 08:13:45",
+                "foto_perfil": "",
+                "disponible": 1,
+                "roles": "COCINA",
+                "role_ids": "4"
+            },
+            {
+                "id": 9,
+                "username": "liz",
+                "nombre_completo": "USUARIO PRUEBA 009",
+                "activo": 1,
+                "created_at": "2026-04-20 08:27:44",
+                "foto_perfil": "",
+                "disponible": 1,
+                "roles": "RECEPCIONISTA, COCINA",
+                "role_ids": "3,4"
+            }
+        ]
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "filas": 0
+    }
+}

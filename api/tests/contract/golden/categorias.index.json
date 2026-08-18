@@ -1,0 +1,139 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": [
+            {
+                "id": 4,
+                "nombre": "Alquiler",
+                "descripcion": "Art├¡culos de alquiler",
+                "ubicacion": "RECEPCION",
+                "orden": 4,
+                "activo": 1,
+                "created_at": "2026-01-22 19:47:13"
+            },
+            {
+                "id": 1,
+                "nombre": "Bebidas",
+                "descripcion": "Bebidas y refrescos",
+                "ubicacion": "RECEPCION",
+                "orden": 1,
+                "activo": 1,
+                "created_at": "2026-01-22 19:47:13"
+            },
+            {
+                "id": 13,
+                "nombre": "Bebidas Preparadas y Más",
+                "descripcion": "Jugos, limonadas, bebidas preparadas y otros productos de cocina",
+                "ubicacion": "RECEPCION",
+                "orden": 0,
+                "activo": 1,
+                "created_at": "2026-02-11 14:59:16"
+            },
+            {
+                "id": 3,
+                "nombre": "Comidas",
+                "descripcion": "Comidas y platos preparados",
+                "ubicacion": "RECEPCION",
+                "orden": 3,
+                "activo": 1,
+                "created_at": "2026-01-22 19:47:13"
+            },
+            {
+                "id": 9,
+                "nombre": "Desechables",
+                "descripcion": "Productos desechables",
+                "ubicacion": "COCINA",
+                "orden": 0,
+                "activo": 1,
+                "created_at": "2026-02-05 12:55:38"
+            },
+            {
+                "id": 11,
+                "nombre": "Higiene y Cuidado",
+                "descripcion": null,
+                "ubicacion": "RECEPCION",
+                "orden": 0,
+                "activo": 1,
+                "created_at": "2026-02-11 13:47:21"
+            },
+            {
+                "id": 6,
+                "nombre": "Insumos Cocina",
+                "descripcion": "Ingredientes y materias primas",
+                "ubicacion": "COCINA",
+                "orden": 0,
+                "activo": 1,
+                "created_at": "2026-02-05 12:55:38"
+            },
+            {
+                "id": 8,
+                "nombre": "Limpieza",
+                "descripcion": "Productos de limpieza",
+                "ubicacion": "COCINA",
+                "orden": 0,
+                "activo": 1,
+                "created_at": "2026-02-05 12:55:38"
+            },
+            {
+                "id": 12,
+                "nombre": "Ropa y Accesorios",
+                "descripcion": null,
+                "ubicacion": "RECEPCION",
+                "orden": 0,
+                "activo": 1,
+                "created_at": "2026-02-11 13:47:21"
+            },
+            {
+                "id": 5,
+                "nombre": "SERVICIOS",
+                "descripcion": "Servicios (Sauna, Jacuzzi, Masajes, etc.)",
+                "ubicacion": "RECEPCION",
+                "orden": 5,
+                "activo": 1,
+                "created_at": "2026-01-22 19:47:13"
+            },
+            {
+                "id": 2,
+                "nombre": "Snacks",
+                "descripcion": "Snacks y golosinas",
+                "ubicacion": "RECEPCION",
+                "orden": 2,
+                "activo": 1,
+                "created_at": "2026-01-22 19:47:13"
+            },
+            {
+                "id": 7,
+                "nombre": "Utensilios",
+                "descripcion": "Cubiertos, platos, vasos",
+                "ubicacion": "COCINA",
+                "orden": 0,
+                "activo": 1,
+                "created_at": "2026-02-05 12:55:38"
+            }
+        ]
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "filas": 0
+    }
+}

@@ -1,0 +1,156 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": [
+            {
+                "id": 1,
+                "nombre": "Sauna Familiar",
+                "tipo": "SAUNA_FAMILIAR",
+                "reservas": [
+                    {
+                        "id": 9103,
+                        "codigo": "<COD-RES>",
+                        "cliente_id": null,
+                        "nombre_temporal": "RESERVA SEMBRADA 3",
+                        "telefono_contacto": null,
+                        "recurso_id": 1,
+                        "fecha": "2026-04-20",
+                        "hora_inicio": "14:00:00",
+                        "hora_fin": "15:30:00",
+                        "duracion_minutos": 90,
+                        "estado": "CONFIRMADA",
+                        "precio_total": "35.00",
+                        "adelanto": "0.00",
+                        "adelanto_metodo": null,
+                        "ingreso_id": null,
+                        "origen": "PRESENCIAL",
+                        "notas": null,
+                        "creado_por": 1,
+                        "created_at": "2026-04-19 08:10:00",
+                        "updated_at": "2026-04-19 08:10:00",
+                        "cliente_nombre": "RESERVA SEMBRADA 3"
+                    }
+                ]
+            },
+            {
+                "id": 3,
+                "nombre": "Sauna Pareja",
+                "tipo": "SAUNA_PAREJA",
+                "reservas": [
+                    {
+                        "id": 9101,
+                        "codigo": "<COD-RES>",
+                        "cliente_id": 241,
+                        "nombre_temporal": null,
+                        "telefono_contacto": null,
+                        "recurso_id": 3,
+                        "fecha": "2026-04-20",
+                        "hora_inicio": "10:00:00",
+                        "hora_fin": "11:30:00",
+                        "duracion_minutos": 90,
+                        "estado": "CONFIRMADA",
+                        "precio_total": "35.00",
+                        "adelanto": "10.00",
+                        "adelanto_metodo": null,
+                        "ingreso_id": null,
+                        "origen": "PRESENCIAL",
+                        "notas": null,
+                        "creado_por": 1,
+                        "created_at": "2026-04-19 08:00:00",
+                        "updated_at": "2026-04-19 08:00:00",
+                        "cliente_nombre": "CLIENTE PRUEBA 00241"
+                    },
+                    {
+                        "id": 9102,
+                        "codigo": "<COD-RES>",
+                        "cliente_id": null,
+                        "nombre_temporal": "RESERVA SEMBRADA 2",
+                        "telefono_contacto": null,
+                        "recurso_id": 3,
+                        "fecha": "2026-04-20",
+                        "hora_inicio": "10:00:00",
+                        "hora_fin": "11:30:00",
+                        "duracion_minutos": 90,
+                        "estado": "PENDIENTE",
+                        "precio_total": "35.00",
+                        "adelanto": "0.00",
+                        "adelanto_metodo": null,
+                        "ingreso_id": null,
+                        "origen": "TELEFONO",
+                        "notas": null,
+                        "creado_por": 1,
+                        "created_at": "2026-04-19 08:05:00",
+                        "updated_at": "2026-04-19 08:05:00",
+                        "cliente_nombre": "RESERVA SEMBRADA 2"
+                    }
+                ]
+            },
+            {
+                "id": 5,
+                "nombre": "Jacuzzi",
+                "tipo": "JACUZZI",
+                "reservas": []
+            },
+            {
+                "id": 10,
+                "nombre": "Ducha",
+                "tipo": "DUCHA",
+                "reservas": [
+                    {
+                        "id": 9105,
+                        "codigo": "<COD-RES>",
+                        "cliente_id": null,
+                        "nombre_temporal": "RESERVA COMPLETADA",
+                        "telefono_contacto": null,
+                        "recurso_id": 10,
+                        "fecha": "2026-04-20",
+                        "hora_inicio": "12:00:00",
+                        "hora_fin": "12:20:00",
+                        "duracion_minutos": 20,
+                        "estado": "COMPLETADA",
+                        "precio_total": "5.00",
+                        "adelanto": "0.00",
+                        "adelanto_metodo": null,
+                        "ingreso_id": null,
+                        "origen": "PRESENCIAL",
+                        "notas": null,
+                        "creado_por": 1,
+                        "created_at": "2026-04-19 08:20:00",
+                        "updated_at": "2026-04-19 08:20:00",
+                        "cliente_nombre": "RESERVA COMPLETADA"
+                    }
+                ]
+            },
+            {
+                "id": 11,
+                "nombre": "Sillón Masajeador",
+                "tipo": "SILLON",
+                "reservas": []
+            }
+        ]
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "filas": 0
+    }
+}

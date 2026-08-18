@@ -1,0 +1,37 @@
+--- INGRESOS ACTIVOS ---
+Array
+(
+    [id] => 116
+    [codigo] => ING-2026-00108
+    [subtotal_acceso] => 0.00
+    [subtotal_consumos] => 15.00
+    [subtotal_servicios] => 0.00
+    [pagado_inicio] => 1
+    [monto_pagado_inicio] => 21.00
+)
+Sum of consumos.total in DB: 15.00
+
+Array
+(
+    [id] => 121
+    [codigo] => ING-2026-00113
+    [subtotal_acceso] => 10.00
+    [subtotal_consumos] => 0.00
+    [subtotal_servicios] => 0.00
+    [pagado_inicio] => 0
+    [monto_pagado_inicio] => 0.00
+)
+Sum of consumos.total in DB: 0
+
+Array
+(
+    [id] => 123
+    [codigo] => ING-2026-00115
+    [subtotal_acceso] => 10.00
+    [subtotal_consumos] => 0.00
+    [subtotal_servicios] => 0.00
+    [pagado_inicio] => 0
+    [monto_pagado_inicio] => 0.00
+)
+Sum of consumos.total in DB: 0
+

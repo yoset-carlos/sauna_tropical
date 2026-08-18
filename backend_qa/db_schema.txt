@@ -1,0 +1,49 @@
+Field	Type	Null	Key	Default	Extra
+id	int(11)	NO	PRI	NULL	auto_increment
+ingreso_id	int(11)	YES	MUL	NULL	
+solicitante_id	int(11)	YES		NULL	
+usuario_id	int(11)	NO		1	
+motivo	text	NO		NULL	
+monto	decimal(10,2)	YES		0.00	
+tipo	enum('ingreso','salida')	YES		salida	
+estado	enum('PENDIENTE','APROBADA','RECHAZADA','COMPLETADA')	YES		PENDIENTE	
+resuelto_por	int(11)	YES		NULL	
+resuelto_at	timestamp	YES		NULL	
+motivo_rechazo	text	YES		NULL	
+vista_por_solicitante	tinyint(1)	YES		0	
+created_at	timestamp	NO		current_timestamp()	
+updated_at	timestamp	NO		current_timestamp()	on update current_timestamp()
+Field	Type	Null	Key	Default	Extra
+id	int(11)	NO	PRI	NULL	auto_increment
+codigo	varchar(20)	NO	UNI	NULL	
+cliente_id	int(11)	YES	MUL	NULL	
+reserva_id	int(11)	YES		NULL	
+cantidad_ninos	int(11)	YES		0	
+cantidad_adolescentes	int(11)	YES		0	
+cantidad_adultos	int(11)	YES		0	
+cantidad_adultos_mayores	int(11)	YES		0	
+cantidad_academia	int(11)	YES		0	
+total_personas	int(11)	YES		NULL	STORED GENERATED
+llaves_entregadas	int(11)	YES		0	
+llaves_devueltas	int(11)	YES		0	
+subtotal_acceso	decimal(10,2)	YES		0.00	
+subtotal_consumos	decimal(10,2)	YES		0.00	
+subtotal_servicios	decimal(10,2)	YES		0.00	
+descuento	decimal(10,2)	YES		0.00	
+penalidad	decimal(10,2)	YES		0.00	
+total	decimal(10,2)	YES		NULL	STORED GENERATED
+fecha_ingreso	datetime	NO	MUL	current_timestamp()	
+fecha_salida	datetime	YES		NULL	
+estado	enum('ACTIVO','PENDIENTE_PAGO','CERRADO','ANULADO','FINALIZADO','PENDIENTE_DEVOLUCION')	YES	MUL	ACTIVO	
+metodo_pago	enum('EFECTIVO','YAPE','MIXTO')	YES		NULL	
+monto_efectivo	decimal(10,2)	YES		NULL	
+monto_yape	decimal(10,2)	YES		NULL	
+monto_plin	decimal(10,2)	YES		0.00	
+monto_transferencia	decimal(10,2)	YES		0.00	
+monto_tarjeta	decimal(10,2)	YES		0.00	
+usuario_id	int(11)	NO	MUL	NULL	
+sesion_caja_id	int(11)	YES	MUL	NULL	
+created_at	timestamp	NO		current_timestamp()	
+updated_at	timestamp	NO		current_timestamp()	on update current_timestamp()
+pagado_inicio	tinyint(1)	YES		0	
+monto_pagado_inicio	decimal(10,2)	YES		0.00	

@@ -1,0 +1,33 @@
+{
+    "status": 400,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": false,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "error": {
+            "code": "ERROR",
+            "message": "No tienes una sesión de caja abierta"
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "b2d5e19175cc4c068f7b553e137a3416e34e3a90a8707f70565fb56303340fa9",
+        "filas": 50
+    }
+}

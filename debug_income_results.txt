@@ -1,0 +1,30 @@
+PHP Time: 2026-02-18 04:59:37
+PHP Timezone: Europe/Berlin
+DB Now: 2026-02-17 22:59:37
+DB Today: 2026-02-17
+
+--- PHP Yesterday (2026-02-17) ---
+Cant: 7
+Total Col: 100.00
+Sum Methods: 80
+Details: EF:80.00, YA:0.00, PL:0.00, TR:0.00, TA:0.00
+
+--- PHP Today (2026-02-18) ---
+Cant: 0
+Total Col: 0.00
+Sum Methods: 0
+Details: EF:0.00, YA:0.00, PL:0.00, TR:0.00, TA:0.00
+
+--- PHP Tomorrow (2026-02-19) ---
+Cant: 0
+Total Col: 0.00
+Sum Methods: 0
+Details: EF:0.00, YA:0.00, PL:0.00, TR:0.00, TA:0.00
+
+--- DB Today (2026-02-17) ---
+Cant: 7
+Total Col: 100.00
+Sum Methods: 80
+Details: EF:80.00, YA:0.00, PL:0.00, TR:0.00, TA:0.00
+
+Searching for 118.98 in any total column...

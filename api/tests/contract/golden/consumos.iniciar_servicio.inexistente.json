@@ -1,0 +1,33 @@
+{
+    "status": 404,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": false,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "error": {
+            "code": "NOT_FOUND",
+            "message": "Servicio no encontrado"
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "b2f449fce7914e262b8064ff3b39fe4e28a7b9d05e53097161b6c2469561b127",
+        "filas": 123
+    }
+}

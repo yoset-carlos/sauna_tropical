@@ -1,0 +1,45 @@
+Array
+(
+    [0] => Array
+        (
+            [nombre] => Limonada normal
+            [categoria_id] => 10
+        )
+
+    [1] => Array
+        (
+            [nombre] => HEAD&SHOULDERS GRANDE
+            [categoria_id] => 10
+        )
+
+    [2] => Array
+        (
+            [nombre] => HEAD&SHOULDERS PEQUEÑO
+            [categoria_id] => 10
+        )
+
+    [3] => Array
+        (
+            [nombre] => Producto Test Cocina
+            [categoria_id] => 
+        )
+
+    [4] => Array
+        (
+            [nombre] => Jacuzzi (Servicio)
+            [categoria_id] => 
+        )
+
+    [5] => Array
+        (
+            [nombre] => Producto Test 351
+            [categoria_id] => 
+        )
+
+    [6] => Array
+        (
+            [nombre] => Producto Test 813
+            [categoria_id] => 
+        )
+
+)

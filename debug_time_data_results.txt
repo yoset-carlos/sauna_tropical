@@ -1,0 +1,28 @@
+PHP current time (Lima): 2026-02-17 23:20:58
+DB 'NOW()': 2026-02-17 23:20:58
+DB Session TZ: SYSTEM
+DB Global TZ: SYSTEM
+
+--- Last 10 Boletas ---
+ID: 199 | Total: 15.00 | Created: 2026-02-17 22:49:11 | Anulada: 0
+ID: 198 | Total: 20.00 | Created: 2026-02-17 22:45:09 | Anulada: 0
+ID: 197 | Total: 24.00 | Created: 2026-02-17 22:27:54 | Anulada: 0
+ID: 196 | Total: 15.00 | Created: 2026-02-17 22:02:22 | Anulada: 0
+ID: 195 | Total: 8.00 | Created: 2026-02-17 22:02:07 | Anulada: 0
+ID: 194 | Total: 8.00 | Created: 2026-02-17 22:01:54 | Anulada: 0
+ID: 193 | Total: 10.00 | Created: 2026-02-17 17:55:22 | Anulada: 0
+ID: 192 | Total: 21.00 | Created: 2026-02-16 19:05:23 | Anulada: 0
+ID: 191 | Total: 27.00 | Created: 2026-02-16 18:40:37 | Anulada: 0
+ID: 190 | Total: 22.00 | Created: 2026-02-16 18:40:18 | Anulada: 0
+
+--- Last 10 Ingresos (Pagados al inicio) ---
+ID: 122 | Cod: ING-2026-00114 | Paid: 20.00 | Created: 2026-02-17 22:45:09 | Status: 
+ID: 116 | Cod: ING-2026-00108 | Paid: 21.00 | Created: 2026-02-16 19:05:23 | Status: ACTIVO
+ID: 112 | Cod: ING-2026-00104 | Paid: 20.00 | Created: 2026-02-16 17:04:28 | Status: 
+ID: 109 | Cod: ING-2026-00103 | Paid: 33.00 | Created: 2026-02-16 16:57:59 | Status: 
+ID: 108 | Cod: ING-2026-00102 | Paid: 35.00 | Created: 2026-02-16 16:34:48 | Status: 
+ID: 107 | Cod: ING-2026-00101 | Paid: 4.00 | Created: 2026-02-13 14:17:17 | Status: 
+ID: 103 | Cod: ING-2026-00097 | Paid: 30.00 | Created: 2026-02-09 11:09:35 | Status: 
+ID: 102 | Cod: ING-2026-00096 | Paid: 30.00 | Created: 2026-02-09 11:09:08 | Status: 
+ID: 101 | Cod: ING-2026-00095 | Paid: 5.00 | Created: 2026-02-09 11:03:03 | Status: 
+ID: 100 | Cod: ING-2026-00094 | Paid: 35.00 | Created: 2026-02-09 10:58:40 | Status: 

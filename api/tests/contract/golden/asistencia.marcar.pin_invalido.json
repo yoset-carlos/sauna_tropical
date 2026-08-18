@@ -1,0 +1,33 @@
+{
+    "status": 422,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": false,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "PIN y tipo de marcación requeridos"
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "3b453839123f46b0707b6e2e458f00572f3b92d7ba6318955e5c4ac309afb822",
+        "filas": 8
+    }
+}

@@ -1,0 +1,31 @@
+--- DIAGNOSTICO DE SOLICITUDES PENDIENTES ---
+Ventas de solicitudes por estado:
+Array
+(
+    [0] => Array
+        (
+            [estado] => APROBADA
+            [total] => 18
+        )
+
+    [1] => Array
+        (
+            [estado] => RECHAZADA
+            [total] => 1
+        )
+
+    [2] => Array
+        (
+            [estado] => COMPLETADA
+            [total] => 28
+        )
+
+)
+
+Detalle de ultimas 5 pendientes:
+Array
+(
+)
+
+Conteo total PENDIENTES (Dashboard Query base): 0
+-------------------------------------------

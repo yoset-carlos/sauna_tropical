@@ -1,0 +1,7 @@
+# Archivos de trabajo del harness: volcados intermedios, diffs y salidas de corridas.
+.tmp/
+
+# El snapshot va anonimizado, pero sigue siendo 1,5 MB de datos de negocio.
+# Descomenta la línea si prefieres no versionarlo y regenerarlo con:
+#   php snapshot.php --crear
+# snapshot.sql

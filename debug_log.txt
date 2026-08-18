@@ -1,0 +1,780 @@
+2026-01-25 16:42:48 - findByDni called with: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:42:49 - findByDni called with: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:42:50 - findByDni called with: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:42:50 - findByDni called with: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:42:51 - findByDni called with: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:43:05 - findByDni called with: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:45:16 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni=76161770 - GET: Array
+(
+    [dni] => 76161770
+)
+
+Result: NOT FOUND
+2026-01-25 16:50:36 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:36 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:37 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:37 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:37 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:37 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:37 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:38 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:38 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:38 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:38 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:39 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:50:39 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:52:27 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:54:35 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:57:42 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:57:43 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:57:43 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:57:44 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:57:44 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 16:57:44 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:53 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:54 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:54 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:54 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:55 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:55 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:55 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:55 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:55 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:56 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:56 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:56 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:03:58 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:04:12 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:04:22 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:04:22 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni= - GET: Array
+(
+    [dni] => 
+)
+
+2026-01-25 17:06:34 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni=76161769 - GET: Array
+(
+    [dni] => 76161769
+)
+
+Result: NOT FOUND
+2026-01-25 17:06:37 - URI: /sistema_s/backend/public/clientes/buscar-dni?dni=76161769 - GET: Array
+(
+    [dni] => 76161769
+)
+
+Result: NOT FOUND
+2026-01-25 17:12:52 - Store Ingreso Input: {"cliente_id":2,"cantidad_adultos":1,"cantidad_ninos":1,"cantidad_adolescentes":0,"cantidad_adultos_mayores":0,"cantidad_academia":0,"llaves_entregadas":1,"usuario_id":1} - Tarifas: {"NINO":8,"ADOLESCENTE":12,"ADULTO":10,"ADULTO_MAYOR":10,"ACADEMIA":10}
+2026-01-25 18:53:59 - Store Ingreso Input: {"cliente_id":4,"cantidad_adultos":1,"cantidad_ninos":0,"cantidad_adolescentes":0,"cantidad_adultos_mayores":0,"cantidad_academia":0,"llaves_entregadas":1,"usuario_id":1} - Tarifas: {"NINO":8,"ADOLESCENTE":12,"ADULTO":10,"ADULTO_MAYOR":10,"ACADEMIA":10}
+2026-01-25 20:11:32 - Store Ingreso Input: {"cliente_id":2,"cantidad_adultos":1,"cantidad_ninos":2,"cantidad_adolescentes":0,"cantidad_adultos_mayores":0,"cantidad_academia":0,"llaves_entregadas":3,"usuario_id":1} - Tarifas: {"NINO":8,"ADOLESCENTE":12,"ADULTO":10,"ADULTO_MAYOR":10,"ACADEMIA":10}
+2026-01-25 20:22:42 - Store Ingreso Input: {"cliente_id":2,"cantidad_adultos":1,"cantidad_ninos":1,"cantidad_adolescentes":0,"cantidad_adultos_mayores":0,"cantidad_academia":0,"llaves_entregadas":3,"usuario_id":1} - Tarifas: {"NINO":8,"ADOLESCENTE":12,"ADULTO":10,"ADULTO_MAYOR":10,"ACADEMIA":10}
+2026-01-25 20:42:05 - Store Ingreso Input: {"cliente_id":4,"cantidad_adultos":1,"cantidad_ninos":1,"cantidad_adolescentes":0,"cantidad_adultos_mayores":0,"cantidad_academia":0,"llaves_entregadas":3,"usuario_id":1} - Tarifas: {"NINO":8,"ADOLESCENTE":12,"ADULTO":10,"ADULTO_MAYOR":10,"ACADEMIA":10}
+2026-01-26 21:43:00 - Store Ingreso Input: {"cliente_id":2,"cantidad_adultos":1,"cantidad_ninos":2,"cantidad_adolescentes":2,"cantidad_adultos_mayores":0,"cantidad_academia":0,"llaves_entregadas":4,"usuario_id":1} - Tarifas: {"NINO":8,"ADOLESCENTE":12,"ADULTO":10,"ADULTO_MAYOR":10,"ACADEMIA":10}
+2026-01-26 21:58:31 - Store Ingreso Input: {"cliente_id":4,"cantidad_adultos":1,"cantidad_ninos":1,"cantidad_adolescentes":2,"cantidad_adultos_mayores":0,"cantidad_academia":0,"llaves_entregadas":4,"usuario_id":1} - Tarifas: {"NINO":8,"ADOLESCENTE":12,"ADULTO":10,"ADULTO_MAYOR":10,"ACADEMIA":10}
+2026-08-10 20:03:31 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 20:03:32 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 20:03:34 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 20:03:35 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 20:18:18 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 20:18:19 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 20:18:21 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 20:18:23 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 20:31:11 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 20:31:13 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 20:31:15 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 20:31:18 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 20:34:48 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 20:34:51 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 20:43:27 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 20:43:28 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 20:49:12 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 20:49:14 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 20:49:16 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 20:49:18 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 21:24:24 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 21:24:25 - URI: /sistema_s/api/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 21:24:26 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 21:24:28 - URI: /sistema_s/api/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 21:37:15 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 21:37:17 - URI: /sistema_s/api/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 21:37:19 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 21:37:21 - URI: /sistema_s/api/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 22:51:42 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 22:51:43 - URI: /sistema_s/api/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 22:51:45 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 22:51:46 - URI: /sistema_s/api/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 23:05:19 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 23:05:21 - URI: /sistema_s/api/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 23:05:23 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 23:05:24 - URI: /sistema_s/api/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 23:26:31 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 23:26:34 - URI: /sistema_s/api/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-10 23:26:36 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-10 23:26:38 - URI: /sistema_s/api/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-11 15:08:28 - URI: /clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-11 15:08:30 - URI: /clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-11 15:09:24 - URI: /clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-11 15:09:25 - URI: /clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-11 15:20:34 - URI: /clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-11 15:20:36 - URI: /clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-11 15:32:37 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-11 15:32:38 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-11 15:32:39 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-11 15:32:40 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-11 15:33:34 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-11 15:33:37 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-11 15:47:00 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-11 15:47:02 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-11 17:07:27 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-11 17:07:29 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-11 21:49:37 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-11 21:49:40 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-11 22:30:52 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-11 22:30:55 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-11 23:04:27 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-11 23:04:31 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-12 08:53:19 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-12 08:53:21 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-12 21:05:25 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-12 21:05:27 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-12 21:29:25 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-12 21:29:28 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-12 21:58:13 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-12 21:58:17 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-12 23:05:25 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-12 23:05:27 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-12 23:46:42 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-12 23:46:45 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-13 00:04:45 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-13 00:04:47 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-13 18:19:34 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-13 18:19:39 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-13 19:04:56 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-13 19:04:58 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-14 00:07:37 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-14 00:07:39 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-17 12:08:33 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-17 12:08:35 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-17 12:40:48 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-17 12:40:50 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-17 19:38:51 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-17 19:38:57 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND
+2026-08-17 19:59:26 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=10000241 - GET: Array
+(
+    [dni] => 10000241
+)
+
+Result: FOUND
+2026-08-17 19:59:30 - URI: /sistema_s/backend_qa/public/clientes/buscar-dni?dni=99999999 - GET: Array
+(
+    [dni] => 99999999
+)
+
+Result: NOT FOUND

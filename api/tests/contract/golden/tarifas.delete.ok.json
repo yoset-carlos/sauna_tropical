@@ -1,0 +1,33 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": {
+            "message": "Tarifa eliminada correctamente"
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "3dc6618421a6d88fb45acb304ad9652649f93ab136caa9352058af7fe7512943",
+        "filas": 4
+    },
+    "esquema": "ingresos\tCREATE TABLE `ingresos` (\\n  `id` int(11) NOT NULL AUTO_INCREMENT,\\n  `codigo` varchar(20) NOT NULL,\\n  `cliente_id` int(11) DEFAULT NULL,\\n  `reserva_id` int(11) DEFAULT NULL,\\n  `cantidad_ninos` int(11) DEFAULT 0,\\n  `cantidad_adolescentes` int(11) DEFAULT 0,\\n  `cantidad_adultos` int(11) DEFAULT 0,\\n  `cantidad_adultos_mayores` int(11) DEFAULT 0,\\n  `cantidad_academia` int(11) DEFAULT 0,\\n  `total_personas` int(11) GENERATED ALWAYS AS (`cantidad_ninos` + `cantidad_adolescentes` + `cantidad_adultos` + `cantidad_adultos_mayores` + `cantidad_academia` + `cantidad_senores` + `cantidad_adolecentes` + `cantidad_se_ores`) STORED,\\n  `llaves_entregadas` int(11) DEFAULT 0,\\n  `llaves_devueltas` int(11) DEFAULT 0,\\n  `subtotal_acceso` decimal(10,2) DEFAULT 0.00,\\n  `subtotal_consumos` decimal(10,2) DEFAULT 0.00,\\n  `subtotal_servicios` decimal(10,2) DEFAULT 0.00,\\n  `descuento` decimal(10,2) DEFAULT 0.00,\\n  `penalidad` decimal(10,2) DEFAULT 0.00,\\n  `total` decimal(10,2) GENERATED ALWAYS AS (`subtotal_acceso` + `subtotal_consumos` + `subtotal_servicios` - `descuento` + `penalidad`) STORED,\\n  `fecha_ingreso` datetime NOT NULL DEFAULT current_timestamp(),\\n  `fecha_salida` datetime DEFAULT NULL,\\n  `estado` enum('ACTIVO','FINALIZADO','CANCELADO','PENDIENTE_PAGO','PAGADO','PENDIENTE_DEVOLUCION','ANULADO') DEFAULT 'ACTIVO',\\n  `metodo_pago` enum('EFECTIVO','YAPE','MIXTO') DEFAULT NULL,\\n  `monto_efectivo` decimal(10,2) DEFAULT NULL,\\n  `monto_yape` decimal(10,2) DEFAULT NULL,\\n  `monto_plin` decimal(10,2) DEFAULT 0.00,\\n  `monto_transferencia` decimal(10,2) DEFAULT 0.00,\\n  `monto_tarjeta` decimal(10,2) DEFAULT 0.00,\\n  `usuario_id` int(11) NOT NULL,\\n  `sesion_caja_id` int(11) DEFAULT NULL,\\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\\n  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),\\n  `pagado_inicio` tinyint(1) DEFAULT 0,\\n  `monto_pagado_inicio` decimal(10,2) DEFAULT 0.00,\\n  `cantidad_senores` int(11) DEFAULT 0,\\n  `cantidad_adolecentes` int(11) DEFAULT 0,\\n  `cantidad_se_ores` int(11) DEFAULT 0,\\n  PRIMARY KEY (`id`),\\n  UNIQUE KEY `codigo` (`codigo`),\\n  KEY `usuario_id` (`usuario_id`),\\n  KEY `idx_codigo` (`codigo`),\\n  KEY `idx_cliente` (`cliente_id`),\\n  KEY `idx_estado` (`estado`),\\n  KEY `idx_fecha` (`fecha_ingreso`),\\n  KEY `idx_sesion` (`sesion_caja_id`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci\r\n"
+}

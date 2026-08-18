@@ -1,0 +1,135 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": {
+            "metrics": {
+                "ingresos_hoy": {
+                    "efectivo": 0,
+                    "yape": 0,
+                    "plin": 0,
+                    "transferencia": 0,
+                    "tarjeta": 0,
+                    "total": 0
+                },
+                "servicios_activos": 0,
+                "cuentas_activas": 0,
+                "personas_dentro": 0,
+                "alertas_stock": 92,
+                "productos_stock_bajo": [
+                    {
+                        "id": 512,
+                        "nombre": "Ensalada de Fruta",
+                        "stock": -206,
+                        "stock_minimo": 5,
+                        "tipo": "VENTA",
+                        "ubicacion": "RECEPCION"
+                    },
+                    {
+                        "id": 509,
+                        "nombre": "Salchipapa Clásica",
+                        "stock": -174,
+                        "stock_minimo": 5,
+                        "tipo": "VENTA",
+                        "ubicacion": "RECEPCION"
+                    },
+                    {
+                        "id": 511,
+                        "nombre": "Hamburguesa Clásica",
+                        "stock": -125,
+                        "stock_minimo": 5,
+                        "tipo": "VENTA",
+                        "ubicacion": "RECEPCION"
+                    },
+                    {
+                        "id": 520,
+                        "nombre": "Limonada clasica Jarra",
+                        "stock": -120,
+                        "stock_minimo": 5,
+                        "tipo": "VENTA",
+                        "ubicacion": "RECEPCION"
+                    },
+                    {
+                        "id": 522,
+                        "nombre": "limonada frosen  Jarra Entera",
+                        "stock": -39,
+                        "stock_minimo": 5,
+                        "tipo": "VENTA",
+                        "ubicacion": "RECEPCION"
+                    },
+                    {
+                        "id": 550,
+                        "nombre": "power",
+                        "stock": -30,
+                        "stock_minimo": 5,
+                        "tipo": "VENTA",
+                        "ubicacion": "RECEPCION"
+                    },
+                    {
+                        "id": 499,
+                        "nombre": "SOCOSANI(500)",
+                        "stock": -28,
+                        "stock_minimo": 3,
+                        "tipo": "VENTA",
+                        "ubicacion": "RECEPCION"
+                    },
+                    {
+                        "id": 510,
+                        "nombre": "Salchipapa Tropical",
+                        "stock": -28,
+                        "stock_minimo": 5,
+                        "tipo": "VENTA",
+                        "ubicacion": "RECEPCION"
+                    },
+                    {
+                        "id": 514,
+                        "nombre": "Helado  2 Bolas",
+                        "stock": -23,
+                        "stock_minimo": 5,
+                        "tipo": "VENTA",
+                        "ubicacion": "RECEPCION"
+                    },
+                    {
+                        "id": 523,
+                        "nombre": "agua de cebada  1/2 Jarra",
+                        "stock": -21,
+                        "stock_minimo": 5,
+                        "tipo": "VENTA",
+                        "ubicacion": "RECEPCION"
+                    }
+                ],
+                "solicitudes_pendientes": [],
+                "ingresos_entradas": 0,
+                "ingresos_servicios": 0,
+                "ventas_productos": 0,
+                "total_caja": 0,
+                "caja_abierta": false,
+                "monto_inicial": 0
+            },
+            "chart_data": []
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "filas": 0
+    }
+}

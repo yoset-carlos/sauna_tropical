@@ -1,0 +1,161 @@
+Checking for discrepancies in boletas (total vs sum of methods)
+ID: 4 | Total: 15.00 | Sum: 20 | Method: EFECTIVO
+  EF: 20.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 16 | Total: 55.00 | Sum: 100 | Method: EFECTIVO
+  EF: 100.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 17 | Total: 41.00 | Sum: 100 | Method: EFECTIVO
+  EF: 100.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 18 | Total: 47.00 | Sum: 100 | Method: EFECTIVO
+  EF: 100.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 21 | Total: 5.00 | Sum: 8 | Method: EFECTIVO
+  EF: 8.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 22 | Total: 9.00 | Sum: 20 | Method: EFECTIVO
+  EF: 20.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 24 | Total: 14.00 | Sum: 20 | Method: EFECTIVO
+  EF: 20.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 55 | Total: 70.00 | Sum: 35 | Method: MIXTO
+  EF: 35.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 77 | Total: 15.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 80 | Total: 13.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 81 | Total: 13.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 83 | Total: 15.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 84 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 85 | Total: 19.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 86 | Total: 34.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 87 | Total: 30.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 88 | Total: 10.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 89 | Total: 50.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 90 | Total: 10.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 91 | Total: 23.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 92 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 93 | Total: 19.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 94 | Total: 19.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 95 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 96 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 97 | Total: 10.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 98 | Total: 19.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 99 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 100 | Total: 19.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 101 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 102 | Total: 23.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 103 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 104 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 105 | Total: 19.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 106 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 107 | Total: 19.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 108 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 109 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 110 | Total: 19.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 111 | Total: 28.00 | Sum: 10 | Method: MIXTO
+  EF: 10.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 113 | Total: 36.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 114 | Total: 36.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 115 | Total: 36.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 116 | Total: 26.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 117 | Total: 50.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 118 | Total: 43.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 119 | Total: 15.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 120 | Total: 15.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 121 | Total: 15.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 122 | Total: 10.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 124 | Total: 18.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 125 | Total: 42.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 127 | Total: 31.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 128 | Total: 26.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 129 | Total: 31.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 130 | Total: 31.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 131 | Total: 26.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 132 | Total: 31.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 133 | Total: 31.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 135 | Total: 31.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 136 | Total: 15.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 137 | Total: 31.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 138 | Total: 19.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 143 | Total: 20.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 145 | Total: 16.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 149 | Total: 10.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 151 | Total: 58.00 | Sum: 100 | Method: EFECTIVO
+  EF: 100.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 156 | Total: 40.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 157 | Total: 32.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 170 | Total: 30.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 171 | Total: 30.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 178 | Total: 10.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 179 | Total: 20.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 181 | Total: 4.00 | Sum: 2 | Method: MIXTO
+  EF: 2.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 185 | Total: 33.00 | Sum: 13 | Method: MIXTO
+  EF: 0.00 | YA: 13.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 186 | Total: 20.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 188 | Total: 2.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 191 | Total: 27.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 192 | Total: 21.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00
+ID: 198 | Total: 20.00 | Sum: 0 | Method: MIXTO
+  EF: 0.00 | YA: 0.00 | PL: 0.00 | TR: 0.00 | TA: 0.00

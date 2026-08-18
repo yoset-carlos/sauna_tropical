@@ -1,0 +1,32 @@
+{
+    "status": 201,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": {
+            "id": 5636
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "82aaf03f8a40493dd68f1600624ea8e11697bac4c14e716d4f66223196114583",
+        "filas": 6666
+    }
+}

@@ -1,0 +1,29 @@
+Field: id | Type: int(11) | Null: NO | Key: PRI | Default: 
+Field: ingreso_id | Type: int(11) | Null: NO | Key: MUL | Default: 
+Field: producto_id | Type: int(11) | Null: NO | Key: MUL | Default: 
+Field: tipo | Type: enum('VENTA','ALQUILER','SERVICIO') | Null: NO | Key: MUL | Default: 
+Field: cantidad | Type: int(11) | Null: NO | Key:  | Default: 1
+Field: precio_unitario | Type: decimal(10,2) | Null: NO | Key:  | Default: 
+Field: total | Type: decimal(10,2) | Null: YES | Key:  | Default: 
+Field: estado_alquiler | Type: enum('EN_USO','DEVUELTO','PERDIDO') | Null: YES | Key: MUL | Default: 
+Field: hora_inicio | Type: datetime | Null: YES | Key:  | Default: 
+Field: hora_fin_estimada | Type: datetime | Null: YES | Key:  | Default: 
+Field: hora_fin_real | Type: datetime | Null: YES | Key:  | Default: 
+Field: extensiones | Type: int(11) | Null: YES | Key:  | Default: 0
+Field: created_at | Type: timestamp | Null: NO | Key:  | Default: current_timestamp()
+Field: updated_at | Type: timestamp | Null: NO | Key:  | Default: current_timestamp()
+--- DESCRIBE servicios_activos ---
+Field: id | Type: int(11) | Null: NO | Key: PRI | Default: 
+Field: consumo_id | Type: int(11) | Null: NO | Key: UNI | Default: 
+Field: recurso_id | Type: int(11) | Null: NO | Key: MUL | Default: 
+Field: ingreso_id | Type: int(11) | Null: NO | Key: MUL | Default: 
+Field: hora_inicio | Type: datetime | Null: NO | Key:  | Default: 
+Field: hora_fin_estimada | Type: datetime | Null: NO | Key: MUL | Default: 
+Field: duracion_original | Type: int(11) | Null: NO | Key:  | Default: 
+Field: extensiones_minutos | Type: int(11) | Null: YES | Key:  | Default: 0
+Field: estado | Type: enum('EN_CURSO','POR_VENCER','VENCIDO','FINALIZADO') | Null: YES | Key: MUL | Default: EN_CURSO
+Field: notificacion_10min | Type: tinyint(1) | Null: YES | Key:  | Default: 0
+Field: notificacion_5min | Type: tinyint(1) | Null: YES | Key:  | Default: 0
+Field: notificacion_vencido | Type: tinyint(1) | Null: YES | Key:  | Default: 0
+Field: created_at | Type: timestamp | Null: NO | Key:  | Default: current_timestamp()
+Field: updated_at | Type: timestamp | Null: NO | Key:  | Default: current_timestamp()

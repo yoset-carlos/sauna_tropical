@@ -1,0 +1,103 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": {
+            "sesion": {
+                "id": 9001,
+                "estado": "ABIERTA",
+                "fecha_apertura": "2026-04-20 08:00:00",
+                "fecha_cierre": null,
+                "username_apertura": "admin",
+                "nombre_apertura": "admin",
+                "notas_apertura": "precondicion harness",
+                "notas_cierre": null
+            },
+            "resumen": {
+                "monto_inicial": 100,
+                "ventas_efectivo": 60,
+                "ventas_yape": 30,
+                "ventas_plin": 0,
+                "ventas_transferencia": 0,
+                "ventas_tarjeta": 0,
+                "total_ventas_bruto": 80,
+                "cantidad_ventas": 2,
+                "ingresos_manuales": 15,
+                "total_ingresos": 105,
+                "total_egresos": 5,
+                "saldo_teorico": 200,
+                "saldo_fisico": 0,
+                "diferencia": 0
+            },
+            "movimientos": [
+                {
+                    "id": 9401,
+                    "tipo_movimiento": "VENTA",
+                    "codigo": "B001-00009001",
+                    "fecha_hora": "2026-04-20 09:00:00",
+                    "monto": "50.00",
+                    "monto_efectivo": "60.00",
+                    "monto_yape": "0.00",
+                    "descripcion": "QA EFECTIVO",
+                    "tipo_flujo": "INGRESO"
+                },
+                {
+                    "id": 9402,
+                    "tipo_movimiento": "VENTA",
+                    "codigo": "B001-00009002",
+                    "fecha_hora": "2026-04-20 09:30:00",
+                    "monto": "30.00",
+                    "monto_efectivo": "0.00",
+                    "monto_yape": "30.00",
+                    "descripcion": "QA YAPE",
+                    "tipo_flujo": "INGRESO"
+                },
+                {
+                    "id": 9501,
+                    "tipo_movimiento": "INGRESO",
+                    "codigo": "MOV-009501",
+                    "fecha_hora": "2026-04-20 10:00:00",
+                    "monto": "15.00",
+                    "monto_efectivo": "15.00",
+                    "monto_yape": "0.00",
+                    "descripcion": "aporte de contrato",
+                    "tipo_flujo": "INGRESO"
+                },
+                {
+                    "id": 9502,
+                    "tipo_movimiento": "EGRESO",
+                    "codigo": "MOV-009502",
+                    "fecha_hora": "2026-04-20 10:15:00",
+                    "monto": "5.00",
+                    "monto_efectivo": "0.00",
+                    "monto_yape": "0.00",
+                    "descripcion": "gasto de contrato",
+                    "tipo_flujo": "EGRESO"
+                }
+            ]
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "filas": 0
+    }
+}

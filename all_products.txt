@@ -1,0 +1,12 @@
+ID: 1 | Nombre: Agua San Luis 625ml | Tipo: VENTA | Venta: 2.00 | Alquiler: 0.00 | Mins: 
+ID: 2 | Nombre: Inca Kola 500ml | Tipo: VENTA | Venta: 3.00 | Alquiler: 0.00 | Mins: 
+ID: 3 | Nombre: Coca Cola 500ml | Tipo: VENTA | Venta: 3.00 | Alquiler: 0.00 | Mins: 
+ID: 4 | Nombre: Cusque├▒a 330ml | Tipo: VENTA | Venta: 8.00 | Alquiler: 0.00 | Mins: 
+ID: 5 | Nombre: Pilsen 330ml | Tipo: VENTA | Venta: 7.00 | Alquiler: 0.00 | Mins: 
+ID: 6 | Nombre: Papas Lays | Tipo: VENTA | Venta: 2.50 | Alquiler: 0.00 | Mins: 
+ID: 7 | Nombre: Galletas Oreo | Tipo: VENTA | Venta: 3.00 | Alquiler: 0.00 | Mins: 
+ID: 8 | Nombre: Toalla Grande | Tipo: ALQUILER | Venta: 0.00 | Alquiler: 5.00 | Mins: 
+ID: 9 | Nombre: Bata de Baño | Tipo: ALQUILER | Venta: 0.00 | Alquiler: 10.00 | Mins: 
+ID: 10 | Nombre: Chancletas | Tipo: ALQUILER | Venta: 0.00 | Alquiler: 3.00 | Mins: 
+ID: 16 | Nombre: sandalias | Tipo: ALQUILER | Venta: 2.00 | Alquiler: 2.00 | Mins: 
+ID: 19 | Nombre: Producto Test Cocina | Tipo: VENTA | Venta: 0.00 | Alquiler: 0.00 | Mins: 

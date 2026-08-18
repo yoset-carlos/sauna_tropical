@@ -1,0 +1,59 @@
+Array
+(
+    [0] => Array
+        (
+            [id] => 1
+            [nombre] => Sauna Familiar 1
+            [tipo] => SAUNA_FAMILIAR
+        )
+
+    [1] => Array
+        (
+            [id] => 2
+            [nombre] => Sauna Familiar 2
+            [tipo] => SAUNA_FAMILIAR
+        )
+
+    [2] => Array
+        (
+            [id] => 3
+            [nombre] => Sauna Pareja 1
+            [tipo] => SAUNA_PAREJA
+        )
+
+    [3] => Array
+        (
+            [id] => 4
+            [nombre] => Sauna Pareja 2
+            [tipo] => SAUNA_PAREJA
+        )
+
+    [4] => Array
+        (
+            [id] => 5
+            [nombre] => Jacuzzi Principal
+            [tipo] => JACUZZI
+        )
+
+    [5] => Array
+        (
+            [id] => 9
+            [nombre] => Ducha Simple
+            [tipo] => DUCHA
+        )
+
+    [6] => Array
+        (
+            [id] => 10
+            [nombre] => Ducha
+            [tipo] => DUCHA
+        )
+
+    [7] => Array
+        (
+            [id] => 11
+            [nombre] => Sillón Masajeador
+            [tipo] => SILLON
+        )
+
+)

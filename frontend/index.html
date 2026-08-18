@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es" translate="no">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Sauna Tropical</title>
+  <script>
+    // Force page reload on chunk load failure (Deployment mismatch)
+    window.addEventListener('error', function (e) {
+      if (e.target.tagName === 'SCRIPT' && (e.target.src.includes('assets/') || e.target.src.includes('index'))) {
+        console.warn('Chunk load error, reloading...', e.target.src);
+        window.location.reload();
+      }
+    }, true);
+
+    // Vite specific preload error listener
+    window.addEventListener('vite:preloadError', function (e) {
+      console.warn('Vite preload error, reloading...', e);
+      window.location.reload();
+    });
+  </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

@@ -1,0 +1,101 @@
+{
+    "status": 200,
+    "headers": {
+        "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, X-Auth-Token",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": [
+            "max-age=0",
+            "must-revalidate",
+            "no-cache",
+            "no-store"
+        ],
+        "content-type": "application/json",
+        "pragma": "no-cache"
+    },
+    "ruido": null,
+    "json": {
+        "success": true,
+        "meta": {
+            "timestamp": "<VOL:meta.timestamp>",
+            "requestId": "<VOL:meta.requestId>"
+        },
+        "data": {
+            "cabecera": {
+                "id": 2024,
+                "serie": "B001",
+                "numero": 1653,
+                "ingreso_id": 2024,
+                "cliente_nombre": "CLIENTE PRUEBA 02024",
+                "cliente_dni": "10002004",
+                "cliente_direccion": "DIRECCION PRUEBA 2004",
+                "subtotal": "11.86",
+                "descuento": "0.00",
+                "cargo_perdida": "0.00",
+                "detalle_perdidas": null,
+                "total": "14.00",
+                "metodo_pago": "EFECTIVO",
+                "monto_efectivo": "14.00",
+                "monto_yape": "0.00",
+                "monto_plin": "0.00",
+                "monto_transferencia": "0.00",
+                "monto_tarjeta": "0.00",
+                "anulada": 0,
+                "anulada_por": null,
+                "anulada_at": null,
+                "motivo_anulacion": null,
+                "created_at": "2026-04-20 14:40:23",
+                "sesion_caja_id": 61,
+                "usuario_id": 9,
+                "creado_at": "2026-04-20 18:37:20",
+                "numero_boleta": "B001-00001653",
+                "pagado_inicio": 0,
+                "monto_pagado_inicio": "14.00",
+                "subtotal_acceso": "12.00",
+                "codigo": "ING-2026-01700",
+                "cliente_id": 1795,
+                "reserva_id": null,
+                "cantidad_ninos": 0,
+                "cantidad_adolescentes": 0,
+                "cantidad_adultos": 1,
+                "cantidad_adultos_mayores": 0,
+                "cantidad_academia": 0,
+                "total_personas": 1,
+                "llaves_entregadas": 1,
+                "llaves_devueltas": 1,
+                "subtotal_consumos": "2.00",
+                "subtotal_servicios": "0.00",
+                "penalidad": "0.00",
+                "fecha_ingreso": "2026-04-20 14:40:23",
+                "fecha_salida": "2026-04-20 18:37:20",
+                "estado": "FINALIZADO",
+                "updated_at": "2026-04-20 20:46:21",
+                "cantidad_senores": 0,
+                "cantidad_adolecentes": 0,
+                "cantidad_se_ores": 0
+            },
+            "items": [
+                {
+                    "descripcion": "ACCESO ADULTO",
+                    "cantidad": 1,
+                    "precio": 12
+                },
+                {
+                    "descripcion": "HS",
+                    "cantidad": 1,
+                    "precio": "1.00"
+                },
+                {
+                    "descripcion": "JABON HOTELERO",
+                    "cantidad": 1,
+                    "precio": "1.00"
+                }
+            ]
+        }
+    },
+    "body_no_json": null,
+    "dump": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "filas": 0
+    }
+}

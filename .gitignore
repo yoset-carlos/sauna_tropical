@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Environment
+#
+# El comodín va A PROPÓSITO. Las copias de seguridad de los .env
+# (.env.bak, .env.bak-jwt, .env.production.bak-legacy…) contienen credenciales
+# de base de datos y secretos JWT. Con la regla `.env` a secas NO quedaban
+# cubiertas y se habrían publicado en el primer commit, quedando en el
+# historial para siempre aunque luego se borraran.
+.env
+.env.*
+!.env.produccion.ejemplo
+
+# Build
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
