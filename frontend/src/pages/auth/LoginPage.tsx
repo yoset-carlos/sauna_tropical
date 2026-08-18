@@ -127,11 +127,11 @@ export default function LoginPage() {
             <div className="flex flex-1 items-center justify-center overflow-y-auto border-l border-black/5 bg-[radial-gradient(circle_at_12%_10%,rgb(190_242_100_/_0.34),transparent_36%),radial-gradient(circle_at_92%_88%,rgb(250_204_21_/_0.20),transparent_40%),#f5f1e7] p-4 sm:p-6">
                 <div className="flex w-full max-w-md flex-col gap-8 rounded-3xl bg-white/90 p-6 shadow-[0_0_0_1px_rgb(0_0_0_/_0.05),0_20px_50px_-24px_rgb(68_64_60_/_0.35)] backdrop-blur-sm sm:p-8">
                     <div className="flex flex-col items-center gap-4">
-                        <div className="rounded-2xl bg-[#101b24] px-8 py-6 shadow-lg shadow-lime-500/15 ring-1 ring-black/10">
+                        <div className="px-8 py-3">
                             <img
                                 src="/logo-tropical.png"
                                 alt="Sauna Tropical"
-                                className="h-24 w-auto object-contain"
+                                className="h-24 w-auto object-contain drop-shadow-[0_8px_12px_rgb(63_98_18_/_0.18)]"
                             />
                         </div>
                         <div className="text-center">
