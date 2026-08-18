@@ -1,0 +1,16 @@
+# Solo el front controller de Laravel debe ser público.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Permitir que Apache continúe hacia api/public/.htaccess.
+    RewriteRule ^public(?:/|$) - [L]
+
+    # Bloquear composer.json, database/, vendor/, storage/ y el resto.
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
