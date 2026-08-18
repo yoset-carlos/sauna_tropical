@@ -40,3 +40,13 @@
   ExpiresByType image/x-icon "access plus 1 year"
   ExpiresDefault "access plus 2 days"
 </IfModule>
+
+# El HTML debe revalidarse siempre: los assets de Vite ya llevan un hash en el
+# nombre, pero un index.html antiguo seguiría apuntando al paquete anterior.
+<IfModule mod_headers.c>
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+</IfModule>
