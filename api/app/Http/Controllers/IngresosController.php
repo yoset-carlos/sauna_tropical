@@ -671,6 +671,30 @@ final class IngresosController extends Controller
      * Ventana de 24 horas móvil. Una cuenta que se quede abierta más de un día
      * desaparece de la pantalla de recepción sin cerrarse.
      */
+    /**
+     * GET /ingresos/activos
+     *
+     * DIVERGENCIA DELIBERADA: se retira la ventana de 24 horas.
+     *
+     * El legacy filtraba `fecha_ingreso >= NOW() - INTERVAL 24 HOUR`, y eso
+     * convertía en fantasma toda cuenta que pasara la noche abierta: seguía
+     * ACTIVA en la base, con su dinero dentro, pero desaparecía de la pantalla.
+     *
+     * No es teórico. Al medirlo había **10 cuentas** así, de S/ 3 a S/ 37, la
+     * más vieja de 174 días. Y el agujero se nota porque las dos consultas no
+     * usaban el mismo criterio: `checkStatus` busca `estado = 'ACTIVO'` sin
+     * mirar la fecha, así que al registrar por DNI avisaba «ya tiene la cuenta
+     * ING-2026-01715 abierta»… y el botón «Ir a esa cuenta» llevaba a una lista
+     * donde esa cuenta no estaba. El cajero no podía ni verla ni cobrarla, solo
+     * abrir otra encima.
+     *
+     * Una cuenta abierta es dinero pendiente de cobrar. Que se vea es el punto:
+     * si lleva días ahí, alguien tiene que cerrarla. Esconderla no la cierra.
+     *
+     * El orden se mantiene tal cual —PENDIENTE_DEVOLUCION primero, luego por
+     * fecha descendente—, así que lo de hoy sigue saliendo arriba y las viejas
+     * quedan al final.
+     */
     public function getActivos(): JsonResponse
     {
         return Legacy::success(Db::all("
@@ -688,8 +712,7 @@ final class IngresosController extends Controller
             FROM ingresos i
             LEFT JOIN clientes c ON i.cliente_id = c.id
             LEFT JOIN reservas r ON i.reserva_id = r.id
-            WHERE i.fecha_ingreso >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
-            AND i.estado IN ('ACTIVO', 'PENDIENTE_PAGO', 'PENDIENTE_DEVOLUCION')
+            WHERE i.estado IN ('ACTIVO', 'PENDIENTE_PAGO', 'PENDIENTE_DEVOLUCION')
             ORDER BY
                 CASE WHEN i.estado = 'PENDIENTE_DEVOLUCION' THEN 0 ELSE 1 END,
                 i.fecha_ingreso DESC

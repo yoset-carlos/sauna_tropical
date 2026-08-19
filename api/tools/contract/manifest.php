@@ -289,9 +289,26 @@ return [
     ],
 
     // ────────────────────────────── Ingresos ─────────────────────────────
+    /*
+     * ── Una cuenta abierta se ve aunque lleve meses abierta ────────────────
+     *
+     * A filtra `fecha_ingreso >= NOW() - 24 HOUR`, así que con el snapshot
+     * histórico devuelve lista VACÍA. B devuelve las 10 cuentas que siguen
+     * ACTIVAS: de S/ 3 a S/ 37, la más vieja de 174 días.
+     *
+     * Se retiró la ventana porque abría un agujero comprobado: `checkStatus`
+     * busca por estado sin mirar la fecha, de modo que registrar por DNI
+     * avisaba «ya tiene la cuenta ING-2026-01715 abierta» y el botón «Ir a esa
+     * cuenta» llevaba a una lista donde no estaba. Ni verla ni cobrarla: solo
+     * abrir otra encima. Una cuenta abierta es dinero sin cobrar y tiene que
+     * verse.
+     */
     'ingresos.activos' => [
-        // Ventana de 24 h: con el snapshot histórico devuelve lista vacía.
         'method' => 'GET', 'path' => '/ingresos/activos', 'expect_status' => 200,
+        'desviaciones' => [
+            'cuerpo' => 'A oculta las cuentas de más de 24 h y devuelve lista vacía; '
+                . 'B devuelve las 10 que siguen abiertas',
+        ],
     ],
     'ingresos.check_status.con_activo' => [
         'method' => 'GET', 'path' => '/ingresos/check-status', 'query' => ['cliente_id' => 1800], 'expect_status' => 200,

@@ -51,10 +51,30 @@ const resumenDe = (item: any): Resumen => {
     return { total, pagado, saldo, saldado: saldo < MARGEN_SALDADO };
 };
 
-/** "1h 05m" desde la hora de ingreso. */
+/** Una cuenta que pasa de aquí lleva más de un día abierta. */
+const UN_DIA_MS = 86_400_000;
+
+const horasAbierta = (desde: string): number => {
+    const ms = Date.now() - new Date(desde).getTime();
+    return !Number.isFinite(ms) || ms < 0 ? 0 : ms / 3_600_000;
+};
+
+/**
+ * "1h 05m" desde la hora de ingreso, o "3d" si lleva días.
+ *
+ * La rama de días hace falta desde que la lista dejó de esconder las cuentas
+ * de más de 24 horas: la más vieja de la base llevaba 174 días abierta, y sin
+ * esto se leía como «4176h 32m».
+ */
 const transcurrido = (desde: string): string => {
     const ms = Date.now() - new Date(desde).getTime();
     if (!Number.isFinite(ms) || ms < 0) return '0m';
+
+    if (ms >= UN_DIA_MS) {
+        const d = Math.floor(ms / UN_DIA_MS);
+        return `${d}d`;
+    }
+
     const h = Math.floor(ms / 3_600_000);
     const m = Math.floor((ms % 3_600_000) / 60_000);
     return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
@@ -105,9 +125,14 @@ function CuentaCard({
     onPersonas: () => void; onCobrar: () => void; onExtenderTimer: (timer: any) => void;
 }) {
     const { total, pagado, saldo, saldado } = resumenDe(item);
+    const llevaDias = horasAbierta(item.fecha_ingreso) >= 24;
 
     return (
-        <article className="rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm shadow-sm hover:border-emerald-300 hover:shadow-md transition-all overflow-hidden flex flex-col">
+        <article className={`rounded-2xl border bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col ${
+            llevaDias
+                ? 'border-amber-300 hover:border-amber-400'
+                : 'border-slate-200 hover:border-emerald-300'
+        }`}>
 
             {/* Identidad: el nombre manda, el código baja al pie */}
             <div className="px-4 pt-3.5 pb-3 space-y-2">
@@ -115,8 +140,19 @@ function CuentaCard({
                     <h3 className="flex-1 min-w-0 text-[15px] font-bold text-slate-900 leading-snug truncate">
                         {item.cliente_nombre || 'Cliente general'}
                     </h3>
-                    <span className="shrink-0 flex items-center gap-1.5 text-[11px] text-slate-400 tabular-nums pt-0.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    {/*
+                      * El punto se pone ámbar pasado un día. Estas cuentas antes
+                      * no se veían —la lista las escondía— y ahora conviven con
+                      * las de hoy: sin una señal, una de hace tres meses parece
+                      * un cliente que sigue dentro.
+                      */}
+                    <span
+                        className={`shrink-0 flex items-center gap-1.5 text-[11px] tabular-nums pt-0.5 ${
+                            llevaDias ? 'text-amber-600 font-semibold' : 'text-slate-400'
+                        }`}
+                        title={llevaDias ? 'Lleva más de un día abierta: falta cobrarla o anularla' : undefined}
+                    >
+                        <span className={`w-1.5 h-1.5 rounded-full ${llevaDias ? 'bg-amber-500' : 'bg-emerald-500'}`} />
                         {transcurrido(item.fecha_ingreso)}
                     </span>
                     {esAdmin && (
