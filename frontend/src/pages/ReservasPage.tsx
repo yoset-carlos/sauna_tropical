@@ -284,7 +284,11 @@ export default function ReservasPage() {
                     initialRecursoId={preselectInfo.recursoId}
                     initialHora={preselectInfo.hora}
                     onSuccess={() => {
+                        // Reservar con el cliente ya dentro abre además su
+                        // cuenta, así que Cuentas Activas también se queda vieja.
                         queryClient.invalidateQueries({ queryKey: ['reservas'] });
+                        queryClient.invalidateQueries({ queryKey: ['activos'] });
+                        queryClient.invalidateQueries({ queryKey: ['timers'] });
                         setIsNewModalOpen(false);
                         setPreselectInfo({});
                     }}
@@ -300,7 +304,15 @@ export default function ReservasPage() {
                     }}
                     reserva={selectedReserva}
                     onSuccess={() => {
+                        /*
+                         * El check-in de una reserva ABRE UNA CUENTA
+                         * (`POST /ingresos`). Sin invalidar `activos`, el card
+                         * del cliente no salía en Cuentas Activas hasta que
+                         * saltara el refresco de 15 segundos.
+                         */
                         queryClient.invalidateQueries({ queryKey: ['reservas'] });
+                        queryClient.invalidateQueries({ queryKey: ['activos'] });
+                        queryClient.invalidateQueries({ queryKey: ['timers'] });
                         setIsDetailModalOpen(false);
                     }}
                 />

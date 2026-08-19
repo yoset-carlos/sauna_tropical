@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     Ticket,
     Users,
@@ -166,6 +166,7 @@ function ContadorTarifa({
 
 export default function NewIngresoPage() {
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const [searchParams] = useSearchParams();
     const reservaId = searchParams.get('reserva_id');
     const user = useAuthStore(state => state.user);
@@ -440,6 +441,25 @@ export default function NewIngresoPage() {
                     ? `Cuenta ${codigo} abierta · adelanto S/ ${adelanto.toFixed(2)}`
                     : `Cuenta ${codigo} abierta · se cobra al salir`
             );
+
+            /*
+             * Sin esto la cuenta recién abierta NO aparece al volver a Cuentas
+             * Activas: esa pantalla lee de `['activos']`, React Query sirve la
+             * copia en caché y la lista tarda hasta 15 segundos en refrescarse
+             * sola. El cajero acababa de abrir la cuenta, no la veía, y volvía a
+             * abrirla pensando que algo había fallado.
+             *
+             * Se espera a que la consulta termine antes de navegar, así la
+             * pantalla ya entra con el card puesto en vez de parpadear.
+             *
+             * `timers` va también porque los servicios contratados al abrir
+             * arrancan su temporizador en el mismo momento.
+             */
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ['activos'] }),
+                queryClient.invalidateQueries({ queryKey: ['timers'] }),
+            ]);
+
             navigate('/ingresos');
         } catch (e: any) {
             toast.error(
