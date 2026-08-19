@@ -245,10 +245,6 @@ export default function ReportesPage() {
                                     src="/logo-tropical.png?v=1"
                                     alt="Logo"
                                     className="w-12 h-12 object-contain"
-                                    onError={(e) => {
-                                        e.currentTarget.onerror = null;
-                                        e.currentTarget.src = "https://cdn-icons-png.flaticon.com/512/4336/4336828.png";
-                                    }}
                                 />
                             </div>
                         </motion.div>

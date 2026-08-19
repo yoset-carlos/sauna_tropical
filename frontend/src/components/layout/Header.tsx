@@ -81,10 +81,6 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                             src="/logo-tropical.png?v=1"
                             alt="Logo Tropical"
                             className="relative h-9 md:h-14 object-contain transition-transform duration-500 group-hover:rotate-12"
-                            onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = "https://cdn-icons-png.flaticon.com/512/4336/4336828.png";
-                            }}
                         />
                     </div>
 
