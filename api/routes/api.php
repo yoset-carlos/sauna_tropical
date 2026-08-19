@@ -119,7 +119,7 @@ Route::post('/perdidas', [PerdidaController::class, 'store']);
  * `POST /admin/users` y **crearse una cuenta de administrador**. El menú lateral
  * le ocultaba el enlace, pero ocultar un enlace no protege un endpoint.
  *
- * Se agrupan aquí las cuatro de usuarios y la escritura de configuración. El
+ * Se agrupan aquí las cinco de usuarios y la escritura de configuración. El
  * `GET /admin/config` y `/admin/roles` se declaran arriba, en el bloque de
  * catálogos, y también quedan cubiertos (ver más abajo).
  */
@@ -128,6 +128,9 @@ Route::middleware(RequiereRol::class . ':ADMINISTRADOR')->group(function (): voi
     Route::post('/admin/users', [UserController::class, 'store']);
     Route::post('/admin/users/update', [UserController::class, 'update']);
     Route::post('/admin/users/toggle', [UserController::class, 'toggleActivo']);
+    // Endpoint nuevo: el legacy no tiene borrado de personal. Acepta DELETE
+    // además de POST, igual que `/productos/delete`.
+    Route::match(['post', 'delete'], '/admin/users/delete', [UserController::class, 'destroy']);
 
     Route::post('/admin/config', [CatalogoController::class, 'actualizarConfiguracion']);
 });
@@ -208,7 +211,32 @@ Route::get('/ingresos/check-status', [IngresosController::class, 'checkStatus'])
 Route::post('/ingresos', [IngresosController::class, 'store']);
 Route::post('/ingresos/agregar-personas', [IngresosController::class, 'addPersonas']);
 Route::post('/ingresos/devolver-llaves', [IngresosController::class, 'devolverLlaves']);
-Route::post('/ingresos/anular', [IngresosController::class, 'anular']);
+
+/*
+ * DIVERGENCIA DELIBERADA: anular un ingreso exige rol de ADMINISTRADOR.
+ *
+ * El legacy dejaba `POST /ingresos/anular` abierto a cualquiera —sin rol y sin
+ * sesión siquiera—, y no es un endpoint menor: `anular()` marca la boleta como
+ * anulada, repone el stock de los consumos, finaliza los temporizadores, cancela
+ * la reserva asociada y **descuadra el arqueo del turno**, porque el efectivo
+ * esperado se calcula sobre las boletas no anuladas. Es la operación con más
+ * consecuencias sobre el dinero que se puede lanzar con una sola petición.
+ *
+ * En el frontend estaba tapado a medias: `CajaPage` e `HistorialVentasPage` ya
+ * comprobaban el rol, pero `ActiveAccountsPage` solo escondía el botón a COCINA,
+ * así que un RECEPCIONISTA lo veía y le funcionaba. Y esconder un botón no
+ * protege un endpoint.
+ *
+ * Grupo aparte del de tarifas, aunque el rol exigido sea el mismo: allí el
+ * motivo es el DDL en caliente sobre `ingresos` y juntarlos dejaría las dos
+ * justificaciones ilegibles.
+ *
+ * Lo fijan tres casos del manifiesto —`ingresos.anular.sin_token`, `.cocina` y
+ * `.recepcionista`— más `tests/Feature/AnularIngresoProtegidoTest.php`.
+ */
+Route::middleware(RequiereRol::class . ':ADMINISTRADOR')->group(function (): void {
+    Route::post('/ingresos/anular', [IngresosController::class, 'anular']);
+});
 
 /*
  * Fase A9 — caja.

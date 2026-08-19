@@ -46,8 +46,17 @@ $RANGO = ['inicio' => '2026-04-01', 'fin' => '2026-04-30'];
  * manda en el CUERPO de la petición, que es uno de los cuatro sitios donde el
  * legacy busca el token, y así no hace falta que el harness mande cabeceras.
  *
- * Para rehacerlo:
+ * Para rehacerlo hay que CARGAR EL .env A MANO. `App\Utils\JWT` lee
+ * `$_ENV['JWT_SECRET']` directamente (regla 1 de CLAUDE.md) y en la CLI ese
+ * array está vacío, así que sin esto firma con `'default_secret'` y sale un
+ * token que la API rechaza con 401 en vez del 403 que se esperaba.
+ *
  *   php -r 'require "backend/vendor/autoload.php";
+ *           foreach (file("backend/.env", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $l) {
+ *               if ($l[0] === "#" || !str_contains($l, "=")) continue;
+ *               [$k, $v] = explode("=", $l, 2);
+ *               $_ENV[trim($k)] = trim($v);
+ *           }
  *           echo App\Utils\JWT::encode(["sub"=>1], 10*365*24*3600);'
  */
 const TOKEN_QA = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlcyI6WyJBRE1JTklTVFJBRE9SIl0sImlhdCI6MTc4NjU0MjYyNiwiZXhwIjoyMTAxOTAyNjI2fQ.TDXmJ3gmeUmQ74LWPgAYI4XLIAY2dcif38xJqwxwQYU';
@@ -58,6 +67,16 @@ const TOKEN_QA = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjEsInVzZXJuYW1lI
  * boleta de una caja ya cerrada. Mismo secreto y misma caducidad larga.
  */
 const TOKEN_QA_SIN_ROL = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjIsInVzZXJuYW1lIjoiamltZW5hIiwicm9sZXMiOlsiQ09DSU5BIl0sImlhdCI6MTc4NjU5MzY4NSwiZXhwIjoyMTAxOTUzNjg1fQ.CdjJP-PBsV3EJ6otp2Uy9IACGkR39tbaN97eGRS7sxU';
+
+/*
+ * Token del usuario 9 (liz), RECEPCIONISTA + COCINA y sin ADMINISTRADOR. Es el
+ * perfil exacto que se quiere bloquear al anular ingresos: el rol con más peso
+ * de los que NO deben poder hacerlo.
+ *
+ * `Rol::tiene()` consulta la BASE, no el claim `roles` del token, así que lo
+ * único que importa aquí es el `sub`. Mismo secreto y misma caducidad larga.
+ */
+const TOKEN_QA_RECEPCION = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjksInVzZXJuYW1lIjoibGl6Iiwicm9sZXMiOlsiUkVDRVBDSU9OSVNUQSIsIkNPQ0lOQSJdLCJpYXQiOjE3ODcxMTMwOTAsImV4cCI6MjEwMjQ3MzA5MH0.aRExrgTPrhXdrzmW_t5-3jQJGOQxfVvUYtJZVuJFuV0';
 
 // Campos que dependen del reloj en los endpoints de temporizadores.
 $VOL_TIMERS = [
@@ -323,11 +342,17 @@ return [
         'mutating' => true, 'tables' => ['ingresos'],
     ],
     'ingresos.anular.inexistente' => [
-        'method' => 'POST', 'path' => '/ingresos/anular', 'body' => ['id' => 999999], 'expect_status' => 500,
+        // Los tres casos de anulación llevan TOKEN_QA desde que el endpoint exige
+        // ADMINISTRADOR: sin él chocarían contra el 401 y dejarían de probar la
+        // lógica de negocio. El legacy ignora la clave, así que siguen comparando
+        // en verde y sin desviación.
+        'method' => 'POST', 'path' => '/ingresos/anular',
+        'body' => ['token' => TOKEN_QA, 'id' => 999999], 'expect_status' => 500,
         'mutating' => true, 'tables' => ['ingresos', 'boletas', 'productos'],
     ],
     'ingresos.anular.ok' => [
-        'method' => 'POST', 'path' => '/ingresos/anular', 'body' => ['id' => 2032], 'expect_status' => 200,
+        'method' => 'POST', 'path' => '/ingresos/anular',
+        'body' => ['token' => TOKEN_QA, 'id' => 2032], 'expect_status' => 200,
         'mutating' => true,
         'tables' => ['ingresos', 'boletas', 'productos', 'consumos', 'servicios_activos', 'reservas'],
     ],
@@ -335,8 +360,51 @@ return [
         // El ingreso 2024 ya está cerrado, no anulado: se anula bien. Repetirlo
         // en la misma corrida no es posible (el harness restaura entre casos),
         // así que la rama «ya está anulado» se cubre con el 2029 si lo estuviera.
-        'method' => 'POST', 'path' => '/ingresos/anular', 'body' => ['id' => 2024], 'expect_status' => 200,
+        'method' => 'POST', 'path' => '/ingresos/anular',
+        'body' => ['token' => TOKEN_QA, 'id' => 2024], 'expect_status' => 200,
         'mutating' => true, 'tables' => ['ingresos', 'boletas', 'productos', 'consumos'],
+    ],
+    /*
+     * ── Anular un ingreso exige ADMINISTRADOR ─────────────────────────────
+     *
+     * El legacy lo dejaba abierto a cualquiera, y anular repone stock, marca la
+     * boleta y descuadra el arqueo del turno. Los tres casos usan el ingreso
+     * 2032 —ACTIVO en el snapshot— para que el lado A tenga algo real que anular
+     * y la diferencia en BD se vea: A escribe, B no.
+     *
+     * El comportamiento nuevo se verifica en
+     * `tests/Feature/AnularIngresoProtegidoTest.php`.
+     */
+    'ingresos.anular.sin_token' => [
+        'method' => 'POST', 'path' => '/ingresos/anular', 'body' => ['id' => 2032],
+        'expect_status' => 401, 'mutating' => true, 'tables' => ['ingresos', 'boletas', 'productos', 'consumos', 'servicios_activos'],
+        'desviaciones' => [
+            'estado'        => 'A anula sin pedir nada; B exige sesión',
+            'cuerpo'        => 'A confirma la anulación; B el sobre 401',
+            'efectos en BD' => 'A anula el ingreso y repone el stock; B no escribe nada',
+        ],
+    ],
+    'ingresos.anular.cocina' => [
+        'method' => 'POST', 'path' => '/ingresos/anular',
+        'body' => ['token' => TOKEN_QA_SIN_ROL, 'id' => 2032],
+        'expect_status' => 403, 'mutating' => true, 'tables' => ['ingresos', 'boletas', 'productos', 'consumos', 'servicios_activos'],
+        'desviaciones' => [
+            'estado'        => 'A deja anular a COCINA; B exige ADMINISTRADOR',
+            'cuerpo'        => 'A confirma la anulación; B el sobre 403',
+            'efectos en BD' => 'A anula el ingreso y repone el stock; B no escribe nada',
+        ],
+    ],
+    'ingresos.anular.recepcionista' => [
+        // El caso que motivó el cambio: en Cuentas Activas la papelera estaba
+        // oculta solo para COCINA, así que un RECEPCIONISTA podía anular.
+        'method' => 'POST', 'path' => '/ingresos/anular',
+        'body' => ['token' => TOKEN_QA_RECEPCION, 'id' => 2032],
+        'expect_status' => 403, 'mutating' => true, 'tables' => ['ingresos', 'boletas', 'productos', 'consumos', 'servicios_activos'],
+        'desviaciones' => [
+            'estado'        => 'A deja anular a RECEPCIONISTA; B exige ADMINISTRADOR',
+            'cuerpo'        => 'A confirma la anulación; B el sobre 403',
+            'efectos en BD' => 'A anula el ingreso y repone el stock; B no escribe nada',
+        ],
     ],
     'ingresos.check_status.sin_id' => [
         'method' => 'GET', 'path' => '/ingresos/check-status', 'expect_status' => 422,
@@ -1640,6 +1708,85 @@ return [
     'admin.users.toggle' => [
         'method' => 'POST', 'path' => '/admin/users/toggle', 'query' => ['id' => 1, 'token' => TOKEN_QA],
         'expect_status' => 200, 'mutating' => true, 'tables' => ['usuarios'],
+    ],
+
+    /*
+     * ── Borrado de personal (endpoint nuevo) ──────────────────────────────
+     *
+     * `POST|DELETE /admin/users/delete` no existe en el legacy: A responde 404 en
+     * los cinco casos, así que lo que fijan de verdad es el comportamiento de B.
+     * La secuencia completa se verifica en `tests/Feature/BorrarPersonalTest.php`.
+     *
+     * El borrado es DURO y solo se permite sin rastro, porque `usuarios` no tiene
+     * ni una FOREIGN KEY apuntándola: sin la comprobación, borrar a un cajero
+     * dejaría sus sesiones y boletas colgando de un id inexistente.
+     */
+    'admin.users.delete.sin_id' => [
+        'method' => 'POST', 'path' => '/admin/users/delete', 'body' => ['token' => TOKEN_QA],
+        'expect_status' => 422, 'mutating' => true, 'tables' => ['usuarios', 'usuario_roles'],
+        'desviaciones' => [
+            'estado' => 'endpoint nuevo: el legacy no tiene borrado de personal y responde 404',
+            'cuerpo' => 'A devuelve el 404 del legacy; B el sobre 422',
+        ],
+    ],
+    'admin.users.delete.inexistente' => [
+        'method' => 'POST', 'path' => '/admin/users/delete', 'query' => ['id' => 999999],
+        'body' => ['token' => TOKEN_QA],
+        'expect_status' => 404, 'mutating' => true, 'tables' => ['usuarios', 'usuario_roles'],
+        'desviaciones' => [
+            // Los dos responden 404, por motivos distintos: A porque la ruta no
+            // existe, B porque el usuario no existe. Solo difiere el cuerpo.
+            'cuerpo' => 'A devuelve el 404 del legacy; B «Usuario no encontrado»',
+        ],
+    ],
+    'admin.users.delete.a_si_mismo' => [
+        // TOKEN_QA es el usuario 1: no debe poder borrarse y dejar el sistema
+        // sin administrador. Se comprueba ANTES que el rastro, así que el 409
+        // que sale es el de la autoprotección, no el del historial.
+        'method' => 'POST', 'path' => '/admin/users/delete', 'query' => ['id' => 1],
+        'body' => ['token' => TOKEN_QA],
+        'expect_status' => 409, 'mutating' => true, 'tables' => ['usuarios', 'usuario_roles'],
+        'desviaciones' => [
+            'estado'        => 'endpoint nuevo: el legacy no tiene borrado de personal y responde 404',
+            'cuerpo'        => 'A devuelve el 404 del legacy; B el sobre 409',
+            'efectos en BD' => 'ninguno en los dos lados: nadie borra nada',
+        ],
+    ],
+    'admin.users.delete.con_rastro' => [
+        // Empleado 9202, sembrado con un movimiento de `historial_stock`.
+        'method' => 'POST', 'path' => '/admin/users/delete', 'query' => ['id' => 9202],
+        'body' => ['token' => TOKEN_QA],
+        'expect_status' => 409, 'mutating' => true, 'requires' => ['personal_con_rastro'],
+        'tables' => ['usuarios', 'usuario_roles', 'historial_stock'],
+        'desviaciones' => [
+            'estado'        => 'endpoint nuevo: el legacy no tiene borrado de personal y responde 404',
+            'cuerpo'        => 'A devuelve el 404 del legacy; B el 409 con el detalle del historial',
+            'efectos en BD' => 'ninguno en los dos lados: el usuario se conserva',
+        ],
+    ],
+    'admin.users.delete.ok' => [
+        // Empleado 9201, sembrado limpio y con un rol asignado: debe irse él y
+        // su fila de `usuario_roles`.
+        'method' => 'DELETE', 'path' => '/admin/users/delete', 'query' => ['id' => 9201, 'token' => TOKEN_QA],
+        'expect_status' => 200, 'mutating' => true, 'requires' => ['personal_borrable'],
+        'tables' => ['usuarios', 'usuario_roles'],
+        'desviaciones' => [
+            'estado'        => 'endpoint nuevo: el legacy no tiene borrado de personal y responde 404',
+            'cuerpo'        => 'A devuelve el 404 del legacy; B confirma el borrado',
+            'efectos en BD' => 'A conserva al usuario 9201; B lo borra junto a su rol',
+        ],
+    ],
+    'admin.users.delete.sin_rol' => [
+        // Un COCINA no puede borrar personal, igual que no puede crearlo.
+        'method' => 'POST', 'path' => '/admin/users/delete', 'query' => ['id' => 9201],
+        'body' => ['token' => TOKEN_QA_SIN_ROL],
+        'expect_status' => 403, 'mutating' => true, 'requires' => ['personal_borrable'],
+        'tables' => ['usuarios', 'usuario_roles'],
+        'desviaciones' => [
+            'estado'        => 'endpoint nuevo: A responde 404, B 403 por falta de rol',
+            'cuerpo'        => 'A devuelve el 404 del legacy; B el sobre 403',
+            'efectos en BD' => 'ninguno en los dos lados',
+        ],
     ],
 
     // ───────────────────────────── Pérdidas ──────────────────────────────

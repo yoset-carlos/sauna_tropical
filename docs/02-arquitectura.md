@@ -151,7 +151,7 @@ Cuando una diferencia es **intencionada**, se declara como `desviaciones` en el
 manifiesto con su justificación escrita, y el harness la informa al final de cada
 corrida para que nunca pase inadvertida. Hoy hay 38.
 
-**2. Tests unitarios** — `php artisan test` desde `api/`. 36 tests. Cubren lo que
+**2. Tests unitarios** — `php artisan test` desde `api/`. 45 tests. Cubren lo que
 el harness no puede: el sobre de respuesta en aislamiento, la autorización por
 rol, y las secuencias de varias peticiones (el harness restaura la base entre
 casos, así que el estado compartido se pierde).

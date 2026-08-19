@@ -15,11 +15,15 @@ use Tests\TestCase;
 /**
  * `/setup/fix-schema` cerrado con rol de administrador.
  *
- * Es la ÚNICA divergencia deliberada respecto al legacy en todo el proyecto, así
- * que su verificación vive aquí y no en el harness de contrato: el harness mide
+ * Su verificación vive aquí y no en el harness de contrato: el harness mide
  * paridad con el sistema viejo, y aquí la paridad se rompió a propósito. Los dos
  * casos `setup.*` del manifiesto declaran la divergencia como desviación
  * aprobada y apuntan a este fichero.
+ *
+ * (Este fichero decía ser «la ÚNICA divergencia deliberada del proyecto». Dejó
+ * de serlo hace tiempo: el arqueo de caja, el rol de administración, el borrado
+ * de personal y la anulación de ingresos son todas deliberadas. Las declara el
+ * manifiesto como `desviaciones`, no este comentario.)
  *
  * Lo que se prueba es el MIDDLEWARE en aislamiento, no la ruta completa. Motivo
  * concreto: los tests corren sobre sqlite en memoria y `SetupController` ejecuta

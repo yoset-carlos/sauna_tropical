@@ -118,6 +118,19 @@ token y la ruta `/boleta/:id` del frontend redirige a login sin sesión. **No
 rompe la impresión**: esa pantalla siempre se abre con `window.open` desde
 dentro del sistema, y la pestaña hereda el `localStorage`.
 
+**[D-19] Anular un ingreso EXIGE ADMINISTRADOR.** `POST /ingresos/anular` estaba
+abierto a cualquiera —sin rol y sin sesión siquiera—, y es la operación con más
+consecuencias sobre el dinero que se lanza con una sola petición: marca la boleta
+como anulada, repone el stock de los consumos, finaliza los temporizadores,
+cancela la reserva y **descuadra el arqueo del turno**, porque el efectivo
+esperado se calcula sobre las boletas no anuladas.
+
+En el frontend estaba tapado a medias: Caja e Historial ya comprobaban el rol,
+pero en **Cuentas Activas** el botón solo se ocultaba a COCINA, así que un
+RECEPCIONISTA lo veía y le funcionaba. Ahora la ruta va en un grupo
+`RequiereRol:ADMINISTRADOR`, y quien decide es el rol **asignado en la base**
+(`Rol::tiene()`), no el elegido al iniciar sesión.
+
 ### Corregir una boleta ya emitida
 
 Cuatro endpoints: `boletas/anular`, `boletas/cambiar-metodo`,

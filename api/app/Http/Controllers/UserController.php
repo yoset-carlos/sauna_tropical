@@ -131,6 +131,102 @@ final class UserController extends Controller
         return Legacy::success(['message' => 'Usuario actualizado']);
     }
 
+    /**
+     * POST|DELETE /admin/users/delete?id=N
+     *
+     * DIVERGENCIA DELIBERADA: endpoint nuevo, el legacy no lo tiene (404).
+     *
+     * El borrado es DURO —la fila desaparece de `usuarios` y de
+     * `usuario_roles`—, así que solo se permite cuando el empleado no ha dejado
+     * rastro. La razón es el dinero: `usuarios` no tiene ni una sola FOREIGN KEY
+     * apuntándola en el esquema real, de modo que MySQL dejaría borrar sin
+     * rechistar a la persona que abrió cincuenta cajas y firmó mil boletas, y el
+     * historial quedaría apuntando a un id que ya no existe. Ver
+     * `docs/03-flujo-del-dinero.md`.
+     *
+     * Con historial, la respuesta es 409 y la salida correcta es desactivarlo con
+     * `/admin/users/toggle`, que es lo que el sistema ya hacía.
+     *
+     * Se comprueban también las tablas de módulos construidos pero vacíos
+     * (asistencias, perdidas, solicitudes_ajustes): hoy no devuelven nada, pero
+     * el día que se usen esta comprobación ya estará puesta. Las MUERTAS
+     * —`auditoria`, `egresos_caja`, `solicitudes_ajuste`, `movimientos_caja`— se
+     * dejan fuera a propósito; consultarlas sería sugerir que están vivas.
+     */
+    public function destroy(Request $request): JsonResponse
+    {
+        $id = (int) $request->query('id');
+        if (!$id) {
+            throw ApiException::make('ID requerido', 422);
+        }
+
+        $usuario = Db::one('SELECT id, username, nombre_completo FROM usuarios WHERE id = ?', [$id]);
+        if (!$usuario) {
+            throw ApiException::make('Usuario no encontrado', 404);
+        }
+
+        // Sin esto, un administrador puede borrarse a sí mismo y —si es el único—
+        // dejar el sistema sin nadie que pueda entrar a administración.
+        if ($id === (int) auth('api')->id()) {
+            throw ApiException::make('No puedes eliminar tu propio usuario', 409);
+        }
+
+        $rastro = self::rastroDe($id);
+        if ($rastro !== []) {
+            throw ApiException::make(
+                'No se puede eliminar: el usuario tiene historial en el sistema. Desactívalo en su lugar.',
+                409,
+                ['historial' => $rastro]
+            );
+        }
+
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($id) {
+                Db::run('DELETE FROM usuario_roles WHERE usuario_id = ?', [$id]);
+                Db::run('DELETE FROM usuarios WHERE id = ?', [$id]);
+            }, 1);
+        } catch (Throwable $e) {
+            report($e);
+            throw ApiException::make('Error eliminando usuario', 500, $e->getMessage());
+        }
+
+        return Legacy::success(['message' => 'Usuario eliminado']);
+    }
+
+    /**
+     * Tablas donde el usuario ha dejado rastro, con el número de filas.
+     *
+     * Devuelve `[]` cuando está limpio. `usuario_roles` NO cuenta: son los roles
+     * que se le asignaron, no algo que él hiciera, y se borran con él.
+     *
+     * @return array<string, int>
+     */
+    private static function rastroDe(int $id): array
+    {
+        $referencias = [
+            'ingresos'            => 'usuario_id',
+            'boletas'             => 'usuario_id',
+            'sesiones_caja'       => 'usuario_id',
+            'caja_movimientos'    => 'usuario_id',
+            'historial_stock'     => 'usuario_id',
+            'asistencias'         => 'usuario_id',
+            'perdidas'            => 'responsable_id',
+            'solicitudes_ajustes' => 'usuario_id',
+        ];
+
+        $rastro = [];
+        foreach ($referencias as $tabla => $columna) {
+            // Nombres de tabla y columna son literales de este array, nunca
+            // entrada del usuario: no hay inyección posible al interpolarlos.
+            $filas = (int) Db::col("SELECT COUNT(*) FROM `$tabla` WHERE `$columna` = ?", [$id]);
+            if ($filas > 0) {
+                $rastro[$tabla] = $filas;
+            }
+        }
+
+        return $rastro;
+    }
+
     /** POST /admin/users/toggle?id=N */
     public function toggleActivo(Request $request): JsonResponse
     {

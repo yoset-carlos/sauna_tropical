@@ -21,7 +21,7 @@ import api from '../api/axios.config';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import toast from 'react-hot-toast';
-import { useAuthStore } from '../store/useAuthStore';
+import { useEsAdmin } from '../hooks/useEsAdmin';
 
 // Modales
 import { AperturaCajaModal } from '../components/caja/AperturaCajaModal';
@@ -31,8 +31,7 @@ import { HistorialCajaModal } from '../components/caja/HistorialCajaModal';
 
 export default function CajaPage() {
     const queryClient = useQueryClient();
-    const { currentRole } = useAuthStore();
-    const isAdmin = currentRole?.nombre === 'ADMIN' || currentRole?.nombre === 'ADMINISTRADOR' || Number(currentRole?.id) === 1;
+    const isAdmin = useEsAdmin();
 
     const [isAperturaOpen, setIsAperturaOpen] = useState(false);
     const [isCierreOpen, setIsCierreOpen] = useState(false);

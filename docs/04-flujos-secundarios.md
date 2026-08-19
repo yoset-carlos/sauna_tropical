@@ -110,9 +110,23 @@ alertas de stock. Lee también las solicitudes pendientes.
 
 ## Administración
 
-- **`/admin/personal`** — alta y edición de empleados (`usuarios`, `usuario_roles`).
-  Las contraseñas usan bcrypt coste 10, fijado en `config/hashing.php` para que
-  los hashes nuevos sean indistinguibles de los del legacy.
+- **`/admin/personal`** — alta, edición, activación y borrado de empleados
+  (`usuarios`, `usuario_roles`). Las contraseñas usan bcrypt coste 10, fijado en
+  `config/hashing.php` para que los hashes nuevos sean indistinguibles de los del
+  legacy.
+
+  El **borrado** (`POST|DELETE /admin/users/delete`) es un endpoint nuevo: el
+  legacy no lo tenía. Borra de verdad la fila, y por eso solo se permite cuando
+  el empleado no ha dejado rastro en `ingresos`, `boletas`, `sesiones_caja`,
+  `caja_movimientos`, `historial_stock`, `asistencias`, `perdidas` ni
+  `solicitudes_ajustes`. Con historial responde **409** con el detalle de dónde
+  lo tiene, y la salida correcta es desactivarlo con `/admin/users/toggle`.
+  Tampoco se puede uno borrar a sí mismo.
+
+  > ⚠️ `usuarios` **no tiene ni una FOREIGN KEY apuntándola** en el esquema real,
+  > así que MySQL dejaría borrar al cajero que abrió cincuenta cajas y firmó mil
+  > boletas sin rechistar: el historial quedaría colgando de un id inexistente.
+  > La comprobación de rastro es lo único que lo impide.
 - **`/admin/configuracion`** — tarifas y ajustes (`configuracion`, 6 filas).
 
 > ⚠️ Crear o editar una **tarifa** altera la estructura de `ingresos` en caliente:

@@ -127,6 +127,32 @@ function sqlPrecondicion(string $nombre): string
                 (id, usuario_id, monto_inicial, fecha_apertura, estado, notas_apertura, created_at)
             VALUES (9001, 1, 100.00, '2026-04-20 08:00:00', 'ABIERTA', 'precondicion harness', '2026-04-20 08:00:00')",
 
+        /*
+         * Dos empleados de referencia para el borrado de personal.
+         *
+         * No se reutiliza ninguno de los 8 del snapshot a propósito: cuál de
+         * ellos tiene rastro y cuál no depende de los datos, y el caso quedaría
+         * a merced de un futuro re-volcado. Con ids fijos —9201 limpio, 9202 con
+         * un movimiento de stock a su nombre— cada lado ve exactamente lo mismo.
+         *
+         * `created_at` explícito por el mismo motivo que en `caja_abierta`: con
+         * el DEFAULT CURRENT_TIMESTAMP el diff nunca sería cero.
+         */
+        'personal_borrable' => "INSERT INTO usuarios
+                (id, username, password_hash, nombre_completo, activo, created_at, updated_at)
+            VALUES (9201, 'qa_borrable', '\$2y\$10\$abcdefghijklmnopqrstuvABCDEFGHIJKLMNOPQRSTUVWXYZ012',
+                    'QA BORRABLE', 1, '2026-04-20 08:00:00', '2026-04-20 08:00:00');
+            INSERT INTO usuario_roles (id, usuario_id, rol_id, created_at)
+            VALUES (9201, 9201, 1, '2026-04-20 08:00:00')",
+
+        'personal_con_rastro' => "INSERT INTO usuarios
+                (id, username, password_hash, nombre_completo, activo, created_at, updated_at)
+            VALUES (9202, 'qa_con_rastro', '\$2y\$10\$abcdefghijklmnopqrstuvABCDEFGHIJKLMNOPQRSTUVWXYZ012',
+                    'QA CON RASTRO', 1, '2026-04-20 08:00:00', '2026-04-20 08:00:00');
+            INSERT INTO historial_stock
+                (id, producto_id, tipo_movimiento, cantidad, stock_anterior, stock_actual, motivo, usuario_id, created_at)
+            VALUES (9202, 1, 'AJUSTE_MANUAL', 1, 10, 11, 'precondicion harness', 9202, '2026-04-20 08:05:00')",
+
         // [D-0] Abre un hueco en el correlativo borrando un ingreso que no es el
         // último. Con el `COUNT(*)+1` original, la siguiente apertura de cuenta
         // apuntaba a un código ya existente y fallaba con 1062, bloqueando

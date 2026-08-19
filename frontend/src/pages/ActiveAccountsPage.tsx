@@ -24,6 +24,7 @@ import { ExtenderTiempoModal } from '../components/timers/ExtenderTiempoModal';
 import { AddPersonasModal } from '../components/ingresos/AddPersonasModal';
 import { DetalleIngresoModal } from '../components/ingresos/DetalleIngresoModal';
 import { useAuthStore } from '../store/useAuthStore';
+import { useEsAdmin } from '../hooks/useEsAdmin';
 
 /** Margen con el que el backend da una cuenta por saldada (ver `getActivos`). */
 const MARGEN_SALDADO = 1.0;
@@ -97,9 +98,9 @@ function AccountTimers({ ingresoId, onExtend }: { ingresoId: number, onExtend: (
  * wrapper interno. Un contenedor propio, como el `Panel` de Nuevo Ingreso.
  */
 function CuentaCard({
-    item, isCocina, isAnulando, onDetalle, onAnular, onConsumo, onPersonas, onCobrar, onExtenderTimer,
+    item, isCocina, esAdmin, isAnulando, onDetalle, onAnular, onConsumo, onPersonas, onCobrar, onExtenderTimer,
 }: {
-    item: any; isCocina: boolean; isAnulando: boolean;
+    item: any; isCocina: boolean; esAdmin: boolean; isAnulando: boolean;
     onDetalle: () => void; onAnular: () => void; onConsumo: () => void;
     onPersonas: () => void; onCobrar: () => void; onExtenderTimer: (timer: any) => void;
 }) {
@@ -118,7 +119,7 @@ function CuentaCard({
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                         {transcurrido(item.fecha_ingreso)}
                     </span>
-                    {!isCocina && (
+                    {esAdmin && (
                         <button
                             onClick={onAnular}
                             disabled={isAnulando}
@@ -254,6 +255,7 @@ export default function ActiveAccountsPage() {
     const [isAnulando, setIsAnulando] = useState<number | null>(null);
     const { currentRole } = useAuthStore();
     const isCocina = currentRole?.nombre?.toUpperCase() === 'COCINA';
+    const esAdmin = useEsAdmin();
 
     const { data: activos, isLoading, refetch } = useQuery({
         queryKey: ['activos'],
@@ -265,6 +267,7 @@ export default function ActiveAccountsPage() {
     });
 
     const handleAnular = async (id: number) => {
+        if (!esAdmin) return;
         if (!window.confirm('¿Estás seguro de que deseas ELIMINAR este ingreso registrado por error?')) return;
 
         setIsAnulando(id);
@@ -306,6 +309,7 @@ export default function ActiveAccountsPage() {
     const propsDeCard = (item: any) => ({
         item,
         isCocina,
+        esAdmin,
         isAnulando: isAnulando === item.id,
         onDetalle: () => setSelectedDetalle(item.id),
         onAnular: () => handleAnular(item.id),

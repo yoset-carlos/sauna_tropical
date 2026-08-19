@@ -1,7 +1,7 @@
 // frontend/src/pages/admin/StaffManagementPage.tsx
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { UserPlus, Edit, Shield } from 'lucide-react';
+import { UserPlus, Edit, Shield, Trash2 } from 'lucide-react';
 import { Card, Button, Input, Spinner, Badge } from '../../components/ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
@@ -47,6 +47,24 @@ export default function StaffManagementPage() {
         }
     });
 
+    const eliminarMutation = useMutation({
+        mutationFn: (id: number) => api.delete(`/admin/users/delete?id=${id}`),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['users'] });
+            toast.success('Usuario eliminado');
+        },
+        onError: (error: any) => {
+            // El 409 con historial trae el detalle de en qué tablas hay rastro.
+            // Se resume en el aviso para que no haya que adivinar por qué.
+            const sobre = error.response?.data?.error;
+            const historial = sobre?.details?.historial as Record<string, number> | undefined;
+            const detalle = historial
+                ? ` (${Object.entries(historial).map(([t, n]) => `${t}: ${n}`).join(', ')})`
+                : '';
+            toast.error((sobre?.message || 'Error al eliminar usuario') + detalle);
+        }
+    });
+
     const filteredUsers = users?.filter(u =>
         u.nombre_completo.toLowerCase().includes(searchTerm.toLowerCase()) ||
         u.username.toLowerCase().includes(searchTerm.toLowerCase())
@@ -60,6 +78,15 @@ export default function StaffManagementPage() {
     const handleNew = () => {
         setSelectedUser(null);
         setShowEditModal(true);
+    };
+
+    const handleDelete = (user: Usuario) => {
+        const aviso = `¿Eliminar definitivamente a "${user.nombre_completo}"? Esta acción no se puede deshacer.`
+            + ' Si el usuario ya tiene movimientos registrados no se podrá borrar: desactívalo en su lugar.';
+
+        if (window.confirm(aviso)) {
+            eliminarMutation.mutate(user.id);
+        }
     };
 
     return (
@@ -137,6 +164,16 @@ export default function StaffManagementPage() {
                                         onClick={() => handleEdit(user)}
                                     >
                                         Editar
+                                    </Button>
+
+                                    <Button
+                                        variant="danger"
+                                        size="sm"
+                                        icon={<Trash2 className="w-4 h-4" />}
+                                        isLoading={eliminarMutation.isPending && eliminarMutation.variables === user.id}
+                                        onClick={() => handleDelete(user)}
+                                    >
+                                        Eliminar
                                     </Button>
                                 </div>
                             </div>

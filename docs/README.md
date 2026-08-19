@@ -40,6 +40,6 @@ columna y endpoint— sobre la prosa.
 
 El backend PHP vanilla (`backend/`) fue migrado por completo a Laravel
 (`api/`) siguiendo un patrón strangler. Los 90 endpoints están portados, el
-puente se retiró y la suite de contrato compara ambos lados en 274 casos. A
+puente se retiró y la suite de contrato compara ambos lados en 280 casos. A
 partir de ahí se empezaron a **corregir** cosas, y cada corrección se declara
 como divergencia deliberada. Ver [06-deuda-y-pendientes.md](06-deuda-y-pendientes.md).

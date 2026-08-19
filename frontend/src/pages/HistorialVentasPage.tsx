@@ -20,14 +20,12 @@ import { formatCurrency } from '../utils/exportUtils';
 import { DetalleVentaModal } from '../components/reportes/DetalleVentaModal';
 import { SolicitarAjusteModal } from '../components/reportes/SolicitarAjusteModal';
 import AjusteAdminModal from '../components/reportes/AjusteAdminModal';
-import { useAuthStore } from '../store/useAuthStore';
+import { useEsAdmin } from '../hooks/useEsAdmin';
 
 export default function HistorialVentasPage() {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
-    const { currentRole } = useAuthStore();
-    // El rol en BD es 'ADMIN', validamos ambos por si acaso o ID 1
-    const isAdmin = currentRole?.nombre === 'ADMIN' || currentRole?.nombre === 'ADMINISTRADOR' || Number(currentRole?.id) === 1;
+    const isAdmin = useEsAdmin();
 
     const [dateRange, setDateRange] = useState({
         inicio: format(startOfMonth(new Date()), 'yyyy-MM-dd'),

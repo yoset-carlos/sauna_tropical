@@ -44,8 +44,8 @@ indexa el resto.
 ## Verificar los cambios
 
 ```bash
-cd api/tools/contract && php ab.php --all    # 274 casos, compara legacy vs Laravel
-cd api && php artisan test                   # 36 tests
+cd api/tools/contract && php ab.php --all    # 280 casos, compara legacy vs Laravel
+cd api && php artisan test                   # 45 tests
 cd api && php tools/contract/lint_tx.php     # respuestas dentro de transacciones
 ```
 
