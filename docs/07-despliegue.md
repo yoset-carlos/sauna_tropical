@@ -95,6 +95,68 @@ Debe responder `{"success":true,...,"data":{"status":"ok",...}}`.
 
 Si da 500, mira `storage/logs/laravel.log`.
 
+## 5b. Facturación electrónica: credenciales y cron
+
+Las boletas electrónicas salen contra la API de facturación. Va apagada hasta
+que se compruebe la configuración del tenant, así que este paso es explícito.
+
+**Primero, comprobar con qué tenant se va a emitir:**
+
+```bash
+curl -s https://api.adminsaunatropical.com/api/v1/empresa \
+     -H "X-Api-Key: $KEY" -H "X-Api-Secret: $SECRET"
+```
+
+Tres cosas tienen que cuadrar antes de encender nada:
+
+| Campo | Valor esperado | Si no cuadra |
+|---|---|---|
+| `ruc` | el del sauna | estarías emitiendo a nombre de otra empresa |
+| `entorno` | `production` | en `beta` los comprobantes no son válidos |
+| `tax_regime` | `rus` / `nrus`, con `tasa_igv_vigente: 0` | saldría IGV donde no lo hay |
+
+Y el correlativo de la serie:
+
+```bash
+curl -s "https://api.adminsaunatropical.com/api/v1/series?tipo=boleta" \
+     -H "X-Api-Key: $KEY" -H "X-Api-Secret: $SECRET"
+```
+
+> ⚠️ Si el sauna ya emitió boletas `B001` por otro medio, el correlativo de la
+> API debe arrancar **por encima** del último emitido. SUNAT rechaza un número
+> repetido, y a esas alturas ya hay clientes con el papel en la mano.
+
+**Después, el `.env`:**
+
+```dotenv
+FACTURACION_ENABLED=true
+FACTURACION_API_KEY=<api_key>
+FACTURACION_API_SECRET=<api_secret>
+FACTURACION_SERIE_BOLETA=B001
+FACTURACION_SUCURSAL_ID=1
+```
+
+**Y el cron, que no es opcional.** Es lo que emite las boletas que se quedaron
+atrás cuando SUNAT o la red fallan. Sin él, una caída de dos horas deja esas
+ventas sin comprobante hasta que alguien lo note:
+
+```
+* * * * * cd ~/public_html/api && php artisan facturacion:pendientes >/dev/null 2>&1
+```
+
+En cPanel se añade desde «Cron Jobs», con la ruta absoluta al PHP de la cuenta
+si `php` a secas apunta a una versión vieja.
+
+**Comprobar que funciona:**
+
+```bash
+cd ~/public_html/api && php artisan facturacion:pendientes
+# Emitidas: 0 · Actualizadas: 0 · Fallidas: 0 · Anulaciones confirmadas: 0
+```
+
+Si responde «La facturación electrónica está desactivada», falta el interruptor
+o las credenciales.
+
 ## 6. Subir el frontend
 
 El build ya está hecho y apunta a la API nueva. Sube el contenido de
@@ -109,6 +171,10 @@ rsync -av frontend/dist/ usuario@servidor:~/public_html/
 1. Entra a la web y **haz login**. Todos tendréis que volver a iniciar sesión.
 2. Abre caja, registra un cobro, y cierra caja comprobando el arqueo a ciegas.
 3. Mira que el detalle de una sesión antigua muestre su descuadre real.
+4. Si encendiste la facturación: en ese cobro de prueba la pantalla del ticket
+   debe enseñar el **PDF de SUNAT**, con QR y número `B001-…`. Un minuto después
+   el historial debe marcarla como aceptada. Anúlala y comprueba que pasa a
+   «anulando» y luego a «anulada».
 
 ---
 

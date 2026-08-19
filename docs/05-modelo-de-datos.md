@@ -8,7 +8,8 @@
 |---|---|---|
 | `ingresos` | 1.764 | La visita. Unidad central del sistema |
 | `consumos` | 4.652 | Lo que se toma dentro: `VENTA`, `ALQUILER`, `SERVICIO` |
-| `boletas` | 1.654 | Comprobante fiscal. Serie `B001` + correlativo |
+| `boletas` | 1.654 | Comprobante interno. Serie `B001` + correlativo propio |
+| `boletas_sunat` | 0 | Estado de cada boleta ante SUNAT. Una fila por boleta |
 | `clientes` | 1.483 | Por DNI. Se crean solos al buscar por DNI |
 | `productos` | 304 | Inventario |
 | `servicios_activos` | 123 | Temporizadores de los servicios en curso |
@@ -113,6 +114,16 @@ lo que no se escribe conserva su valor viejo y `total_personas` lo sigue sumando
 - **`boletas.metodo_pago`** es `enum('EFECTIVO','YAPE','MIXTO')`, pero el código
   puede escribir `PLIN`, `TRANSFERENCIA` o `TARJETA`. Sin modo estricto se
   guardan como cadena vacía. Ver [D-12].
+- **`boletas_sunat.numero_completo` NO es `boletas.serie`+`numero`.** Son dos
+  contadores distintos: el interno va por 2.009 y el electrónico lo lleva la API
+  de facturación en su propia serie `B001`. Intentar alinearlos es pedir un
+  rechazo por número duplicado.
+- **`boletas_sunat.total_enviado` puede superar a `boletas.total`.** El segundo
+  es el saldo cobrado en el mostrador, ya sin el adelanto; el primero, la venta
+  entera, que es lo que se declara. Difieren en ~1% de las cuentas.
+- **`boletas_sunat.payload`** guarda el JSON tal como se envió. Los reintentos
+  reutilizan ese JSON en vez de reconstruirlo: el descuento del checkout no se
+  persiste en ninguna tabla y las tarifas pueden cambiar entremedias.
 - **`boletas.monto_efectivo`** guarda el efectivo **neto de vuelto**. Un comentario
   del legacy afirmaba lo contrario; es falso — 1.599 de 1.604 boletas cumplen
   `total = efectivo + digital`. Ese comentario llegó a contaminar un fixture del

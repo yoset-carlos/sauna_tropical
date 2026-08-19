@@ -6,6 +6,7 @@ El recorrido central del sistema. Todo lo demás orbita alrededor de esto.
 1. ENTRADA      cliente llega          → se abre un INGRESO
 2. DENTRO       toma cosas             → se registran CONSUMOS
 3. SALIDA       paga                   → CHECKOUT emite BOLETA
+                                       → y la manda a SUNAT (boleta electrónica)
 4. CAJA         el dinero cae          → en una SESIÓN DE CAJA abierta
 5. CIERRE       fin del turno          → ARQUEO
 ```
@@ -130,6 +131,64 @@ pero en **Cuentas Activas** el botón solo se ocultaba a COCINA, así que un
 RECEPCIONISTA lo veía y le funcionaba. Ahora la ruta va en un grupo
 `RequiereRol:ADMINISTRADOR`, y quien decide es el rol **asignado en la base**
 (`Rol::tiene()`), no el elegido al iniciar sesión.
+
+### La boleta electrónica (SUNAT)
+
+El paso 9 emite la boleta **interna**: una fila en `boletas` y el ticket de
+80 mm. Eso no tiene valor fiscal. Desde el cobro sale además una **boleta
+electrónica** contra la API de facturación (`api.adminsaunatropical.com`), que
+es quien firma el XML, lo envía a SUNAT, guarda el CDR y genera el PDF con QR.
+
+El emisor está en **NRUS**: no cobra IGV, cada ítem va inafecto
+(`tip_afe_igv=30`) y la operación es `0113`. Nada de eso se manda en el payload
+—lo pone la API según el régimen del tenant— y mandarlo a mano provoca el
+rechazo SUNAT 2020.
+
+**La regla que gobierna todo el diseño: la emisión NUNCA bloquea el cobro.**
+
+```
+POST /checkout
+  └─ transacción: cobra, inserta la boleta, apunta la fila en `boletas_sunat`
+  └─ (tras el commit) un intento de 8 segundos como techo
+        ├─ sale  → EMITIDA, y el cron la sigue hasta ACEPTADA
+        └─ falla → sigue PENDIENTE; el cron la emite cuando la API vuelva
+```
+
+El cron (`php artisan facturacion:pendientes`, cada minuto) recoge lo pendiente
+y sondea lo que está en vuelo. Sin ese cron, una caída de SUNAT deja ventas sin
+comprobante hasta que alguien lo note.
+
+| Estado en `boletas_sunat` | Qué significa |
+|---|---|
+| `PENDIENTE` | Cobrada, aún no emitida. Se reintenta sola |
+| `EMITIDA` | La API la tiene y la está mandando a SUNAT |
+| `ACEPTADA` | ✅ CDR conforme. Es el comprobante definitivo |
+| `RECHAZADA` | SUNAT la rechazó. Hay que corregir y reemitir |
+| `AGOTADA` | 20 intentos sin éxito. Revisión manual |
+| `ANULACION_EN_PROCESO` / `ANULADA` | Baja comunicada / confirmada |
+| `REQUIERE_NOTA_CREDITO` | Fuera del plazo de 7 días: solo cabe NC |
+
+**Dos numeraciones que no coinciden.** `boletas.serie`+`numero` es el correlativo
+interno del sauna (va por 2.009). El de SUNAT lo lleva la API en su propia serie
+`B001` y se guarda en `boletas_sunat.numero_completo`. No hay que intentar
+alinearlos: son dos contadores distintos.
+
+**El total declarado puede ser mayor que el cobrado.** `boletas.total` es el
+saldo que se cobró en el mostrador, ya descontado el adelanto de la entrada. La
+boleta electrónica declara la venta **entera**, porque ese adelanto nunca tuvo
+comprobante propio. Pasa en el ~1% de las cuentas (20 de 1.607 medidas) y por eso
+se guarda `boletas_sunat.total_enviado`, para poder cuadrar las dos cifras.
+
+> ⚠️ **Anular no es marcar una casilla.** `boletas/anular` e `ingresos/anular`
+> ponen `anulada = 1`, pero el comprobante sigue vivo en SUNAT. Dentro de los
+> **7 días** de emitida se comunica la baja con un resumen de anulación; pasado
+> ese plazo la única salida es una **nota de crédito** (serie `BC01`), que hoy
+> hay que emitir a mano. La boleta queda marcada `REQUIERE_NOTA_CREDITO`.
+
+> ⚠️ **`FACTURACION_ENABLED=false` es el valor por defecto.** Con el interruptor
+> apagado no sale ni una petición y el sistema se comporta exactamente como
+> antes. El harness de contrato **aborta** si lo encuentra encendido: sus casos
+> de checkout emitirían boletas reales.
 
 ### Corregir una boleta ya emitida
 

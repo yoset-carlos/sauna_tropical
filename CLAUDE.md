@@ -18,7 +18,7 @@ indexa el resto.
 | tocar código | `docs/02-arquitectura.md` |
 | priorizar trabajo | `docs/06-deuda-y-pendientes.md` |
 
-## Las cinco reglas que más caro cuesta ignorar
+## Las seis reglas que más caro cuesta ignorar
 
 1. **`php artisan config:cache` está prohibido.** `App\Utils\JWT` lee
    `$_ENV['JWT_SECRET']` directamente; con la configuración cacheada `$_ENV` queda
@@ -41,11 +41,16 @@ indexa el resto.
 5. **MySQL no está en modo estricto.** Lo que no cabe en una columna se trunca en
    silencio. Varios bugs de datos del sistema nacen justo de ahí.
 
+6. **`FACTURACION_ENABLED` se queda en `false` mientras pruebas.** Encendido, cada
+   cobro emite una boleta electrónica REAL contra SUNAT, y un comprobante
+   aceptado no se borra: se anula, con su resumen y su rastro. `ab.php` aborta si
+   lo encuentra activado. Ver `docs/03-flujo-del-dinero.md`.
+
 ## Verificar los cambios
 
 ```bash
 cd api/tools/contract && php ab.php --all    # 280 casos, compara legacy vs Laravel
-cd api && php artisan test                   # 45 tests
+cd api && php artisan test                   # 63 tests
 cd api && php tools/contract/lint_tx.php     # respuestas dentro de transacciones
 ```
 
@@ -61,3 +66,9 @@ endpoints portados, el puente retirado. A partir de ahí se empezaron a **correg
 cosas —sobre todo el arqueo de caja—, y cada corrección se declara como
 divergencia deliberada. Lo que queda por arreglar está en
 `docs/06-deuda-y-pendientes.md`.
+
+Encima de eso se añadió la **emisión de boletas electrónicas a SUNAT** (régimen
+NRUS), delegada en una API externa. Es funcionalidad nueva, no portada: vive en
+rutas propias para no tocar ninguna respuesta que el harness fije, y va apagada
+por defecto. El flujo está en `docs/03-flujo-del-dinero.md`; la referencia de la
+API externa, en `facturacion/`.

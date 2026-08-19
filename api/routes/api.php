@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BoletaElectronicaController;
 use App\Http\Controllers\BoletasController;
 use App\Http\Controllers\CajaController;
 use App\Http\Controllers\CatalogoController;
@@ -272,6 +273,30 @@ Route::post('/boletas/items/update', [BoletasController::class, 'updateAjusteIte
 Route::post('/boletas/anular', [BoletasController::class, 'anular']);
 Route::post('/boletas/cambiar-metodo', [BoletasController::class, 'cambiarMetodo']);
 Route::post('/boletas/cambiar-monto', [BoletasController::class, 'cambiarMonto']);
+
+/*
+ * Boleta electrónica (SUNAT).
+ *
+ * Rutas NUEVAS: el legacy no sabe de facturación electrónica, así que no hay
+ * lado A contra el que compararlas y no están en el manifiesto del harness. Se
+ * declaran aparte a propósito, para no tocar ninguna de las respuestas
+ * portadas: el estado SUNAT se consulta aquí y `/checkout` sigue devolviendo
+ * exactamente lo que devolvía.
+ *
+ * Ojo con el orden: `/boletas/detalle`, `/boletas/items`, `/boletas/sunat` y
+ * `/boletas/pdf` son URIs distintas, así que no se solapan entre sí.
+ */
+Route::get('/boletas/sunat', [BoletaElectronicaController::class, 'estado']);
+Route::get('/boletas/sunat/resumen', [BoletaElectronicaController::class, 'resumen']);
+Route::get('/boletas/pdf', [BoletaElectronicaController::class, 'pdf']);
+
+/*
+ * Reemitir exige ADMINISTRADOR, por el mismo criterio que `/ingresos/anular`:
+ * emite un documento fiscal a nombre del negocio ante SUNAT.
+ */
+Route::middleware(RequiereRol::class . ':ADMINISTRADOR')->group(function (): void {
+    Route::post('/boletas/reemitir', [BoletaElectronicaController::class, 'reemitir']);
+});
 
 /*
  * Fase A10b — solicitudes de ajuste.

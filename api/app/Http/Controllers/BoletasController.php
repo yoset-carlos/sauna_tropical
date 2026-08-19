@@ -6,6 +6,8 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\ApiException;
 use App\Support\Db;
+use App\Support\Facturacion\AnuladorBoleta;
+use App\Support\Facturacion\EmisorBoleta;
 use App\Support\Legacy;
 use App\Support\Rol;
 use App\Support\TarifaColumnas;
@@ -285,6 +287,18 @@ final class BoletasController extends Controller
                         $sesionCajaId,
                         $input['usuario_id'] ?? 1,
                     ]);
+
+                    /*
+                     * Se apunta la boleta electrónica, no se emite: emitir aquí
+                     * dejaría los bloqueos de `boletas` e `ingresos` retenidos
+                     * mientras se espera a un servidor remoto. La llamada va
+                     * después del commit.
+                     *
+                     * Este es además el único momento en que se conoce el
+                     * descuento: no se guarda en ninguna tabla, solo viaja en la
+                     * petición y acaba absorbido dentro de `boletas.total`.
+                     */
+                    (new EmisorBoleta())->registrar((int) $boletaId, $descuento);
                 }
 
                 $nuevoEstado = ($hayPendientesKeys || $hayPendientesAlquiler) ? 'PENDIENTE_DEVOLUCION' : 'FINALIZADO';
@@ -346,6 +360,22 @@ final class BoletasController extends Controller
                     'boleta_generada' => (bool) $boletaId,
                 ];
             });
+
+            /*
+             * ── La boleta electrónica sale DESPUÉS del commit ──────────────
+             *
+             * Aquí el dinero ya está grabado y la venta cerrada. Lo que queda
+             * es un intento de emisión con techo de ocho segundos, y su fallo
+             * NO puede tocar esta respuesta: si la API está caída, el cajero
+             * tiene que ver su cobro correcto igualmente. La boleta se queda
+             * pendiente y `facturacion:pendientes` la emite en cuanto vuelva.
+             *
+             * Fuera de la transacción también por `lint_tx.php`: no se responde
+             * con una transacción abierta.
+             */
+            if (!empty($resultado['boleta_id'])) {
+                (new EmisorBoleta())->intentar((int) $resultado['boleta_id']);
+            }
 
             return Legacy::success($resultado, 201);
         } catch (ApiException $e) {
@@ -412,60 +442,30 @@ final class BoletasController extends Controller
             throw ApiException::make('Boleta no encontrada', 404);
         }
 
-        $tarifasList = Db::all('SELECT categoria, precio FROM tarifas WHERE activo = 1');
-
+        /*
+         * El desglose se arma en `LineasDeVenta` porque la boleta electrónica
+         * tiene que declarar EXACTAMENTE lo mismo que dice el papel. Vivían aquí
+         * cuarenta líneas que ahora usan dos sitios.
+         *
+         * La proyección de abajo no es adorno: `LineasDeVenta` devuelve además
+         * `codigo`, `unidad` y `es_perdida`, que SUNAT necesita y esta respuesta
+         * nunca tuvo. Este endpoint está fijado por cuatro casos del harness, y
+         * eso incluye qué claves lleva cada ítem y en qué orden.
+         */
         $items = [];
-        $accessItems = [];
 
-        foreach ($tarifasList as $t) {
-            $key = TarifaColumnas::paraCategoria($t['categoria']);
-            $qty = (int) ($boleta[$key] ?? 0);
-            if ($qty > 0) {
-                $accessItems[] = [
-                    'descripcion' => 'ACCESO ' . strtoupper($t['categoria']),
-                    'cantidad'    => $qty,
-                    'precio'      => (float) $t['precio'],
-                ];
-            }
-        }
-
-        if (empty($accessItems) && $boleta['subtotal_acceso'] > 0) {
-            $items[] = [
-                'descripcion' => 'Acceso Local',
-                'cantidad'    => 1,
-                'precio'      => (float) $boleta['subtotal_acceso'],
+        foreach (\App\Support\Facturacion\LineasDeVenta::para($boleta) as $linea) {
+            $item = [
+                'descripcion' => $linea['descripcion'],
+                'cantidad'    => $linea['cantidad'],
+                'precio'      => $linea['precio'],
             ];
-        } else {
-            $items = array_merge($items, $accessItems);
-        }
 
-        $otrosItems = Db::all("
-            SELECT
-                CASE
-                    WHEN co.tipo = 'SERVICIO' THEN CONCAT(p.nombre, ' (Servicio)')
-                    ELSE p.nombre
-                END as descripcion,
-                co.cantidad,
-                co.precio_unitario as precio
-            FROM consumos co
-            JOIN productos p ON co.producto_id = p.id
-            WHERE co.ingreso_id = ?
-        ", [$boleta['ingreso_id']]);
-
-        $items = array_merge($items, $otrosItems);
-
-        if (!empty($boleta['detalle_perdidas'])) {
-            $perdidas = json_decode($boleta['detalle_perdidas'], true);
-            if (is_array($perdidas)) {
-                foreach ($perdidas as $perdido) {
-                    $items[] = [
-                        'descripcion' => '⚠️ PÉRDIDA: ' . ($perdido['nombre'] ?? 'Item perdido'),
-                        'cantidad'    => (int) ($perdido['cantidad'] ?? 1),
-                        'precio'      => (float) ($perdido['precio_unitario'] ?? 0),
-                        'es_perdida'  => true,
-                    ];
-                }
+            if ($linea['es_perdida']) {
+                $item['es_perdida'] = true;
             }
+
+            $items[] = $item;
         }
 
         return Legacy::success([
@@ -501,6 +501,15 @@ final class BoletasController extends Controller
 
                 $this->markSolicitudAsCompleted($id);
             });
+
+            /*
+             * Y ahora ante SUNAT, con la transacción ya cerrada. Marcar
+             * `anulada = 1` no anula nada fuera del sauna: el comprobante
+             * electrónico existe, está firmado y declarado. `AnuladorBoleta`
+             * decide si toca resumen de anulación o nota de crédito, y no
+             * puede tumbar esta respuesta: la boleta ya quedó anulada aquí.
+             */
+            (new AnuladorBoleta())->paraIngreso((int) $id, (string) $motivo);
 
             return Legacy::success(['message' => 'Boleta anulada']);
         } catch (ApiException $e) {

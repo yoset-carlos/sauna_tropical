@@ -1,11 +1,40 @@
 // frontend/src/pages/BoletaViewPage.tsx
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { Printer, ArrowLeft } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Printer, ArrowLeft, AlertTriangle, Clock, ShieldCheck, RefreshCw } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { Spinner } from '../components/ui';
 import api from '../api/axios.config';
+import { useEsAdmin } from '../hooks/useEsAdmin';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+
+/**
+ * La boleta que se lleva el cliente.
+ *
+ * Hay dos comprobantes distintos y NO son intercambiables:
+ *
+ *   - **El PDF de SUNAT.** Lo genera la API de facturación y trae el QR, el
+ *     hash del XML firmado y la leyenda de representación impresa. Es el único
+ *     que tiene valor fiscal, y es el que se imprime cuando existe.
+ *   - **El ticket interno.** El de siempre. Vale como comprobante de lo cobrado
+ *     mientras la boleta electrónica está en camino, pero no sustituye al de
+ *     arriba.
+ *
+ * Mientras la boleta esté pendiente, la pantalla la sondea cada cinco segundos:
+ * si la API estaba caída y vuelve, el cajero ve aparecer el comprobante bueno
+ * sin recargar nada.
+ */
+
+type EstadoSunat = {
+    estado: string;
+    habilitada: boolean;
+    numero_completo?: string | null;
+    sunat_description?: string | null;
+    ultimo_error?: string | null;
+    pdf_disponible?: boolean;
+};
 
 export default function BoletaViewPage() {
     const { id } = useParams();
@@ -18,29 +47,47 @@ export default function BoletaViewPage() {
         }
     });
 
+    const { data: sunat } = useQuery<EstadoSunat>({
+        queryKey: ['boleta-sunat', id],
+        queryFn: async () => {
+            const res = await api.get(`/boletas/sunat?id=${id}`);
+            return res.data.data;
+        },
+        // Mientras esté en camino se vuelve a preguntar sola. En cuanto SUNAT
+        // resuelve —o si nunca hubo boleta electrónica— deja de sondear.
+        refetchInterval: (query) => {
+            const estado = query.state.data?.estado;
+            return estado === 'PENDIENTE' || estado === 'EMITIDA' ? 5000 : false;
+        },
+    });
+
     if (isLoading) return <div className="h-screen flex items-center justify-center"><Spinner size="lg" /></div>;
 
     const { cabecera, items } = data;
+
+    if (sunat?.pdf_disponible) {
+        return <ComprobanteSunat id={id!} sunat={sunat} />;
+    }
 
     return (
         <div className="bg-stone-100 p-8 flex flex-col items-center gap-6 font-mono text-black">
             <style>{`
                 @media print {
-                    @page { 
-                        margin: 0; 
+                    @page {
+                        margin: 0;
                         size: 80mm auto;
                     }
-                    html, body { 
+                    html, body {
                         height: auto !important;
                         min-height: auto !important;
-                        background: white !important; 
+                        background: white !important;
                         -webkit-print-color-adjust: exact;
                         margin: 0 !important;
                         padding: 0 !important;
                     }
                     .print-hidden { display: none !important; }
-                    .receipt-container { 
-                        box-shadow: none !important; 
+                    .receipt-container {
+                        box-shadow: none !important;
                         border: none !important;
                         width: 80mm !important;
                         max-width: 80mm !important;
@@ -75,6 +122,8 @@ export default function BoletaViewPage() {
                     <span>Imprimir</span>
                 </button>
             </div>
+
+            {sunat && <AvisoSunat id={id!} sunat={sunat} />}
 
             {/* Receipt Container - Estilo Ticket Legible */}
             <div className="receipt-container bg-white w-full max-w-[80mm] p-4 shadow-xl text-xs leading-normal font-mono">
@@ -206,6 +255,176 @@ export default function BoletaViewPage() {
                 {/* Footer */}
                 <div className="text-center mt-4 border-t border-black pt-2">
                     <p className="font-bold text-[11px] uppercase">¡Gracias por su preferencia!</p>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * El comprobante con valor fiscal, tal cual lo genera la API.
+ *
+ * Se descarga como blob y no se enlaza directamente porque el PDF viaja
+ * autenticado con el JWT en la cabecera: un `<iframe src="/boletas/pdf?...">`
+ * a secas iría sin token y devolvería un 401.
+ */
+function ComprobanteSunat({ id, sunat }: { id: string; sunat: EstadoSunat }) {
+    const marco = useRef<HTMLIFrameElement>(null);
+    const [error, setError] = useState<string | null>(null);
+
+    const { data: pdfUrl, isLoading } = useQuery({
+        queryKey: ['boleta-pdf', id],
+        queryFn: async () => {
+            const res = await api.get(`/boletas/pdf?id=${id}`, { responseType: 'blob' });
+            return URL.createObjectURL(res.data);
+        },
+        // El PDF se genera al firmar el XML, así que en los primeros segundos
+        // tras emitir la API responde 409. Se reintenta en vez de dar el
+        // comprobante por perdido.
+        retry: 4,
+        retryDelay: 2000,
+        staleTime: Infinity,
+        gcTime: Infinity,
+    });
+
+    // Sin esto, cada visita deja un blob colgado en memoria hasta recargar.
+    useEffect(() => () => { if (pdfUrl) URL.revokeObjectURL(pdfUrl); }, [pdfUrl]);
+
+    const imprimir = () => {
+        const ventana = marco.current?.contentWindow;
+        try {
+            if (!ventana) throw new Error('sin marco');
+            ventana.focus();
+            ventana.print();
+        } catch {
+            // Algunos navegadores no dejan imprimir un PDF incrustado. Abrirlo
+            // aparte siempre funciona.
+            if (pdfUrl) window.open(pdfUrl, '_blank');
+        }
+    };
+
+    return (
+        <div className="h-screen flex flex-col bg-stone-100">
+            <div className="flex items-center justify-between gap-3 px-4 py-3 bg-white border-b border-stone-200">
+                <button
+                    type="button"
+                    className="flex items-center gap-2 px-3 py-2 bg-white text-stone-600 rounded-lg border border-stone-300 hover:bg-stone-50 transition-all text-xs font-bold uppercase"
+                    onClick={() => { window.history.length > 1 ? window.history.back() : window.close(); }}
+                >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Volver</span>
+                </button>
+
+                <div className="flex items-center gap-2 text-xs text-emerald-700 font-bold uppercase truncate">
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
+                    <span className="truncate">
+                        {sunat.numero_completo ?? 'Boleta electrónica'}
+                        {sunat.estado === 'ACEPTADA' && ' · aceptada por SUNAT'}
+                        {sunat.estado === 'EMITIDA' && ' · enviada a SUNAT'}
+                    </span>
+                </div>
+
+                <button
+                    className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-lg font-bold uppercase text-xs hover:bg-stone-800 transition-all shadow-lg disabled:opacity-40"
+                    onClick={imprimir}
+                    disabled={!pdfUrl}
+                >
+                    <Printer className="w-4 h-4" />
+                    <span>Imprimir</span>
+                </button>
+            </div>
+
+            {isLoading && (
+                <div className="flex-1 flex flex-col items-center justify-center gap-3 text-stone-500">
+                    <Spinner size="lg" />
+                    <p className="text-xs uppercase font-bold">Preparando el comprobante…</p>
+                </div>
+            )}
+
+            {!isLoading && !pdfUrl && (
+                <div className="flex-1 flex flex-col items-center justify-center gap-2 text-stone-600 px-6 text-center">
+                    <AlertTriangle className="w-8 h-8 text-amber-500" />
+                    <p className="text-sm font-bold">No se pudo traer el comprobante</p>
+                    <p className="text-xs">{error ?? 'Vuelve a intentarlo en unos segundos.'}</p>
+                </div>
+            )}
+
+            {pdfUrl && (
+                <iframe
+                    ref={marco}
+                    src={pdfUrl}
+                    title="Boleta electrónica"
+                    className="flex-1 w-full border-0"
+                    onError={() => setError('El visor no pudo abrir el PDF.')}
+                />
+            )}
+        </div>
+    );
+}
+
+/**
+ * El aviso que acompaña al ticket interno cuando la boleta electrónica todavía
+ * no está.
+ *
+ * Importa que el cajero sepa distinguir «va en camino» de «SUNAT la rechazó»:
+ * lo primero se resuelve solo, lo segundo necesita que alguien mire.
+ */
+function AvisoSunat({ id, sunat }: { id: string; sunat: EstadoSunat }) {
+    const queryClient = useQueryClient();
+    const [reintentando, setReintentando] = useState(false);
+    const esAdmin = useEsAdmin();
+
+    // Sin facturación electrónica configurada no hay nada que avisar: el ticket
+    // interno es todo lo que hay, como antes.
+    if (!sunat.habilitada || sunat.estado === 'SIN_EMITIR') return null;
+    if (sunat.estado === 'ACEPTADA' || sunat.estado === 'EMITIDA') return null;
+
+    const enCamino = sunat.estado === 'PENDIENTE';
+
+    const reemitir = async () => {
+        setReintentando(true);
+        try {
+            await api.post('/boletas/reemitir', { id: Number(id) });
+            await queryClient.invalidateQueries({ queryKey: ['boleta-sunat', id] });
+            toast.success('Reintento lanzado');
+        } catch (e: any) {
+            toast.error(e.response?.data?.error?.message || 'No se pudo reintentar');
+        } finally {
+            setReintentando(false);
+        }
+    };
+
+    return (
+        <div
+            className={`print-hidden w-full max-w-[80mm] rounded-lg border p-3 text-[11px] leading-tight ${
+                enCamino
+                    ? 'bg-amber-50 border-amber-200 text-amber-900'
+                    : 'bg-rose-50 border-rose-200 text-rose-900'
+            }`}
+        >
+            <div className="flex items-start gap-2">
+                {enCamino ? <Clock className="w-4 h-4 shrink-0 mt-0.5" /> : <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />}
+                <div className="flex-1">
+                    <p className="font-bold uppercase">
+                        {enCamino ? 'Boleta electrónica en camino' : 'Boleta electrónica no emitida'}
+                    </p>
+                    <p className="mt-1">
+                        {enCamino
+                            ? 'Este ticket vale como comprobante de lo cobrado. El comprobante de SUNAT aparecerá aquí solo, en cuanto se emita.'
+                            : (sunat.sunat_description || sunat.ultimo_error || 'Revisa el estado con el administrador.')}
+                    </p>
+
+                    {!enCamino && esAdmin && (
+                        <button
+                            type="button"
+                            onClick={reemitir}
+                            disabled={reintentando}
+                            className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-rose-600 text-white font-bold uppercase text-[10px] disabled:opacity-50"
+                        >
+                            <RefreshCw className={`w-3 h-3 ${reintentando ? 'animate-spin' : ''}`} />
+                            Reintentar emisión
+                        </button>
+                    )}
                 </div>
             </div>
         </div>

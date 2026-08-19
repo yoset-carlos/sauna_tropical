@@ -45,6 +45,23 @@ export default function HistorialVentasPage() {
         }
     });
 
+    /*
+     * El estado ante SUNAT viaja en una consulta aparte y se cruza por
+     * `boleta_id`. Aparte porque `/reportes/detalle-movimientos` está portado
+     * del sistema viejo y su respuesta está fijada por el harness de contrato:
+     * añadirle un campo sería una divergencia que habría que declarar.
+     */
+    const { data: estadoSunat } = useQuery({
+        queryKey: ['historial-sunat', dateRange],
+        queryFn: async () => {
+            const res = await api.get(`/boletas/sunat/resumen?desde=${dateRange.inicio}&hasta=${dateRange.fin}`);
+            return res.data.data as {
+                habilitada: boolean;
+                boletas: Record<number, { estado: string; numero_completo: string | null; sunat_description: string | null; ultimo_error: string | null }>;
+            };
+        },
+    });
+
     const [isAnulando, setIsAnulando] = useState<number | null>(null);
 
     const handleAnular = async (ingresoId: number) => {
@@ -136,11 +153,24 @@ export default function HistorialVentasPage() {
         {
             key: 'comprobante',
             header: 'Comprobante',
-            cell: (mov) => (
-                <Badge variant="neutral" className="font-mono text-xs">
-                    {mov.comprobante}
-                </Badge>
-            ),
+            cell: (mov) => {
+                /*
+                 * Dos números por venta, y no son el mismo: arriba el
+                 * correlativo interno de siempre, debajo el que le dio SUNAT.
+                 * La numeración electrónica la lleva la API de facturación y no
+                 * tiene por qué coincidir con la de `boletas.numero`.
+                 */
+                const sunat = estadoSunat?.boletas?.[mov.id];
+
+                return (
+                    <div className="flex flex-col items-start gap-1">
+                        <Badge variant="neutral" className="font-mono text-xs">
+                            {mov.comprobante}
+                        </Badge>
+                        {sunat && <EtiquetaSunat sunat={sunat} />}
+                    </div>
+                );
+            },
         },
         {
             key: 'cliente',
@@ -309,5 +339,42 @@ export default function HistorialVentasPage() {
                 onClose={() => setAjusteAdminData(null)}
             />
         </div>
+    );
+}
+
+/**
+ * El estado de la boleta electrónica, en una etiqueta.
+ *
+ * Lo que importa de un vistazo es distinguir tres cosas: la que ya está en
+ * SUNAT, la que va en camino —se resuelve sola— y la que necesita que alguien
+ * mire. Las dos últimas son las que se ven tras una caída, y confundirlas es
+ * quedarse con ventas sin comprobante sin enterarse.
+ */
+function EtiquetaSunat({ sunat }: {
+    sunat: { estado: string; numero_completo: string | null; sunat_description: string | null; ultimo_error: string | null }
+}) {
+    type Pinta = { variant: 'success' | 'warning' | 'error' | 'info' | 'neutral'; texto: string };
+
+    const porEstado: Record<string, Pinta> = {
+        ACEPTADA: { variant: 'success', texto: 'SUNAT' },
+        EMITIDA: { variant: 'info', texto: 'enviada' },
+        ANULADA: { variant: 'neutral', texto: 'anulada' },
+        ANULACION_EN_PROCESO: { variant: 'warning', texto: 'anulando' },
+        PENDIENTE: { variant: 'warning', texto: 'en camino' },
+        RECHAZADA: { variant: 'error', texto: 'rechazada' },
+        AGOTADA: { variant: 'error', texto: 'sin emitir' },
+        REQUIERE_NOTA_CREDITO: { variant: 'error', texto: 'requiere NC' },
+    };
+
+    const pinta: Pinta = porEstado[sunat.estado] ?? { variant: 'neutral', texto: sunat.estado.toLowerCase() };
+
+    return (
+        // El `title` va en el envoltorio: `Badge` no acepta atributos sueltos, y
+        // el motivo del rechazo no cabe en la celda pero sí en el tooltip.
+        <span title={sunat.sunat_description || sunat.ultimo_error || undefined}>
+            <Badge variant={pinta.variant} className="font-mono text-[10px]">
+                {sunat.numero_completo ? `${sunat.numero_completo} · ${pinta.texto}` : pinta.texto}
+            </Badge>
+        </span>
     );
 }

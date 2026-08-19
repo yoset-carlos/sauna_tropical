@@ -99,6 +99,31 @@ if (in_array($opts['modo'], ['ab', 'capture'], true) && is_file($envB)) {
         ));
         exit(2);
     }
+
+    /*
+     * Segundo guardarraíl, de la misma familia: la facturación electrónica.
+     *
+     * Entre los casos hay varios checkouts que cobran de verdad, y cada cobro
+     * apunta y trata de emitir una boleta electrónica. Con el interruptor
+     * encendido, una corrida completa dispararía esas emisiones contra SUNAT
+     * —documentos fiscales reales, que no se borran: se anulan—, además de
+     * gastar cuota del plan y meter la latencia de la red en cada caso.
+     *
+     * `FACTURACION_ENABLED=false` es el valor por defecto justo por esto; esta
+     * comprobación cubre el día en que alguien lo enciende para probar a mano y
+     * se olvida de apagarlo.
+     */
+    preg_match('/^FACTURACION_ENABLED\s*=\s*(.+)$/m', file_get_contents($envB), $mFac);
+    $facturacion = strtolower(trim($mFac[1] ?? 'false', " \t\r\n\"'"));
+
+    if (in_array($facturacion, ['1', 'true', 'on', 'yes'], true)) {
+        fwrite(STDERR,
+            "ABORTADO: FACTURACION_ENABLED está encendido en api/.env.\n"
+            . "Los casos de checkout emitirían boletas REALES contra SUNAT.\n"
+            . "Ponlo a false, ejecuta las pruebas, y vuelve a encenderlo si lo necesitas.\n"
+        );
+        exit(2);
+    }
 }
 
 $casos = array_filter($manifiesto, fn($k) => fnmatch($opts['filtro'], $k), ARRAY_FILTER_USE_KEY);

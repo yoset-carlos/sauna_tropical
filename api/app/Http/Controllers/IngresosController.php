@@ -794,6 +794,15 @@ final class IngresosController extends Controller
 
                 Db::run("UPDATE ingresos SET estado = 'ANULADO', fecha_salida = NOW() WHERE id = ?", [$id]);
             }, 1);
+
+            /*
+             * La boleta electrónica, ante SUNAT, con la transacción ya cerrada.
+             * El UPDATE de arriba solo marca `anulada = 1` en la base del sauna;
+             * el comprobante firmado sigue vivo en SUNAT hasta que se comunique
+             * la baja. Ver `AnuladorBoleta`: dentro de los 7 días va por resumen
+             * de anulación, y pasado el plazo queda marcada para nota de crédito.
+             */
+            (new \App\Support\Facturacion\AnuladorBoleta())->paraIngreso((int) $id, 'Anulación de ingreso');
         } catch (ApiException $e) {
             throw $e;
         } catch (Throwable $e) {
