@@ -1,0 +1,32 @@
+# Raíz del repositorio. En XAMPP todo esto cuelga de `htdocs`, así que CUALQUIER
+# fichero del árbol es alcanzable por HTTP salvo que se diga lo contrario.
+#
+# Ojo: las directivas de un `.htaccess` las heredan TODOS los subdirectorios.
+# Por eso aquí no hay ningún «denegar todo» —tumbaría `api/public`,
+# `backend/public` y `frontend/dist` de un golpe—, sino reglas por patrón de
+# nombre que ningún fichero servido de verdad cumple.
+
+Options -Indexes
+
+# Ficheros ocultos: `.env`, `.git`, `.gitignore`…
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Nada de esto se sirve jamás, esté donde esté. Los volcados `.sql` llevan el
+# esquema entero y los `.bak` de los `.env` llevan credenciales y el secreto JWT.
+<FilesMatch "\.(sql|zip|bak|log|md|ini)$">
+    Require all denied
+</FilesMatch>
+
+# Scripts de usar y tirar. Se escribieron para ejecutarse UNA vez desde la
+# consola, no para quedar publicados: abren conexión a la base y varios lanzan
+# UPDATE masivos sin comprobar quién llama.
+#
+# Se limpiaron los 182 que había en la raíz, pero quedan unos veinticinco en
+# `backend/public/`, cuyo `.htaccess` sirve directamente cualquier fichero que
+# exista (`RewriteCond %{REQUEST_FILENAME} !-f`). Esta regla los tapa sin
+# borrarlos, por si alguno se sigue usando a mano en producción.
+<FilesMatch "^(check|debug|test|fix|diag|simulate|reproduce|migrate|dump|list|read|describe|analyze|create|close|force|delete|find|ensure|inspect|limpieza|exhaustive|verify|seed)_.*\.php$">
+    Require all denied
+</FilesMatch>

@@ -106,8 +106,7 @@ ese estado. No lo quites pensando que es residuo del puente.
 ## Esquema de base de datos
 
 `database/schema/baseline.sql` es el DDL real de producción, volcado con
-`mysqldump --no-data` de la base **viva** — no del dump `base_datos_actualizada.sql`,
-que está desfasado. Contiene 27 tablas y las **3 columnas GENERATED**
+`mysqldump --no-data` de la base **viva**, nunca de un dump guardado. Contiene 27 tablas y las **3 columnas GENERATED**
 (`consumos.total`, `ingresos.total`, `ingresos.total_personas`), cuyas expresiones
 incluyen nombres de columna corruptos (`cantidad_se_ores`) que deben conservarse
 tal cual.

@@ -1,7 +1,0 @@
-Field	Type	Null	Key	Default	Extra
-id	int(11)	NO	PRI	NULL	auto_increment
-nombre	varchar(50)	NO	UNI	NULL	
-ubicacion	enum('RECEPCION','COCINA')	YES		RECEPCION	
-descripcion	text	YES		NULL	
-activo	tinyint(1)	YES		1	
-created_at	timestamp	NO		current_timestamp()	

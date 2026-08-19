@@ -1,9 +1,0 @@
-Field	Type	Null	Key	Default	Extra
-id	int(11)	NO	PRI	NULL	auto_increment
-nombre	varchar(100)	NO		NULL	
-tipo	enum('VENTA','ALQUILER','AMBOS','SERVICIO')	NO		NULL	
-precio_venta	decimal(10,2)	YES		0.00	
-precio_alquiler	decimal(10,2)	YES		0.00	
-stock_venta	int(11)	YES		NULL	
-stock_alquiler	int(11)	YES		NULL	
-estado	tinyint(1)	YES		1	
