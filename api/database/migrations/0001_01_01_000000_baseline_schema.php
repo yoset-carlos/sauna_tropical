@@ -8,10 +8,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Esquema baseline: el DDL real de producción, tal cual.
  *
- * Se genera con `mysqldump --no-data` de la base viva, NO desde
- * `base_datos_actualizada.sql`, que está desfasado (enums con menos valores,
- * columnas ya nullables, y una vista `v_cuentas_activas` que en la base real no
- * existe). Regenerarlo:
+ * Se genera con `mysqldump --no-data` de la base VIVA, nunca desde un dump
+ * guardado. Los que había en la raíz del repositorio estaban desfasados —enums
+ * con menos valores, columnas ya nullables, y una vista `v_cuentas_activas` que
+ * en la base real no existe— y se borraron por eso. Regenerarlo:
  *
  *   mysqldump --no-data --routines --events --skip-dump-date \
  *             --skip-add-drop-table --default-character-set=utf8mb4 \

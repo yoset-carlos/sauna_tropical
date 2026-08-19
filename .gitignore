@@ -29,3 +29,26 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+# Scripts de usar y tirar
+#
+# La raíz acumuló 182 ficheros de este tipo —`check_*.php`, `debug_*.php`,
+# volcados `.txt` sueltos— hasta que se limpiaron. Se escriben para ejecutarse
+# una vez desde la consola y nadie se acuerda de borrarlos, así que se ignoran
+# de entrada: si alguno merece quedarse, va a `api/tools/` con un nombre que
+# diga para qué sirve.
+/check_*.php
+/debug_*.php
+/test_*.php
+/fix_*.php
+/diag_*.php
+/dump_*.php
+/simulate_*.php
+/reproduce_*.php
+/limpieza_*.php
+/*.txt
+
+# Volcados y copias de la base. El esquema bueno es
+# `api/database/schema/baseline.sql`, versionado a propósito.
+/*.sql
+/*.zip
