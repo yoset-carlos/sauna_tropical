@@ -12,22 +12,38 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     fullWidth?: boolean;
 }
 
+/**
+ * Botón del sistema.
+ *
+ * Solo cambian de color el fondo y el borde, y en 120 ms. No hay gradiente,
+ * brillo, desplazamiento vertical ni `transition-all`: el documento visual los
+ * prohíbe uno por uno, y el motivo de fondo es que este botón aparece decenas
+ * de veces en una jornada de recepción y no debe pedir atención cada vez.
+ *
+ * Las alturas mínimas —40 px en `md`, 44 px en `lg`— son la única regla que no
+ * se puede relajar por estética: son el objetivo táctil accesible.
+ */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ({ className, variant = 'primary', size = 'md', isLoading, icon, suffix, children, disabled, fullWidth, ...props }, ref) => {
-        const baseStyles = 'inline-flex items-center justify-center font-bold tracking-wide rounded-2xl transition-all duration-300 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden group';
+        const baseStyles = clsx(
+            'inline-flex items-center justify-center font-semibold rounded-control',
+            'transition-colors duration-150 ease-out',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green focus-visible:ring-offset-2 focus-visible:ring-offset-sauna-surface',
+            'disabled:opacity-50 disabled:cursor-not-allowed'
+        );
 
         const variants = {
-            primary: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 hover:-translate-y-0.5 border border-white/10',
-            secondary: 'bg-white text-slate-700 border border-slate-200 hover:border-emerald-300 hover:text-emerald-600 hover:shadow-lg hover:shadow-emerald-500/10',
-            danger: 'bg-gradient-to-r from-red-500 to-pink-600 text-white shadow-lg shadow-red-500/30 hover:shadow-red-500/50 hover:-translate-y-0.5 border border-white/10',
-            ghost: 'text-slate-500 hover:bg-slate-100 hover:text-slate-900',
-            outline: 'border-2 border-emerald-500 text-emerald-600 hover:bg-emerald-50',
+            primary: 'bg-sauna-green text-white hover:bg-sauna-green-hover',
+            secondary: 'bg-sauna-surface text-sauna-ink border border-sauna-border hover:bg-sauna-control',
+            danger: 'bg-sauna-danger text-white hover:brightness-90',
+            ghost: 'text-sauna-ink-secondary hover:bg-sauna-control hover:text-sauna-ink',
+            outline: 'border border-sauna-green text-sauna-green hover:bg-sauna-green-soft',
         };
 
         const sizes = {
-            sm: 'px-4 py-2 text-xs gap-1.5',
-            md: 'px-6 py-3 text-sm gap-2',
-            lg: 'px-8 py-4 text-base gap-3',
+            sm: 'min-h-8 px-3 py-1.5 text-xs gap-1.5',
+            md: 'min-h-10 px-4 py-2 text-sm gap-2',
+            lg: 'min-h-11 px-6 py-2.5 text-base gap-2.5',
         };
 
         return (
@@ -43,16 +59,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 disabled={disabled || isLoading}
                 {...props}
             >
-                {/* Shine effect for primary/danger */}
-                {(variant === 'primary' || variant === 'danger') && (
-                    <div className="absolute inset-0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent z-0" />
-                )}
-
-                <span className="relative z-10 flex items-center gap-2">
-                    {isLoading ? <Spinner size="sm" className="text-current" /> : icon}
-                    {children}
-                    {!isLoading && suffix}
-                </span>
+                {/* El spinner hereda el color del botón: en `primary` es blanco
+                    sobre verde, en `secondary` tinta sobre superficie. */}
+                {isLoading ? <Spinner size="sm" className="border-current/30 border-t-current" /> : icon}
+                {children}
+                {!isLoading && suffix}
             </button>
         );
     }

@@ -104,11 +104,11 @@ function BotonPagina({
             type="button"
             {...props}
             className={clsx(
-                'min-w-9 h-9 px-2.5 rounded-xl text-sm font-black transition-all',
+                'min-w-9 h-9 px-2.5 rounded-control text-sm font-semibold transition-colors duration-150',
                 'disabled:opacity-30 disabled:cursor-not-allowed',
                 activa
-                    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/25'
-                    : 'bg-white text-stone-500 border border-stone-200 hover:border-emerald-300 hover:text-emerald-600 disabled:hover:border-stone-200 disabled:hover:text-stone-500'
+                    ? 'bg-sauna-green text-white'
+                    : 'bg-sauna-surface text-sauna-ink-secondary border border-sauna-border hover:bg-sauna-control disabled:hover:bg-sauna-surface'
             )}
         >
             {children}
@@ -116,10 +116,10 @@ function BotonPagina({
     );
 }
 
-const DEFAULT_THEAD_ROW = 'bg-stone-50/50 text-stone-400 border-stone-100 border-b';
-const DEFAULT_TBODY = 'divide-y divide-stone-50';
-const DEFAULT_ROW = 'hover:bg-emerald-50/30 transition-colors group';
-const DEFAULT_HEADER_CELL = 'px-3 py-3 lg:px-6 lg:py-4 font-black uppercase tracking-widest text-[10px]';
+const DEFAULT_THEAD_ROW = 'bg-sauna-control text-sauna-ink-muted border-sauna-border border-b';
+const DEFAULT_TBODY = 'divide-y divide-sauna-border';
+const DEFAULT_ROW = 'hover:bg-sauna-green-soft transition-colors duration-150 group';
+const DEFAULT_HEADER_CELL = 'px-3 py-3 lg:px-6 lg:py-4 font-semibold uppercase tracking-wide text-xs';
 const DEFAULT_BODY_CELL = 'px-3 py-3 lg:px-6 lg:py-4';
 
 export function DataTable<T>({
@@ -163,11 +163,11 @@ export function DataTable<T>({
         typeof rowClassName === 'function' ? rowClassName(row, index) : rowClassName;
 
     const emptyState = empty ?? (
-        <p className="font-bold text-sm text-stone-400">No hay registros para mostrar</p>
+        <p className="text-sm text-sauna-ink-muted">No hay registros para mostrar</p>
     );
 
     if (data.length === 0 && !footer) {
-        return <div className="px-6 py-12 text-center text-stone-400">{emptyState}</div>;
+        return <div className="px-6 py-12 text-center text-sauna-ink-muted">{emptyState}</div>;
     }
 
     const titleCol = columns.find((c) => c.mobile === 'title');
@@ -181,21 +181,21 @@ export function DataTable<T>({
         <>
             {/* ───────── Móvil: una tarjeta por fila ───────── */}
             {!esTabla && (
-            <div className="divide-y divide-stone-100">
+            <div className="divide-y divide-sauna-border">
                 {visibles.map((row, index) => (
                     <div
                         key={rowKey(row, index)}
                         onClick={onRowClick ? () => onRowClick(row, index) : undefined}
                         className={clsx(
                             'p-4 space-y-3',
-                            onRowClick && 'cursor-pointer active:bg-emerald-50/40',
+                            onRowClick && 'cursor-pointer active:bg-sauna-green-soft',
                             cardClassName
                         )}
                     >
                         {(titleCol || metaCols.length > 0) && (
                             <div className="flex items-start justify-between gap-3">
                                 {titleCol && (
-                                    <div className="min-w-0 font-black text-stone-800">
+                                    <div className="min-w-0 font-semibold text-sauna-ink">
                                         {titleCol.cell(row, index)}
                                     </div>
                                 )}
@@ -213,10 +213,10 @@ export function DataTable<T>({
                             <dl className="space-y-1.5">
                                 {bodyCols.map((col) => (
                                     <div key={col.key} className="flex items-start justify-between gap-3">
-                                        <dt className="shrink-0 text-[10px] font-black uppercase tracking-widest text-stone-400 pt-0.5">
+                                        <dt className="shrink-0 text-xs font-semibold uppercase tracking-wide text-sauna-ink-muted pt-0.5">
                                             {col.header}
                                         </dt>
-                                        <dd className="min-w-0 text-right text-sm text-stone-700">
+                                        <dd className="min-w-0 text-right text-sm text-sauna-ink-secondary">
                                             {col.cell(row, index)}
                                         </dd>
                                     </div>
@@ -233,7 +233,7 @@ export function DataTable<T>({
                 ))}
 
                 {data.length === 0 && (
-                    <div className="px-6 py-12 text-center text-stone-400">{emptyState}</div>
+                    <div className="px-6 py-12 text-center text-sauna-ink-muted">{emptyState}</div>
                 )}
 
                 {footer && <div className={footer.className}>{footer.card}</div>}
@@ -283,7 +283,7 @@ export function DataTable<T>({
                         ))}
                         {data.length === 0 && (
                             <tr>
-                                <td colSpan={columns.length} className="px-6 py-12 text-center text-stone-400">
+                                <td colSpan={columns.length} className="px-6 py-12 text-center text-sauna-ink-muted">
                                     {emptyState}
                                 </td>
                             </tr>
@@ -295,8 +295,8 @@ export function DataTable<T>({
             )}
 
             {pageSize && totalPaginas > 1 && (
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-4 border-t border-stone-100">
-                    <p className="text-xs font-bold uppercase tracking-widest text-stone-400">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-4 border-t border-sauna-border">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-sauna-ink-muted cifras">
                         {desde + 1}–{Math.min(desde + pageSize, data.length)} de {data.length}
                     </p>
 
@@ -311,7 +311,7 @@ export function DataTable<T>({
 
                         {paginasVisibles(paginaValida, totalPaginas).map((p, i) =>
                             p === null ? (
-                                <span key={`hueco-${i}`} className="px-1 text-stone-300">…</span>
+                                <span key={`hueco-${i}`} className="px-1 text-sauna-ink-muted">…</span>
                             ) : (
                                 <BotonPagina
                                     key={p}

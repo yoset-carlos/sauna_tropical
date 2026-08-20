@@ -1,6 +1,6 @@
 // frontend/src/api/prefetch.ts
 import type { QueryClient } from '@tanstack/react-query';
-import { format, startOfMonth, endOfMonth, startOfToday } from 'date-fns';
+import { format, startOfMonth, endOfMonth } from 'date-fns';
 import api from './axios.config';
 
 /**
@@ -44,10 +44,9 @@ function consultasDe(path: string): Consulta[] {
             }];
         }
 
-        case '/reservas': {
-            const hoy = format(startOfToday(), 'yyyy-MM-dd');
-            return [{ queryKey: ['reservas', hoy], queryFn: traer(`/reservas?fecha=${hoy}`) }];
-        }
+        // Reservas no se precarga: el módulo está oculto de la navegación y la
+        // ficha 13 pide expresamente no lanzar sus peticiones desde un menú que
+        // ya no lleva allí.
 
         case '/caja':
             return [

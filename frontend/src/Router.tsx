@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './components/layout/MainLayout';
 import { useAuthStore } from './store/useAuthStore';
+import { inicioDe } from './components/layout/navegacion';
 
 import LoginPage from './pages/auth/LoginPage';
 import RoleSelectionPage from './pages/auth/RoleSelectionPage';
@@ -80,7 +81,7 @@ const SoloConSesion = ({ children }: { children: React.ReactNode }) => {
 };
 
 export function Router() {
-    const { token } = useAuthStore();
+    const { token, currentRole } = useAuthStore();
 
     return (
         <BrowserRouter>
@@ -94,7 +95,9 @@ export function Router() {
 
                 {/* Protected Routes */}
                 <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-                    <Route index element={<Navigate to="/dashboard" replace />} />
+                    {/* Cocina aterriza en Cuentas activas, no en el resumen
+                        financiero: es donde empieza su trabajo. */}
+                    <Route index element={<Navigate to={inicioDe(currentRole?.nombre)} replace />} />
 
                     {/* Accesibles para todos los roles, COCINA incluida. */}
                     <Route path="dashboard" element={<DashboardPage />} />
@@ -104,6 +107,10 @@ export function Router() {
 
                     {/* Operación: COCINA no entra. Mismo criterio que el menú. */}
                     <Route path="ingresos/nuevo" element={<SoloRoles roles={ROLES_OPERACION}><NewIngresoPage /></SoloRoles>} />
+
+                    {/* Reservas ya no aparece en ningún menú (módulo 13: ocultar,
+                        no eliminar). La ruta sigue registrada y protegida para
+                        poder reactivar el módulo sin recuperar código borrado. */}
                     <Route path="reservas" element={<SoloRoles roles={ROLES_OPERACION}><ReservasPage /></SoloRoles>} />
                     <Route path="reportes" element={<SoloRoles roles={ROLES_OPERACION}><ReportesPage /></SoloRoles>} />
                     <Route path="caja" element={<SoloRoles roles={ROLES_OPERACION}><CajaPage /></SoloRoles>} />
@@ -115,7 +122,7 @@ export function Router() {
                 </Route>
 
                 {/* Redirect to appropriate page based on auth status */}
-                <Route path="*" element={<Navigate to={token ? "/dashboard" : "/login"} replace />} />
+                <Route path="*" element={<Navigate to={token ? inicioDe(currentRole?.nombre) : "/login"} replace />} />
             </Routes>
         </BrowserRouter>
     );

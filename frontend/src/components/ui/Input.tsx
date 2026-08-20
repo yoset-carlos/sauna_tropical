@@ -9,37 +9,46 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     icon?: React.ReactNode;
 }
 
+/**
+ * Campo de texto del sistema.
+ *
+ * Comparte fondo, borde, radio y altura con `Select` a propósito: antes uno
+ * usaba la paleta `slate` y el otro `stone`, y puestos en la misma fila del
+ * formulario de ingreso se notaba.
+ */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
     ({ label, error, helperText, icon, className, ...props }, ref) => {
         return (
-            <div className="w-full space-y-2">
+            <div className="w-full space-y-1.5">
                 {label && (
-                    <label className="text-sm font-bold text-slate-700 ml-1">
+                    <label className="block text-sm font-semibold text-sauna-ink-secondary">
                         {label}
                     </label>
                 )}
-                <div className="relative flex items-center group">
+                <div className="relative flex items-center">
                     {icon && (
-                        <div className="absolute left-4 z-10 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+                        <div className="absolute left-3 z-10 text-sauna-ink-muted">
                             {icon}
                         </div>
                     )}
                     <input
                         ref={ref}
                         className={clsx(
-                            'w-full py-3.5 bg-white/50 backdrop-blur-sm border rounded-2xl outline-none transition-all duration-300',
-                            'placeholder:text-slate-400 text-slate-900 font-medium',
-                            icon ? 'pl-11 pr-4' : 'px-4',
+                            'w-full min-h-10 py-2 bg-sauna-control border rounded-control outline-none',
+                            'transition-colors duration-150',
+                            'placeholder:text-sauna-ink-muted text-sauna-ink',
+                            icon ? 'pl-10 pr-3' : 'px-3',
                             error
-                                ? 'border-red-500 ring-2 ring-red-100 focus:ring-red-200'
-                                : 'border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 hover:border-emerald-300',
+                                ? 'border-sauna-danger focus:ring-2 focus:ring-sauna-danger/30'
+                                : 'border-sauna-border focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30',
                             className
                         )}
+                        aria-invalid={error ? true : undefined}
                         {...props}
                     />
                 </div>
                 {(error || helperText) && (
-                    <p className={clsx('text-xs ml-1 font-medium', error ? 'text-red-500' : 'text-slate-500')}>
+                    <p className={clsx('text-xs', error ? 'text-sauna-danger' : 'text-sauna-ink-muted')}>
                         {error || helperText}
                     </p>
                 )}

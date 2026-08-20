@@ -8,25 +8,32 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
     options: { label: string; value: string | number }[];
 }
 
+/**
+ * Desplegable del sistema. Comparte superficie y métricas con `Input`.
+ *
+ * Conserva `appearance-none`, así que el triángulo lo dibuja el propio
+ * navegador solo en los que lo respetan; el `pr-8` reserva ese hueco.
+ */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     ({ label, error, options, className, ...props }, ref) => {
         return (
             <div className="w-full space-y-1.5">
                 {label && (
-                    <label className="text-sm font-semibold text-stone-700 ml-1">
+                    <label className="block text-sm font-semibold text-sauna-ink-secondary">
                         {label}
                     </label>
                 )}
                 <select
                     ref={ref}
                     className={clsx(
-                        'w-full px-4 py-3 bg-white border rounded-xl outline-none transition-all appearance-none',
-                        'text-stone-900 cursor-pointer',
+                        'w-full min-h-10 pl-3 pr-8 py-2 bg-sauna-control border rounded-control outline-none appearance-none',
+                        'transition-colors duration-150 text-sauna-ink cursor-pointer',
                         error
-                            ? 'border-red-500 ring-red-100 focus:ring-4'
-                            : 'border-stone-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10',
+                            ? 'border-sauna-danger focus:ring-2 focus:ring-sauna-danger/30'
+                            : 'border-sauna-border focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30',
                         className
                     )}
+                    aria-invalid={error ? true : undefined}
                     {...props}
                 >
                     {options.map((opt) => (
@@ -35,7 +42,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                         </option>
                     ))}
                 </select>
-                {error && <p className="text-xs text-red-500 font-medium ml-1">{error}</p>}
+                {error && <p className="text-xs text-sauna-danger">{error}</p>}
             </div>
         );
     }

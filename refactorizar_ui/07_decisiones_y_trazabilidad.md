@@ -66,3 +66,13 @@ Fecha | Módulo | Decisión anterior | Nueva decisión | Motivo | Aprobado por
 
 No editar silenciosamente una regla aprobada si ya existe implementación basada en ella.
 
+## Registro de cambios
+
+| Fecha | Módulo | Decisión anterior | Nueva decisión | Motivo | Aprobado por |
+|---|---|---|---|---|---|
+| 2026-08-20 | 02 Estructura global | Header con reloj en tiempo real | Se retira el reloj | La ficha enumera lo que va a la derecha del header —estado de caja, notificaciones y usuario— y el reloj no está. Cada equipo muestra ya la hora del sistema. | Pendiente de revisión visual |
+| 2026-08-20 | 02 Estructura global | Barra inferior con 4 destinos fijos | Máximo 4 destinos del rol, con etiqueta corta | A 390 px cada destino dispone de unos 90 px; «Cuentas activas» se cortaba a media palabra. Lo que cae fuera sigue en el drawer. | Pendiente de revisión visual |
+| 2026-08-20 | 03 Inicio / 13 Reservas | Inicio ofrecía «+ Nueva Reserva» y «Ver Agenda» | Ocupa su lugar «Nueva entrada» | Era el último camino hacia el módulo oculto. La ficha 03 pide `Nueva entrada` como acción de Inicio. El rediseño del resto de Inicio sigue pendiente en su módulo. | Pendiente de revisión visual |
+| 2026-08-20 | 02 / 12 Administración | El enlace a Configuración del menú de usuario comprobaba el rol `ADMIN` | Usa `useEsAdmin()` | `ADMIN` no existe en la tabla `roles` —el rol es `ADMINISTRADOR`—, así que el enlace no aparecía nunca. | Corrección de un fallo, no cambio de regla |
+| 2026-08-20 | 04 Sistema visual | Escala tipográfica de Tailwind por defecto | Se sobrescribe con 11/14/16/18/22/28 px | La ficha 04 fija esa escala. Conviviendo con la de Tailwind habría dos escalas compitiendo en la misma pantalla. | Pendiente de revisión visual |
+

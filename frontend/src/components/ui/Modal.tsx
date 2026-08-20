@@ -1,5 +1,5 @@
 // frontend/src/components/ui/Modal.tsx
-import { useEffect } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -18,7 +18,20 @@ const sizeClasses = {
     '2xl': 'max-w-6xl'
 };
 
+/** Todo lo que puede recibir el foco dentro del diálogo, en orden de tabulación. */
+const FOCUSABLES = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
 export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalProps) {
+    const dialogRef = useRef<HTMLDivElement>(null);
+    const titleId = useId();
+
     useEffect(() => {
         if (isOpen) {
             document.body.style.overflow = 'hidden';
@@ -31,19 +44,61 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
         };
     }, [isOpen]);
 
+    /**
+     * Foco: se atrapa dentro y se devuelve al salir.
+     *
+     * Sin esto, tabular dentro de un cobro sacaba el foco al menú lateral que
+     * está detrás del diálogo, y quien navega con teclado perdía el hilo de la
+     * operación sin ninguna señal en pantalla.
+     *
+     * `Escape` vive en este mismo efecto porque comparte el listener y el ciclo
+     * de vida: separarlos obligaba a registrar dos veces lo mismo.
+     */
     useEffect(() => {
-        const handleEscape = (e: KeyboardEvent) => {
+        if (!isOpen) return;
+
+        const anterior = document.activeElement as HTMLElement | null;
+
+        // El primer control del diálogo, o el diálogo mismo si no tiene ninguno.
+        const primero = dialogRef.current?.querySelector<HTMLElement>(FOCUSABLES);
+        (primero ?? dialogRef.current)?.focus();
+
+        const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
                 onClose();
+                return;
+            }
+
+            if (e.key !== 'Tab' || !dialogRef.current) return;
+
+            const focusables = Array.from(
+                dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLES)
+            ).filter((el) => el.offsetParent !== null);
+
+            if (focusables.length === 0) {
+                e.preventDefault();
+                return;
+            }
+
+            const primerControl = focusables[0];
+            const ultimoControl = focusables[focusables.length - 1];
+            const activo = document.activeElement;
+
+            // Al llegar al extremo, se da la vuelta en lugar de salir del diálogo.
+            if (e.shiftKey && (activo === primerControl || !dialogRef.current.contains(activo))) {
+                e.preventDefault();
+                ultimoControl.focus();
+            } else if (!e.shiftKey && activo === ultimoControl) {
+                e.preventDefault();
+                primerControl.focus();
             }
         };
 
-        if (isOpen) {
-            window.addEventListener('keydown', handleEscape);
-        }
+        document.addEventListener('keydown', onKeyDown);
 
         return () => {
-            window.removeEventListener('keydown', handleEscape);
+            document.removeEventListener('keydown', onKeyDown);
+            anterior?.focus?.();
         };
     }, [isOpen, onClose]);
 
@@ -51,41 +106,48 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4">
-            {/* Backdrop */}
+            {/* Fondo. El difuminado se va: el documento visual reserva la sombra y
+                el desenfoque para lo que flota, y con un velo sólido basta. */}
             <div
-                className="absolute inset-0 animate-in fade-in duration-500 bg-slate-900/40 backdrop-blur-sm"
+                className="absolute inset-0 bg-sauna-ink/40"
                 onClick={onClose}
+                aria-hidden="true"
             />
 
-            {/* Modal — a pantalla completa en móvil, tarjeta flotante desde sm */}
+            {/* A pantalla completa en móvil, tarjeta flotante desde sm. */}
             <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={title ? titleId : undefined}
+                tabIndex={-1}
                 className={`
-                    relative shadow-2xl w-full
-                    rounded-none sm:rounded-[2.5rem]
+                    relative w-full outline-none
+                    rounded-none sm:rounded-modal
                     h-full sm:h-auto max-h-screen sm:max-h-[85vh]
                     ${sizeClasses[size]}
-                    animate-in zoom-in-95 slide-in-from-bottom-8 duration-500
-                    overflow-hidden flex flex-col border border-white/60
-                    bg-white/90 backdrop-blur-2xl shadow-emerald-500/10
+                    bg-sauna-surface border border-sauna-border shadow-xl
+                    animate-in fade-in zoom-in-95 duration-200
+                    overflow-hidden flex flex-col
                 `}
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Header with subtle gradient or clean style */}
-                <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-10 sm:py-7 border-b border-emerald-50/50 bg-white/30 shrink-0">
+                <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-b border-sauna-border shrink-0">
                     {title && (
-                        <h2 className="text-lg sm:text-2xl font-display font-black tracking-tight text-slate-800 min-w-0 truncate">
+                        <h2 id={titleId} className="text-lg sm:text-xl font-semibold text-sauna-ink min-w-0 truncate">
                             {title}
                         </h2>
                     )}
                     <button
                         onClick={onClose}
-                        className="shrink-0 ml-auto p-2.5 rounded-2xl transition-all duration-300 transform hover:rotate-90 text-slate-400 hover:bg-red-50 hover:text-red-500 bg-slate-50 border border-slate-100"
+                        aria-label="Cerrar"
+                        className="shrink-0 ml-auto p-2 rounded-control transition-colors duration-150 text-sauna-ink-muted hover:bg-sauna-control hover:text-sauna-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                     >
-                        <X className="w-5 h-5" strokeWidth={2.5} />
+                        <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <div className="p-4 sm:p-10 overflow-y-auto custom-scrollbar flex-1 min-h-0">
+                <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 min-h-0">
                     {children}
                 </div>
             </div>

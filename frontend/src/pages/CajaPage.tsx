@@ -149,7 +149,7 @@ export default function CajaPage() {
             </div>
 
             {!isCajaAbierta && (
-                <div className="bg-amber-50 border-2 border-amber-200 p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 animate-bounce-subtle">
+                <div className="bg-amber-50 border border-sauna-warning/30 p-6 rounded-card flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
                     <div className="p-4 bg-amber-100 rounded-full">
                         <Lock className="w-8 h-8 text-amber-600" />
                     </div>

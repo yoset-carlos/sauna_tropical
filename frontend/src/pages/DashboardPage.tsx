@@ -13,7 +13,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
 import { PanelTimersActivos } from '../components/timers/PanelTimersActivos';
-import { NuevaReservaModal } from '../components/reservas/NuevaReservaModal';
 import { CheckCircle2, XCircle, Clock, Bell, Pencil } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAuthStore } from '../store/useAuthStore';
@@ -23,7 +22,6 @@ export default function DashboardPage() {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { currentRole, user } = useAuthStore();
-    const [isReservaModalOpen, setIsReservaModalOpen] = useState(false);
     const [ajusteAdminData, setAjusteAdminData] = useState<any | null>(null);
 
     const isAdmin = currentRole?.nombre === 'ADMIN' || currentRole?.nombre === 'ADMINISTRADOR' || Number(currentRole?.id) === 1;
@@ -133,21 +131,19 @@ export default function DashboardPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className={`text-2xl md:text-3xl font-display font-black tracking-tight text-slate-800`}>
+                    <h1 className="text-2xl font-semibold tracking-tight text-sauna-ink">
                         Panel de Control
                     </h1>
                     <p className={`text-sm font-medium text-slate-500`}>
                         Resumen de la operación del día
                     </p>
                 </div>
-                <div className="flex gap-2">
-                    <Button onClick={() => setIsReservaModalOpen(true)}>
-                        + Nueva Reserva
-                    </Button>
-                    <Button variant="secondary" onClick={() => navigate('/reservas')}>
-                        Ver Agenda
-                    </Button>
-                </div>
+                {/* Reservas está oculto (módulo 13) y su hueco lo ocupa la acción
+                    que la ficha de Inicio sí pide: registrar una entrada. Era el
+                    último camino que quedaba hacia el módulo oculto. */}
+                <Button onClick={() => navigate('/ingresos/nuevo')}>
+                    Nueva entrada
+                </Button>
             </div>
 
             {/* Stats Grid */}
@@ -164,7 +160,7 @@ export default function DashboardPage() {
                         </div>
                         <div className="space-y-1">
                             <p className="text-sm font-black text-slate-400 uppercase tracking-widest">{stat.label}</p>
-                            <p className="text-2xl md:text-3xl font-display font-black text-slate-800 tracking-tight">
+                            <p className="text-2xl font-semibold text-sauna-ink tracking-tight cifras">
                                 {stat.value}
                             </p>
                         </div>
@@ -185,7 +181,7 @@ export default function DashboardPage() {
                             <div className={`p-2 rounded-lg bg-emerald-50`}>
                                 <TrendingUp className={`w-5 h-5 text-emerald-600`} />
                             </div>
-                            <h3 className={`text-lg font-bold font-display text-slate-800`}>
+                            <h3 className="text-lg font-semibold text-sauna-ink">
                                 Resumen de Ingresos
                             </h3>
                         </div>
@@ -392,17 +388,6 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* Modal Nueva Reserva */}
-            {isReservaModalOpen && (
-                <NuevaReservaModal
-                    isOpen={isReservaModalOpen}
-                    onClose={() => setIsReservaModalOpen(false)}
-                    onSuccess={() => {
-                        setIsReservaModalOpen(false);
-                        queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
-                    }}
-                />
-            )}
 
             {/* Modal Ajuste Admin */}
             {ajusteAdminData && (

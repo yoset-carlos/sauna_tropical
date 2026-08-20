@@ -346,7 +346,7 @@ export default function ActiveAccountsPage() {
                         onClick={() => navigate('/ingresos/historial')}
                         className="bg-white border-slate-200"
                     >
-                        Historial / Reajuste
+                        Ventas y comprobantes
                     </Button>
                     <Button icon={<Plus className="w-5 h-5" />} onClick={() => navigate('/ingresos/nuevo')}>
                         Nuevo Ingreso

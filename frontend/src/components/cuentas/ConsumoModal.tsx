@@ -193,10 +193,10 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
     const totalItems = consumosAgregados.reduce((sum, c) => sum + c.cantidad, 0);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-0 sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-sauna-ink/40 p-0 sm:p-4">
             {/* Se usa un div y no <Card>: Card envuelve a sus hijos en un contenedor propio,
                 así que el flex-col no llegaba al pie y el botón "Finalizar" quedaba fuera de la pantalla. */}
-            <div className="glass-card relative overflow-hidden group max-w-4xl w-full animate-in zoom-in duration-200 h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-3xl">
+            <div className="bg-sauna-surface border border-sauna-border shadow-xl relative overflow-hidden group max-w-4xl w-full animate-in fade-in zoom-in-95 duration-200 h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-modal">
                 <div className="p-4 sm:p-6 border-b border-stone-100 flex items-center justify-between bg-stone-50 shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-emerald-500 text-white rounded-xl">
@@ -288,7 +288,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                         filteredProds?.map((prod: any) => {
                             const agregado = consumosAgregados.find(c => c.id === prod.id);
                             return (
-                                // Tarjeta con markup propio y no <Card>: Card y .glass-card traen
+                                // Tarjeta con markup propio y no <Card>: Card trae
                                 // `overflow-hidden`, y con el la grilla dimensiona la fila por el
                                 // minimo (solo el relleno): la tarjeta quedaba en 50px y se comian
                                 // el nombre y la linea de stock. Sin el mide sus 170px.

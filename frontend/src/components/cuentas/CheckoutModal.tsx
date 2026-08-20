@@ -243,7 +243,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
              * este aviso el cajero vería un toast de éxito y la línea seguiría ahí.
              */
             if (res.data?.data?.message === 'No hay cambios') {
-                toast.error('Esa tarifa ya no está activa: ajústala desde Historial / Reajuste.');
+                toast.error('Esa tarifa ya no está activa: ajústala desde Ventas y comprobantes.');
                 return;
             }
             toast.success('Línea quitada de la cuenta');
