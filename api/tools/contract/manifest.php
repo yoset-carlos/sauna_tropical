@@ -1769,6 +1769,54 @@ return [
                    'permitir_pendientes' => true, 'usuario_id' => 1],
         'expect_status' => 422, 'mutating' => true, 'tables' => ['boletas', 'ingresos'],
     ],
+    /*
+     * ── [A1] El cobro tiene que cubrir el total ────────────────────────────
+     *
+     * El legacy no lo comprobaba: emitia la boleta por el total con el dinero
+     * que le mandaran, aunque fuera menos. Y el arqueo no lo delata, porque el
+     * efectivo esperado se calcula sumando lo REGISTRADO en la boleta.
+     *
+     * El ingreso 2031 debe 37,00 en el snapshot.
+     */
+    'checkout.pago_insuficiente' => [
+        'method' => 'POST', 'path' => '/checkout',
+        'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 20, 'monto_yape' => 0,
+                   'devolver_todo' => true, 'usuario_id' => 1],
+        'expect_status' => 422, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['boletas', 'ingresos', 'caja_movimientos'],
+        'desviaciones' => [
+            'estado'        => 'A acepta 20 por una cuenta de 37; B lo rechaza',
+            'cuerpo'        => 'A confirma el cobro; B dice cuanto falta',
+            'efectos en BD' => 'A emite boleta de 37,00 con 20,00 en el cajon; B no escribe nada',
+        ],
+    ],
+    'checkout.pago_insuficiente.mixto' => [
+        // El faltante tambien se detecta repartido entre efectivo y Yape.
+        'method' => 'POST', 'path' => '/checkout',
+        'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 10, 'monto_yape' => 10,
+                   'devolver_todo' => true, 'usuario_id' => 1],
+        'expect_status' => 422, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['boletas', 'ingresos', 'caja_movimientos'],
+        'desviaciones' => [
+            'estado'        => 'A acepta 20 repartidos por una cuenta de 37; B lo rechaza',
+            'cuerpo'        => 'A confirma el cobro; B dice cuanto falta',
+            'efectos en BD' => 'A emite boleta de 37,00 con 20,00 cobrados; B no escribe nada',
+        ],
+    ],
+    'checkout.pago_exacto' => [
+        /*
+         * La otra mitad: pagar clavado sigue valiendo.
+         *
+         * Sin este caso, una tolerancia mal puesta —comparar sin margen contra
+         * un flotante— rechazaria el cobro exacto y nadie se enteraria hasta
+         * tenerlo en recepcion.
+         */
+        'method' => 'POST', 'path' => '/checkout',
+        'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 37, 'monto_yape' => 0,
+                   'devolver_todo' => true, 'usuario_id' => 1],
+        'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['boletas', 'ingresos', 'caja_movimientos'],
+    ],
     'checkout.metodo_mixto' => [
         // Efectivo insuficiente + digital: el único camino que produce un valor
         // VÁLIDO del enum distinto de EFECTIVO/YAPE.

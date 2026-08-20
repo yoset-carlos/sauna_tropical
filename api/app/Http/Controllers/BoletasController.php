@@ -27,8 +27,19 @@ use Throwable;
  * respuesta. El frontend nunca ha podido enseñarlo.
  *
  * **[D-13] El correlativo se toma con `MAX(numero)` sin bloqueo**, dentro de la
- * transacción pero sin `FOR UPDATE`. Dos checkouts simultáneos pueden leer el
- * mismo máximo y emitir dos boletas con el mismo número.
+ * transacción pero sin `FOR UPDATE`. Dos checkouts simultáneos leen el mismo
+ * máximo e intentan emitir dos boletas con el mismo número.
+ *
+ * MEDIDO con `tools/contract/doble_cobro.php`: no llegan a duplicarse, porque
+ * la clave única `uk_serie_numero` rechaza la segunda. Pero la rechaza con un
+ * 500 en la cara del cajero, no con un mensaje.
+ *
+ * Y hay una consecuencia que conviene tener presente antes de tocar nada: esa
+ * clave única es hoy **lo único** que impide cobrar dos veces la misma cuenta
+ * por la vía de la concurrencia. Quien «arregle» [D-13] dándole a cada
+ * transacción un número propio —una secuencia, un UUID— sin arreglar antes la
+ * guarda de reentrada, retiraría la red sin poner otra. La guarda ya bloquea
+ * la fila (ver `processCheckout`), así que el orden correcto es ese.
  *
  * ── Medios de pago: solo EFECTIVO, YAPE y MIXTO [D-12] ──────────────────────
  *
@@ -67,7 +78,24 @@ final class BoletasController extends Controller
              * forma explícita y el resultado observable es el mismo.
              */
             $resultado = \Illuminate\Support\Facades\DB::transaction(function () use ($input) {
-                $ingreso = Db::one('SELECT * FROM ingresos WHERE id = ?', [$input['ingreso_id']]);
+                /*
+                 * `FOR UPDATE`: la guarda de reentrada solo sirve si nadie más
+                 * puede leer la fila mientras se decide.
+                 *
+                 * Sin el bloqueo, dos cobros simultáneos del MISMO ingreso leen
+                 * ambos `ACTIVO`, ambos pasan la comprobación de abajo y ambos
+                 * emiten boleta. No es teórico: el negocio tiene dos equipos
+                 * —recepción y cocina— y el `disabled` del botón solo protege
+                 * contra el doble clic en una pantalla, no contra dos.
+                 *
+                 * Con el bloqueo, el segundo espera a que el primero confirme,
+                 * relee `FINALIZADO` y recibe el 400 que le corresponde.
+                 *
+                 * Es lo mismo que ya hacía `IngresosController::anular()`. El
+                 * correlativo de boleta sigue sin bloquear [D-13]: es otra
+                 * decisión y otro cambio.
+                 */
+                $ingreso = Db::one('SELECT * FROM ingresos WHERE id = ? FOR UPDATE', [$input['ingreso_id']]);
 
                 if (!$ingreso) {
                     throw ApiException::make('Ingreso no encontrado', 404);
@@ -222,6 +250,35 @@ final class BoletasController extends Controller
 
                 $totalDigital = $montoYape;
                 $montoInputTotal = $montoEfectivoInput + $totalDigital;
+
+                /*
+                 * El cobro tiene que cubrir el total. Antes no se comprobaba.
+                 *
+                 * Se leían los importes, se calculaba el vuelto SOLO si sobraba,
+                 * y si faltaba no pasaba nada: la boleta se emitía por
+                 * `$totalPagar` con menos dinero registrado en las columnas de
+                 * pago. Un cobro de 100 con 50 dejaba una venta de 100 y 50 en
+                 * el cajón.
+                 *
+                 * Y el arqueo NO lo delata: `calcularEfectivoEsperado()` suma
+                 * `monto_efectivo` de las boletas, así que espera justo los 50
+                 * que hay. La caja cuadra y el faltante queda como venta
+                 * fantasma —el peor tipo de error, el que no deja rastro—.
+                 *
+                 * El frontend ya lo impedía (`CheckoutModal`, «El monto pagado
+                 * es insuficiente»), pero eso protege la pantalla, no la
+                 * operación: la ficha 02 lo dice con esas palabras.
+                 *
+                 * Media centésima de tolerancia por el redondeo de los flotantes;
+                 * el frontend usa el mismo criterio.
+                 */
+                if ($montoInputTotal < $totalPagar - 0.005) {
+                    throw ApiException::make(
+                        'El cobro no cubre el total: faltan S/ '
+                        . number_format($totalPagar - $montoInputTotal, 2),
+                        422
+                    );
+                }
 
                 $vuelto = 0;
                 if ($montoInputTotal > $totalPagar) {
