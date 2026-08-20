@@ -57,6 +57,12 @@ final class ConteoDeCajaTest extends TestCase
         DB::insert('INSERT INTO usuario_roles (usuario_id, rol_id) VALUES (9701, 1), (9703, 3)');
 
         $this->controlador = new SesionCajaController();
+
+        // Los endpoints de caja exigen token desde la fase 0 del rediseño. Se
+        // entra como recepcionista —el perfil que opera la caja a diario— para
+        // que las pruebas del arqueo comprueben el arqueo y no la autenticación;
+        // de eso se ocupan las tres del final.
+        $this->autenticar(9703);
     }
 
     /** El efectivo esperado de este montaje: 100 + 50 = 150. El Yape queda fuera. */
@@ -161,15 +167,67 @@ final class ConteoDeCajaTest extends TestCase
         $this->assertFalse($r['ya_registrado']);
     }
 
+    /**
+     * La caja es una y es de todos.
+     *
+     * La sesión del montaje la abrió el usuario 1; quien contea aquí es el 9703.
+     * Antes cada consulta preguntaba por «las sesiones del usuario que llama», y
+     * con la atribución real eso habría dejado a cada persona con su propia caja
+     * —es decir, turnos—, que es justo lo que el negocio no tiene.
+     */
+    public function test_se_cuenta_la_caja_abierta_aunque_la_abriera_otro(): void
+    {
+        $r = $this->contar(150);
+
+        $this->assertSame(self::ESPERADO, (float) $r['monto_esperado']);
+        $this->assertSame(150.0, (float) DB::selectOne('SELECT monto_final FROM sesiones_caja WHERE id = 1')->monto_final);
+    }
+
+    /*
+     * ── Sin token no se toca la caja ───────────────────────────────────────
+     *
+     * `olvidarSesion()` recrea los guards, y como la petición de prueba no lleva
+     * token en ninguno de los cuatro sitios donde `JwtGuard` lo busca, el actor
+     * queda sin resolver. Es lo mismo que le pasa a quien llame a la API a pelo.
+     */
+
+    private function olvidarSesion(): void
+    {
+        $this->app['auth']->forgetGuards();
+    }
+
+    /** @return int Estado de la ApiException que lanzó la llamada. */
+    private function estadoAlLlamarSinToken(callable $llamada): int
+    {
+        $this->olvidarSesion();
+
+        try {
+            $llamada();
+            $this->fail('sin autenticar no debería haber pasado');
+        } catch (ApiException $e) {
+            return $e->status;
+        }
+    }
+
+    public function test_sin_token_no_se_puede_contar(): void
+    {
+        $this->assertSame(401, $this->estadoAlLlamarSinToken(fn () => $this->contar(130)));
+        $this->assertNull(DB::selectOne('SELECT monto_final FROM sesiones_caja WHERE id = 1')->monto_final);
+    }
+
+    public function test_sin_token_no_se_puede_cerrar(): void
+    {
+        $peticion = Request::create('/caja/cerrar', 'POST', [], [], [], [], json_encode(['monto_final' => 150]));
+
+        $this->assertSame(401, $this->estadoAlLlamarSinToken(fn () => $this->controlador->cerrar($peticion)));
+        $this->assertSame('ABIERTA', DB::selectOne('SELECT estado FROM sesiones_caja WHERE id = 1')->estado);
+    }
+
     public function test_sin_token_no_se_puede_reabrir(): void
     {
         $this->contar(130);
 
-        try {
-            $this->controlador->reabrirConteo();
-            $this->fail('sin autenticar no debería poder reabrirse');
-        } catch (ApiException $e) {
-            $this->assertSame(401, $e->status);
-        }
+        $this->assertSame(401, $this->estadoAlLlamarSinToken(fn () => $this->controlador->reabrirConteo()));
+        $this->assertSame(130.0, (float) DB::selectOne('SELECT monto_final FROM sesiones_caja WHERE id = 1')->monto_final);
     }
 }

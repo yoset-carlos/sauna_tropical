@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Modal, Button, Input } from '../ui';
 import { MinusCircle, PlusCircle, Tag, MessageSquare } from 'lucide-react';
 import api from '../../api/axios.config';
-import { useAuthStore } from '../../store/useAuthStore';
+import toast from 'react-hot-toast';
 
 interface Props {
     isOpen: boolean;
@@ -39,7 +39,6 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
 
     const [notas, setNotas] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const user = useAuthStore(state => state.user);
 
     const isIngreso = tipo === 'INGRESO';
     const categories = isIngreso ? CATEGORIES_INGRESO : CATEGORIES_EGRESO;
@@ -58,14 +57,14 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
             await api.post('/caja/movimiento', {
                 tipo,
                 monto: parseFloat(normalizedMonto),
-                concepto: categoria !== 'OTROS' ? `${concepto} (${categoria})` : concepto, // Append category if not 'OTROS' for backward compat or clarity
-                // We send category implicitly or explicitly. Backend expects 'concepto' but we can send explicit field if we updated backend.
-                // My backend change in CajaController accepted 'concepto' and 'monto'. It didn't explicitly use 'categoria' column anymore (it put it into concepto if migrating).
-                // Let's just concatenate category to concepto as "Concepto (Categoria)" to simplicity if backend doesn't store category column separately in the new table. 
-                // Wait, my migration script removed category column? The migration script CREATED `caja_movimientos` WITHOUT `categoria` column.
-                // So I should merge them here.
+                // `caja_movimientos` no tiene columna `categoria`, así que la
+                // categoría se incrusta en el concepto. Comprobado en el
+                // esquema, no supuesto.
+                concepto: categoria !== 'OTROS' ? `${concepto} (${categoria})` : concepto,
                 notas,
-                usuario_id: user?.id
+                // Sin `usuario_id`: el servidor lo saca del token. Mandarlo
+                // desde aquí permitía imputar una salida de efectivo a nombre
+                // de otro cambiando un número en el JSON.
             });
             onSuccess();
             onClose();
@@ -76,7 +75,11 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
             setNotas('');
         } catch (error: any) {
             console.error('Error al registrar movimiento:', error);
-            alert(error.response?.data?.error || 'Error al registrar movimiento');
+            toast.error(
+                error.response?.status === 400
+                    ? 'No hay una caja abierta para registrar el movimiento.'
+                    : 'No se pudo registrar el movimiento. Inténtalo de nuevo.'
+            );
         } finally {
             setIsLoading(false);
         }

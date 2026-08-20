@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Exceptions\ApiException;
+use App\Support\Actor;
 use App\Support\Db;
 use App\Support\Legacy;
 use App\Support\Rol;
@@ -39,36 +40,61 @@ use Throwable;
  *   `cerrar()`              congela el desglose para que nadie reescriba el pasado
  *   `getDetalleSesion()`    distingue cifras firmadas de recalculadas
  *
- * ── Lo que NO se tocó ───────────────────────────────────────────────────────
+ * ── La caja pertenece a quien la abre ─────────────────────────────────
  *
- * **El usuario sigue cableado a 1.** Ni `abrir()`, ni `cerrar()`, ni
- * `getSesionActual()` miran el token: siempre operan sobre el usuario 1, como en
- * el legacy. Es deuda conocida y arreglarla es un cambio aparte —afecta a quién
- * puede abrir y cerrar caja—, así que no se mezcló con esto.
+ * Hasta la fase 0 del rediseño el usuario estaba cableado a 1: ni `abrir()`, ni
+ * `cerrar()`, ni `getSesionActual()` miraban el token. Las 50 sesiones cerradas
+ * del histórico dicen todas «usuario 1» aunque las abriera y contara gente
+ * distinta, así que el registro no servía para preguntar quién hizo qué.
+ *
+ * Ahora la identidad sale del token y de ningún otro sitio
+ * (`Actor::autenticado()`): sin token, 401. El `usuario_id` del cuerpo deja de
+ * admitirse —era editable por quien llamara— y con él se va la última forma de
+ * firmar un arqueo con el nombre de otro.
+ *
+ * ── Una sola caja, no una por persona ─────────────────────────────────
+ *
+ * Atribuir la sesión a su dueño NO la convierte en un turno. El negocio tiene
+ * una caja física y no tiene turnos (ficha 09), así que `sesionAbierta()` busca
+ * LA sesión abierta, sea de quien sea, y `abrir()` rechaza si ya hay una.
+ *
+ * La diferencia con el comportamiento anterior es sutil pero importante: antes
+ * `abrir()` solo miraba las sesiones del usuario 1, de modo que una sesión
+ * abierta por otro no impedía abrir una segunda. En los datos reales nunca pasó
+ * —todas son del 1—, pero en cuanto la atribución es real dejaría de ser
+ * teórico.
  */
 final class SesionCajaController extends Controller
 {
     /**
-     * El legacy no lee el token en ninguno de estos endpoints. Se deja como
-     * constante con nombre para que el día que se cambie sea un solo sitio.
+     * LA sesión de caja abierta, sea de quien sea.
+     *
+     * Una sola caja física y sin turnos: si hay una abierta, es «la caja de
+     * hoy» para todo el mundo. Antes cada consulta preguntaba por las sesiones
+     * del usuario 1 y `getSesionActual()` añadía además un respaldo que cogía
+     * cualquiera; esto unifica las seis búsquedas en una sola definición.
+     *
+     * @param string $columnas Qué traer. Varios sitios solo necesitan el `id`.
      */
-    private const USUARIO_CABLEADO = 1;
+    private function sesionAbierta(string $columnas = '*'): ?array
+    {
+        return Db::one("SELECT $columnas FROM sesiones_caja WHERE estado = 'ABIERTA' ORDER BY id DESC LIMIT 1");
+    }
 
     /** POST /caja/abrir */
     public function abrir(Request $request): JsonResponse
     {
+        $usuarioId = Actor::autenticado();
+
         $data = json_decode($request->getContent(), true);
 
         if (!isset($data['monto_inicial']) || $data['monto_inicial'] < 0) {
             throw ApiException::make('Monto inicial inválido', 400);
         }
 
-        // Solo comprueba las sesiones del usuario 1, que es el único que se usa.
-        $abierta = Db::one("SELECT id FROM sesiones_caja WHERE usuario_id = ? AND estado = 'ABIERTA'",
-            [self::USUARIO_CABLEADO]);
-
-        if ($abierta) {
-            throw ApiException::make('Ya tienes una sesión de caja abierta', 400);
+        // Hay una caja física y no hay turnos: cualquier sesión abierta bloquea.
+        if ($this->sesionAbierta('id')) {
+            throw ApiException::make('Ya hay una sesión de caja abierta', 400);
         }
 
         try {
@@ -76,7 +102,7 @@ final class SesionCajaController extends Controller
             $id = Db::insert("
                 INSERT INTO sesiones_caja (usuario_id, monto_inicial, notas_apertura, estado, fecha_apertura)
                 VALUES (?, ?, ?, 'ABIERTA', NOW())
-            ", [self::USUARIO_CABLEADO, $data['monto_inicial'], $data['notas_apertura'] ?? null]);
+            ", [$usuarioId, $data['monto_inicial'], $data['notas_apertura'] ?? null]);
 
             // Segundo argumento cadena → mensaje y estado 200, no 201.
             return Legacy::success(['id' => $id], 'Caja abierta correctamente');
@@ -124,13 +150,14 @@ final class SesionCajaController extends Controller
      */
     public function cerrar(Request $request): JsonResponse
     {
+        Actor::autenticado();
+
         $data = json_decode($request->getContent(), true);
 
-        $sesion = Db::one("SELECT * FROM sesiones_caja WHERE usuario_id = ? AND estado = 'ABIERTA'",
-            [self::USUARIO_CABLEADO]);
+        $sesion = $this->sesionAbierta();
 
         if (!$sesion) {
-            throw ApiException::make('No tienes una sesión de caja abierta', 400);
+            throw ApiException::make('No hay una sesión de caja abierta', 400);
         }
 
         /*
@@ -241,13 +268,14 @@ final class SesionCajaController extends Controller
      */
     public function contar(Request $request): JsonResponse
     {
+        Actor::autenticado();
+
         $data = json_decode($request->getContent(), true);
 
-        $sesion = Db::one("SELECT * FROM sesiones_caja WHERE usuario_id = ? AND estado = 'ABIERTA'",
-            [self::USUARIO_CABLEADO]);
+        $sesion = $this->sesionAbierta();
 
         if (!$sesion) {
-            throw ApiException::make('No tienes una sesión de caja abierta', 400);
+            throw ApiException::make('No hay una sesión de caja abierta', 400);
         }
 
         $yaRegistrado = $sesion['monto_final'] !== null;
@@ -296,18 +324,13 @@ final class SesionCajaController extends Controller
      */
     public function reabrirConteo(): JsonResponse
     {
-        $usuarioId = auth('api')->id();
-
-        if (!$usuarioId) {
-            throw ApiException::make('No autenticado', 401);
-        }
+        $usuarioId = Actor::autenticado();
 
         if (!Rol::tiene($usuarioId, 'ADMINISTRADOR')) {
             throw ApiException::make('Solo un administrador puede reabrir el conteo', 403);
         }
 
-        $sesion = Db::one("SELECT id FROM sesiones_caja WHERE usuario_id = ? AND estado = 'ABIERTA'",
-            [self::USUARIO_CABLEADO]);
+        $sesion = $this->sesionAbierta('id');
 
         if (!$sesion) {
             throw ApiException::make('No hay una sesión de caja abierta', 400);
@@ -326,13 +349,9 @@ final class SesionCajaController extends Controller
      */
     public function getSesionActual(): JsonResponse
     {
-        $sesion = Db::one("SELECT * FROM sesiones_caja WHERE usuario_id = ? AND estado = 'ABIERTA'",
-            [self::USUARIO_CABLEADO]);
+        Actor::autenticado();
 
-        if (!$sesion) {
-            // Si el usuario 1 no tiene ninguna, vale CUALQUIERA que esté abierta.
-            $sesion = Db::one("SELECT * FROM sesiones_caja WHERE estado = 'ABIERTA' ORDER BY id DESC LIMIT 1");
-        }
+        $sesion = $this->sesionAbierta();
 
         if (!$sesion) {
             return Legacy::success(null);
@@ -413,6 +432,8 @@ final class SesionCajaController extends Controller
      */
     public function getHistorial(): JsonResponse
     {
+        Actor::autenticado();
+
         return Legacy::success(Db::all("
             SELECT
                 s.id,
@@ -447,6 +468,8 @@ final class SesionCajaController extends Controller
     /** GET /caja/sesion-detalle?id=N */
     public function getDetalleSesion(Request $request): JsonResponse
     {
+        Actor::autenticado();
+
         $sesionId = $request->query('id');
         if (!$sesionId) {
             // 400, no 422.

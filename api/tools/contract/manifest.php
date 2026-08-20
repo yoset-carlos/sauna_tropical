@@ -1033,60 +1033,111 @@ return [
     ],
 
     // ─────────────────────────────── Caja ────────────────────────────────
+    /*
+     * ── Caja sin token: 401 ────────────────────────────────────────────────
+     *
+     * Los endpoints de caja pasan a exigir token (`Actor::autenticado()`). El
+     * legacy no miraba ninguno, así que A responde 200 y B 401: la divergencia
+     * es el objetivo del cambio, no un efecto colateral.
+     *
+     * El resto de casos `caja.*` llevan `TOKEN_QA` en la query —el usuario 1,
+     * que es de quien son las 50 sesiones del snapshot—, de modo que siguen
+     * comparando lo mismo que antes y sus efectos en BD no cambian.
+     *
+     * Estos tres cubren los tres perfiles: una lectura, una escritura que abre
+     * la caja y una escritura que mueve dinero dentro de ella.
+     */
+    'caja.sesion_actual.sin_token' => [
+        'method' => 'GET', 'path' => '/caja/sesion-actual', 'expect_status' => 401,
+        'desviaciones' => [
+            'estado' => 'A no autentica y responde 200; B exige token — ficha 09 del rediseño',
+            'cuerpo' => 'A devuelve la sesión; B el sobre 401',
+        ],
+    ],
+    'caja.abrir.sin_token' => [
+        'method' => 'POST', 'path' => '/caja/abrir', 'body' => ['monto_inicial' => 100],
+        'expect_status' => 401, 'mutating' => true, 'tables' => ['sesiones_caja'],
+        'desviaciones' => [
+            'estado'        => 'A no autentica y abre la caja; B exige token',
+            'cuerpo'        => 'A confirma la apertura; B el sobre 401',
+            'efectos en BD' => 'A inserta la sesión a nombre del usuario 1; B no inserta nada',
+        ],
+    ],
+    'caja.movimiento.sin_token' => [
+        'method' => 'POST', 'path' => '/caja/movimiento',
+        'body' => ['tipo' => 'EGRESO', 'monto' => 25, 'concepto' => 'QA sin token'],
+        'expect_status' => 401, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['caja_movimientos'],
+        'desviaciones' => [
+            'estado'        => 'A no autentica y registra el movimiento; B exige token',
+            'cuerpo'        => 'A confirma el registro; B el sobre 401',
+            'efectos en BD' => 'A inserta el movimiento a nombre del usuario 1; B no inserta nada',
+        ],
+    ],
+
     'caja.sesion_actual.cerrada' => [
-        'method' => 'GET', 'path' => '/caja/sesion-actual', 'expect_status' => 200,
+        'method' => 'GET', 'path' => '/caja/sesion-actual', 'query' => ['token' => TOKEN_QA], 'expect_status' => 200,
     ],
     'caja.sesion_actual.abierta' => [
-        'method' => 'GET', 'path' => '/caja/sesion-actual', 'expect_status' => 200,
+        'method' => 'GET', 'path' => '/caja/sesion-actual', 'query' => ['token' => TOKEN_QA], 'expect_status' => 200,
         'requires' => ['caja_abierta'],
     ],
     'caja.sesiones' => [
-        'method' => 'GET', 'path' => '/caja/sesiones', 'expect_status' => 200,
+        'method' => 'GET', 'path' => '/caja/sesiones', 'query' => ['token' => TOKEN_QA], 'expect_status' => 200,
     ],
     'caja.sesion_detalle' => [
-        'method' => 'GET', 'path' => '/caja/sesion-detalle', 'query' => ['id' => 62], 'expect_status' => 200,
+        'method' => 'GET', 'path' => '/caja/sesion-detalle', 'query' => ['token' => TOKEN_QA, 'id' => 62], 'expect_status' => 200,
         'desviaciones' => [
             'cuerpo' => 'B añade arqueo_congelado; ver el bloque de divergencias del arqueo',
         ],
     ],
     'caja.sesion_detalle.inexistente' => [
-        'method' => 'GET', 'path' => '/caja/sesion-detalle', 'query' => ['id' => 999999], 'expect_status' => 404,
+        'method' => 'GET', 'path' => '/caja/sesion-detalle', 'query' => ['token' => TOKEN_QA, 'id' => 999999], 'expect_status' => 404,
     ],
     'caja.movimientos' => [
-        'method' => 'GET', 'path' => '/caja/movimientos', 'query' => ['sesion_id' => 62], 'expect_status' => 200,
+        'method' => 'GET', 'path' => '/caja/movimientos', 'query' => ['token' => TOKEN_QA, 'sesion_id' => 62], 'expect_status' => 200,
     ],
     'caja.abrir.ok' => [
-        'method' => 'POST', 'path' => '/caja/abrir',
+        'method' => 'POST', 'path' => '/caja/abrir', 'query' => ['token' => TOKEN_QA],
         'body' => ['monto_inicial' => 100, 'notas' => 'QA contrato'],
         'expect_status' => 200, 'mutating' => true, 'tables' => ['sesiones_caja'],
     ],
     'caja.abrir.ya_abierta' => [
-        'method' => 'POST', 'path' => '/caja/abrir', 'body' => ['monto_inicial' => 100],
+        'method' => 'POST', 'path' => '/caja/abrir', 'query' => ['token' => TOKEN_QA], 'body' => ['monto_inicial' => 100],
         'expect_status' => 400, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['sesiones_caja'],
+        'desviaciones' => [
+            // La caja dejó de ser «tuya»: hay una sola, física, y la comprueba
+            // entera en vez de mirar solo las sesiones del usuario que llama.
+            // El mensaje cambia con el modelo.
+            'cuerpo' => 'A dice «Ya tienes una sesión abierta»; B, «Ya hay una sesión abierta»',
+        ],
     ],
     'caja.cerrar.sin_sesion' => [
-        'method' => 'POST', 'path' => '/caja/cerrar', 'body' => ['monto_final' => 100],
+        'method' => 'POST', 'path' => '/caja/cerrar', 'query' => ['token' => TOKEN_QA], 'body' => ['monto_final' => 100],
         'expect_status' => 400, 'mutating' => true, 'tables' => ['sesiones_caja'],
+        'desviaciones' => [
+            'cuerpo' => 'A dice «No tienes una sesión abierta»; B, «No hay una sesión abierta»',
+        ],
     ],
     'caja.cerrar.ok' => [
-        'method' => 'POST', 'path' => '/caja/cerrar', 'body' => ['monto_final' => 100, 'notas' => 'QA'],
+        'method' => 'POST', 'path' => '/caja/cerrar', 'query' => ['token' => TOKEN_QA], 'body' => ['monto_final' => 100, 'notas' => 'QA'],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['sesiones_caja'],
     ],
     'caja.movimiento.sin_datos' => [
-        'method' => 'POST', 'path' => '/caja/movimiento', 'body' => [], 'expect_status' => 400,
+        'method' => 'POST', 'path' => '/caja/movimiento', 'query' => ['token' => TOKEN_QA], 'body' => [], 'expect_status' => 400,
         'mutating' => true, 'tables' => ['caja_movimientos'],
     ],
     'caja.movimiento.ingreso' => [
-        'method' => 'POST', 'path' => '/caja/movimiento',
+        'method' => 'POST', 'path' => '/caja/movimiento', 'query' => ['token' => TOKEN_QA],
         'body' => ['tipo' => 'INGRESO', 'monto' => 50, 'concepto' => 'QA contrato', 'usuario_id' => 1],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['caja_movimientos', 'sesiones_caja'],
     ],
     'caja.egreso.no_enrutado' => [
         // El frontend lo llama pero el router legacy no lo tiene: 404. Ver D-1.
-        'method' => 'POST', 'path' => '/caja/egreso',
+        'method' => 'POST', 'path' => '/caja/egreso', 'query' => ['token' => TOKEN_QA],
         'body' => ['monto' => 10, 'concepto' => 'X'], 'expect_status' => 404,
     ],
 
@@ -1123,7 +1174,7 @@ return [
         // A devuelve `neto_efectivo` 160 y `monto_esperado` 190 —dos cifras
         // incompatibles en la misma respuesta—. B devuelve 160 en ambas, que es
         // el efectivo que de verdad hay en el cajón.
-        'method' => 'GET', 'path' => '/caja/sesion-actual', 'expect_status' => 200,
+        'method' => 'GET', 'path' => '/caja/sesion-actual', 'query' => ['token' => TOKEN_QA], 'expect_status' => 200,
         'requires' => ['caja_con_actividad'],
         'desviaciones' => [
             'cuerpo' => 'B unifica neto_efectivo y monto_esperado en 160; A daba 160 y 190',
@@ -1143,7 +1194,7 @@ return [
      * verifica en `tests/Feature/ConteoDeCajaTest.php`.
      */
     'caja.contar.primera_vez' => [
-        'method' => 'POST', 'path' => '/caja/contar', 'body' => ['monto_contado' => 130],
+        'method' => 'POST', 'path' => '/caja/contar', 'query' => ['token' => TOKEN_QA], 'body' => ['monto_contado' => 130],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['caja_con_actividad'],
         'tables' => ['sesiones_caja'],
         'desviaciones' => [
@@ -1153,7 +1204,7 @@ return [
         ],
     ],
     'caja.contar.sin_sesion' => [
-        'method' => 'POST', 'path' => '/caja/contar', 'body' => ['monto_contado' => 50],
+        'method' => 'POST', 'path' => '/caja/contar', 'query' => ['token' => TOKEN_QA], 'body' => ['monto_contado' => 50],
         'expect_status' => 400, 'mutating' => true, 'tables' => ['sesiones_caja'],
         'desviaciones' => [
             'estado' => 'endpoint nuevo: A responde 404, B 400 porque no hay caja abierta',
@@ -1183,7 +1234,7 @@ return [
         // Entregando los 160 que hay en el cajón: A guarda una diferencia de −40
         // (cuenta el Yape como billetes) y B guarda 0, que es lo correcto.
         // B rellena además el desglose congelado.
-        'method' => 'POST', 'path' => '/caja/cerrar',
+        'method' => 'POST', 'path' => '/caja/cerrar', 'query' => ['token' => TOKEN_QA],
         'body' => ['monto_final' => 160, 'notas_cierre' => 'arqueo de contrato'],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['caja_con_actividad'],
         'tables' => ['sesiones_caja'],
@@ -1192,7 +1243,7 @@ return [
         ],
     ],
     'caja.sesion_detalle.abierta' => [
-        'method' => 'GET', 'path' => '/caja/sesion-detalle', 'query' => ['id' => 9001],
+        'method' => 'GET', 'path' => '/caja/sesion-detalle', 'query' => ['token' => TOKEN_QA, 'id' => 9001],
         'expect_status' => 200, 'requires' => ['caja_con_actividad'],
         'desviaciones' => [
             'cuerpo' => 'saldo_teorico sin Yape (160 en vez de 190) y campo arqueo_congelado nuevo',
@@ -1202,76 +1253,89 @@ return [
         // Sesión 62 del snapshot: cerrada ANTES de este cambio, así que sus
         // columnas de desglose están a 0 y B la recalcula, marcándola con
         // `arqueo_congelado: false`.
-        'method' => 'GET', 'path' => '/caja/sesion-detalle', 'query' => ['id' => 62],
+        'method' => 'GET', 'path' => '/caja/sesion-detalle', 'query' => ['token' => TOKEN_QA, 'id' => 62],
         'expect_status' => 200,
         'desviaciones' => [
             'cuerpo' => 'B añade arqueo_congelado: false — cifras recalculadas, no las firmadas',
         ],
     ],
     'caja.sesion_detalle.sin_id' => [
-        'method' => 'GET', 'path' => '/caja/sesion-detalle', 'expect_status' => 400,
+        'method' => 'GET', 'path' => '/caja/sesion-detalle', 'query' => ['token' => TOKEN_QA], 'expect_status' => 400,
     ],
     // El de sesión inexistente ya está en el bloque original de caja.
     'caja.movimientos.sin_sesion' => [
         // Sin caja abierta cae al filtro por FECHA, que con «hoy» no devuelve nada
         // en el snapshot histórico.
-        'method' => 'GET', 'path' => '/caja/movimientos', 'expect_status' => 200,
+        'method' => 'GET', 'path' => '/caja/movimientos', 'query' => ['token' => TOKEN_QA], 'expect_status' => 200,
     ],
     'caja.movimientos.con_actividad' => [
         // Con caja abierta filtra por sesión: dos boletas (la anulada fuera) y
         // los dos movimientos manuales, todo en una lista.
-        'method' => 'GET', 'path' => '/caja/movimientos', 'expect_status' => 200,
+        'method' => 'GET', 'path' => '/caja/movimientos', 'query' => ['token' => TOKEN_QA], 'expect_status' => 200,
         'requires' => ['caja_con_actividad'],
     ],
     'caja.movimientos.por_sesion_explicita' => [
-        'method' => 'GET', 'path' => '/caja/movimientos', 'query' => ['sesion_id' => 9001],
+        'method' => 'GET', 'path' => '/caja/movimientos', 'query' => ['token' => TOKEN_QA, 'sesion_id' => 9001],
         'expect_status' => 200, 'requires' => ['caja_con_actividad'],
     ],
     'caja.movimientos.por_fecha' => [
-        'method' => 'GET', 'path' => '/caja/movimientos', 'query' => ['fecha' => '2026-04-20'],
+        'method' => 'GET', 'path' => '/caja/movimientos', 'query' => ['token' => TOKEN_QA, 'fecha' => '2026-04-20'],
         'expect_status' => 200,
     ],
     'caja.movimiento.egreso' => [
-        'method' => 'POST', 'path' => '/caja/movimiento',
+        'method' => 'POST', 'path' => '/caja/movimiento', 'query' => ['token' => TOKEN_QA],
         'body' => ['tipo' => 'EGRESO', 'monto' => 25, 'concepto' => 'QA egreso', 'usuario_id' => 1],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['caja_movimientos', 'sesiones_caja'],
     ],
     'caja.movimiento.tipo_invalido' => [
-        'method' => 'POST', 'path' => '/caja/movimiento',
+        'method' => 'POST', 'path' => '/caja/movimiento', 'query' => ['token' => TOKEN_QA],
         'body' => ['tipo' => 'DEVOLUCION', 'monto' => 10, 'concepto' => 'X'],
         'expect_status' => 400, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['caja_movimientos'],
     ],
     'caja.movimiento.monto_cero' => [
-        'method' => 'POST', 'path' => '/caja/movimiento',
+        'method' => 'POST', 'path' => '/caja/movimiento', 'query' => ['token' => TOKEN_QA],
         'body' => ['tipo' => 'INGRESO', 'monto' => 0, 'concepto' => 'X'],
         'expect_status' => 400, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['caja_movimientos'],
     ],
     'caja.movimiento.sin_sesion' => [
-        'method' => 'POST', 'path' => '/caja/movimiento',
+        'method' => 'POST', 'path' => '/caja/movimiento', 'query' => ['token' => TOKEN_QA],
         'body' => ['tipo' => 'INGRESO', 'monto' => 10, 'concepto' => 'X'],
         'expect_status' => 400, 'mutating' => true, 'tables' => ['caja_movimientos'],
     ],
     'caja.movimiento.usuario_sin_caja_usa_la_ajena' => [
-        // El usuario 2 no tiene sesión; el fallback imputa el movimiento a la
-        // sesión abierta de OTRO usuario. Se conserva.
-        'method' => 'POST', 'path' => '/caja/movimiento',
+        /*
+         * Dos cosas distintas, y solo una cambia.
+         *
+         * SE CONSERVA: quien no tiene sesión propia registra el movimiento en la
+         * que esté abierta. Con una sola caja física es lo correcto, y sigue
+         * siendo lo que hace B.
+         *
+         * CAMBIA: a quién se le imputa. El cuerpo pide `usuario_id: 2` mientras
+         * el token es del 1. A se cree el cuerpo; B se queda con el token. Es
+         * justo lo que se quería cerrar: en `caja_movimientos` esa columna es lo
+         * único que dice quién sacó el dinero, y era editable por quien llamara.
+         */
+        'method' => 'POST', 'path' => '/caja/movimiento', 'query' => ['token' => TOKEN_QA],
         'body' => ['tipo' => 'INGRESO', 'monto' => 12, 'concepto' => 'QA ajena', 'usuario_id' => 2],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['caja_movimientos', 'sesiones_caja'],
+        'desviaciones' => [
+            'efectos en BD' => 'A imputa el movimiento al usuario 2 que pide el cuerpo; B al 1 del token',
+        ],
     ],
     'caja.abrir.monto_negativo' => [
-        'method' => 'POST', 'path' => '/caja/abrir', 'body' => ['monto_inicial' => -5],
+        'method' => 'POST', 'path' => '/caja/abrir', 'query' => ['token' => TOKEN_QA], 'body' => ['monto_inicial' => -5],
         'expect_status' => 400, 'mutating' => true, 'tables' => ['sesiones_caja'],
     ],
     'caja.abrir.sin_datos' => [
-        'method' => 'POST', 'path' => '/caja/abrir', 'body' => [], 'expect_status' => 400,
+        'method' => 'POST', 'path' => '/caja/abrir', 'query' => ['token' => TOKEN_QA], 'body' => [], 'expect_status' => 400,
         'mutating' => true, 'tables' => ['sesiones_caja'],
     ],
     'caja.cerrar.monto_negativo' => [
-        'method' => 'POST', 'path' => '/caja/cerrar', 'body' => ['monto_final' => -1],
+        'method' => 'POST', 'path' => '/caja/cerrar', 'query' => ['token' => TOKEN_QA], 'body' => ['monto_final' => -1],
         'expect_status' => 400, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['sesiones_caja'],
     ],

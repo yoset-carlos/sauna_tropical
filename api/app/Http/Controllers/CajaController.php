@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Exceptions\ApiException;
+use App\Support\Actor;
 use App\Support\Db;
 use App\Support\Legacy;
 use Illuminate\Http\JsonResponse;
@@ -38,15 +39,17 @@ final class CajaController extends Controller
      */
     public function getMovimientos(Request $request): JsonResponse
     {
+        Actor::autenticado();
+
         $fecha = $request->query('fecha') ?? date('Y-m-d');
         $sesionId = $request->query('sesion_id');
 
         if (!$sesionId) {
-            $sesion = Db::one("SELECT id FROM sesiones_caja WHERE usuario_id = ? AND estado = 'ABIERTA'", [1]);
-
-            if (!$sesion) {
-                $sesion = Db::one("SELECT id FROM sesiones_caja WHERE estado = 'ABIERTA' ORDER BY id DESC LIMIT 1");
-            }
+            // LA sesión abierta, sea de quien sea: una caja física y sin turnos.
+            // Las dos consultas de antes —la del usuario 1 y el respaldo que
+            // cogía cualquiera— daban siempre lo mismo, porque todas las
+            // sesiones del histórico son del usuario 1.
+            $sesion = Db::one("SELECT id FROM sesiones_caja WHERE estado = 'ABIERTA' ORDER BY id DESC LIMIT 1");
             if ($sesion) {
                 $sesionId = $sesion['id'];
             }
@@ -144,13 +147,25 @@ final class CajaController extends Controller
             throw ApiException::make('Tipo de movimiento inválido', 400);
         }
 
-        $usuarioId = $data['usuario_id'] ?? 1;
+        /*
+         * El movimiento se imputa a quien lo registra, no a quien lo diga el
+         * cuerpo de la petición.
+         *
+         * Antes era `$data['usuario_id'] ?? 1`: cualquiera podía apuntar una
+         * salida de efectivo a nombre de otro simplemente cambiando un número
+         * en el JSON, y sin ese campo iba al usuario 1. En `caja_movimientos`
+         * esa columna es lo único que dice quién sacó el dinero del cajón.
+         */
+        $usuarioId = Actor::autenticado();
 
-        $sesion = Db::one("SELECT id FROM sesiones_caja WHERE usuario_id = ? AND estado = 'ABIERTA'", [$usuarioId]);
-
-        if (!$sesion) {
-            $sesion = Db::one("SELECT id FROM sesiones_caja WHERE estado = 'ABIERTA' ORDER BY id DESC LIMIT 1");
-        }
+        /*
+         * La sesión es LA que esté abierta, sea de quien sea: una caja física y
+         * sin turnos. El legacy ya acababa aquí por otro camino —buscaba la del
+         * usuario y caía en «cualquiera abierta» si no la encontraba—, y el
+         * caso `caja.movimiento.usuario_sin_caja_usa_la_ajena` del harness fija
+         * justo ese comportamiento.
+         */
+        $sesion = Db::one("SELECT id FROM sesiones_caja WHERE estado = 'ABIERTA' ORDER BY id DESC LIMIT 1");
 
         if (!$sesion) {
             throw ApiException::make('No hay una sesión de caja abierta para registrar el movimiento', 400);
