@@ -5,8 +5,8 @@ El recorrido central del sistema. Todo lo demás orbita alrededor de esto.
 ```
 1. ENTRADA      cliente llega          → se abre un INGRESO
 2. DENTRO       toma cosas             → se registran CONSUMOS
-3. SALIDA       paga                   → CHECKOUT emite BOLETA
-                                       → y la manda a SUNAT (boleta electrónica)
+3. SALIDA       paga                   → CHECKOUT emite el comprobante interno
+                                       → la boleta SUNAT solo si el cliente la pide
 4. CAJA         el dinero cae          → en una SESIÓN DE CAJA abierta
 5. CIERRE       fin del turno          → ARQUEO
 ```
@@ -135,32 +135,47 @@ RECEPCIONISTA lo veía y le funcionaba. Ahora la ruta va en un grupo
 ### La boleta electrónica (SUNAT)
 
 El paso 9 emite la boleta **interna**: una fila en `boletas` y el ticket de
-80 mm. Eso no tiene valor fiscal. Desde el cobro sale además una **boleta
-electrónica** contra la API de facturación (`api.adminsaunatropical.com`), que
-es quien firma el XML, lo envía a SUNAT, guarda el CDR y genera el PDF con QR.
+80 mm. Eso sale SIEMPRE y es lo único obligatorio en un cobro.
+
+La **boleta electrónica** de SUNAT es un extra **opcional**: solo se emite si el
+cliente la pide en el mostrador. La firma y la envía la API de facturación
+(`api.adminsaunatropical.com`), que además guarda el CDR y genera el PDF con QR.
+
+**No se emite sola al cobrar, y es deliberado.** Emitir en cada venta gastaba
+cuota del plan y llamaba a una API externa hasta cuando nadie iba a pedir el
+comprobante — caro cuando NRUS limita los documentos mensuales del tenant.
+
+```
+POST /checkout              → cobra y emite el comprobante interno. Nada más.
+      ↓
+  el recibo se abre en un modal, ahí mismo, con el ticket de 80 mm
+      ↓
+  ¿el cliente pide boleta electrónica?
+      └─ sí → POST /boletas/emitir → EMITIDA, y el cron la sigue hasta ACEPTADA
+              (si la API está caída queda PENDIENTE y el cron la reintenta)
+```
 
 El emisor está en **NRUS**: no cobra IGV, cada ítem va inafecto
 (`tip_afe_igv=30`) y la operación es `0113`. Nada de eso se manda en el payload
 —lo pone la API según el régimen del tenant— y mandarlo a mano provoca el
 rechazo SUNAT 2020.
 
-**La regla que gobierna todo el diseño: la emisión NUNCA bloquea el cobro.**
+Emitir NO exige rol: es atender un pedido del mostrador. **Reemitir** —corregir
+un rechazo— sí exige ADMINISTRADOR, que es una decisión de gestión.
 
-```
-POST /checkout
-  └─ transacción: cobra, inserta la boleta, apunta la fila en `boletas_sunat`
-  └─ (tras el commit) un intento de 8 segundos como techo
-        ├─ sale  → EMITIDA, y el cron la sigue hasta ACEPTADA
-        └─ falla → sigue PENDIENTE; el cron la emite cuando la API vuelva
-```
+> ⚠️ **El descuento se pierde en el camino diferido.** El descuento aplicado en
+> el cobro no se persiste en ninguna tabla: solo viaja en la petición de
+> `/checkout` y acaba absorbido dentro de `boletas.total`. Si la boleta se pide
+> minutos después, esa cifra ya no existe y el comprobante sale sin ella.
 
 El cron (`php artisan facturacion:pendientes`, cada minuto) recoge lo pendiente
-y sondea lo que está en vuelo. Sin ese cron, una caída de SUNAT deja ventas sin
-comprobante hasta que alguien lo note.
+y sondea lo que está en vuelo. Sin ese cron, una boleta pedida durante una caída
+de SUNAT se queda sin emitir hasta que alguien lo note.
 
 | Estado en `boletas_sunat` | Qué significa |
 |---|---|
-| `PENDIENTE` | Cobrada, aún no emitida. Se reintenta sola |
+| `SIN_EMITIR` | Nadie la ha pedido. Es el estado normal de la mayoría |
+| `PENDIENTE` | Pedida, aún no emitida. Se reintenta sola |
 | `EMITIDA` | La API la tiene y la está mandando a SUNAT |
 | `ACEPTADA` | ✅ CDR conforme. Es el comprobante definitivo |
 | `RECHAZADA` | SUNAT la rechazó. Hay que corregir y reemitir |

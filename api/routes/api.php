@@ -291,8 +291,16 @@ Route::get('/boletas/sunat/resumen', [BoletaElectronicaController::class, 'resum
 Route::get('/boletas/pdf', [BoletaElectronicaController::class, 'pdf']);
 
 /*
- * Reemitir exige ADMINISTRADOR, por el mismo criterio que `/ingresos/anular`:
- * emite un documento fiscal a nombre del negocio ante SUNAT.
+ * «Emitir» es que el cliente pida su boleta electrónica en el mostrador,
+ * justo después de pagar — sesión basta, igual que para cobrar o registrar un
+ * consumo. Ningún cajero necesita ser administrador para atender ese pedido.
+ */
+Route::post('/boletas/emitir', [BoletaElectronicaController::class, 'emitir']);
+
+/*
+ * «Reemitir» es distinto: corregir una boleta que SUNAT rechazó o que agotó
+ * sus reintentos. Exige ADMINISTRADOR, mismo criterio que `/ingresos/anular` —
+ * es una decisión de gestión, no un pedido del cliente en caja.
  */
 Route::middleware(RequiereRol::class . ':ADMINISTRADOR')->group(function (): void {
     Route::post('/boletas/reemitir', [BoletaElectronicaController::class, 'reemitir']);

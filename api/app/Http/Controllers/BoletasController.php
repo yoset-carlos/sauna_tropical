@@ -7,7 +7,6 @@ namespace App\Http\Controllers;
 use App\Exceptions\ApiException;
 use App\Support\Db;
 use App\Support\Facturacion\AnuladorBoleta;
-use App\Support\Facturacion\EmisorBoleta;
 use App\Support\Legacy;
 use App\Support\Rol;
 use App\Support\TarifaColumnas;
@@ -289,16 +288,24 @@ final class BoletasController extends Controller
                     ]);
 
                     /*
-                     * Se apunta la boleta electrónica, no se emite: emitir aquí
-                     * dejaría los bloqueos de `boletas` e `ingresos` retenidos
-                     * mientras se espera a un servidor remoto. La llamada va
-                     * después del commit.
+                     * DIVERGENCIA DELIBERADA respecto a una versión anterior de
+                     * este método: la boleta electrónica NO se emite aquí.
                      *
-                     * Este es además el único momento en que se conoce el
-                     * descuento: no se guarda en ninguna tabla, solo viaja en la
-                     * petición y acaba absorbido dentro de `boletas.total`.
+                     * El comprobante interno de siempre es lo único obligatorio
+                     * en cada cobro; la boleta SUNAT es un extra que solo hace
+                     * falta si el cliente lo pide en el momento. Emitir siempre
+                     * gastaba cuota del plan y llamaba a una API externa en cada
+                     * venta —hasta cuando nadie iba a pedir el comprobante
+                     * electrónico—, y eso sale caro cuando NRUS limita los
+                     * documentos mensuales del tenant.
+                     *
+                     * Quien la pide ahora es `POST /boletas/emitir`, disparado
+                     * desde el botón del recibo justo después de cobrar (ver
+                     * `BoletaElectronicaController::emitir`). El descuento que
+                     * aquí se conoce y en ningún lado se persiste queda perdido
+                     * para ese camino diferido: si lo piden, la boleta sale sin
+                     * él. Es una limitación conocida, no un olvido.
                      */
-                    (new EmisorBoleta())->registrar((int) $boletaId, $descuento);
                 }
 
                 $nuevoEstado = ($hayPendientesKeys || $hayPendientesAlquiler) ? 'PENDIENTE_DEVOLUCION' : 'FINALIZADO';
@@ -360,22 +367,6 @@ final class BoletasController extends Controller
                     'boleta_generada' => (bool) $boletaId,
                 ];
             });
-
-            /*
-             * ── La boleta electrónica sale DESPUÉS del commit ──────────────
-             *
-             * Aquí el dinero ya está grabado y la venta cerrada. Lo que queda
-             * es un intento de emisión con techo de ocho segundos, y su fallo
-             * NO puede tocar esta respuesta: si la API está caída, el cajero
-             * tiene que ver su cobro correcto igualmente. La boleta se queda
-             * pendiente y `facturacion:pendientes` la emite en cuanto vuelva.
-             *
-             * Fuera de la transacción también por `lint_tx.php`: no se responde
-             * con una transacción abierta.
-             */
-            if (!empty($resultado['boleta_id'])) {
-                (new EmisorBoleta())->intentar((int) $resultado['boleta_id']);
-            }
 
             return Legacy::success($resultado, 201);
         } catch (ApiException $e) {

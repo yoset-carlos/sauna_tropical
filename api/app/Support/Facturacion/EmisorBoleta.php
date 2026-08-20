@@ -283,7 +283,26 @@ final class EmisorBoleta
      */
     private function guardarEmitida(int $boletaId, array $documento, string $estadoSiNoDice = 'EMITIDA'): void
     {
-        $sunatStatus = (string) ($documento['sunat_status'] ?? $documento['estado_sunat'] ?? '');
+        /*
+         * El estado SUNAT viaja de dos formas según el endpoint, y ninguna es
+         * la que documenta `facturacion/*.md` (`sunat_status` plano). Contra
+         * el tenant real, `GET /boletas/{id}` lo anida en un objeto:
+         *
+         *   "sunat": {"estado":"enviado","codigo":null,"descripcion":null}
+         *
+         * Comprobado emitiendo una boleta real (B001-000067) contra beta: con
+         * solo la lectura plana, `sunat_status` quedaba NULL en la base y el
+         * estado nunca salía de EMITIDA por más que SUNAT resolviera —la
+         * boleta se emitía bien pero el sistema jamás se enteraba de si SUNAT
+         * la había aceptado o rechazado—. Se leen las dos formas; la anidada
+         * gana porque es la que de verdad devuelve el servidor.
+         */
+        $sunat = is_array($documento['sunat'] ?? null) ? $documento['sunat'] : [];
+        $sunatStatus = (string) (
+            $sunat['estado'] ?? $documento['sunat_status'] ?? $documento['estado_sunat'] ?? ''
+        );
+        $sunatCode = $sunat['codigo'] ?? $documento['sunat_code'] ?? $documento['codigo_sunat'] ?? null;
+        $sunatDescription = $sunat['descripcion'] ?? $documento['sunat_description'] ?? $documento['descripcion_sunat'] ?? null;
 
         /*
          * `COALESCE(?, columna)` y no `= ?` a secas: este método lo llaman
@@ -312,10 +331,8 @@ final class EmisorBoleta
             $documento['correlativo'] ?? null,
             $this->numeroCompleto($documento),
             $sunatStatus !== '' ? $sunatStatus : null,
-            $documento['sunat_code'] ?? $documento['codigo_sunat'] ?? null,
-            isset($documento['sunat_description']) || isset($documento['descripcion_sunat'])
-                ? mb_substr((string) ($documento['sunat_description'] ?? $documento['descripcion_sunat']), 0, 500)
-                : null,
+            $sunatCode,
+            $sunatDescription !== null ? mb_substr((string) $sunatDescription, 0, 500) : null,
             self::ahora(),
             $boletaId,
         ]);

@@ -156,6 +156,32 @@ final class BoletaElectronicaController extends Controller
      */
     public function reemitir(Request $request): JsonResponse
     {
+        return $this->dispararEmision($request);
+    }
+
+    /**
+     * POST /boletas/emitir — «el cliente la pide en este momento».
+     *
+     * La boleta electrónica dejó de salir sola en el cobro: es un extra que
+     * solo se emite si alguien lo pide, y el sitio natural para pedirlo es
+     * justo después de pagar, con el ticket todavía en pantalla. Por eso esta
+     * ruta NO exige rol de administrador —a diferencia de `/boletas/reemitir`,
+     * pensado para corregir un rechazo, que sí es una decisión de gestión—:
+     * cualquier cajero con sesión puede atender el pedido del cliente en el
+     * mostrador, igual que ya puede cobrar o registrar un consumo.
+     *
+     * Misma lógica que `reemitir()` porque, vista desde el servidor, «pedirla
+     * por primera vez» y «reintentarla» son la misma operación: construir el
+     * payload si no existe, dejarla en PENDIENTE, e intentar emitir. Lo único
+     * que cambia es quién puede pulsar el botón.
+     */
+    public function emitir(Request $request): JsonResponse
+    {
+        return $this->dispararEmision($request);
+    }
+
+    private function dispararEmision(Request $request): JsonResponse
+    {
         $input = json_decode($request->getContent(), true) ?? [];
         $boletaId = (int) ($input['id'] ?? 0);
 
@@ -184,8 +210,12 @@ final class BoletaElectronicaController extends Controller
         }
 
         if (!$fila) {
-            // Boleta antigua, de antes de la facturación electrónica. Se apunta
-            // ahora; el descuento original ya no se puede recuperar.
+            /*
+             * Primera vez que se pide esta boleta. Sin descuento: el que se
+             * aplicó en el cobro —si lo hubo— nunca se persiste en ninguna
+             * tabla, solo viajaba en la petición de `/checkout`. Pedida ahora,
+             * minutos u horas después, esa cifra ya no está disponible.
+             */
             $emisor->registrar($boletaId);
         } else {
             Db::run('

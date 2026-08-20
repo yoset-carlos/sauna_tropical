@@ -5,6 +5,7 @@ import { Wallet, X, CheckCircle, AlertTriangle, Key, Package, Plus, Trash2, User
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '../../store/useAuthStore';
+import { ReciboVenta } from '../boletas/ReciboVenta';
 
 interface Props {
     ingreso: any;
@@ -20,6 +21,13 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
     const [yape, setYape] = useState(initialPayValues?.yape?.toString() || '0');
     const [penalidad, setPenalidad] = useState('0');
     const [descuento, setDescuento] = useState('0');
+
+    /*
+     * Una vez cobrado, este mismo modal deja de mostrar el formulario de pago
+     * y muestra el recibo — ya no hay nada que cobrar. `null` = seguimos en el
+     * formulario; un número = la boleta interna recién creada.
+     */
+    const [boletaAbierta, setBoletaAbierta] = useState<number | null>(null);
 
     // Estado para rastrear items perdidos con detalles - Inicializado vacío
     const [pendingIncidence, setPendingIncidence] = useState<{ tipo: string, nombre: string, precio: string }>({ tipo: 'ALQUILER', nombre: '', precio: '0' });
@@ -46,7 +54,9 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
             const res = await api.get('/ingresos/activos');
             return res.data.data.find((i: any) => i.id === initialIngreso.id) || initialIngreso;
         },
-        refetchInterval: 2000 // Polling rápido durante el checkout
+        // Se detiene en cuanto se cobra: la cuenta ya está cerrada, y seguir
+        // preguntando cada 2 s mientras se ve el recibo no sirve de nada.
+        refetchInterval: boletaAbierta ? false : 2000
     });
 
     const { data: consumos } = useQuery({
@@ -151,42 +161,19 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
             queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
 
             if (res.data.data.boleta_id) {
-                {
-                    const url = `/boleta/${res.data.data.boleta_id}`;
-                    window.open(url, '_blank');
-
-                    // Fallback / Helper Toast
-                    toast.custom((t) => (
-                        <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-md w-full bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5`}>
-                            <div className="flex-1 w-0 p-4">
-                                <div className="flex items-start">
-                                    <div className="flex-shrink-0 pt-0.5">
-                                        <CheckCircle className="h-10 w-10 text-emerald-500" />
-                                    </div>
-                                    <div className="ml-3 flex-1">
-                                        <p className="text-sm font-medium text-gray-900">¡Pago Exitoso!</p>
-                                        <p className="mt-1 text-sm text-gray-500">Boleta #{res.data.data.numero}</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="flex border-l border-gray-200">
-                                <button
-                                    onClick={() => {
-                                        window.open(url, '_blank');
-                                        toast.dismiss(t.id);
-                                    }}
-                                    className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-sm font-bold text-emerald-600 hover:text-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                >
-                                    Abrir Boleta
-                                </button>
-                            </div>
-                        </div>
-                    ), { duration: 6000 });
-                }
+                /*
+                 * El recibo se muestra AQUÍ MISMO, en este modal — no en una
+                 * pestaña nueva. `boletaAbierta` hace que el `return` de abajo
+                 * cambie de la pantalla de cobro a `ReciboVenta`; el modal
+                 * sigue abierto hasta que el cajero pulsa Volver, que es quien
+                 * llama a `onClose` de verdad.
+                 */
+                setBoletaAbierta(res.data.data.boleta_id);
+                toast.success('¡Pago exitoso!');
             } else {
                 toast.success('Salida finalizada. Todo cubierto.');
+                onClose();
             }
-            onClose();
         },
         onError: (error: any) => {
             console.error('Checkout error:', error);
@@ -296,6 +283,25 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
     };
 
 
+
+    /*
+     * Ya se cobró: este modal muda de piel. En vez del formulario de pago,
+     * muestra el recibo —mismo `ReciboVenta` que usa la página de reimpresión
+     * del historial— dentro de la MISMA ventana modal, no en una pestaña
+     * nueva. `onVolver` cierra el modal entero: es cuando el cajero ya
+     * terminó con esta venta y `onClose` avisa al padre para refrescar la
+     * lista de cuentas.
+     */
+    if (boletaAbierta) {
+        return (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+                <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-all" onClick={onClose} />
+                <div className="relative w-full max-w-md sm:max-w-lg h-full sm:h-[92vh] bg-stone-100 rounded-none sm:rounded-3xl shadow-2xl overflow-hidden ring-1 ring-black/5">
+                    <ReciboVenta boletaId={boletaAbierta} onVolver={onClose} />
+                </div>
+            </div>
+        );
+    }
 
     /*
      * Mismo criterio que la pantalla de ingreso: una sola escala tipográfica,
