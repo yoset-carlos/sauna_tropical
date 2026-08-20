@@ -121,8 +121,23 @@ return [
 
 
     // ───────────────────────────── Dashboard ─────────────────────────────
+    /*
+     * ── «Personas dentro» cuenta lo mismo que la pantalla de cuentas ───────
+     *
+     * A cuenta solo las cuentas ACTIVAS abiertas en las últimas 24 h; B usa el
+     * mismo criterio que `getActivos` —los tres estados, sin ventana—.
+     *
+     * Con los datos reales A decía «1 cuenta, 1 persona» mientras la pantalla
+     * de Cuentas Abiertas enseñaba 6 cuentas con 9 personas. Dos definiciones
+     * de «cuenta abierta» conviviendo, y el usuario viendo dos cifras que no se
+     * explicaban entre sí. Va con la desviación de `ingresos.activos`.
+     */
     'dashboard.metrics' => [
         'method' => 'GET', 'path' => '/dashboard/metrics', 'expect_status' => 200,
+        'desviaciones' => [
+            'cuerpo' => 'A cuenta solo las cuentas ACTIVAS de las últimas 24 h; '
+                . 'B las abiertas en cualquier fecha, como la pantalla de cuentas',
+        ],
     ],
 
     // ───────────────────────────── Clientes ──────────────────────────────

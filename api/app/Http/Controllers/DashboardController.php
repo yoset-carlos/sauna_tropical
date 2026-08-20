@@ -63,13 +63,28 @@ final class DashboardController extends Controller
             AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
         ");
 
+        /*
+         * DIVERGENCIA DELIBERADA: mismo criterio que `IngresosController::getActivos`.
+         *
+         * Este recuento llevaba su propia definición de «cuenta abierta»
+         * —ventana de 24 h y solo `ACTIVO`— distinta de la que usa la pantalla
+         * de Cuentas Abiertas. Con ello el dashboard decía «1 persona dentro»
+         * mientras la lista enseñaba 6 cuentas con 9 personas. Dos números para
+         * la misma pregunta, y ninguno de los dos explicaba al otro.
+         *
+         * Se unifican los tres estados y se retira la ventana, igual que allí:
+         * una cuenta abierta lo está aunque lleve días, y el dashboard es justo
+         * el sitio donde eso tiene que verse.
+         *
+         * Con cuentas viejas sin cerrar el número queda alto a propósito. Esa es
+         * la señal: hasta que se cobren o se anulen, siguen contando.
+         */
         $cuentas = Db::one("
             SELECT
                 COUNT(*) as cuentas,
                 SUM(total_personas) as personas
             FROM ingresos
-            WHERE estado = 'ACTIVO'
-            AND fecha_ingreso >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+            WHERE estado IN ('ACTIVO', 'PENDIENTE_PAGO', 'PENDIENTE_DEVOLUCION')
         ");
 
         $stock = Db::one("
