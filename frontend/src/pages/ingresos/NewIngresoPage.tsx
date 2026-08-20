@@ -622,17 +622,25 @@ export default function NewIngresoPage() {
                     </div>
                 </div>
 
+                {/*
+                  * Aquí había un botón «Abrir otra igual» que solo escondía este
+                  * aviso. No abría nada: el servidor rechaza con 400 cualquier
+                  * segunda cuenta de un cliente que ya tiene una ACTIVA
+                  * (`IngresosController::store`). El cajero rellenaba las
+                  * personas, los consumos y las llaves, pulsaba Abrir cuenta y
+                  * ahí se encontraba el error. Un botón que siempre falla es
+                  * peor que no tenerlo, así que se retira y el aviso dice qué
+                  * hacer de verdad.
+                  */}
                 {cuentaPrevia && (
                     <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 flex flex-wrap items-center gap-3">
                         <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                         <span className="text-[13px] font-medium text-amber-900 flex-1 min-w-0">
-                            {nombre || 'Este cliente'} ya tiene la cuenta {cuentaPrevia.codigo} abierta
+                            {nombre || 'Este cliente'} ya tiene la cuenta {cuentaPrevia.codigo} abierta ·
+                            {' '}<span className="font-normal">hay que cobrarla o anularla antes de abrir otra</span>
                         </span>
                         <Button size="sm" variant="secondary" onClick={() => navigate('/ingresos')}>
                             Ir a esa cuenta
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setCuentaPrevia(null)}>
-                            Abrir otra igual
                         </Button>
                     </div>
                 )}
