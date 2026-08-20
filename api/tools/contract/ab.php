@@ -225,6 +225,24 @@ function sqlPrecondicion(string $nombre): string
          *
          * `consumos.total` es GENERATED STORED: incluirla daría error 3105.
          */
+        /*
+         * Un consumo creado AHORA MISMO, para la mitad positiva de la ventana
+         * de deshacer.
+         *
+         * El resto del snapshot es historico de abril, asi que Cocina lo tiene
+         * todo fuera de la ventana de diez minutos: sin esto, el harness solo
+         * probaria que se le prohibe borrar, nunca que se le permite. Si
+         * `recienAgregado()` devolviera siempre false, el deshacer de Cocina
+         * estaria muerto y ningun caso lo delataria.
+         *
+         * `NOW()` en vez de una fecha fija a proposito: la ventana se mide
+         * contra el reloj de MySQL en el momento de la corrida.
+         */
+        'consumo_recien_creado' => "INSERT INTO consumos
+                (id, ingreso_id, producto_id, tipo, cantidad, precio_unitario, estado_alquiler, created_at, updated_at)
+            VALUES
+                (9250, 2032, 1, 'VENTA', 1, 5.00, NULL, NOW(), NOW())",
+
         'servicios_sembrados' => "INSERT INTO consumos
                 (id, ingreso_id, producto_id, tipo, cantidad, precio_unitario, estado_alquiler, created_at, updated_at)
             VALUES

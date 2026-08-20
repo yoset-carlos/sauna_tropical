@@ -296,14 +296,23 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                         </div>
                                     </div>
 
-                                    <button
-                                        onClick={() => handleDeleteConsumo(item.id)}
-                                        disabled={deletingId === item.id}
-                                        className="p-2 text-stone-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50"
-                                        title="Eliminar este consumo"
-                                    >
-                                        {deletingId === item.id ? <Spinner size="sm" /> : <Trash2 className="w-4 h-4" />}
-                                    </button>
+                                    {/* Cocina no ve papelera en el historial completo.
+                                        Su «deshacer» vive en el panel de agregar
+                                        consumo y solo alcanza a lo que acaba de
+                                        meter; corregir lo antiguo es de Recepción.
+                                        El servidor aplica la misma regla, así que
+                                        esconder el botón no es la protección: es
+                                        no ofrecer algo que responderá 403. */}
+                                    {!isCocina && (
+                                        <button
+                                            onClick={() => handleDeleteConsumo(item.id)}
+                                            disabled={deletingId === item.id}
+                                            className="p-2 text-stone-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50"
+                                            title="Eliminar este consumo"
+                                        >
+                                            {deletingId === item.id ? <Spinner size="sm" /> : <Trash2 className="w-4 h-4" />}
+                                        </button>
+                                    )}
                                 </div>
                             ))}
                         </div>

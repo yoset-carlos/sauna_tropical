@@ -333,11 +333,11 @@ return [
         'mutating' => true, 'tables' => ['ingresos'],
     ],
     'ingresos.devolver_llaves.sin_id' => [
-        'method' => 'POST', 'path' => '/ingresos/devolver-llaves', 'body' => [], 'expect_status' => 422,
+        'method' => 'POST', 'path' => '/ingresos/devolver-llaves', 'query' => ['token' => TOKEN_QA], 'body' => [], 'expect_status' => 422,
         'mutating' => true, 'tables' => ['ingresos'],
     ],
     'ingresos.devolver_llaves.ok' => [
-        'method' => 'POST', 'path' => '/ingresos/devolver-llaves',
+        'method' => 'POST', 'path' => '/ingresos/devolver-llaves', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'cantidad' => 1], 'expect_status' => 200,
         'mutating' => true, 'tables' => ['ingresos'],
     ],
@@ -410,17 +410,17 @@ return [
         'method' => 'GET', 'path' => '/ingresos/check-status', 'expect_status' => 422,
     ],
     'ingresos.devolver_llaves.cantidad_cero' => [
-        'method' => 'POST', 'path' => '/ingresos/devolver-llaves',
+        'method' => 'POST', 'path' => '/ingresos/devolver-llaves', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'cantidad' => 0], 'expect_status' => 400,
         'mutating' => true, 'tables' => ['ingresos'],
     ],
     'ingresos.devolver_llaves.mas_de_las_entregadas' => [
-        'method' => 'POST', 'path' => '/ingresos/devolver-llaves',
+        'method' => 'POST', 'path' => '/ingresos/devolver-llaves', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'cantidad' => 99], 'expect_status' => 400,
         'mutating' => true, 'tables' => ['ingresos'],
     ],
     'ingresos.devolver_llaves.inexistente' => [
-        'method' => 'POST', 'path' => '/ingresos/devolver-llaves',
+        'method' => 'POST', 'path' => '/ingresos/devolver-llaves', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 999999, 'cantidad' => 1], 'expect_status' => 404,
         'mutating' => true, 'tables' => ['ingresos'],
     ],
@@ -549,23 +549,23 @@ return [
         'method' => 'GET', 'path' => '/consumos/reserva', 'query' => ['reserva_id' => 1], 'expect_status' => 200,
     ],
     'consumos.store.sin_datos' => [
-        'method' => 'POST', 'path' => '/consumos', 'body' => [], 'expect_status' => 422,
+        'method' => 'POST', 'path' => '/consumos', 'query' => ['token' => TOKEN_QA], 'body' => [], 'expect_status' => 422,
         'mutating' => true, 'tables' => ['consumos', 'productos'],
     ],
     'consumos.store.venta_ok' => [
-        'method' => 'POST', 'path' => '/consumos',
+        'method' => 'POST', 'path' => '/consumos', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'producto_id' => 1, 'cantidad' => 1],
         'expect_status' => 201, 'mutating' => true,
         'tables' => ['consumos', 'productos', 'ingresos'],
     ],
     'consumos.store.servicio_crea_timer' => [
-        'method' => 'POST', 'path' => '/consumos',
+        'method' => 'POST', 'path' => '/consumos', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'producto_id' => 25, 'cantidad' => 1, 'recurso_id' => 1],
         'expect_status' => 201, 'mutating' => true,
         'tables' => ['consumos', 'servicios_activos', 'ingresos'],
     ],
     'consumos.store.alquiler' => [
-        'method' => 'POST', 'path' => '/consumos',
+        'method' => 'POST', 'path' => '/consumos', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'producto_id' => 9, 'cantidad' => 1, 'tipo' => 'ALQUILER'],
         'expect_status' => 201, 'mutating' => true,
         'tables' => ['consumos', 'productos', 'ingresos'],
@@ -574,31 +574,133 @@ return [
         'method' => 'GET', 'path' => '/consumos/timer', 'query' => ['id' => 999999], 'expect_status' => 404,
     ],
     'consumos.extender.sin_datos' => [
-        'method' => 'POST', 'path' => '/consumos/extender', 'body' => [], 'expect_status' => 422,
+        'method' => 'POST', 'path' => '/consumos/extender', 'query' => ['token' => TOKEN_QA], 'body' => [], 'expect_status' => 422,
         'mutating' => true, 'tables' => ['servicios_activos'],
     ],
     'consumos.iniciar_servicio.inexistente' => [
-        'method' => 'POST', 'path' => '/consumos/iniciar-servicio', 'body' => ['consumo_id' => 999999],
+        'method' => 'POST', 'path' => '/consumos/iniciar-servicio', 'query' => ['token' => TOKEN_QA], 'body' => ['consumo_id' => 999999],
         'expect_status' => 404, 'mutating' => true, 'tables' => ['servicios_activos'],
     ],
     'consumos.devolver.sin_datos' => [
-        'method' => 'POST', 'path' => '/consumos/devolver', 'body' => [], 'expect_status' => 422,
+        'method' => 'POST', 'path' => '/consumos/devolver', 'query' => ['token' => TOKEN_QA], 'body' => [], 'expect_status' => 422,
         'mutating' => true, 'tables' => ['consumos'],
     ],
+    /*
+     * ── Permisos de consumos: quién puede escribir ─────────────────────────
+     *
+     * El legacy dejaba TODAS estas rutas abiertas: sin token y sin rol. La
+     * matriz de la ficha 02 del rediseño las reparte en dos niveles, así que
+     * A responde 200 a todo y B distingue. La divergencia es el objetivo.
+     *
+     * Los tokens del harness cubren los tres perfiles: TOKEN_QA es el usuario 1
+     * (ADMINISTRADOR), TOKEN_QA_SIN_ROL el 2 (solo COCINA) y TOKEN_QA_RECEPCION
+     * el 9 (RECEPCIONISTA + COCINA).
+     */
+    'consumos.store.sin_token' => [
+        'method' => 'POST', 'path' => '/consumos',
+        'body' => ['ingreso_id' => 2032, 'producto_id' => 1, 'cantidad' => 1],
+        'expect_status' => 401, 'mutating' => true,
+        'tables' => ['consumos', 'productos', 'ingresos'],
+        'desviaciones' => [
+            'estado'        => 'A no autentica y crea el consumo; B exige token',
+            'cuerpo'        => 'A confirma el alta; B el sobre 401',
+            'efectos en BD' => 'A inserta el consumo y descuenta stock; B no toca nada',
+        ],
+    ],
+    'consumos.store.cocina' => [
+        // Agregar consumos es el trabajo diario de Cocina: debe seguir pudiendo.
+        'method' => 'POST', 'path' => '/consumos', 'query' => ['token' => TOKEN_QA_SIN_ROL],
+        'body' => ['ingreso_id' => 2032, 'producto_id' => 1, 'cantidad' => 1],
+        'expect_status' => 201, 'mutating' => true,
+        'tables' => ['consumos', 'productos', 'ingresos'],
+    ],
+    'consumos.devolver.cocina' => [
+        // Devolver o marcar PERDIDO decide si al cliente se le cobra penalidad.
+        // Ficha 02: Cocina no.
+        'method' => 'POST', 'path' => '/consumos/devolver', 'query' => ['token' => TOKEN_QA_SIN_ROL],
+        'body' => ['consumo_id' => 9203, 'estado' => 'DEVUELTO'],
+        'expect_status' => 403, 'mutating' => true, 'requires' => ['servicios_sembrados'],
+        'tables' => ['consumos', 'productos'],
+        'desviaciones' => [
+            'estado'        => 'A deja devolver a cualquiera; B exige RECEPCIONISTA o ADMINISTRADOR',
+            'cuerpo'        => 'A confirma la devolución; B el sobre 403',
+            'efectos en BD' => 'A cambia estado_alquiler; B no toca nada',
+        ],
+    ],
+    'consumos.devolver.recepcion' => [
+        // El mismo caso con el perfil que SÍ puede: confirma que la restricción
+        // no se ha pasado de frenada.
+        'method' => 'POST', 'path' => '/consumos/devolver', 'query' => ['token' => TOKEN_QA_RECEPCION],
+        'body' => ['consumo_id' => 9203, 'estado' => 'DEVUELTO'],
+        'expect_status' => 200, 'mutating' => true, 'requires' => ['servicios_sembrados'],
+        'tables' => ['consumos', 'productos'],
+    ],
+    'consumos.delete.cocina_reciente' => [
+        /*
+         * La mitad positiva: Cocina SI deshace lo que acaba de agregar.
+         *
+         * A y B coinciden en el 200 —el legacy deja borrar a cualquiera—, asi
+         * que este caso no declara desviacion de estado. Su valor esta en que
+         * detectaria una ventana rota: si `recienAgregado()` fallara, B daria
+         * 403 y el caso se pondria rojo.
+         */
+        'method' => 'POST', 'path' => '/consumos/delete', 'query' => ['token' => TOKEN_QA_SIN_ROL],
+        'body' => ['id' => 9250],
+        'expect_status' => 200, 'mutating' => true, 'requires' => ['consumo_recien_creado'],
+        'tables' => ['consumos', 'productos', 'ingresos'],
+        'desviaciones' => AVISOS_PHP,
+    ],
+    'consumos.delete.cocina_antiguo' => [
+        /*
+         * El consumo 5635 es del histórico del snapshot, así que está muy fuera
+         * de la ventana de diez minutos. Cocina deshace lo recién agregado, no
+         * corrige lo antiguo (ficha 06).
+         */
+        'method' => 'POST', 'path' => '/consumos/delete', 'query' => ['token' => TOKEN_QA_SIN_ROL],
+        'body' => ['id' => 5635],
+        'expect_status' => 403, 'mutating' => true,
+        'tables' => ['consumos', 'productos', 'ingresos'],
+        'desviaciones' => AVISOS_PHP + [
+            'estado'        => 'A deja borrar cualquier consumo a cualquiera; B limita a Cocina a los recientes',
+            'cuerpo'        => 'A confirma el borrado; B el sobre 403',
+            // El aviso [D-4] solo salta en A: B corta con el 403 antes de llegar
+            // a leer la columna `categoria_id` que no existe.
+            'efectos en BD' => 'A borra la fila y repone stock fantasma; B no toca nada',
+        ],
+    ],
+    'consumos.delete.recepcion_antiguo' => [
+        // Recepción sí corrige lo antiguo: sin ventana.
+        'method' => 'POST', 'path' => '/consumos/delete', 'query' => ['token' => TOKEN_QA_RECEPCION],
+        'body' => ['id' => 5635],
+        'expect_status' => 200, 'mutating' => true,
+        'tables' => ['consumos', 'productos', 'ingresos'],
+        'desviaciones' => AVISOS_PHP,
+    ],
+    'ingresos.devolver_llaves.cocina' => [
+        // Devolver llaves es la condición para cerrar la cuenta. Ficha 02: Cocina no.
+        'method' => 'POST', 'path' => '/ingresos/devolver-llaves', 'query' => ['token' => TOKEN_QA_SIN_ROL],
+        'body' => ['ingreso_id' => 2032, 'cantidad' => 1],
+        'expect_status' => 403, 'mutating' => true, 'tables' => ['ingresos'],
+        'desviaciones' => [
+            'estado'        => 'A deja devolver llaves a cualquiera; B exige RECEPCIONISTA o ADMINISTRADOR',
+            'cuerpo'        => 'A confirma la devolución; B el sobre 403',
+            'efectos en BD' => 'A descuenta las llaves pendientes; B no toca nada',
+        ],
+    ],
     'consumos.delete.por_post' => [
-        'method' => 'POST', 'path' => '/consumos/delete', 'body' => ['id' => 5635],
+        'method' => 'POST', 'path' => '/consumos/delete', 'query' => ['token' => TOKEN_QA], 'body' => ['id' => 5635],
         'expect_status' => 200, 'mutating' => true, 'tables' => ['consumos', 'productos', 'ingresos'],
         // [D-4] `$consumo['categoria_id']` sobre una columna que no existe: el
         // aviso salta en TODA eliminación de consumo de tipo VENTA.
         'desviaciones' => AVISOS_PHP,
     ],
     'consumos.delete.por_verbo_delete' => [
-        'method' => 'DELETE', 'path' => '/consumos/5634',
+        'method' => 'DELETE', 'path' => '/consumos/5634', 'query' => ['token' => TOKEN_QA],
         'expect_status' => 200, 'mutating' => true, 'tables' => ['consumos', 'productos', 'ingresos'],
         'desviaciones' => AVISOS_PHP,
     ],
     'consumos.delete.inexistente' => [
-        'method' => 'POST', 'path' => '/consumos/delete', 'body' => ['id' => 999999],
+        'method' => 'POST', 'path' => '/consumos/delete', 'query' => ['token' => TOKEN_QA], 'body' => ['id' => 999999],
         'expect_status' => 404, 'mutating' => true, 'tables' => ['consumos'],
     ],
     'timers.activos' => [
@@ -618,7 +720,7 @@ return [
         'method' => 'GET', 'path' => '/ingresos/timers', 'expect_status' => 422,
     ],
     'consumos.store.producto_inexistente' => [
-        'method' => 'POST', 'path' => '/consumos',
+        'method' => 'POST', 'path' => '/consumos', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'producto_id' => 999999, 'cantidad' => 1],
         'expect_status' => 404, 'mutating' => true, 'tables' => ['consumos', 'productos', 'ingresos'],
     ],
@@ -635,18 +737,18 @@ return [
      *   404 «Top»                categoría  4, stock  0  → NO se valida, NO se descuenta
      */
     'consumos.store.stock_insuficiente' => [
-        'method' => 'POST', 'path' => '/consumos',
+        'method' => 'POST', 'path' => '/consumos', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'producto_id' => 405, 'cantidad' => 1],
         'expect_status' => 422, 'mutating' => true, 'tables' => ['consumos', 'productos', 'ingresos'],
     ],
     'consumos.store.categoria_exenta_si_descuenta' => [
         // Stock ya negativo y aun así se admite la venta: el stock baja a -175.
-        'method' => 'POST', 'path' => '/consumos',
+        'method' => 'POST', 'path' => '/consumos', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'producto_id' => 509, 'cantidad' => 1],
         'expect_status' => 201, 'mutating' => true, 'tables' => ['consumos', 'productos', 'ingresos'],
     ],
     'consumos.store.categoria4_no_descuenta' => [
-        'method' => 'POST', 'path' => '/consumos',
+        'method' => 'POST', 'path' => '/consumos', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'producto_id' => 404, 'cantidad' => 1],
         'expect_status' => 201, 'mutating' => true, 'tables' => ['consumos', 'productos', 'ingresos'],
     ],
@@ -663,13 +765,13 @@ return [
      * al cliente.
      */
     'consumos.store.servicio_por_reserva_falla' => [
-        'method' => 'POST', 'path' => '/consumos',
+        'method' => 'POST', 'path' => '/consumos', 'query' => ['token' => TOKEN_QA],
         'body' => ['reserva_id' => 1, 'producto_id' => 25, 'cantidad' => 1],
         'expect_status' => 500, 'mutating' => true,
         'tables' => ['consumos', 'servicios_activos', 'ingresos'],
     ],
     'consumos.store.venta_por_reserva_falla' => [
-        'method' => 'POST', 'path' => '/consumos',
+        'method' => 'POST', 'path' => '/consumos', 'query' => ['token' => TOKEN_QA],
         'body' => ['reserva_id' => 1, 'producto_id' => 419, 'cantidad' => 1],
         'expect_status' => 500, 'mutating' => true, 'tables' => ['consumos', 'productos'],
     ],
@@ -702,53 +804,53 @@ return [
         'expect_status' => 200, 'requires' => ['servicios_sembrados'],
     ],
     'consumos.iniciar_servicio.ok' => [
-        'method' => 'POST', 'path' => '/consumos/iniciar-servicio', 'body' => ['consumo_id' => 9201],
+        'method' => 'POST', 'path' => '/consumos/iniciar-servicio', 'query' => ['token' => TOKEN_QA], 'body' => ['consumo_id' => 9201],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['servicios_sembrados'],
         'tables' => ['servicios_activos'],
     ],
     'consumos.iniciar_servicio.no_pendiente' => [
-        'method' => 'POST', 'path' => '/consumos/iniciar-servicio', 'body' => ['consumo_id' => 9202],
+        'method' => 'POST', 'path' => '/consumos/iniciar-servicio', 'query' => ['token' => TOKEN_QA], 'body' => ['consumo_id' => 9202],
         'expect_status' => 400, 'mutating' => true, 'requires' => ['servicios_sembrados'],
         'tables' => ['servicios_activos'],
     ],
     'consumos.iniciar_servicio.sin_datos' => [
-        'method' => 'POST', 'path' => '/consumos/iniciar-servicio', 'body' => [],
+        'method' => 'POST', 'path' => '/consumos/iniciar-servicio', 'query' => ['token' => TOKEN_QA], 'body' => [],
         'expect_status' => 422, 'mutating' => true, 'tables' => ['servicios_activos'],
     ],
     'consumos.extender.ok' => [
-        'method' => 'POST', 'path' => '/consumos/extender', 'body' => ['consumo_id' => 9202, 'minutos' => 15],
+        'method' => 'POST', 'path' => '/consumos/extender', 'query' => ['token' => TOKEN_QA], 'body' => ['consumo_id' => 9202, 'minutos' => 15],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['servicios_sembrados'],
         'tables' => ['servicios_activos'],
     ],
     'consumos.extender.inexistente' => [
         // El UPDATE no afecta a ninguna fila y aun así responde «extendido
         // correctamente»: `extenderTiempo()` devuelve true incondicionalmente.
-        'method' => 'POST', 'path' => '/consumos/extender', 'body' => ['consumo_id' => 999999, 'minutos' => 15],
+        'method' => 'POST', 'path' => '/consumos/extender', 'query' => ['token' => TOKEN_QA], 'body' => ['consumo_id' => 999999, 'minutos' => 15],
         'expect_status' => 200, 'mutating' => true, 'tables' => ['servicios_activos'],
     ],
     'consumos.devolver.ok' => [
-        'method' => 'POST', 'path' => '/consumos/devolver', 'body' => ['consumo_id' => 9203, 'estado' => 'DEVUELTO'],
+        'method' => 'POST', 'path' => '/consumos/devolver', 'query' => ['token' => TOKEN_QA], 'body' => ['consumo_id' => 9203, 'estado' => 'DEVUELTO'],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['servicios_sembrados'],
         'tables' => ['consumos', 'productos'],
     ],
     'consumos.devolver.perdido_no_cobra' => [
         // Marcar PERDIDO solo cambia el estado: ni penaliza ni toca el stock.
-        'method' => 'POST', 'path' => '/consumos/devolver', 'body' => ['consumo_id' => 9203, 'estado' => 'PERDIDO'],
+        'method' => 'POST', 'path' => '/consumos/devolver', 'query' => ['token' => TOKEN_QA], 'body' => ['consumo_id' => 9203, 'estado' => 'PERDIDO'],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['servicios_sembrados'],
         'tables' => ['consumos', 'productos'],
     ],
     'consumos.devolver.estado_invalido' => [
-        'method' => 'POST', 'path' => '/consumos/devolver', 'body' => ['consumo_id' => 9203, 'estado' => 'ROTO'],
+        'method' => 'POST', 'path' => '/consumos/devolver', 'query' => ['token' => TOKEN_QA], 'body' => ['consumo_id' => 9203, 'estado' => 'ROTO'],
         'expect_status' => 400, 'mutating' => true, 'requires' => ['servicios_sembrados'],
         'tables' => ['consumos'],
     ],
     'consumos.devolver.no_es_alquiler' => [
-        'method' => 'POST', 'path' => '/consumos/devolver', 'body' => ['consumo_id' => 9204, 'estado' => 'DEVUELTO'],
+        'method' => 'POST', 'path' => '/consumos/devolver', 'query' => ['token' => TOKEN_QA], 'body' => ['consumo_id' => 9204, 'estado' => 'DEVUELTO'],
         'expect_status' => 400, 'mutating' => true, 'requires' => ['servicios_sembrados'],
         'tables' => ['consumos'],
     ],
     'consumos.devolver.inexistente' => [
-        'method' => 'POST', 'path' => '/consumos/devolver', 'body' => ['consumo_id' => 999999, 'estado' => 'DEVUELTO'],
+        'method' => 'POST', 'path' => '/consumos/devolver', 'query' => ['token' => TOKEN_QA], 'body' => ['consumo_id' => 999999, 'estado' => 'DEVUELTO'],
         'expect_status' => 404, 'mutating' => true, 'tables' => ['consumos'],
     ],
     'consumos.delete.repone_stock_fantasma' => [
@@ -756,13 +858,13 @@ return [
         // que `store` NUNCA le descontó nada. Al borrarlo, la condición
         // `$consumo['categoria_id'] != 4` mira una columna que no existe, sale
         // cierta, y el stock pasa de 0 a 2. Inventario creado de la nada.
-        'method' => 'POST', 'path' => '/consumos/delete', 'body' => ['id' => 9204],
+        'method' => 'POST', 'path' => '/consumos/delete', 'query' => ['token' => TOKEN_QA], 'body' => ['id' => 9204],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['servicios_sembrados'],
         'tables' => ['consumos', 'productos', 'ingresos'],
         'desviaciones' => AVISOS_PHP,
     ],
     'consumos.delete.servicio_borra_timer' => [
-        'method' => 'POST', 'path' => '/consumos/delete', 'body' => ['id' => 9201],
+        'method' => 'POST', 'path' => '/consumos/delete', 'query' => ['token' => TOKEN_QA], 'body' => ['id' => 9201],
         'expect_status' => 200, 'mutating' => true, 'requires' => ['servicios_sembrados'],
         'tables' => ['consumos', 'servicios_activos', 'productos', 'ingresos'],
     ],

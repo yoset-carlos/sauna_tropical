@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Exceptions\ApiException;
+use App\Support\Actor;
 use App\Support\Db;
+use App\Support\Rol;
 use App\Support\Legacy;
 use App\Support\TimerService;
 use Illuminate\Http\JsonResponse;
@@ -347,6 +349,30 @@ final class ConsumosController extends Controller
     }
 
     /**
+     * Minutos que Cocina tiene para deshacer un consumo recién agregado.
+     *
+     * La ficha 06 dice que Cocina deshace «lo recién agregado dentro del flujo
+     * actual» y que corregir lo antiguo es de Recepción. Ese «flujo actual» es
+     * un concepto de la pantalla, y el servidor no lo ve: el panel de Cocina y
+     * el botón de borrar del detalle llaman al MISMO endpoint.
+     *
+     * La misma ficha admite «una política equivalente verificable», y con lo
+     * que hay en la tabla la única disponible es la antigüedad: `consumos` no
+     * tiene columna `usuario_id` —comprobado contra el esquema vivo—, así que
+     * no se puede preguntar quién lo creó.
+     *
+     * Diez minutos: un consumo metido por error se detecta en uno o dos, y
+     * diez dan margen sin convertir esto en «Cocina borra la tarde entera».
+     *
+     * Lo que esta política NO consigue, dicho sin rodeos:
+     *   · Cocina puede deshacer un consumo reciente que metiera Recepción.
+     *   · Cocina no puede deshacer el suyo pasada la ventana; tendrá que
+     *     pedírselo a Recepción.
+     * Ambos se cierran el día que `consumos` tenga autor.
+     */
+    private const MINUTOS_PARA_DESHACER = 10;
+
+    /**
      * POST /consumos/delete  ·  DELETE /consumos/{id}
      *
      * El id puede llegar por tres vías distintas y se toman en este orden:
@@ -362,12 +388,25 @@ final class ConsumosController extends Controller
             throw ApiException::make('ID de consumo requerido', 422);
         }
 
+        // Quién borra. El middleware de la ruta ya exigió token y uno de los
+        // tres roles; aquí solo se distingue si puede corregir lo antiguo.
+        $puedeCorregirAntiguos = Rol::tiene(Actor::autenticado(), 'ADMINISTRADOR', 'RECEPCIONISTA');
+
         try {
-            \Illuminate\Support\Facades\DB::transaction(function () use ($id): void {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($id, $puedeCorregirAntiguos): void {
                 $consumo = Db::one('SELECT * FROM consumos WHERE id = ?', [$id]);
 
                 if (!$consumo) {
                     throw ApiException::make('Consumo no encontrado', 404);
+                }
+
+                if (!$puedeCorregirAntiguos && !$this->recienAgregado($consumo)) {
+                    throw ApiException::make(
+                        'Solo se puede deshacer un consumo dentro de los '
+                        . self::MINUTOS_PARA_DESHACER
+                        . ' minutos siguientes. Pídeselo a recepción.',
+                        403
+                    );
                 }
 
                 $ingresoId = $consumo['ingreso_id'];
@@ -412,6 +451,29 @@ final class ConsumosController extends Controller
         }
 
         return Legacy::success(['message' => 'Consumo eliminado correctamente']);
+    }
+
+    /**
+     * ¿El consumo entra en la ventana de deshacer?
+     *
+     * Se compara contra el reloj de MySQL con `TIMESTAMPDIFF` en vez de restar
+     * en PHP: `created_at` lo escribe MySQL con su propio `CURRENT_TIMESTAMP`, y
+     * este sistema ya arrastra un cálculo que mezcla los dos relojes. Restar
+     * aquí con el de PHP volvería a abrir esa puerta.
+     */
+    private function recienAgregado(array $consumo): bool
+    {
+        if (empty($consumo['created_at'])) {
+            // Sin fecha no se puede afirmar que sea reciente, así que no lo es.
+            return false;
+        }
+
+        $minutos = Db::col(
+            'SELECT TIMESTAMPDIFF(MINUTE, ?, NOW())',
+            [$consumo['created_at']]
+        );
+
+        return $minutos !== null && (int) $minutos < self::MINUTOS_PARA_DESHACER;
     }
 
     /**

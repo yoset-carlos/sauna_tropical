@@ -159,20 +159,60 @@ Route::match(['post', 'delete'], '/reservas/delete', [ReservaController::class, 
  * consulta el frontend en bucle, así que son los endpoints más llamados de todo
  * el sistema: por eso `bootstrap/app.php` no registra `throttleApi()`.
  */
+/*
+ * ── Quién puede qué, según la matriz de la ficha 02 del rediseño ────────────
+ *
+ * Las LECTURAS se dejan abiertas a propósito. Cocina las necesita todas, así
+ * que un `RequiereRol` no filtraría a nadie, y `Rol::tiene()` consulta la base
+ * en cada llamada: `/timers/activos` y `/ingresos/timers` los pide el frontend
+ * en bucle —son los endpoints más llamados del sistema— y añadirles una
+ * consulta por sondeo sería pagar rendimiento por cero seguridad.
+ *
+ * Las ESCRITURAS sí se cierran, y en dos niveles.
+ */
+
 Route::get('/consumos', [ConsumosController::class, 'listByIngreso']);
-Route::post('/consumos', [ConsumosController::class, 'store']);
 Route::get('/consumos/reserva', [ConsumosController::class, 'listByReserva']);
 Route::get('/consumos/timer', [ConsumosController::class, 'getTimer']);
-Route::post('/consumos/extender', [ConsumosController::class, 'extender']);
-Route::post('/consumos/devolver', [ConsumosController::class, 'devolver']);
-Route::post('/consumos/iniciar-servicio', [ConsumosController::class, 'iniciarServicio']);
-Route::post('/consumos/delete', [ConsumosController::class, 'destroy']);
-// Solo DELETE y solo numérico, como el `preg_match('#^/consumos/(\d+)$#')` del
-// router legacy. `/consumos/delete` no puede colarse por aquí.
-Route::delete('/consumos/{id}', [ConsumosController::class, 'destroy'])->whereNumber('id');
-
 Route::get('/ingresos/timers', [ConsumosController::class, 'listTimersByIngreso']);
 Route::get('/timers/activos', [ConsumosController::class, 'getAllActiveTimers']);
+
+/*
+ * Nivel 1 — operación de consumos: Cocina incluida.
+ *
+ * Agregar consumos, iniciar y extender temporizadores es el trabajo diario de
+ * Cocina. El rol no filtra a nadie que opere, pero el middleware sí exige
+ * token, que es lo que impide que un cliente sin sesión escriba en una cuenta.
+ */
+Route::middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA,COCINA')->group(function (): void {
+    Route::post('/consumos', [ConsumosController::class, 'store']);
+    Route::post('/consumos/extender', [ConsumosController::class, 'extender']);
+    Route::post('/consumos/iniciar-servicio', [ConsumosController::class, 'iniciarServicio']);
+
+    /*
+     * Borrar tiene además una regla DENTRO del controlador.
+     *
+     * El rol no basta porque el «deshacer» del panel de Cocina y el botón de
+     * borrar del detalle llaman al MISMO endpoint. La distinción —Cocina
+     * deshace lo recién agregado, Recepción corrige lo antiguo— se resuelve en
+     * `destroy()` con la antigüedad del consumo. Ver allí el porqué.
+     */
+    Route::post('/consumos/delete', [ConsumosController::class, 'destroy']);
+    // Solo DELETE y solo numérico, como el `preg_match('#^/consumos/(\d+)$#')` del
+    // router legacy. `/consumos/delete` no puede colarse por aquí.
+    Route::delete('/consumos/{id}', [ConsumosController::class, 'destroy'])->whereNumber('id');
+});
+
+/*
+ * Nivel 2 — dinero y devoluciones: Cocina fuera.
+ *
+ * Devolver un alquiler o marcarlo PERDIDO decide si al cliente se le cobra una
+ * penalidad, y devolver llaves es la condición para poder cerrar la cuenta.
+ * La ficha 02 lo deja a Recepción y Administrador.
+ */
+Route::middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA')->group(function (): void {
+    Route::post('/consumos/devolver', [ConsumosController::class, 'devolver']);
+});
 
 /*
  * Fase A8 — tarifas e ingresos.
@@ -210,7 +250,10 @@ Route::get('/ingresos/activos', [IngresosController::class, 'getActivos']);
 Route::get('/ingresos/check-status', [IngresosController::class, 'checkStatus']);
 Route::post('/ingresos', [IngresosController::class, 'store']);
 Route::post('/ingresos/agregar-personas', [IngresosController::class, 'addPersonas']);
-Route::post('/ingresos/devolver-llaves', [IngresosController::class, 'devolverLlaves']);
+// Devolver llaves es la condición para poder cerrar la cuenta y decide si hay
+// penalidad: Recepción y Administrador, como la devolución de alquileres.
+Route::post('/ingresos/devolver-llaves', [IngresosController::class, 'devolverLlaves'])
+    ->middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA');
 
 /*
  * DIVERGENCIA DELIBERADA: anular un ingreso exige rol de ADMINISTRADOR.
