@@ -139,7 +139,16 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
     const checkoutMutation = useMutation({
         mutationFn: (data: any) => api.post('/checkout', data),
         onSuccess: (res) => {
+            /*
+             * Cobrar cambia tres números del dashboard a la vez: personas
+             * dentro (la cuenta se cierra), ingresos de hoy y total caja. Sin
+             * esta invalidación el panel seguía mostrando el estado de antes
+             * del cobro hasta que pasaban los 30 s de `refetchInterval` — el
+             * cajero cobraba, miraba el dashboard y el número no se había
+             * movido.
+             */
             queryClient.invalidateQueries({ queryKey: ['activos'] });
+            queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
 
             if (res.data.data.boleta_id) {
                 {

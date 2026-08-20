@@ -311,6 +311,8 @@ export default function ActiveAccountsPage() {
             await api.post('/ingresos/anular', { id });
             toast.success('Ingreso eliminado correctamente');
             refetch();
+            // Anular cierra la cuenta: cambia "personas dentro" en el dashboard.
+            queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
         } catch (error: any) {
             toast.error(error.response?.data?.message || 'Error al eliminar ingreso');
         } finally {

@@ -458,6 +458,9 @@ export default function NewIngresoPage() {
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: ['activos'] }),
                 queryClient.invalidateQueries({ queryKey: ['timers'] }),
+                // Abrir cuenta suma a "personas dentro", y si hay adelanto
+                // también mueve ingresos de hoy y total caja en el dashboard.
+                queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] }),
             ]);
 
             navigate('/ingresos');

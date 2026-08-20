@@ -80,6 +80,9 @@ export default function CajaPage() {
     const handleSuccess = () => {
         queryClient.invalidateQueries({ queryKey: ['caja-sesion'] });
         queryClient.invalidateQueries({ queryKey: ['caja-movimientos'] });
+        // Abrir/cerrar caja, un movimiento manual y anular un ingreso mueven
+        // total_caja (y, al anular, personas_dentro) en el dashboard.
+        queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
     };
 
     const handleAnular = async (ingresoId: number) => {
