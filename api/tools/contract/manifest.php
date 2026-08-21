@@ -462,6 +462,54 @@ return [
         'expect_status' => 400, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['ingresos', 'clientes'],
     ],
+    /*
+     * ── [D-12] El adelanto tambien rechaza tarjeta, Plin y transferencia ───
+     *
+     * El cierre se hizo en `/checkout` y este camino se quedo abierto: el
+     * legacy calculaba `metodo_pago = 'PLIN'` sobre una columna
+     * `enum('EFECTIVO','YAPE','MIXTO')` y, sin modo estricto, MySQL lo guardaba
+     * como cadena vacia. Despues `cambiar-monto` movia ese dinero a efectivo.
+     *
+     * Nadie lo disparo nunca: 0 de 1.665 boletas tienen el metodo vacio. Esto
+     * cierra la puerta antes de que alguien la use.
+     */
+    'ingresos.store.adelanto_tarjeta_rechazado' => [
+        'method' => 'POST', 'path' => '/ingresos',
+        'body' => ['cliente_nombre' => 'QA TARJETA', 'cliente_dni' => '66666661',
+                   'cantidad_adultos' => 2, 'llaves_entregadas' => 1, 'usuario_id' => 1,
+                   'pago_anticipado' => true, 'monto_efectivo' => 0, 'monto_tarjeta' => 30],
+        'expect_status' => 422, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['ingresos', 'clientes', 'boletas', 'sesiones_caja'],
+        'desviaciones' => [
+            'estado'        => 'A acepta el adelanto con tarjeta; B lo rechaza con 422',
+            'cuerpo'        => 'A devuelve el ingreso creado; B el sobre 422',
+            'efectos en BD' => 'A crea ingreso, cliente y boleta con metodo_pago vacio; B no escribe nada',
+        ],
+    ],
+    'ingresos.store.adelanto_plin_rechazado' => [
+        // Plin era el unico de los tres que el codigo llegaba a NOMBRAR:
+        // `$metodoPago = 'PLIN'`. Los otros dos caian en MIXTO o EFECTIVO.
+        'method' => 'POST', 'path' => '/ingresos',
+        'body' => ['cliente_nombre' => 'QA PLIN', 'cliente_dni' => '66666662',
+                   'cantidad_adultos' => 2, 'llaves_entregadas' => 1, 'usuario_id' => 1,
+                   'pago_anticipado' => true, 'monto_efectivo' => 0, 'monto_plin' => 30],
+        'expect_status' => 422, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['ingresos', 'clientes', 'boletas', 'sesiones_caja'],
+        'desviaciones' => [
+            'estado'        => 'A acepta el adelanto con Plin; B lo rechaza con 422',
+            'cuerpo'        => 'A devuelve el ingreso creado; B el sobre 422',
+            'efectos en BD' => 'A crea ingreso, cliente y boleta con metodo_pago vacio; B no escribe nada',
+        ],
+    ],
+    'ingresos.store.adelanto_yape' => [
+        // La otra mitad: Yape sigue valiendo y la boleta sale con YAPE.
+        'method' => 'POST', 'path' => '/ingresos',
+        'body' => ['cliente_nombre' => 'QA YAPE', 'cliente_dni' => '66666663',
+                   'cantidad_adultos' => 2, 'llaves_entregadas' => 1, 'usuario_id' => 1,
+                   'pago_anticipado' => true, 'monto_efectivo' => 0, 'monto_yape' => 24],
+        'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['ingresos', 'clientes', 'boletas', 'sesiones_caja'],
+    ],
     'ingresos.store.con_pago_anticipado' => [
         // Cobra por adelantado → emite boleta B001 y la imputa a la sesión de
         // caja. Cubre el reparto de pago y el desglose de IGV.

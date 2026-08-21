@@ -311,13 +311,42 @@ final class IngresosController extends Controller
         // 3. Reparto del pago. El vuelto se descuenta SOLO del efectivo, así que
         // pagar de más en digital deja el excedente registrado como cobrado.
         if ($pagoAnticipado) {
+            /*
+             * DIVERGENCIA DELIBERADA [D-12]: Plin, transferencia y tarjeta
+             * están RETIRADOS también aquí.
+             *
+             * El cierre se hizo en `/checkout` y este camino se quedó abierto:
+             * unas líneas más abajo el legacy calculaba `$metodoPago = 'PLIN'`
+             * y lo escribía en `boletas.metodo_pago`, que es
+             * `enum('EFECTIVO','YAPE','MIXTO')`. Con MySQL fuera de modo
+             * estricto —comprobado: `sql_mode` no lleva `STRICT_TRANS_TABLES`—
+             * eso se guarda como CADENA VACÍA sin avisar. Después
+             * `BoletasController::cambiarMonto()` resuelve la columna con un
+             * `match($metodo)` que con `''` cae al default y mueve el dinero a
+             * `monto_efectivo`: un adelanto con tarjeta acabaría contado como
+             * billetes que deberían estar en el cajón.
+             *
+             * Nadie lo ha disparado todavía —las 1.665 boletas se reparten en
+             * EFECTIVO, YAPE y MIXTO, ninguna vacía—, así que esto cierra una
+             * puerta, no repara un daño.
+             *
+             * Se rechaza RUIDOSAMENTE, igual que en el cobro: mejor un 422 que
+             * aceptar la petición y corromper el dato en silencio.
+             */
+            $noUsados = ['monto_plin' => 'Plin', 'monto_transferencia' => 'transferencia', 'monto_tarjeta' => 'tarjeta'];
+            foreach ($noUsados as $campo => $nombre) {
+                if ((float) ($input[$campo] ?? 0) != 0.0) {
+                    throw ApiException::make("El pago por $nombre no está habilitado en este sistema", 422);
+                }
+            }
+
             $montoEfectivoInput = (float) ($input['monto_efectivo'] ?? 0);
             $montoYape = (float) ($input['monto_yape'] ?? 0);
-            $montoPlin = (float) ($input['monto_plin'] ?? 0);
-            $montoTransferencia = (float) ($input['monto_transferencia'] ?? 0);
-            $montoTarjeta = (float) ($input['monto_tarjeta'] ?? 0);
+            $montoPlin = 0.0;
+            $montoTransferencia = 0.0;
+            $montoTarjeta = 0.0;
 
-            $totalDigital = $montoYape + $montoPlin + $montoTransferencia + $montoTarjeta;
+            $totalDigital = $montoYape;
             $montoInputTotal = $montoEfectivoInput + $totalDigital;
 
             $vuelto = $montoInputTotal > $totalGeneral ? $montoInputTotal - $totalGeneral : 0;
@@ -549,15 +578,19 @@ final class IngresosController extends Controller
             }
         }
 
-        // El orden de las ramas importa: si algo se pagó fuera del efectivo se
-        // marca MIXTO, aunque solo haya un método digital.
+        /*
+         * El orden de las ramas importa: si algo se pagó fuera del efectivo se
+         * marca MIXTO, aunque solo haya un método digital.
+         *
+         * La rama de PLIN se retiró con el resto de medios no usados [D-12]:
+         * era la única que podía producir un valor que el enum no admite.
+         * Ahora solo salen los tres que la columna acepta.
+         */
         $metodoPago = 'EFECTIVO';
         if ($montoPagadoInicio > $montoEfectivo) {
             $metodoPago = 'MIXTO';
         } elseif ($montoYape > 0) {
             $metodoPago = 'YAPE';
-        } elseif ($montoPlin > 0) {
-            $metodoPago = 'PLIN';
         }
 
         // IGV desglosado hacia atrás sobre el total. Sin redondear: la columna

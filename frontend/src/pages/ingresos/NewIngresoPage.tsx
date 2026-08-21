@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     Ticket,
     Users,
@@ -35,14 +35,23 @@ const tarifaToKey = (categoria: string): string => {
 
 type ItemCarrito = { producto_id: number; cantidad: number; nombre: string; precio: number };
 
-type MetodoPago = 'monto_efectivo' | 'monto_yape' | 'monto_plin' | 'monto_transferencia' | 'monto_tarjeta';
+/*
+ * Solo efectivo y Yape.
+ *
+ * Plin, transferencia y tarjeta se retiraron por decision del responsable
+ * (ficha 01: «No mostrar Plin, transferencia ni tarjeta»). No era solo ruido en
+ * la pantalla: el servidor calculaba `metodo_pago = 'PLIN'` sobre una columna
+ * `enum('EFECTIVO','YAPE','MIXTO')` y, con MySQL fuera de modo estricto, eso se
+ * guardaba como cadena vacia. Ver [D-12] en `IngresosController`.
+ *
+ * El servidor los rechaza ahora con 422, asi que quitarlos de aqui es no
+ * ofrecer algo que va a fallar, no la proteccion.
+ */
+type MetodoPago = 'monto_efectivo' | 'monto_yape';
 
 const METODOS: { campo: MetodoPago; label: string }[] = [
     { campo: 'monto_efectivo', label: 'Efectivo' },
     { campo: 'monto_yape', label: 'Yape' },
-    { campo: 'monto_plin', label: 'Plin' },
-    { campo: 'monto_transferencia', label: 'Transfer.' },
-    { campo: 'monto_tarjeta', label: 'Tarjeta' },
 ];
 
 const precioDe = (p: any): number =>
@@ -100,16 +109,16 @@ function Encabezado({
 }) {
     return (
         <div className="flex items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.1em] text-slate-700">
                 <span
-                    className={`w-5 h-5 rounded-md text-[10px] font-bold flex items-center justify-center ${acento ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white'}`}
+                    className={`w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center ${acento ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white'}`}
                 >
                     {paso}
                 </span>
                 {icono}
                 {titulo}
             </h2>
-            {pista && <span className="text-[11px] text-slate-400">{pista}</span>}
+            {pista && <span className="text-xs font-medium text-slate-500">{pista}</span>}
         </div>
     );
 }
@@ -130,14 +139,14 @@ function ContadorTarifa({
         >
             <div className="px-3 pt-2.5 pb-1 text-center">
                 <div className="flex items-center justify-center gap-1.5 min-w-0">
-                    <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 rounded px-1 shrink-0">
+                    <span className="text-xs font-bold text-slate-500 bg-slate-100 rounded px-1.5 shrink-0">
                         {indice + 1}
                     </span>
-                    <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wide truncate">
+                    <span className="text-sm font-bold text-slate-800 uppercase tracking-wide truncate">
                         {categoria}
                     </span>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-0.5 tabular-nums">S/ {precio.toFixed(2)}</p>
+                <p className="text-sm font-semibold text-slate-600 mt-0.5 tabular-nums">S/ {precio.toFixed(2)}</p>
             </div>
             <div className="flex items-center justify-between px-2 pb-2">
                 <button
@@ -166,6 +175,7 @@ function ContadorTarifa({
 
 export default function NewIngresoPage() {
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const [searchParams] = useSearchParams();
     const reservaId = searchParams.get('reserva_id');
     const user = useAuthStore(state => state.user);
@@ -432,6 +442,28 @@ export default function NewIngresoPage() {
 
             const { data } = await api.post('/ingresos', payload);
 
+            /*
+             * La cuenta recién abierta tiene que estar en la lista ANTES de
+             * navegar. `staleTime` global son 30 s, así que al volver a
+             * `/ingresos` React Query sirve la copia en caché —la de antes de
+             * abrir el formulario, sin esta cuenta— y la tarjeta no aparecía
+             * hasta que saltaba el `refetchInterval` de 15 s de la lista.
+             *
+             * El resto de mutaciones que tocan cuentas activas (checkout,
+             * consumos, anulación) ya invalidaban `activos`; esta, la que las
+             * crea, era la única que no.
+             *
+             * Si hubo adelanto el dinero entra en la caja del turno, así que
+             * `caja-sesion` y `caja-movimientos` —que no llevan intervalo—
+             * también quedan caducadas.
+             */
+            queryClient.invalidateQueries({ queryKey: ['activos'] });
+            queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
+            if (pagaAhora) {
+                queryClient.invalidateQueries({ queryKey: ['caja-sesion'] });
+                queryClient.invalidateQueries({ queryKey: ['caja-movimientos'] });
+            }
+
             registrarUso(consumos.map(c => c.producto_id));
 
             const codigo = data.data?.codigo || '';
@@ -451,7 +483,7 @@ export default function NewIngresoPage() {
         }
     }, [
         enviando, totalPax, consumos, cantidades, clienteId, nombre, dni, reservaId,
-        llaves, pagaAhora, metodo, adelanto, user, navigate,
+        llaves, pagaAhora, metodo, adelanto, user, navigate, queryClient,
     ]);
 
     // --- Teclado -------------------------------------------------------------
@@ -523,7 +555,7 @@ export default function NewIngresoPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                     <h1 className="text-lg font-bold text-slate-900 leading-tight">Nuevo ingreso</h1>
-                    <p className="text-[13px] text-slate-500">
+                    <p className="text-base text-slate-500">
                         La cuenta queda abierta y se cobra al salir
                     </p>
                 </div>
@@ -533,7 +565,7 @@ export default function NewIngresoPage() {
             {reserva && (
                 <div className="rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 flex items-center gap-3">
                     <Calendar className="w-4 h-4 text-amber-600 shrink-0" />
-                    <div className="flex-1 min-w-0 text-[13px] text-amber-800">
+                    <div className="flex-1 min-w-0 text-base text-amber-800">
                         <span className="font-semibold text-amber-900">{reserva.recurso_nombre}</span>
                         <span> · {String(reserva.hora_inicio || '').substring(0, 5)}</span>
                         {parseFloat(reserva.adelanto) > 0 && (
@@ -561,7 +593,7 @@ export default function NewIngresoPage() {
                         value={dni}
                         onChange={e => onDniChange(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (dni.length === 0) enfocarNombre(); else enfocarPersonas(); } }}
-                        className="w-full h-12 px-4 text-lg font-semibold tracking-[0.22em] tabular-nums text-center bg-white border border-slate-200 rounded-xl outline-none placeholder:tracking-normal placeholder:text-sm placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition"
+                        className="w-full h-12 px-4 text-lg font-semibold tracking-[0.22em] tabular-nums text-center bg-white border border-slate-200 rounded-xl outline-none placeholder:tracking-normal placeholder:text-sm placeholder:font-normal placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition"
                     />
 
                     {/*
@@ -591,7 +623,7 @@ export default function NewIngresoPage() {
                                     : dniEstado === 'sin_datos' ? 'Sin datos en RENIEC: escribe el nombre'
                                         : 'Nombre del cliente'
                             }
-                            className="flex-1 min-w-0 bg-transparent outline-none text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400"
+                            className="flex-1 min-w-0 bg-transparent outline-none text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-500"
                         />
 
                         {dniEstado === 'ok' && (
@@ -605,7 +637,7 @@ export default function NewIngresoPage() {
                 {cuentaPrevia && (
                     <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 flex flex-wrap items-center gap-3">
                         <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                        <span className="text-[13px] font-medium text-amber-900 flex-1 min-w-0">
+                        <span className="text-base font-medium text-amber-900 flex-1 min-w-0">
                             {nombre || 'Este cliente'} ya tiene la cuenta {cuentaPrevia.codigo} abierta
                         </span>
                         <Button size="sm" variant="secondary" onClick={() => navigate('/ingresos')}>
@@ -678,11 +710,11 @@ export default function NewIngresoPage() {
                                         onClick={() => agregarProducto(p)}
                                         className={`w-full text-left px-4 py-2.5 flex justify-between items-center gap-3 border-b border-slate-100 last:border-0 ${i === resaltado ? 'bg-emerald-50' : 'hover:bg-slate-50'}`}
                                     >
-                                        <span className="text-[13px] font-medium text-slate-800 truncate">{p.nombre}</span>
-                                        <span className="text-[10px] text-slate-400 uppercase shrink-0">
+                                        <span className="text-base font-medium text-slate-800 truncate">{p.nombre}</span>
+                                        <span className="text-xs text-slate-500 uppercase shrink-0">
                                             {p.tipo} · stock {p.stock ?? '∞'}
                                         </span>
-                                        <span className="text-[13px] font-semibold text-emerald-600 tabular-nums shrink-0">
+                                        <span className="text-base font-semibold text-emerald-600 tabular-nums shrink-0">
                                             S/ {precioDe(p).toFixed(2)}
                                         </span>
                                     </button>
@@ -695,8 +727,8 @@ export default function NewIngresoPage() {
                         <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 overflow-hidden">
                             {consumos.map(c => (
                                 <div key={c.producto_id} className="flex items-center gap-3 px-3 py-2">
-                                    <span className="flex-1 min-w-0 text-[13px] font-medium text-slate-800 truncate">{c.nombre}</span>
-                                    <span className="text-[13px] font-semibold text-slate-900 tabular-nums w-20 text-right">
+                                    <span className="flex-1 min-w-0 text-base font-medium text-slate-800 truncate">{c.nombre}</span>
+                                    <span className="text-base font-semibold text-slate-900 tabular-nums w-20 text-right">
                                         S/ {(c.precio * c.cantidad).toFixed(2)}
                                     </span>
                                     <div className="flex items-center gap-1">
@@ -708,7 +740,7 @@ export default function NewIngresoPage() {
                                         >
                                             <Minus className="w-3.5 h-3.5" />
                                         </button>
-                                        <span className="w-6 text-center text-[13px] font-semibold tabular-nums">{c.cantidad}</span>
+                                        <span className="w-6 text-center text-base font-semibold tabular-nums">{c.cantidad}</span>
                                         <button
                                             type="button"
                                             aria-label={`Agregar uno de ${c.nombre}`}
@@ -740,8 +772,8 @@ export default function NewIngresoPage() {
                                     onClick={() => agregarProducto(p)}
                                     className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50 text-left transition active:scale-95"
                                 >
-                                    <span className="block text-[11px] font-medium text-slate-700 truncate max-w-[130px]">{p.nombre}</span>
-                                    <span className="block text-[11px] font-semibold text-emerald-600 tabular-nums">S/ {precioDe(p).toFixed(2)}</span>
+                                    <span className="block text-sm font-medium text-slate-700 truncate max-w-[170px]">{p.nombre}</span>
+                                    <span className="block text-sm font-semibold text-emerald-600 tabular-nums">S/ {precioDe(p).toFixed(2)}</span>
                                 </button>
                             ))}
                         </div>
@@ -752,7 +784,7 @@ export default function NewIngresoPage() {
                 <Panel className="p-4 sm:p-5 space-y-3 lg:sticky lg:top-4">
                     <Encabezado paso={4} titulo="La cuenta" />
 
-                    <div className="space-y-1.5 text-[13px]">
+                    <div className="space-y-1.5 text-base">
                         <div className="flex justify-between">
                             <span className="text-slate-500">
                                 Personas {totalPax > 0 && <span className="text-slate-400">({totalPax})</span>}
@@ -764,20 +796,20 @@ export default function NewIngresoPage() {
                             <span className="font-medium text-slate-800 tabular-nums">S/ {totalConsumos.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between items-baseline pt-2.5 mt-1 border-t border-slate-200">
-                            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Cuenta</span>
+                            <span className="text-sm font-bold uppercase tracking-[0.1em] text-slate-700">Cuenta</span>
                             <span className="text-xl font-bold text-emerald-600 tabular-nums">
                                 S/ {totalCuenta.toFixed(2)}
                             </span>
                         </div>
                         {reserva && (
-                            <p className="text-[11px] text-amber-700 bg-amber-50 rounded-lg px-2 py-1.5">
+                            <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-2 py-1.5">
                                 El servicio reservado se suma a la cuenta al vincularla.
                             </p>
                         )}
                     </div>
 
                     <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                        <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                        <span className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-[0.1em] text-slate-700">
                             <Key className="w-3.5 h-3.5" /> Llaves
                         </span>
                         <div className="flex items-center gap-1">
@@ -822,7 +854,7 @@ export default function NewIngresoPage() {
                             <button
                                 type="button"
                                 onClick={() => setAdelantoAbierto(false)}
-                                className="text-[11px] text-slate-400 hover:text-slate-700"
+                                className="text-sm text-slate-500 hover:text-slate-700"
                             >
                                 Esc para cerrar
                             </button>
@@ -835,7 +867,7 @@ export default function NewIngresoPage() {
                                 key={m.campo}
                                 type="button"
                                 onClick={() => setMetodo(m.campo)}
-                                className={`px-3.5 py-2 rounded-lg text-[13px] font-medium border transition ${metodo === m.campo
+                                className={`px-3.5 py-2 rounded-lg text-base font-medium border transition ${metodo === m.campo
                                     ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
                                     : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'}`}
                             >
@@ -848,14 +880,14 @@ export default function NewIngresoPage() {
                         <button
                             type="button"
                             onClick={() => setMontoAdelanto(totalCuenta.toFixed(2))}
-                            className="h-10 px-3.5 rounded-lg border border-slate-200 bg-white hover:border-emerald-400 text-[13px] font-medium text-slate-700 tabular-nums"
+                            className="h-10 px-3.5 rounded-lg border border-slate-200 bg-white hover:border-emerald-400 text-base font-medium text-slate-700 tabular-nums"
                         >
                             Todo · S/ {totalCuenta.toFixed(2)}
                         </button>
                         <button
                             type="button"
                             onClick={() => setMontoAdelanto(totalPersonas.toFixed(2))}
-                            className="h-10 px-3.5 rounded-lg border border-slate-200 bg-white hover:border-emerald-400 text-[13px] font-medium text-slate-700 tabular-nums"
+                            className="h-10 px-3.5 rounded-lg border border-slate-200 bg-white hover:border-emerald-400 text-base font-medium text-slate-700 tabular-nums"
                         >
                             Solo entradas · S/ {totalPersonas.toFixed(2)}
                         </button>
@@ -865,22 +897,22 @@ export default function NewIngresoPage() {
                             value={montoAdelanto}
                             onChange={e => setMontoAdelanto(e.target.value.replace(/[^0-9.]/g, ''))}
                             onFocus={e => e.target.select()}
-                            className="w-32 h-10 px-3 text-center text-sm font-semibold tabular-nums bg-white border border-slate-200 rounded-lg outline-none placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500"
+                            className="w-32 h-10 px-3 text-center text-sm font-semibold tabular-nums bg-white border border-slate-200 rounded-lg outline-none placeholder:font-normal placeholder:text-slate-500 focus:border-emerald-500"
                         />
                     </div>
 
                     <div className="flex flex-wrap gap-8 pt-3 border-t border-slate-100">
                         <div>
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Adelanta</p>
+                            <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-600">Adelanta</p>
                             <p className="text-base font-bold text-emerald-600 tabular-nums">S/ {adelanto.toFixed(2)}</p>
                         </div>
                         <div>
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Queda debiendo</p>
+                            <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-600">Queda debiendo</p>
                             <p className="text-base font-bold text-slate-800 tabular-nums">S/ {saldo.toFixed(2)}</p>
                         </div>
                     </div>
 
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-sm text-slate-500">
                         Cobrar aquí exige una caja abierta y emite boleta por el monto adelantado.
                     </p>
                 </Panel>
@@ -896,13 +928,13 @@ export default function NewIngresoPage() {
             <div className="sticky bottom-24 lg:bottom-4 z-30 pt-2">
                 <div className="rounded-2xl border border-slate-200 bg-white/90 backdrop-blur-md shadow-lg shadow-slate-900/5 px-4 py-3 flex flex-wrap items-center gap-3">
                     <div className="mr-auto">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                        <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-600">
                             {pagaAhora ? 'Adelanta ahora' : 'Cuenta'}
                         </p>
                         <p className="text-lg font-bold text-slate-900 tabular-nums leading-tight">
                             S/ {(pagaAhora ? adelanto : totalCuenta).toFixed(2)}
                             {pagaAhora && (
-                                <span className="text-[11px] font-medium text-slate-400 ml-2">
+                                <span className="text-sm font-medium text-slate-500 ml-2">
                                     debe S/ {saldo.toFixed(2)}
                                 </span>
                             )}
