@@ -308,7 +308,16 @@ Route::post('/caja/contar', [SesionCajaController::class, 'contar']);
 Route::post('/caja/reabrir-conteo', [SesionCajaController::class, 'reabrirConteo']);
 
 /* Fase A10a — checkout y boletas. */
-Route::post('/checkout', [BoletasController::class, 'processCheckout']);
+
+/*
+ * Cobrar es de Recepción y Administrador. Cocina no maneja dinero (ficha 02),
+ * y hasta ahora podía llamar a `/checkout` sin más que saber la URL.
+ *
+ * El rol implica token, y el token es además de dónde sale la identidad que se
+ * graba en la boleta: ver `processCheckout()`.
+ */
+Route::post('/checkout', [BoletasController::class, 'processCheckout'])
+    ->middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA');
 Route::get('/boletas/detalle', [BoletasController::class, 'getBoletaDetail']);
 Route::get('/boletas/items', [BoletasController::class, 'getAjusteItems']);
 Route::post('/boletas/items/update', [BoletasController::class, 'updateAjusteItems']);

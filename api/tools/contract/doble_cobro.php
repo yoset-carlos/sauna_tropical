@@ -35,6 +35,7 @@
  * ── Cómo leerlo ─────────────────────────────────────────────────────────────
  *
  *   1 × 201 y el resto 400  → correcto: solo un cobro prosperó, y limpiamente.
+ *   todo 401 o 403          → el token del harness caducó o perdió el rol.
  *   1 × 201 con algún 500   → la guarda no bloquea; salva la clave única.
  *   más de un 201           → FALLO: la cuenta se cobró varias veces.
  *
@@ -53,6 +54,10 @@ declare(strict_types=1);
 
 $cfg = require __DIR__ . '/config.php';
 require __DIR__ . '/db.php';
+
+// Solo por las constantes de token: `/checkout` exige rol desde [A3]. Se toman
+// de aqui para no tener una segunda copia del JWT que mantener.
+require __DIR__ . '/manifest.php';
 
 $n = 8;
 foreach (array_slice($argv, 1) as $arg) {
@@ -96,7 +101,7 @@ $multi = curl_multi_init();
 $handles = [];
 
 for ($i = 0; $i < $n; $i++) {
-    $ch = curl_init($cfg['urlB'] . '/checkout');
+    $ch = curl_init($cfg['urlB'] . '/checkout?token=' . TOKEN_QA);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST           => true,

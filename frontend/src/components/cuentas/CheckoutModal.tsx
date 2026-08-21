@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Wallet, X, CheckCircle, AlertTriangle, Key, Package, Plus, Trash2, Users, Smartphone } from 'lucide-react';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
-import { useAuthStore } from '../../store/useAuthStore';
 
 interface Props {
     ingreso: any;
@@ -37,7 +36,6 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
 
     const PRECIO_LLAVE_CANDADO = 10; // Precio por llave/candado perdido
     const queryClient = useQueryClient();
-    const user = useAuthStore(state => state.user);
 
     // 1. Fetch fresh data to ensure we have real-time status of returns
     const { data: ingresoData } = useQuery({
@@ -282,7 +280,8 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
             devolver_todo: false,
             cargo_perdida: cargoPorPerdida,
             items_perdidos: itemsPerdidos,
-            usuario_id: user?.id
+            // Sin `usuario_id`: el servidor lo saca del token. Era editable, y en
+            // `boletas.usuario_id` esa columna es lo unico que dice quien vendio.
         });
     };
 

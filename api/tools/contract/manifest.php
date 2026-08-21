@@ -1443,30 +1443,133 @@ return [
     ],
 
     // ─────────────────────── Checkout y boletas ──────────────────────────
+    /*
+     * ── [A3] Cobrar exige token y rol ──────────────────────────────────────
+     *
+     * El legacy dejaba `/checkout` abierto: sin token y sin rol, y firmaba la
+     * boleta con el `usuario_id` que viniera en el cuerpo. Cocina no maneja
+     * dinero (ficha 02), y `boletas.usuario_id` es lo unico que dice quien hizo
+     * la venta.
+     */
+    'checkout.sin_token' => [
+        'method' => 'POST', 'path' => '/checkout',
+        'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 40, 'monto_yape' => 0,
+                   'devolver_todo' => true],
+        'expect_status' => 401, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['boletas', 'ingresos'],
+        'desviaciones' => [
+            'estado'        => 'A cobra sin pedir nada; B exige sesion',
+            'cuerpo'        => 'A devuelve la boleta creada; B el sobre 401',
+            'efectos en BD' => 'A emite boleta y finaliza el ingreso; B no escribe nada',
+        ],
+    ],
+    'checkout.cocina' => [
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA_SIN_ROL],
+        'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 40, 'monto_yape' => 0,
+                   'devolver_todo' => true],
+        'expect_status' => 403, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['boletas', 'ingresos'],
+        'desviaciones' => [
+            'estado'        => 'A deja cobrar a COCINA; B exige RECEPCIONISTA o ADMINISTRADOR',
+            'cuerpo'        => 'A devuelve la boleta creada; B el sobre 403',
+            'efectos en BD' => 'A emite boleta y finaliza el ingreso; B no escribe nada',
+        ],
+    ],
+    'checkout.firma_el_del_token' => [
+        /*
+         * El cuerpo pide `usuario_id: 2` mientras el token es del 9 (liz,
+         * RECEPCIONISTA). A se cree el cuerpo; B firma la boleta con el 9.
+         */
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA_RECEPCION],
+        'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 40, 'monto_yape' => 0,
+                   'devolver_todo' => true, 'usuario_id' => 2],
+        'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['boletas', 'ingresos'],
+        'desviaciones' => [
+            'efectos en BD' => 'A firma la boleta con el usuario 2 del cuerpo; B con el 9 del token',
+        ],
+    ],
+
+    /*
+     * ── [A4] Los importes manuales no pueden ser negativos ─────────────────
+     *
+     * Los tres los teclea una persona y los tres mueven el total. Un descuento
+     * negativo SUBE la cuenta; una penalidad negativa la baja. El legacy los
+     * aceptaba sin mirar.
+     */
+    'checkout.descuento_negativo' => [
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
+        'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 100, 'monto_yape' => 0,
+                   'descuento' => -50, 'devolver_todo' => true],
+        'expect_status' => 422, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['boletas', 'ingresos'],
+        'desviaciones' => [
+            'estado'        => 'A acepta el descuento negativo y cobra 87 por una cuenta de 37; B lo rechaza',
+            'cuerpo'        => 'A devuelve la boleta creada; B el sobre 422',
+            'efectos en BD' => 'A emite boleta de 87,00; B no escribe nada',
+        ],
+    ],
+    'checkout.penalidad_negativa' => [
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
+        'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 40, 'monto_yape' => 0,
+                   'recargo_penalidad' => -20, 'devolver_todo' => true],
+        'expect_status' => 422, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['boletas', 'ingresos'],
+        'desviaciones' => [
+            'estado'        => 'A acepta la penalidad negativa como descuento encubierto; B la rechaza',
+            'cuerpo'        => 'A devuelve la boleta creada; B el sobre 422',
+            'efectos en BD' => 'A emite boleta de 17,00 por una cuenta de 37; B no escribe nada',
+        ],
+    ],
+    'checkout.descuento_mayor_que_la_cuenta' => [
+        /*
+         * 500 de descuento sobre una cuenta de 37. En A el total queda negativo
+         * y el `max(0, …)` lo esconde: el cliente se va sin pagar y el registro
+         * no delata nada.
+         */
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
+        'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 0, 'monto_yape' => 0,
+                   'descuento' => 500, 'devolver_todo' => true],
+        'expect_status' => 422, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['boletas', 'ingresos'],
+        'desviaciones' => [
+            'estado'        => 'A deja la cuenta a cero con un descuento imposible; B lo rechaza',
+            'cuerpo'        => 'A devuelve la boleta creada; B el sobre 422',
+            'efectos en BD' => 'A emite boleta de 0,00 y finaliza el ingreso; B no escribe nada',
+        ],
+    ],
+    'checkout.descuento_valido' => [
+        // La otra mitad: un descuento normal sigue funcionando.
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
+        'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 27, 'monto_yape' => 0,
+                   'descuento' => 10, 'devolver_todo' => true],
+        'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
+        'tables' => ['boletas', 'ingresos'],
+    ],
     'checkout.datos_incompletos' => [
-        'method' => 'POST', 'path' => '/checkout', 'body' => [], 'expect_status' => 422,
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA], 'body' => [], 'expect_status' => 422,
         'mutating' => true, 'tables' => ['boletas', 'ingresos'],
     ],
     'checkout.ingreso_inexistente' => [
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 999999, 'monto_efectivo' => 10, 'monto_yape' => 0],
         'expect_status' => 404, 'mutating' => true, 'tables' => ['boletas', 'ingresos'],
     ],
     'checkout.ya_procesado' => [
         // El ingreso 2024 ya tiene boleta y está finalizado.
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2024, 'monto_efectivo' => 10, 'monto_yape' => 0],
         'expect_status' => 400, 'mutating' => true, 'tables' => ['boletas', 'ingresos'],
     ],
     'checkout.con_pendientes_bloquea' => [
         // El ingreso 2032 tiene 2 llaves sin devolver: debe bloquear.
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'monto_efectivo' => 40, 'monto_yape' => 0, 'usuario_id' => 1],
         'expect_status' => 400, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['boletas', 'ingresos', 'consumos', 'caja_movimientos'],
     ],
     'checkout.devolver_todo_ok' => [
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2032, 'monto_efectivo' => 40, 'monto_yape' => 0,
                    'devolver_todo' => true, 'usuario_id' => 1],
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
@@ -1476,7 +1579,7 @@ return [
         ],
     ],
     'checkout.permitir_pendientes' => [
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 40, 'monto_yape' => 0,
                    'permitir_pendientes' => true, 'usuario_id' => 1],
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
@@ -1508,7 +1611,7 @@ return [
      * Este caso existe para que el arreglo no se pueda deshacer sin que salte.
      */
     'checkout.pendiente_devolucion_no_recobra' => [
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 1234, 'monto_efectivo' => 0, 'monto_yape' => 0,
                    'devolver_todo' => true, 'usuario_id' => 1],
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
@@ -1710,7 +1813,7 @@ return [
      * 0 de 1.654 boletas.
      */
     'checkout.tarjeta_rechazada' => [
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 0, 'monto_yape' => 0,
                    'monto_tarjeta' => 40, 'permitir_pendientes' => true, 'usuario_id' => 1],
         'expect_status' => 422, 'mutating' => true, 'requires' => ['caja_abierta'],
@@ -1722,7 +1825,7 @@ return [
         ],
     ],
     'checkout.plin_rechazado' => [
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 0, 'monto_yape' => 0,
                    'monto_plin' => 40, 'permitir_pendientes' => true, 'usuario_id' => 1],
         'expect_status' => 422, 'mutating' => true, 'requires' => ['caja_abierta'],
@@ -1753,7 +1856,7 @@ return [
      * 40 de efectivo y el ingreso 100 de «pagado».
      */
     'checkout.vuelto_descuadra_el_ingreso' => [
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 100, 'monto_yape' => 0,
                    'permitir_pendientes' => true, 'usuario_id' => 1],
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
@@ -1764,7 +1867,7 @@ return [
     ],
     'checkout.caja_cerrada' => [
         // Sin `requires`, así que no hay sesión abierta: 422 y nada se escribe.
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 40, 'monto_yape' => 0,
                    'permitir_pendientes' => true, 'usuario_id' => 1],
         'expect_status' => 422, 'mutating' => true, 'tables' => ['boletas', 'ingresos'],
@@ -1779,7 +1882,7 @@ return [
      * El ingreso 2031 debe 37,00 en el snapshot.
      */
     'checkout.pago_insuficiente' => [
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 20, 'monto_yape' => 0,
                    'devolver_todo' => true, 'usuario_id' => 1],
         'expect_status' => 422, 'mutating' => true, 'requires' => ['caja_abierta'],
@@ -1792,7 +1895,7 @@ return [
     ],
     'checkout.pago_insuficiente.mixto' => [
         // El faltante tambien se detecta repartido entre efectivo y Yape.
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 10, 'monto_yape' => 10,
                    'devolver_todo' => true, 'usuario_id' => 1],
         'expect_status' => 422, 'mutating' => true, 'requires' => ['caja_abierta'],
@@ -1811,7 +1914,7 @@ return [
          * un flotante— rechazaria el cobro exacto y nadie se enteraria hasta
          * tenerlo en recepcion.
          */
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 37, 'monto_yape' => 0,
                    'devolver_todo' => true, 'usuario_id' => 1],
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
@@ -1820,7 +1923,7 @@ return [
     'checkout.metodo_mixto' => [
         // Efectivo insuficiente + digital: el único camino que produce un valor
         // VÁLIDO del enum distinto de EFECTIVO/YAPE.
-        'method' => 'POST', 'path' => '/checkout',
+        'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA],
         'body' => ['ingreso_id' => 2031, 'monto_efectivo' => 10, 'monto_yape' => 30,
                    'permitir_pendientes' => true, 'usuario_id' => 1],
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],

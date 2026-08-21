@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Exceptions\ApiException;
+use App\Support\Actor;
 use App\Support\Db;
 use App\Support\Legacy;
 use App\Support\Rol;
@@ -145,14 +146,57 @@ final class BoletasController extends Controller
 
                 $descuento = (float) ($input['descuento'] ?? 0);
                 $cargoPerdida = (float) ($input['cargo_perdida'] ?? 0);
+                $recargoPenalidad = (float) ($input['recargo_penalidad'] ?? 0);
                 $itemsPerdidos = $input['items_perdidos'] ?? [];
 
-                $totalBruto = (float) $ingreso['subtotal_acceso']
+                /*
+                 * [A4] Los tres importes manuales entran sin validar.
+                 *
+                 * Los tres se suman —o restan— al total, y los tres los teclea
+                 * una persona. Un signo equivocado no da error: **un descuento
+                 * negativo SUBE la cuenta**, y una penalidad negativa la baja.
+                 * Es decir, el mismo campo servía para cobrar de más o para
+                 * hacer un descuento encubierto sin que se llame descuento.
+                 *
+                 * Lo que NO se resuelve aquí: siguen sin motivo ni responsable.
+                 * `boletas` no tiene columnas para eso —solo `motivo_anulacion`,
+                 * que es de otra cosa— y añadirlas es la migración pendiente del
+                 * cargo por pérdida. Esto cierra el signo, no la trazabilidad.
+                 */
+                $manuales = [
+                    'descuento'         => $descuento,
+                    'cargo_perdida'     => $cargoPerdida,
+                    'recargo_penalidad' => $recargoPenalidad,
+                ];
+                foreach ($manuales as $campo => $valor) {
+                    if ($valor < 0) {
+                        throw ApiException::make("El campo '$campo' no puede ser negativo", 422);
+                    }
+                }
+
+                $cargosAntesDeDescuento = (float) $ingreso['subtotal_acceso']
                     + (float) $ingreso['subtotal_consumos']
                     + (float) $ingreso['subtotal_servicios']
-                    + (float) ($input['recargo_penalidad'] ?? 0)
-                    + $cargoPerdida
-                    - $descuento;
+                    + $recargoPenalidad
+                    + $cargoPerdida;
+
+                /*
+                 * [A4] Un descuento mayor que la cuenta es un error de tecleo.
+                 *
+                 * Antes se aceptaba: `$totalBruto` quedaba negativo y el
+                 * `max(0, …)` de abajo lo escondía dejando la cuenta a cero. El
+                 * cliente se iba sin pagar y el registro no delataba nada raro.
+                 */
+                if ($descuento > $cargosAntesDeDescuento + 0.005) {
+                    throw ApiException::make(
+                        'El descuento (S/ ' . number_format($descuento, 2)
+                        . ') supera el total de la cuenta (S/ '
+                        . number_format($cargosAntesDeDescuento, 2) . ')',
+                        422
+                    );
+                }
+
+                $totalBruto = $cargosAntesDeDescuento - $descuento;
                 /*
                  * DIVERGENCIA DELIBERADA [D-28]: lo ya pagado se descuenta SIEMPRE,
                  * sin mirar el flag `pagado_inicio`.
@@ -178,12 +222,27 @@ final class BoletasController extends Controller
                  */
                 $totalPagar = max(0, $totalBruto - (float) $ingreso['monto_pagado_inicio']);
 
-                $sesion = Db::one("SELECT id FROM sesiones_caja WHERE usuario_id = ? AND estado = 'ABIERTA'",
-                    [$input['usuario_id'] ?? 1]);
+                /*
+                 * [A3] Quién cobra sale del token, no del cuerpo.
+                 *
+                 * Era `$input['usuario_id'] ?? 1`, en dos sitios: para elegir la
+                 * sesión de caja y para firmar la boleta. En `boletas.usuario_id`
+                 * esa columna es lo único que dice quién hizo la venta, y
+                 * cualquiera podía ponerle el número que quisiera.
+                 *
+                 * Mismo criterio que ya se aplicó a caja. El middleware de la
+                 * ruta exige además rol de Recepción o Administrador.
+                 */
+                $usuarioId = Actor::autenticado();
 
-                if (!$sesion) {
-                    $sesion = Db::one("SELECT id FROM sesiones_caja WHERE estado = 'ABIERTA' ORDER BY id DESC LIMIT 1");
-                }
+                /*
+                 * LA sesión abierta, sea de quien sea: una caja física y sin
+                 * turnos (ficha 09). Antes buscaba la del usuario que dijera el
+                 * cuerpo y caía en «cualquiera abierta» si no la encontraba;
+                 * como todas las sesiones del histórico son del usuario 1, el
+                 * resultado es el mismo y el camino ahora es uno solo.
+                 */
+                $sesion = Db::one("SELECT id FROM sesiones_caja WHERE estado = 'ABIERTA' ORDER BY id DESC LIMIT 1");
 
                 if (!$sesion) {
                     throw ApiException::make(
@@ -340,7 +399,7 @@ final class BoletasController extends Controller
                         $montoTransferencia,
                         $montoTarjeta,
                         $sesionCajaId,
-                        $input['usuario_id'] ?? 1,
+                        $usuarioId,
                     ]);
                 }
 
