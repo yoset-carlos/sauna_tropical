@@ -123,7 +123,19 @@ function Encabezado({
     );
 }
 
-/** Contador -/+ de una categoría de tarifa. */
+/**
+ * Contador -/+ de una categoría de tarifa.
+ *
+ * La tarjeta entera suma: en mostrador se toca donde se lee el nombre, no en un
+ * botón de 32 px. Los -/+ se quedan porque el «−» es la única forma de restar
+ * con el ratón, y por eso cortan la propagación: sin `stopPropagation` un clic
+ * en «−» restaría uno y el mismo evento, al subir hasta la tarjeta, volvería a
+ * sumarlo.
+ *
+ * La ruta accesible sigue siendo el botón «Agregar {categoria}»: el clic en la
+ * tarjeta es un atajo de ratón encima de algo que ya existe, así que no lleva
+ * `role="button"` ni entra en el orden de tabulación.
+ */
 function ContadorTarifa({
     indice, categoria, precio, valor, onCambiar,
 }: {
@@ -133,9 +145,10 @@ function ContadorTarifa({
     const activo = valor > 0;
     return (
         <div
-            className={`rounded-xl border transition-colors select-none ${activo
+            onClick={() => onCambiar(1)}
+            className={`rounded-xl border transition-colors select-none cursor-pointer active:scale-[0.98] ${activo
                 ? 'border-sauna-green bg-sauna-green-soft/70'
-                : 'border-sauna-border bg-sauna-surface'}`}
+                : 'border-sauna-border bg-sauna-surface hover:border-sauna-green/40'}`}
         >
             <div className="px-3 pt-2.5 pb-1 text-center">
                 <div className="flex items-center justify-center gap-1.5 min-w-0">
@@ -152,7 +165,7 @@ function ContadorTarifa({
                 <button
                     type="button"
                     aria-label={`Quitar ${categoria}`}
-                    onClick={() => onCambiar(-1)}
+                    onClick={e => { e.stopPropagation(); onCambiar(-1); }}
                     className="w-8 h-8 rounded-lg bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center active:scale-90 transition"
                 >
                     <Minus className="w-4 h-4" />
@@ -163,7 +176,7 @@ function ContadorTarifa({
                 <button
                     type="button"
                     aria-label={`Agregar ${categoria}`}
-                    onClick={() => onCambiar(1)}
+                    onClick={e => { e.stopPropagation(); onCambiar(1); }}
                     className="w-8 h-8 rounded-lg bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center active:scale-90 transition"
                 >
                     <Plus className="w-4 h-4" />
@@ -228,14 +241,21 @@ export default function NewIngresoPage() {
         },
     });
 
-    // El adulto arranca en 1: es el caso que más se repite en mostrador.
+    /*
+     * Todas las tarifas arrancan en 0: la pantalla no elige por el cajero.
+     * Antes se marcaba un adulto de salida «porque es el caso más frecuente», y
+     * lo que producía era cuentas con un adulto de más cuando el ingreso no lo
+     * llevaba —nadie resta lo que no recuerda haber puesto—.
+     *
+     * El objeto se sigue creando con todas las claves para que el POST viaje con
+     * los `cantidad_*` completos, que es lo que el backend espera.
+     */
     useEffect(() => {
         if (!tarifas?.length) return;
         setCantidades(prev => {
             if (Object.keys(prev).length) return prev;
             const init: Record<string, number> = {};
             tarifas.forEach((t: any) => { init[tarifaToKey(t.categoria)] = 0; });
-            if ('cantidad_adultos' in init) init.cantidad_adultos = 1;
             return init;
         });
     }, [tarifas]);
