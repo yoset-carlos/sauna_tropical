@@ -94,7 +94,7 @@ const registrarUso = (ids: number[]) => {
 function Panel({ className = '', children }: { className?: string; children: React.ReactNode }) {
     return (
         <section
-            className={`rounded-2xl border border-slate-200/80 bg-white/80 backdrop-blur-sm shadow-sm ${className}`}
+            className={`rounded-2xl border border-sauna-border/80 bg-sauna-surface shadow-sm ${className}`}
         >
             {children}
         </section>
@@ -109,16 +109,16 @@ function Encabezado({
 }) {
     return (
         <div className="flex items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.1em] text-slate-700">
+            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">
                 <span
-                    className={`w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center ${acento ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white'}`}
+                    className={`w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center ${acento ? 'bg-sauna-green text-sauna-on-accent' : 'bg-sauna-ink text-sauna-canvas'}`}
                 >
                     {paso}
                 </span>
                 {icono}
                 {titulo}
             </h2>
-            {pista && <span className="text-xs font-medium text-slate-500">{pista}</span>}
+            {pista && <span className="text-xs font-medium text-sauna-ink-secondary">{pista}</span>}
         </div>
     );
 }
@@ -134,37 +134,37 @@ function ContadorTarifa({
     return (
         <div
             className={`rounded-xl border transition-colors select-none ${activo
-                ? 'border-emerald-400 bg-emerald-50/70'
-                : 'border-slate-200 bg-white'}`}
+                ? 'border-sauna-green bg-sauna-green-soft/70'
+                : 'border-sauna-border bg-sauna-surface'}`}
         >
             <div className="px-3 pt-2.5 pb-1 text-center">
                 <div className="flex items-center justify-center gap-1.5 min-w-0">
-                    <span className="text-xs font-bold text-slate-500 bg-slate-100 rounded px-1.5 shrink-0">
+                    <span className="text-xs font-bold text-sauna-ink-secondary bg-sauna-control rounded px-1.5 shrink-0">
                         {indice + 1}
                     </span>
-                    <span className="text-sm font-bold text-slate-800 uppercase tracking-wide truncate">
+                    <span className="text-sm font-bold text-sauna-ink uppercase tracking-wide truncate">
                         {categoria}
                     </span>
                 </div>
-                <p className="text-sm font-semibold text-slate-600 mt-0.5 tabular-nums">S/ {precio.toFixed(2)}</p>
+                <p className="text-sm font-semibold text-sauna-ink-secondary mt-0.5 tabular-nums">S/ {precio.toFixed(2)}</p>
             </div>
             <div className="flex items-center justify-between px-2 pb-2">
                 <button
                     type="button"
                     aria-label={`Quitar ${categoria}`}
                     onClick={() => onCambiar(-1)}
-                    className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center active:scale-90 transition"
+                    className="w-8 h-8 rounded-lg bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center active:scale-90 transition"
                 >
                     <Minus className="w-4 h-4" />
                 </button>
-                <span className={`text-lg font-bold tabular-nums ${activo ? 'text-emerald-600' : 'text-slate-300'}`}>
+                <span className={`text-lg font-bold tabular-nums ${activo ? 'text-sauna-green' : 'text-sauna-ink-muted'}`}>
                     {valor}
                 </span>
                 <button
                     type="button"
                     aria-label={`Agregar ${categoria}`}
                     onClick={() => onCambiar(1)}
-                    className="w-8 h-8 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 flex items-center justify-center active:scale-90 transition"
+                    className="w-8 h-8 rounded-lg bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center active:scale-90 transition"
                 >
                     <Plus className="w-4 h-4" />
                 </button>
@@ -550,12 +550,12 @@ export default function NewIngresoPage() {
 
             {/* Encabezado */}
             <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-emerald-600 text-white rounded-xl shadow-sm shadow-emerald-600/20">
+                <div className="p-2.5 bg-sauna-green text-sauna-on-accent rounded-xl shadow-sm">
                     <Ticket className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                    <h1 className="text-lg font-bold text-slate-900 leading-tight">Nuevo ingreso</h1>
-                    <p className="text-base text-slate-500">
+                    <h1 className="text-lg font-bold text-sauna-ink leading-tight">Nuevo ingreso</h1>
+                    <p className="text-base text-sauna-ink-secondary">
                         La cuenta queda abierta y se cobra al salir
                     </p>
                 </div>
@@ -563,10 +563,10 @@ export default function NewIngresoPage() {
             </div>
 
             {reserva && (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 flex items-center gap-3">
-                    <Calendar className="w-4 h-4 text-amber-600 shrink-0" />
-                    <div className="flex-1 min-w-0 text-base text-amber-800">
-                        <span className="font-semibold text-amber-900">{reserva.recurso_nombre}</span>
+                <div className="rounded-2xl border border-sauna-warning/20 bg-sauna-warning-soft/80 px-4 py-3 flex items-center gap-3">
+                    <Calendar className="w-4 h-4 text-sauna-warning shrink-0" />
+                    <div className="flex-1 min-w-0 text-base text-sauna-warning">
+                        <span className="font-semibold text-sauna-warning">{reserva.recurso_nombre}</span>
                         <span> · {String(reserva.hora_inicio || '').substring(0, 5)}</span>
                         {parseFloat(reserva.adelanto) > 0 && (
                             <span> · adelanto de reserva S/ {parseFloat(reserva.adelanto).toFixed(2)}</span>
@@ -593,7 +593,7 @@ export default function NewIngresoPage() {
                         value={dni}
                         onChange={e => onDniChange(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (dni.length === 0) enfocarNombre(); else enfocarPersonas(); } }}
-                        className="w-full h-12 px-4 text-lg font-semibold tracking-[0.22em] tabular-nums text-center bg-white border border-slate-200 rounded-xl outline-none placeholder:tracking-normal placeholder:text-sm placeholder:font-normal placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition"
+                        className="w-full h-12 px-4 text-lg font-semibold tracking-[0.22em] tabular-nums text-center bg-sauna-surface border border-sauna-border rounded-xl outline-none placeholder:tracking-normal placeholder:text-sm placeholder:font-normal placeholder:text-sauna-ink-secondary focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/15 transition"
                     />
 
                     {/*
@@ -602,16 +602,16 @@ export default function NewIngresoPage() {
                      * forma de llegar al estado `sin_datos`: sin este campo su cuenta se
                      * abría sin nombre.
                      */}
-                    <div className={`h-12 rounded-xl border px-3.5 flex items-center gap-2.5 transition-colors focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/15 ${dniEstado === 'ok' ? 'border-emerald-200 bg-emerald-50/60'
-                        : dniEstado === 'sin_datos' ? 'border-amber-200 bg-amber-50/60'
-                            : 'border-slate-200 bg-white'}`}>
+                    <div className={`h-12 rounded-xl border px-3.5 flex items-center gap-2.5 transition-colors focus-within:border-sauna-green focus-within:ring-2 focus-within:ring-sauna-green/15 ${dniEstado === 'ok' ? 'border-sauna-green/20 bg-sauna-green-soft/60'
+                        : dniEstado === 'sin_datos' ? 'border-sauna-warning/20 bg-sauna-warning-soft/60'
+                            : 'border-sauna-border bg-sauna-surface'}`}>
                         {dniEstado === 'buscando'
                             ? <Spinner size="sm" />
                             : dniEstado === 'ok'
-                                ? <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                                ? <CheckCircle2 className="w-4 h-4 text-sauna-green shrink-0" />
                                 : dniEstado === 'sin_datos'
-                                    ? <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-                                    : <User className="w-4 h-4 text-slate-300 shrink-0" />}
+                                    ? <AlertTriangle className="w-4 h-4 text-sauna-warning shrink-0" />
+                                    : <User className="w-4 h-4 text-sauna-ink-muted shrink-0" />}
 
                         <input
                             ref={nombreRef}
@@ -623,7 +623,7 @@ export default function NewIngresoPage() {
                                     : dniEstado === 'sin_datos' ? 'Sin datos en RENIEC: escribe el nombre'
                                         : 'Nombre del cliente'
                             }
-                            className="flex-1 min-w-0 bg-transparent outline-none text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-500"
+                            className="flex-1 min-w-0 bg-transparent outline-none text-sm font-semibold text-sauna-ink placeholder:font-normal placeholder:text-sauna-ink-secondary"
                         />
 
                         {dniEstado === 'ok' && (
@@ -635,9 +635,9 @@ export default function NewIngresoPage() {
                 </div>
 
                 {cuentaPrevia && (
-                    <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 flex flex-wrap items-center gap-3">
-                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                        <span className="text-base font-medium text-amber-900 flex-1 min-w-0">
+                    <div className="rounded-xl border border-sauna-warning bg-sauna-warning-soft px-3 py-2.5 flex flex-wrap items-center gap-3">
+                        <AlertTriangle className="w-4 h-4 text-sauna-warning shrink-0" />
+                        <span className="text-base font-medium text-sauna-warning flex-1 min-w-0">
                             {nombre || 'Este cliente'} ya tiene la cuenta {cuentaPrevia.codigo} abierta
                         </span>
                         <Button size="sm" variant="secondary" onClick={() => navigate('/ingresos')}>
@@ -662,7 +662,7 @@ export default function NewIngresoPage() {
                 <div
                     ref={personasRef}
                     tabIndex={-1}
-                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 outline-none focus:ring-2 focus:ring-emerald-500/20 rounded-xl"
+                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 outline-none focus:ring-2 focus:ring-sauna-green/20 rounded-xl"
                 >
                     {(tarifas || []).map((t: any, i: number) => {
                         const key = tarifaToKey(t.categoria);
@@ -701,20 +701,20 @@ export default function NewIngresoPage() {
                             icon={<Search className="w-4 h-4" />}
                         />
                         {coincidencias.length > 0 && (
-                            <div className="absolute z-40 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden">
+                            <div className="absolute z-40 w-full mt-1 bg-sauna-elevated border border-sauna-border sombra-menu rounded-xl shadow-xl overflow-hidden">
                                 {coincidencias.map((p: any, i: number) => (
                                     <button
                                         key={p.id}
                                         type="button"
                                         onMouseEnter={() => setResaltado(i)}
                                         onClick={() => agregarProducto(p)}
-                                        className={`w-full text-left px-4 py-2.5 flex justify-between items-center gap-3 border-b border-slate-100 last:border-0 ${i === resaltado ? 'bg-emerald-50' : 'hover:bg-slate-50'}`}
+                                        className={`w-full text-left px-4 py-2.5 flex justify-between items-center gap-3 border-b border-sauna-border last:border-0 ${i === resaltado ? 'bg-sauna-green-soft' : 'hover:bg-sauna-control'}`}
                                     >
-                                        <span className="text-base font-medium text-slate-800 truncate">{p.nombre}</span>
-                                        <span className="text-xs text-slate-500 uppercase shrink-0">
+                                        <span className="text-base font-medium text-sauna-ink truncate">{p.nombre}</span>
+                                        <span className="text-xs text-sauna-ink-secondary uppercase shrink-0">
                                             {p.tipo} · stock {p.stock ?? '∞'}
                                         </span>
-                                        <span className="text-base font-semibold text-emerald-600 tabular-nums shrink-0">
+                                        <span className="text-base font-semibold text-sauna-green tabular-nums shrink-0">
                                             S/ {precioDe(p).toFixed(2)}
                                         </span>
                                     </button>
@@ -724,11 +724,11 @@ export default function NewIngresoPage() {
                     </div>
 
                     {consumos.length > 0 && (
-                        <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 overflow-hidden">
+                        <div className="rounded-xl border border-sauna-border divide-y divide-sauna-border overflow-hidden">
                             {consumos.map(c => (
                                 <div key={c.producto_id} className="flex items-center gap-3 px-3 py-2">
-                                    <span className="flex-1 min-w-0 text-base font-medium text-slate-800 truncate">{c.nombre}</span>
-                                    <span className="text-base font-semibold text-slate-900 tabular-nums w-20 text-right">
+                                    <span className="flex-1 min-w-0 text-base font-medium text-sauna-ink truncate">{c.nombre}</span>
+                                    <span className="text-base font-semibold text-sauna-ink tabular-nums w-20 text-right">
                                         S/ {(c.precio * c.cantidad).toFixed(2)}
                                     </span>
                                     <div className="flex items-center gap-1">
@@ -736,7 +736,7 @@ export default function NewIngresoPage() {
                                             type="button"
                                             aria-label={`Quitar uno de ${c.nombre}`}
                                             onClick={() => cambiarCantidadItem(c.producto_id, -1)}
-                                            className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"
+                                            className="w-7 h-7 rounded-lg bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center"
                                         >
                                             <Minus className="w-3.5 h-3.5" />
                                         </button>
@@ -745,7 +745,7 @@ export default function NewIngresoPage() {
                                             type="button"
                                             aria-label={`Agregar uno de ${c.nombre}`}
                                             onClick={() => cambiarCantidadItem(c.producto_id, 1)}
-                                            className="w-7 h-7 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 flex items-center justify-center"
+                                            className="w-7 h-7 rounded-lg bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center"
                                         >
                                             <Plus className="w-3.5 h-3.5" />
                                         </button>
@@ -754,7 +754,7 @@ export default function NewIngresoPage() {
                                         type="button"
                                         aria-label={`Sacar ${c.nombre}`}
                                         onClick={() => quitarProducto(c.producto_id)}
-                                        className="text-slate-300 hover:text-red-500 p-1"
+                                        className="text-sauna-ink-muted hover:text-sauna-danger p-1"
                                     >
                                         <X className="w-4 h-4" />
                                     </button>
@@ -770,10 +770,10 @@ export default function NewIngresoPage() {
                                     key={p.id}
                                     type="button"
                                     onClick={() => agregarProducto(p)}
-                                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50 text-left transition active:scale-95"
+                                    className="px-3 py-1.5 rounded-lg border border-sauna-border bg-sauna-surface hover:border-sauna-green hover:bg-sauna-green-soft text-left transition active:scale-95"
                                 >
-                                    <span className="block text-sm font-medium text-slate-700 truncate max-w-[170px]">{p.nombre}</span>
-                                    <span className="block text-sm font-semibold text-emerald-600 tabular-nums">S/ {precioDe(p).toFixed(2)}</span>
+                                    <span className="block text-sm font-medium text-sauna-ink-secondary truncate max-w-[170px]">{p.nombre}</span>
+                                    <span className="block text-sm font-semibold text-sauna-green tabular-nums">S/ {precioDe(p).toFixed(2)}</span>
                                 </button>
                             ))}
                         </div>
@@ -786,30 +786,30 @@ export default function NewIngresoPage() {
 
                     <div className="space-y-1.5 text-base">
                         <div className="flex justify-between">
-                            <span className="text-slate-500">
-                                Personas {totalPax > 0 && <span className="text-slate-400">({totalPax})</span>}
+                            <span className="text-sauna-ink-secondary">
+                                Personas {totalPax > 0 && <span className="text-sauna-ink-muted">({totalPax})</span>}
                             </span>
-                            <span className="font-medium text-slate-800 tabular-nums">S/ {totalPersonas.toFixed(2)}</span>
+                            <span className="font-medium text-sauna-ink tabular-nums">S/ {totalPersonas.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span className="text-slate-500">Consumos</span>
-                            <span className="font-medium text-slate-800 tabular-nums">S/ {totalConsumos.toFixed(2)}</span>
+                            <span className="text-sauna-ink-secondary">Consumos</span>
+                            <span className="font-medium text-sauna-ink tabular-nums">S/ {totalConsumos.toFixed(2)}</span>
                         </div>
-                        <div className="flex justify-between items-baseline pt-2.5 mt-1 border-t border-slate-200">
-                            <span className="text-sm font-bold uppercase tracking-[0.1em] text-slate-700">Cuenta</span>
-                            <span className="text-xl font-bold text-emerald-600 tabular-nums">
+                        <div className="flex justify-between items-baseline pt-2.5 mt-1 border-t border-sauna-border">
+                            <span className="text-sm font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">Cuenta</span>
+                            <span className="text-xl font-bold text-sauna-green tabular-nums">
                                 S/ {totalCuenta.toFixed(2)}
                             </span>
                         </div>
                         {reserva && (
-                            <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-2 py-1.5">
+                            <p className="text-sm text-sauna-warning bg-sauna-warning-soft rounded-lg px-2 py-1.5">
                                 El servicio reservado se suma a la cuenta al vincularla.
                             </p>
                         )}
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                        <span className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-[0.1em] text-slate-700">
+                    <div className="flex items-center justify-between gap-3 pt-3 border-t border-sauna-border">
+                        <span className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">
                             <Key className="w-3.5 h-3.5" /> Llaves
                         </span>
                         <div className="flex items-center gap-1">
@@ -817,7 +817,7 @@ export default function NewIngresoPage() {
                                 type="button"
                                 aria-label="Menos llaves"
                                 onClick={() => setLlaves(v => Math.max(0, v - 1))}
-                                className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"
+                                className="w-8 h-8 rounded-lg bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center"
                             >
                                 <Minus className="w-4 h-4" />
                             </button>
@@ -827,13 +827,13 @@ export default function NewIngresoPage() {
                                 value={llaves}
                                 onChange={e => setLlaves(Math.max(0, parseInt(e.target.value.replace(/\D/g, ''), 10) || 0))}
                                 onFocus={e => e.target.select()}
-                                className="w-12 h-8 text-center text-sm font-semibold tabular-nums bg-white border border-slate-200 rounded-lg outline-none focus:border-emerald-500"
+                                className="w-12 h-8 text-center text-sm font-semibold tabular-nums bg-sauna-surface border border-sauna-border rounded-lg outline-none focus:border-sauna-green"
                             />
                             <button
                                 type="button"
                                 aria-label="Más llaves"
                                 onClick={() => setLlaves(v => v + 1)}
-                                className="w-8 h-8 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 flex items-center justify-center"
+                                className="w-8 h-8 rounded-lg bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center"
                             >
                                 <Plus className="w-4 h-4" />
                             </button>
@@ -844,7 +844,7 @@ export default function NewIngresoPage() {
 
             {/* 5 · Adelanto opcional */}
             {adelantoAbierto && (
-                <Panel className="p-4 sm:p-5 space-y-3 border-emerald-200 animate-in slide-in-from-bottom-2 duration-200">
+                <Panel className="p-4 sm:p-5 space-y-3 border-sauna-green/20 animate-in slide-in-from-bottom-2 duration-200">
                     <Encabezado
                         paso={5}
                         acento
@@ -854,7 +854,7 @@ export default function NewIngresoPage() {
                             <button
                                 type="button"
                                 onClick={() => setAdelantoAbierto(false)}
-                                className="text-sm text-slate-500 hover:text-slate-700"
+                                className="text-sm text-sauna-ink-secondary hover:text-sauna-ink-secondary"
                             >
                                 Esc para cerrar
                             </button>
@@ -868,8 +868,8 @@ export default function NewIngresoPage() {
                                 type="button"
                                 onClick={() => setMetodo(m.campo)}
                                 className={`px-3.5 py-2 rounded-lg text-base font-medium border transition ${metodo === m.campo
-                                    ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                                    : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'}`}
+                                    ? 'border-sauna-green bg-sauna-green-soft text-sauna-green'
+                                    : 'border-sauna-border bg-sauna-surface text-sauna-ink-secondary hover:border-sauna-border-strong'}`}
                             >
                                 {m.label}
                             </button>
@@ -880,14 +880,14 @@ export default function NewIngresoPage() {
                         <button
                             type="button"
                             onClick={() => setMontoAdelanto(totalCuenta.toFixed(2))}
-                            className="h-10 px-3.5 rounded-lg border border-slate-200 bg-white hover:border-emerald-400 text-base font-medium text-slate-700 tabular-nums"
+                            className="h-10 px-3.5 rounded-lg border border-sauna-border bg-sauna-surface hover:border-sauna-green text-base font-medium text-sauna-ink-secondary tabular-nums"
                         >
                             Todo · S/ {totalCuenta.toFixed(2)}
                         </button>
                         <button
                             type="button"
                             onClick={() => setMontoAdelanto(totalPersonas.toFixed(2))}
-                            className="h-10 px-3.5 rounded-lg border border-slate-200 bg-white hover:border-emerald-400 text-base font-medium text-slate-700 tabular-nums"
+                            className="h-10 px-3.5 rounded-lg border border-sauna-border bg-sauna-surface hover:border-sauna-green text-base font-medium text-sauna-ink-secondary tabular-nums"
                         >
                             Solo entradas · S/ {totalPersonas.toFixed(2)}
                         </button>
@@ -897,22 +897,22 @@ export default function NewIngresoPage() {
                             value={montoAdelanto}
                             onChange={e => setMontoAdelanto(e.target.value.replace(/[^0-9.]/g, ''))}
                             onFocus={e => e.target.select()}
-                            className="w-32 h-10 px-3 text-center text-sm font-semibold tabular-nums bg-white border border-slate-200 rounded-lg outline-none placeholder:font-normal placeholder:text-slate-500 focus:border-emerald-500"
+                            className="w-32 h-10 px-3 text-center text-sm font-semibold tabular-nums bg-sauna-surface border border-sauna-border rounded-lg outline-none placeholder:font-normal placeholder:text-sauna-ink-secondary focus:border-sauna-green"
                         />
                     </div>
 
-                    <div className="flex flex-wrap gap-8 pt-3 border-t border-slate-100">
+                    <div className="flex flex-wrap gap-8 pt-3 border-t border-sauna-border">
                         <div>
-                            <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-600">Adelanta</p>
-                            <p className="text-base font-bold text-emerald-600 tabular-nums">S/ {adelanto.toFixed(2)}</p>
+                            <p className="text-xs font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">Adelanta</p>
+                            <p className="text-base font-bold text-sauna-green tabular-nums">S/ {adelanto.toFixed(2)}</p>
                         </div>
                         <div>
-                            <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-600">Queda debiendo</p>
-                            <p className="text-base font-bold text-slate-800 tabular-nums">S/ {saldo.toFixed(2)}</p>
+                            <p className="text-xs font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">Queda debiendo</p>
+                            <p className="text-base font-bold text-sauna-ink tabular-nums">S/ {saldo.toFixed(2)}</p>
                         </div>
                     </div>
 
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-sauna-ink-secondary">
                         Cobrar aquí exige una caja abierta y emite boleta por el monto adelantado.
                     </p>
                 </Panel>
@@ -926,15 +926,15 @@ export default function NewIngresoPage() {
              * sidebar. En móvil se levanta para no chocar con MobileNav.
              */}
             <div className="sticky bottom-24 lg:bottom-4 z-30 pt-2">
-                <div className="rounded-2xl border border-slate-200 bg-white/90 backdrop-blur-md shadow-lg shadow-slate-900/5 px-4 py-3 flex flex-wrap items-center gap-3">
+                <div className="rounded-2xl border border-sauna-border bg-sauna-elevated sombra-flotante px-4 py-3 flex flex-wrap items-center gap-3">
                     <div className="mr-auto">
-                        <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-600">
+                        <p className="text-xs font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">
                             {pagaAhora ? 'Adelanta ahora' : 'Cuenta'}
                         </p>
-                        <p className="text-lg font-bold text-slate-900 tabular-nums leading-tight">
+                        <p className="text-lg font-bold text-sauna-ink tabular-nums leading-tight">
                             S/ {(pagaAhora ? adelanto : totalCuenta).toFixed(2)}
                             {pagaAhora && (
-                                <span className="text-sm font-medium text-slate-500 ml-2">
+                                <span className="text-sm font-medium text-sauna-ink-secondary ml-2">
                                     debe S/ {saldo.toFixed(2)}
                                 </span>
                             )}
