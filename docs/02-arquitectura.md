@@ -169,5 +169,6 @@ era la forma favorita del legacy de dejar la base a medias.
 - **MySQL no está en modo estricto.** `sql_mode` = `NO_ZERO_IN_DATE,NO_ZERO_DATE,
   NO_ENGINE_SUBSTITUTION`. Un valor que no cabe en una columna **se trunca en
   silencio** con un warning que nadie lee. De ahí varios bugs de datos.
-- **`legacy/src/Utils/JWT.php`** sigue vivo dentro de `api/`. El resto de
-  `api/legacy/` es copia de referencia y no se ejecuta. Ver `api/legacy/README.md`.
+- **`legacy/src/Utils/JWT.php`** sigue vivo dentro de `api/`, y desde la
+  limpieza de agosto de 2026 es lo **único** que queda en `api/legacy/`: la
+  copia de referencia que lo acompañaba se borró. Ver `api/legacy/README.md`.

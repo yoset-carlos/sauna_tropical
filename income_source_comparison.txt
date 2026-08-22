@@ -1,8 +1,0 @@
-Income Analysis for 2026-02-17
-
-Total from Boletas: 100.00
-Total from Initial Payments (Ingresos): 20.00
-Estimated Total Income: 120.00
-
-Ingresos with Initial Payment today:
-ID: 122 | Cod: ING-2026-00114 | Acceso: 0.00 | Paid: 20.00 | Status: 

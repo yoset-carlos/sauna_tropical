@@ -29,3 +29,18 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+# Residuos de depuracion
+#
+# La raiz del proyecto acumulaba 236 scripts de un solo uso (check_*, debug_*,
+# test_*) y volcados sueltos. Estas reglas evitan que vuelvan a colarse en un
+# commit sin querer.
+debug_log.txt
+frontend/build_errors*.txt
+
+# Empaquetados
+#
+# `sistema_sauna_tropical.zip` pesaba 90 MB y estaba trackeado. Sigue en el
+# historial —recuperable con `git checkout <commit-viejo> -- <ruta>`—, pero no
+# vuelve al arbol de trabajo.
+*.zip
