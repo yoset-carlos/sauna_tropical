@@ -1,6 +1,7 @@
 // frontend/src/components/boletas/PdfModal.tsx
 import { useRef } from 'react';
 import { Download, X } from 'lucide-react';
+import { Button } from '../ui';
 import { useDialogoModal } from '../../hooks/useDialogoModal';
 
 interface Props {

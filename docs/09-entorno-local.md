@@ -36,9 +36,8 @@ Gracias a eso siguen valiendo las URLs de siempre:
 
 | | |
 |---|---|
-| Backend de desarrollo | `http://localhost/sistema_s/backend/public` |
-| Backend de QA (lado A del harness) | `http://localhost/sistema_s/backend_qa/public` |
-| API Laravel (lado B) | `http://localhost/sistema_s/api/public` |
+| API del sistema | `http://localhost/sistema_s/api/public` |
+| Legacy congelado, solo lado A del arnés | `http://localhost/sistema_s/backend_qa/public` |
 
 El vhost `auto.sistema_s.test.conf` también se reapuntó a esta ruta, pero el
 dominio `sistema_s.test` no resuelve ahora mismo; usa `localhost/sistema_s/…`.

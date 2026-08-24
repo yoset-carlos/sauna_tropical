@@ -129,17 +129,20 @@ ruidosa — pero no llegues ahí.
 
 ## Si algo va mal: revertir
 
-El legacy sigue en el servidor, intacto. Revertir es cambiar una línea y
-recompilar el frontend:
+**Ya no se revierte al legacy.** Este bloque decía cómo repuntar el frontend a
+`backend/public`, y esa salida dejó de existir: los 90 endpoints se portaron, el
+puente se retiró y desde entonces la API ha ganado permisos, validaciones de
+cobro y facturación electrónica que el legacy no tiene. Volver a él no sería
+retroceder una versión, sería servir un sistema distinto contra la misma base.
+
+Revertir es desplegar el commit anterior:
 
 ```bash
 # en tu máquina
-echo "VITE_API_URL=https://adminsaunatropical.com/backend/public" > frontend/.env.production
+git checkout <commit-anterior>
 cd frontend && npm run build
 rsync -av dist/ usuario@servidor:~/public_html/
-```
-
-En dos minutos vuelves al sistema anterior. La copia del valor original está en
+``` La copia del valor original está en
 `frontend/.env.production.bak-legacy`.
 
 > **Ojo con las cajas abiertas al revertir.** Si alguien abrió caja con Laravel y

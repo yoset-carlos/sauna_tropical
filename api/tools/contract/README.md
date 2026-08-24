@@ -16,7 +16,7 @@ El harness restaura la base antes de cada caso, así que nunca toca tu entorno:
 
 | | Base de datos | Servido en |
 |---|---|---|
-| Desarrollo (tuyo) | `sauna_tropical` | `/sistema_s/backend/public` |
+| Desarrollo (tuyo) | `sauna_tropical` | `/sistema_s/api/public` |
 | Harness (QA) | `sauna_qa` | `/sistema_s/backend_qa/public` |
 
 `backend_qa/` es una copia del legacy cuyo único cambio es `DB_DATABASE=sauna_qa`.

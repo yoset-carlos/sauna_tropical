@@ -5,9 +5,14 @@ import { useAuthStore } from '../store/useAuthStore';
 // En producción la API vive en el mismo dominio que el frontend. Usar una
 // ruta relativa evita que un .env.local de XAMPP termine incrustando
 // "localhost" en el paquete que se publica para celulares y otros equipos.
+//
+// El valor de reserva apunta a `api/`, que es la única API del sistema. Apuntaba
+// al legacy `backend/public`, retirado hace tiempo: quien clonara el repositorio
+// sin crear su `.env.local` acababa hablando con el sistema anterior y viendo
+// diferencias de comportamiento imposibles de explicar leyendo este código.
 const apiBaseUrl = import.meta.env.PROD
     ? '/api/public'
-    : import.meta.env.VITE_API_URL || 'http://localhost/sistema_s/backend/public';
+    : import.meta.env.VITE_API_URL || 'http://localhost/sistema_s/api/public';
 
 const api = axios.create({
     baseURL: apiBaseUrl,
