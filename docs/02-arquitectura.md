@@ -4,15 +4,19 @@
 
 | Carpeta | Qué es | Estado |
 |---|---|---|
-| `backend/` | PHP vanilla, sin framework. El sistema original | **Sigue vivo y funcionando**. Es el fallback si hay que revertir |
-| `api/` | Laravel 12. El destino de la migración | **Es lo que sirve la API hoy**. Los 90 endpoints portados |
+| `api/` | Laravel 12. **El único backend** | Sirve la API. Los 90 endpoints portados |
 | `frontend/` | React + TypeScript + Vite + Tailwind | Único. Apunta a `api/` vía `VITE_API_URL` |
-| `backend_qa/` | Copia de `backend/` con otra base de datos | Solo para el harness A/B. No lo toca nadie más |
+
+`backend/` (PHP vanilla, el sistema original) y `backend_qa/` (su copia para QA)
+se eliminaron: la migración estaba cerrada y tener tres copias del mismo backend
+en el repositorio solo servía para que alguien apuntara a la equivocada. Lo que
+la comparación entre ambos dejó escrito está en
+[10-divergencias-con-el-legacy.md](10-divergencias-con-el-legacy.md).
 
 Bases de datos MySQL/MariaDB:
 
 - **`sauna_tropical`** — la real, la que usa el desarrollo y el sistema vivo.
-- **`sauna_qa`** — la del harness. Se restaura desde `snapshot.sql` antes de cada
+- **`sauna_qa`** — la de usar y tirar. Se restaura desde `snapshot.sql` antes de cada
   caso de prueba. Es una copia anonimizada de la real (nombres, DNIs, teléfonos y
   hashes sustituidos; **los importes y estados son reales**).
 
@@ -129,36 +133,27 @@ presentes antes de añadir otra:
 
 ## Cómo se verifica que nada se rompió
 
-Tres capas, de más a menos amplia:
+Tres capas:
 
-**1. Harness de contrato A/B** — `api/tools/contract/ab.php`
+**1. Tests** — `php artisan test` desde `api/`. 83 pruebas: el sobre de respuesta,
+la autorización por rol y las secuencias de varias peticiones.
 
-Llama al legacy (lado A) y a Laravel (lado B) con la misma petición y compara
-respuesta HTTP **y efectos en base de datos**. 267 casos. Restaura `sauna_qa`
-antes de cada uno.
-
-```bash
-cd api/tools/contract
-php ab.php --all                    # los 267 casos
-php ab.php --only='caja.*'          # un subconjunto
-```
-
-Lo que hace que esto valga la pena es el diff de base de datos: un
-`DB::transaction()` que confirma donde el legacy hacía rollback devuelve
-**exactamente el mismo JSON**; solo el volcado delata que la base quedó sucia.
-
-Cuando una diferencia es **intencionada**, se declara como `desviaciones` en el
-manifiesto con su justificación escrita, y el harness la informa al final de cada
-corrida para que nunca pase inadvertida. Hoy hay 38.
-
-**2. Tests unitarios** — `php artisan test` desde `api/`. 45 tests. Cubren lo que
-el harness no puede: el sobre de respuesta en aislamiento, la autorización por
-rol, y las secuencias de varias peticiones (el harness restaura la base entre
-casos, así que el estado compartido se pierde).
-
-**3. Linter de transacciones** — `php tools/contract/lint_tx.php`. Comprueba que
+**2. Linter de transacciones** — `php tools/contract/lint_tx.php`. Comprueba que
 ningún controlador devuelve una respuesta dentro de una transacción abierta, que
-era la forma favorita del legacy de dejar la base a medias.
+era la forma favorita del legacy de dejar la base a medias. Análisis estático, no
+necesita ni base ni servidor.
+
+**3. Concurrencia** — `concurrencia.php` y `doble_cobro.php`, en la misma carpeta.
+Cubren lo que ninguna prueba en serie puede ver, y las dos nacieron de fallos
+reales: phpdotenv filtrando variables entre hilos de Apache —más de la mitad de
+las peticiones respondían 500, y en serie salían 20 doscientos seguidos—, y el
+correlativo de boleta calculado sin bloqueo. Restauran `sauna_qa`, así que no
+tocan tu entorno.
+
+Hubo una cuarta capa, el **harness de contrato A/B**, que ejecutaba el sistema
+anterior y el nuevo contra la misma base y comparaba respuesta y efectos en base
+de datos, caso por caso. Se retiró con el legacy. Sus conclusiones están en
+[10-divergencias-con-el-legacy.md](10-divergencias-con-el-legacy.md).
 
 ## Trampas del entorno
 

@@ -45,20 +45,33 @@ indexa el resto.
 ## Verificar los cambios
 
 ```bash
-cd api/tools/contract && php ab.php --all    # 280 casos, compara legacy vs Laravel
-cd api && php artisan test
+cd api && php artisan test                   # 83 pruebas
 cd api && php tools/contract/lint_tx.php     # respuestas dentro de transacciones
+cd frontend && npm run build                 # typecheck y build
 ```
 
-El harness compara el sistema viejo con el nuevo, **incluidos los efectos en base
-de datos**. Cuando una diferencia sea intencionada, decláralas como
-`desviaciones` en `manifest.php` con su justificación por escrito: se informan al
-final de cada corrida para que nunca pasen inadvertidas.
+Y cuando toques cobro, caja o cualquier cosa que escriba bajo carga:
+
+```bash
+cd api/tools/contract
+php snapshot.php --restaurar                 # deja `sauna_qa` en un estado conocido
+php concurrencia.php                         # 20 peticiones simultáneas por ruta
+php doble_cobro.php                          # dos cobros a la vez de la misma cuenta
+```
+
+Estas dos últimas cubren lo que ninguna prueba en serie puede ver. Nacieron de
+fallos reales: phpdotenv filtrando variables entre hilos de Apache, y el
+correlativo de boleta calculado sin bloqueo.
 
 ## Estado
 
-Migración de PHP vanilla (`backend/`) a Laravel (`api/`) completada: los 90
-endpoints portados, el puente retirado. A partir de ahí se empezaron a **corregir**
-cosas —sobre todo el arqueo de caja—, y cada corrección se declara como
-divergencia deliberada. Lo que queda por arreglar está en
-`docs/06-deuda-y-pendientes.md`.
+Un solo backend: **`api/`** (Laravel). El sistema anterior en PHP vanilla se
+eliminó junto con su copia de QA y con el arnés A/B que los comparaba.
+
+Lo que aquel arnés dejó escrito —las **76 divergencias deliberadas** entre el
+sistema nuevo y el viejo, cada una con su motivo— está en
+`docs/10-divergencias-con-el-legacy.md`. Es la respuesta a preguntas del tipo
+«¿por qué el cobro devuelve 422 si antes pasaba?». El detalle largo de la
+migración sigue en `api/tools/contract/HALLAZGOS.md`.
+
+Lo que queda por arreglar está en `docs/06-deuda-y-pendientes.md`.

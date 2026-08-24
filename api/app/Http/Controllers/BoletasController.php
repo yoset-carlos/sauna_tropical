@@ -589,10 +589,12 @@ final class BoletasController extends Controller
      * veces.
      *
      * NO se añadió a `/reportes/detalle-movimientos`, que sería lo natural,
-     * porque ESA ruta está en el manifiesto del harness A/B y `ab.php` restaura
-     * `sauna_qa` desde un volcado anterior a la migración `sunat_*`. Nombrar
-     * esas columnas allí rompería el 304/304 en cada corrida. Aquí, en una ruta
-     * nueva que el harness no conoce, no molesta a nadie.
+     * porque aquella ruta estaba en el manifiesto del arnés de contrato y
+     * nombrar ahí las columnas `sunat_*` habría atado el contrato del sistema
+     * anterior a esta migración. El arnés ya no está, así que hoy podrían
+     * fusionarse; se mantienen separadas porque la pantalla las cruza por `id`
+     * y, si la segunda consulta falla, la tabla sigue funcionando igual que
+     * antes de que existiera el módulo.
      *
      * Sin rol, igual que `sunatEstado`: quien cobra necesita ver y reimprimir el
      * comprobante. `sunat_mensaje` no viaja —el detalle del error ya lo da

@@ -246,13 +246,13 @@ php artisan test --testsuite=Feature --filter=FacturacionElectronicaTest   # 16 
 php artisan sunat:emitir --limite=1
 ```
 
-> **El snapshot del harness A/B ya lleva estas columnas.** `tools/contract/snapshot.sql`
+> **El snapshot de QA ya lleva estas columnas.** `tools/contract/snapshot.sql`
 > termina con el `ALTER TABLE` de esta migración, añadido a mano al final del
-> volcado. Sin él, `ab.php` restauraba una `boletas` anterior a la migración y
-> **el checkout respondía 500** (`Unknown column 'sunat_estado'`) en cuanto
-> `FACTURACION_HABILITADO` estaba en `true`, porque `encolar()` nombra esa
-> columna dentro de la transacción del cobro. Se descubrió el 2026-08-21 con
-> ocho casos de checkout en rojo.
+> volcado. Sin él se restaura una `boletas` anterior a la migración y **el
+> checkout responde 500** (`Unknown column 'sunat_estado'`) en cuanto
+> `FACTURACION_HABILITADO` está en `true`, porque `encolar()` nombra esa columna
+> dentro de la transacción del cobro. Se descubrió el 2026-08-21 con ocho casos
+> de checkout en rojo.
 >
 > Cuando se regenere el snapshot con `php tools/contract/snapshot.php --crear`,
 > **hay que volver a añadir ese bloque** o partir de una `sauna_tropical` ya
@@ -409,9 +409,10 @@ hace *sobre* el historial, no al lado.
   imprimir ticket → comprobante PDF.
 
 El estado NO viaja dentro de `/reportes/detalle-movimientos`, que sería lo
-natural, sino por `GET /boletas/sunat/listado`. La razón es el harness: esa ruta
-está en `manifest.php` y nombrar ahí las columnas `sunat_*` ataría el contrato
-legacy a la migración. Son dos consultas independientes que la pantalla cruza
+natural, sino por `GET /boletas/sunat/listado`. La razón era el arnés de
+contrato: aquella ruta estaba en el manifiesto y nombrar ahí las columnas
+`sunat_*` habría atado el contrato del sistema anterior a la migración. Son dos
+consultas independientes que la pantalla cruza
 por `id`; si la segunda falla, la tabla funciona como antes de existir el módulo.
 
 `sunatListado` responde `disponible: false` —en vez de reventar— contra una base
@@ -431,7 +432,6 @@ sin migrar, y entonces la pantalla no pinta ni la columna ni los filtros.
 | `POST /boletas/sunat/reintentar` como RECEPCIONISTA | 403 |
 | Reintentar una boleta ya emitida | refresca el estado, **no crea un segundo comprobante** |
 | `php artisan test --testsuite=Feature` | 64 casos, 16 de ellos de facturación |
-| `php ab.php --all` con el módulo apagado | **304/304 OK · 0 con diferencias** |
 | Cobro con el interruptor apagado (`emitir_boleta: false`) | boleta marcada `omitido`, **ninguna petición a la API** |
 | El cron sobre una boleta `omitido` | no la toca |
 | Reintento de administrador sobre `revisar` | **concilió** y adoptó el comprobante existente, sin crear otro |

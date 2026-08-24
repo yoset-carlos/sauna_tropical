@@ -166,7 +166,6 @@ queda la incoherencia de «anulada aquí, viva ante SUNAT».
 - **Un timeout produce dos fallos.** Si una petición se cuelga, la siguiente
   arranca con estado inconsistente. Si ves dos fallos seguidos y el primero es un
   timeout, mira solo el primero.
-- **Las claves duplicadas del manifiesto ya no pasan desapercibidas**: `ab.php`
-  aborta si detecta una. Llegó a haber tres, y 270 casos escritos ejecutaban 267.
-- **`TOKEN_QA` caduca en 2036.** Si se rota `JWT_SECRET`, hay que reacuñarlo; el
-  comando está junto a la constante en `manifest.php`.
+- **`TOKEN_QA` caduca en 2036.** Lo usa `doble_cobro.php`. Si se rota
+  `JWT_SECRET` hay que reacuñarlo; el comando está junto a la constante en
+  `tools/contract/tokens.php`.

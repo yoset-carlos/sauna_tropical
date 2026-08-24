@@ -2,7 +2,7 @@
 /**
  * ¿Puede cobrarse dos veces la misma cuenta?
  *
- * `ab.php` no puede responder a esto: restaura la base entre caso y caso y
+ * El harness A/B no podia responder a esto: restauraba la base entre caso y caso y
  * ejecuta las peticiones de una en una, así que es estructuralmente ciego a los
  * fallos que solo aparecen con peticiones simultáneas (HALLAZGOS §5e). Y este
  * fallo es justo de esa clase.
@@ -47,7 +47,7 @@
  *   php doble_cobro.php            # 8 cobros simultáneos
  *   php doble_cobro.php --n=20
  *
- * NO lo ejecutes a la vez que `ab.php`: ambos restauran `sauna_qa`.
+ * NO lo ejecutes a la vez que `concurrencia.php`: ambos restauran `sauna_qa`.
  */
 
 declare(strict_types=1);
@@ -55,9 +55,9 @@ declare(strict_types=1);
 $cfg = require __DIR__ . '/config.php';
 require __DIR__ . '/db.php';
 
-// Solo por las constantes de token: `/checkout` exige rol desde [A3]. Se toman
-// de aqui para no tener una segunda copia del JWT que mantener.
-require __DIR__ . '/manifest.php';
+// `/checkout` exige rol desde [A3]. Los tokens viven en un archivo propio desde
+// que el manifiesto se fue con el harness A/B.
+require __DIR__ . '/tokens.php';
 
 $n = 8;
 foreach (array_slice($argv, 1) as $arg) {

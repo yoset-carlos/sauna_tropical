@@ -1,10 +1,9 @@
 <?php
 /**
- * Configuración del harness de contrato.
+ * Configuración de las herramientas de contrato.
  *
- * El harness restaura la base de datos antes de CADA caso, así que nunca debe
- * apuntar a la base de desarrollo. Trabaja siempre contra `sauna_qa`, servida
- * por una copia aislada del backend (`backend_qa/`).
+ * Restauran la base de datos antes de trabajar, así que nunca deben apuntar a la
+ * base de desarrollo. Trabajan siempre contra `sauna_qa`.
  */
 
 declare(strict_types=1);
@@ -35,22 +34,14 @@ return [
         'qa'     => 'sauna_qa',
     ],
 
-    // Lado A: el sistema legacy (la verdad de referencia).
-    'urlA' => 'http://localhost/sistema_s/backend_qa/public',
-
-    // Lado B: el sistema nuevo.
-    //
-    // Durante la fase A0 apuntaba también al legacy, porque el criterio de
-    // aceptación era legacy-contra-legacy. Desde A1 eso es una trampa: si se
-    // olvida el `--b=`, el harness compara el legacy consigo mismo, sale verde
-    // y NO prueba nada del código nuevo. Ya pasó una vez. El valor por defecto
-    // es ahora Laravel; para volver a la comparación legacy-contra-legacy hay
-    // que pedirla explícitamente con `--b=`.
+    // La API. Se sigue llamando `urlB` porque durante la migración era el «lado
+    // B» de una comparación contra el sistema anterior; ese lado A se retiró
+    // junto con la copia del legacy, y lo que aquella comparación dejó escrito
+    // está en `docs/10-divergencias-con-el-legacy.md`.
     'urlB' => 'http://localhost/sistema_s/api/public',
 
     'rutas' => [
         'snapshot' => __DIR__ . '/snapshot.sql',
-        'golden'   => __DIR__ . '/../../tests/contract/golden',
         'tmp'      => __DIR__ . '/.tmp',
     ],
 

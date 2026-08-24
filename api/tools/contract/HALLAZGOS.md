@@ -1,8 +1,18 @@
 # Hallazgos del congelado de contrato (fase A0)
 
-Comportamientos reales del legacy que el harness ha observado y que **no** estaban
-en el inventario previo, o que lo estaban solo como sospecha de lectura de código.
-Ninguno se corrige aquí: la fase A0 documenta el contrato, no lo cambia.
+> **Registro histórico.** Se escribió mientras existía el harness A/B, que
+> comparaba el sistema anterior con la API nueva. Ese harness y la copia del
+> legacy se retiraron cuando la migración quedó cerrada, así que los comandos
+> que aparecen abajo (`ab.php`, `manifest.php`, `backend_qa/`) ya no existen.
+>
+> Se conserva porque lo que documenta —el comportamiento real del sistema
+> anterior, medido y no supuesto— sigue explicando por qué la API hace lo que
+> hace. Las conclusiones, en forma de lista, están en
+> [`docs/10-divergencias-con-el-legacy.md`](../../../docs/10-divergencias-con-el-legacy.md).
+
+Comportamientos reales del legacy que el harness observó y que **no** estaban en
+el inventario previo, o que lo estaban solo como sospecha de lectura de código.
+Ninguno se corrigió aquí: la fase A0 documentaba el contrato, no lo cambiaba.
 
 ---
 

@@ -2,9 +2,10 @@
 /**
  * Comprobación de concurrencia.
  *
- * El harness A/B ejecuta los casos DE UNO EN UNO —tiene que hacerlo, porque
- * restaura la base entre caso y caso— así que es estructuralmente incapaz de ver
- * los fallos que solo aparecen con peticiones simultáneas. El navegador, en
+ * El harness A/B ejecutaba los casos DE UNO EN UNO —tenía que hacerlo, porque
+ * restauraba la base entre caso y caso— así que era estructuralmente incapaz de
+ * ver los fallos que solo aparecen con peticiones simultáneas. Se retiró con el
+ * sistema anterior; esta comprobación no dependía de él y sigue haciendo falta. El navegador, en
  * cambio, dispara media docena a la vez nada más cargar una página.
  *
  * Este archivo existe por un fallo concreto que se coló por ese hueco: sin
@@ -13,10 +14,10 @@
  * (detalle completo en bootstrap/app.php). En serie salían 20 doscientos
  * seguidos; el problema era invisible hasta abrir la aplicación de verdad.
  *
- * Solo mira el ESTADO HTTP. La igualdad de contenido es cosa de ab.php.
+ * Solo mira el ESTADO HTTP.
  *
- * NO lo ejecutes a la vez que `ab.php`: el harness borra y recrea `sauna_qa`
- * entre caso y caso, y las peticiones que caigan en ese hueco fallan con
+ * NO lo ejecutes a la vez que `doble_cobro.php`: el otro borra y recrea
+ * `sauna_qa`, y las peticiones que caigan en ese hueco fallan con
  * «Table … doesn't exist». Es un falso positivo, no un problema de concurrencia.
  *
  *   php concurrencia.php               # 20 peticiones simultáneas por ruta

@@ -37,7 +37,6 @@ Gracias a eso siguen valiendo las URLs de siempre:
 | | |
 |---|---|
 | API del sistema | `http://localhost/sistema_s/api/public` |
-| Legacy congelado, solo lado A del arnés | `http://localhost/sistema_s/backend_qa/public` |
 
 El vhost `auto.sistema_s.test.conf` también se reapuntó a esta ruta, pero el
 dominio `sistema_s.test` no resuelve ahora mismo; usa `localhost/sistema_s/…`.
@@ -87,44 +86,33 @@ O el botón de reiniciar de la interfaz de Laragon.
 
 ## Si Apache no está disponible
 
-El harness puede correr contra el servidor propio de PHP, con ambos lados
-levantados igual para que la comparación siga siendo justa:
-
 ```bash
-cd backend_qa/public && php -S 127.0.0.1:8801 index.php     # lado A
-cd api && php artisan serve --port=8802                      # lado B
-cd api/tools/contract && php ab.php --all --a=http://127.0.0.1:8801 --b=http://127.0.0.1:8802
+cd api && php artisan serve --port=8802
 ```
 
-Es además bastante más rápido: la suite baja de ~600 s a ~270 s.
+## Cuidado con `DB_DATABASE`
 
-## Smoke test del frontend contra Laravel
+`frontend/.env.local` apunta la SPA a `http://localhost/sistema_s/api/public`, y
+esa API sirve la base que diga `api/.env`. Las herramientas de concurrencia
+piden que apunte a **`sauna_qa`**, que se borra y se recrea sin piedad.
 
-La lista de verificación de cada fase de la migración pide probar los endpoints
-recién migrados **con el frontend real**, no solo con el harness. Para eso hay
-que apuntar la SPA a la API nueva:
-
-```bash
-echo VITE_API_URL=http://localhost/sistema_s/api/public > frontend/.env.local
-```
-
-Reinicia el servidor de desarrollo después (Vite lee los `.env` al arrancar) y
-**borra el archivo al terminar**. Es importante: `api/.env` apunta a
-`DB_DATABASE=sauna_qa`, la base desechable que el harness **borra y recrea en
-cada caso**. Dejar el `.env.local` puesto significa trabajar sobre datos que
-desaparecen en la siguiente corrida de `ab.php`.
+Si trabajas con el `.env` en `sauna_qa` sin darte cuenta, verás la aplicación
+vacía o con datos que desaparecen solos. Antes de buscar el fallo en el código,
+mira `DB_DATABASE`.
 
 Como la SPA corre en el puerto 5180 y la API en el 80, el navegador manda
-*preflight* `OPTIONS` antes de cada llamada. El harness no lo hace, así que ese
-camino solo se prueba aquí.
+*preflight* `OPTIONS` antes de cada llamada. Ninguna herramienta de consola lo
+hace, así que ese camino solo se prueba abriendo la aplicación.
 
 ### Concurrencia
 
-El harness ejecuta los casos de uno en uno —tiene que hacerlo, porque restaura
-la base entre caso y caso— y por eso no ve los fallos que solo aparecen con
-peticiones simultáneas. Ya se coló uno por ese hueco (ver `Env::disablePutenv()`
-en `api/bootstrap/app.php`). La comprobación específica:
+Las peticiones simultáneas rompen cosas que en serie no se ven: ya se coló un
+fallo por ese hueco (`Env::disablePutenv()` en `api/bootstrap/app.php`, con más
+de la mitad de las peticiones respondiendo 500).
 
 ```bash
-cd api/tools/contract && php concurrencia.php --n=30
+cd api/tools/contract
+php snapshot.php --restaurar
+php concurrencia.php --n=30
+php doble_cobro.php
 ```

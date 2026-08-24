@@ -124,11 +124,18 @@ VALUES ('0001_01_01_000000_baseline_schema', 1);
 
 ## Verificación
 
-Todo cambio se valida con el harness de contrato:
+```bash
+php artisan test                 # 83 pruebas
+php tools/contract/lint_tx.php   # respuestas dentro de transacciones
+```
+
+Y, cuando el cambio toque algo que escriba bajo carga:
 
 ```bash
 cd tools/contract
-php ab.php --all --b=http://localhost/sistema_s/api/public
+php snapshot.php --restaurar
+php concurrencia.php
+php doble_cobro.php
 ```
 
 Ver [tools/contract/README.md](tools/contract/README.md) y
