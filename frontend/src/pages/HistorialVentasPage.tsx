@@ -9,6 +9,7 @@ import {
     ArrowLeft,
     RefreshCcw,
     Pencil,
+    Printer,
     Trash2
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -20,7 +21,29 @@ import { formatCurrency } from '../utils/exportUtils';
 import { DetalleVentaModal } from '../components/reportes/DetalleVentaModal';
 import { SolicitarAjusteModal } from '../components/reportes/SolicitarAjusteModal';
 import AjusteAdminModal from '../components/reportes/AjusteAdminModal';
+import { BoletaModal } from '../components/boletas/BoletaModal';
+import { FILTROS_SUNAT, grupoSunat, presentarEstadoSunat } from '../components/boletas/estadoSunat';
+import type { GrupoSunat } from '../components/boletas/estadoSunat';
 import { useEsAdmin } from '../hooks/useEsAdmin';
+
+/** Una fila de `/reportes/detalle-movimientos`. */
+interface Movimiento {
+    id: number;
+    ingreso_id: number;
+    fecha: string | null;
+    comprobante: string;
+    cliente_nombre: string | null;
+    metodo_pago: string;
+    total: number;
+}
+
+/** Lo que el listado de estados devuelve por boleta. */
+interface EstadoSunatFila {
+    id: number;
+    sunat_id: number | null;
+    sunat_estado: string | null;
+    sunat_numero: string | null;
+}
 
 export default function HistorialVentasPage() {
     const navigate = useNavigate();
@@ -36,14 +59,51 @@ export default function HistorialVentasPage() {
     const [ajusteData, setAjusteData] = useState<{ id: number, comprobante: string } | null>(null);
     const [ajusteAdminData, setAjusteAdminData] = useState<{ id: number, boleta_id: number, comprobante: string, total: number } | null>(null);
     const [busqueda, setBusqueda] = useState('');
+    /*
+     * El filtro puede venir en la URL (`?sunat=problema`). Lo usa el panel de
+     * facturación para enlazar aquí ya filtrado: «hay 3 con problema» tiene que
+     * poder pulsarse y llevar a esas tres.
+     */
+    const [filtroSunat, setFiltroSunat] = useState<GrupoSunat | 'todas'>(() => {
+        const pedido = searchParams.get('sunat');
+        return FILTROS_SUNAT.some((f) => f.valor === pedido) ? (pedido as GrupoSunat) : 'todas';
+    });
+    /* El ticket se abre en un diálogo encima de la tabla, no en una pestaña
+       nueva: ver la cabecera de `BoletaModal`. */
+    const [verTicketId, setVerTicketId] = useState<number | null>(null);
 
-    const { data: movimientos, isLoading, refetch } = useQuery({
+    const { data: movimientos, isLoading, refetch } = useQuery<Movimiento[]>({
         queryKey: ['historial-ventas', dateRange],
         queryFn: async () => {
             const res = await api.get(`/reportes/detalle-movimientos?inicio=${dateRange.inicio}&fin=${dateRange.fin}`);
             return res.data.data;
         }
     });
+
+    /*
+     * El estado SUNAT llega por su propia ruta y NO dentro de
+     * `/reportes/detalle-movimientos`: esa está en el manifiesto del harness
+     * A/B, que restaura una base anterior a la migración `sunat_*`. Ver
+     * `BoletasController::sunatListado()`.
+     *
+     * Son dos consultas independientes a propósito: si esta falla, la tabla
+     * sigue funcionando exactamente como antes de existir la facturación.
+     */
+    const { data: sunat } = useQuery<{ disponible: boolean; boletas: EstadoSunatFila[] }>({
+        queryKey: ['historial-sunat', dateRange],
+        queryFn: async () => {
+            const res = await api.get(`/boletas/sunat/listado?inicio=${dateRange.inicio}&fin=${dateRange.fin}`);
+            return res.data.data;
+        },
+        retry: false,
+    });
+
+    const sunatDisponible = sunat?.disponible === true;
+
+    const mapaSunat = useMemo(
+        () => new Map((sunat?.boletas ?? []).map((b) => [b.id, b])),
+        [sunat]
+    );
 
     const [isAnulando, setIsAnulando] = useState<number | null>(null);
 
@@ -69,7 +129,7 @@ export default function HistorialVentasPage() {
         if (highlightId && movimientos && movimientos.length > 0) {
             const ingresoId = parseInt(highlightId);
             // Buscar la boleta correspondiente a este ingreso
-            const boleta = movimientos.find((m: any) => m.ingreso_id === ingresoId);
+            const boleta = movimientos.find((m) => m.ingreso_id === ingresoId);
 
             if (boleta) {
                 // Abrir el modal de ajuste automáticamente
@@ -104,17 +164,36 @@ export default function HistorialVentasPage() {
 
     // Memoizado: en un mes normal son ~840 movimientos y este filtro se recorría
     // entero en cada render, no solo al cambiar la búsqueda.
-    const filteredMovimientos = useMemo(() => movimientos?.filter((mov: any) => {
+    const filteredMovimientos = useMemo(() => movimientos?.filter((mov) => {
+        // El filtro de comprobante va primero: descarta más y es más barato.
+        if (filtroSunat !== 'todas' && grupoSunat(mapaSunat.get(mov.id)?.sunat_estado) !== filtroSunat) {
+            return false;
+        }
+
         if (!busqueda) return true;
         const term = busqueda.toLowerCase();
         return (
             mov.cliente_nombre?.toLowerCase().includes(term) ||
             mov.comprobante?.toLowerCase().includes(term) ||
-            mov.metodo_pago?.toLowerCase().includes(term)
+            mov.metodo_pago?.toLowerCase().includes(term) ||
+            mapaSunat.get(mov.id)?.sunat_numero?.toLowerCase().includes(term)
         );
-    }), [movimientos, busqueda]);
+    }), [movimientos, busqueda, filtroSunat, mapaSunat]);
 
-    const columnasHistorial: DataTableColumn<any>[] = [
+    /*
+     * Los contadores se calculan sobre el rango COMPLETO, no sobre lo que se ve:
+     * un filtro que dijera «Con problema (0)» porque el buscador está puesto
+     * escondería justo lo que hay que mirar.
+     */
+    const conteosSunat = useMemo(() => {
+        const conteos: Record<GrupoSunat, number> = { emitidas: 0, cola: 0, problema: 0, sin: 0 };
+        for (const mov of movimientos ?? []) {
+            conteos[grupoSunat(mapaSunat.get(mov.id)?.sunat_estado)]++;
+        }
+        return conteos;
+    }, [movimientos, mapaSunat]);
+
+    const columnasHistorial: DataTableColumn<Movimiento>[] = [
         {
             key: 'fecha',
             header: 'Fecha / Hora',
@@ -123,10 +202,10 @@ export default function HistorialVentasPage() {
                 const valido = d && !isNaN(d.getTime());
                 return (
                     <div className="flex flex-col md:items-start items-end">
-                        <span className="font-black text-base text-stone-700">
+                        <span className="font-black text-base text-sauna-ink-secondary">
                             {valido ? format(d!, 'dd/MM/yyyy') : '-'}
                         </span>
-                        <span className="text-xs font-bold font-mono text-stone-400">
+                        <span className="text-xs font-bold font-mono text-sauna-ink-muted">
                             {valido ? format(d!, 'HH:mm') : '-'}
                         </span>
                     </div>
@@ -142,18 +221,41 @@ export default function HistorialVentasPage() {
                 </Badge>
             ),
         },
+        ...(sunatDisponible ? [{
+            key: 'sunat',
+            header: 'SUNAT',
+            cell: (mov) => {
+                const fila = mapaSunat.get(mov.id);
+
+                // Sin estado no se pinta nada. Son las boletas anteriores al
+                // módulo: no tienen comprobante ni van a tenerlo, y un badge
+                // gris en 1.600 filas es ruido, no información.
+                if (!fila?.sunat_estado) return <span className="text-sauna-ink-muted">—</span>;
+
+                const { variant, texto } = presentarEstadoSunat(fila.sunat_estado);
+
+                return (
+                    <div className="flex flex-col items-start gap-1">
+                        <Badge variant={variant} dots>{texto}</Badge>
+                        {fila.sunat_numero && (
+                            <span className="font-mono text-[11px] font-bold text-sauna-ink-muted">{fila.sunat_numero}</span>
+                        )}
+                    </div>
+                );
+            },
+        }] : []),
         {
             key: 'cliente',
             header: 'Cliente',
             mobile: 'title',
-            cellClassName: 'font-black text-base text-stone-600',
+            cellClassName: 'font-black text-base text-sauna-ink-secondary',
             cell: (mov) => mov.cliente_nombre || 'Cliente General',
         },
         {
             key: 'metodo_pago',
             header: 'Método Pago',
             cell: (mov) => (
-                <span className="text-xs font-bold px-2 py-1 rounded uppercase bg-stone-100 text-stone-500">
+                <span className="text-xs font-bold px-2 py-1 rounded uppercase bg-sauna-control text-sauna-ink-secondary">
                     {mov.metodo_pago}
                 </span>
             ),
@@ -163,9 +265,9 @@ export default function HistorialVentasPage() {
             header: 'Total',
             align: 'right',
             mobile: 'meta',
-            cellClassName: 'font-black text-stone-800',
+            cellClassName: 'font-black text-sauna-ink',
             cell: (mov) => (
-                <span className="font-black text-stone-800">{formatCurrency(mov.total)}</span>
+                <span className="font-black text-sauna-ink">{formatCurrency(mov.total)}</span>
             ),
         },
         {
@@ -175,15 +277,25 @@ export default function HistorialVentasPage() {
             mobile: 'actions',
             cell: (mov) => (
                 <div className="flex items-center justify-center gap-2">
+                    {/* El ticket, en un clic. Dentro lleva el estado del
+                        comprobante, el PDF oficial de SUNAT y —si es
+                        administrador— el reintento de emisión. */}
                     <button
-                        className="h-9 w-9 flex items-center justify-center rounded-xl transition-all shadow-sm bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:scale-105 border border-emerald-200"
+                        className="h-9 w-9 flex items-center justify-center rounded-xl transition-all shadow-sm bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-control hover:scale-105 border border-sauna-border"
+                        title="Imprimir / ver comprobante"
+                        onClick={() => setVerTicketId(mov.id)}
+                    >
+                        <Printer className="w-5 h-5" />
+                    </button>
+                    <button
+                        className="h-9 w-9 flex items-center justify-center rounded-xl transition-all shadow-sm bg-sauna-green-soft text-sauna-green hover:bg-sauna-green-soft hover:scale-105 border border-sauna-green/20"
                         title="Ver Detalle"
                         onClick={() => setVerDetalleId(mov.id)}
                     >
                         <Eye className="w-5 h-5" />
                     </button>
                     <button
-                        className="h-9 w-9 flex items-center justify-center rounded-xl transition-all shadow-sm bg-amber-50 text-amber-600 hover:bg-amber-100 hover:scale-105 border border-amber-200"
+                        className="h-9 w-9 flex items-center justify-center rounded-xl transition-all shadow-sm bg-sauna-warning-soft text-sauna-warning hover:bg-sauna-warning-soft hover:scale-105 border border-sauna-warning/20"
                         title={isAdmin ? "Ajustar Venta" : "Solicitar Ajuste"}
                         onClick={() => isAdmin
                             ? setAjusteAdminData({ id: mov.ingreso_id, boleta_id: mov.id, comprobante: mov.comprobante, total: mov.total })
@@ -194,7 +306,7 @@ export default function HistorialVentasPage() {
                     </button>
                     {isAdmin && (
                         <button
-                            className="h-9 w-9 flex items-center justify-center rounded-xl transition-all shadow-sm bg-red-50 text-red-600 hover:bg-red-100 hover:scale-105 border border-red-200"
+                            className="h-9 w-9 flex items-center justify-center rounded-xl transition-all shadow-sm bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger-soft hover:scale-105 border border-sauna-danger/20"
                             title="Anular / Eliminar de Caja"
                             onClick={() => handleAnular(mov.ingreso_id)}
                             disabled={isAnulando === mov.ingreso_id}
@@ -213,24 +325,24 @@ export default function HistorialVentasPage() {
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
                         <Button variant="ghost" className="p-0 h-auto hover:bg-transparent" onClick={() => navigate(-1)}>
-                            <ArrowLeft className="w-6 h-6 text-stone-400 hover:text-stone-800 transition-colors" />
+                            <ArrowLeft className="w-6 h-6 text-sauna-ink-muted hover:text-sauna-ink transition-colors" />
                         </Button>
-                        <h1 className="text-2xl md:text-3xl font-extrabold text-stone-900 leading-tight">Historial de Boletas</h1>
+                        <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink leading-tight">Historial de Boletas</h1>
                     </div>
-                    <p className="text-stone-500 font-medium pl-8">Auditoría detallada de tickets y solicitudes de ajuste</p>
+                    <p className="text-sauna-ink-secondary font-medium pl-8">Auditoría detallada de tickets y solicitudes de ajuste</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
                     <BusquedaDiferida onBuscar={setBusqueda}>
                         {(texto, setTexto) => (
                             <div className="relative w-full sm:w-auto">
-                                <Search className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400`} />
+                                <Search className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-sauna-ink-muted`} />
                                 <input
                                     type="text"
                                     placeholder="Buscar cliente, boleta..."
                                     value={texto}
                                     onChange={(e) => setTexto(e.target.value)}
-                                    className={`pl-9 pr-4 py-2 rounded-xl text-sm focus:ring-2 w-full sm:w-64 bg-white border border-stone-200 text-stone-700 focus:ring-emerald-500 focus:border-emerald-500`}
+                                    className={`pl-9 pr-4 py-2 rounded-xl text-sm focus:ring-2 w-full sm:w-64 bg-sauna-surface border border-sauna-border text-sauna-ink-secondary focus:ring-sauna-green focus:border-sauna-green`}
                                 />
                             </div>
                         )}
@@ -239,34 +351,58 @@ export default function HistorialVentasPage() {
                     <Button
                         variant="secondary"
                         onClick={handleRefresh}
-                        className={`h-10 px-4 shrink-0 bg-white hover:bg-stone-50 border-stone-200 text-stone-600`}
+                        className={`h-10 px-4 shrink-0 bg-sauna-surface hover:bg-sauna-control border-sauna-border text-sauna-ink-secondary`}
                         title="Actualizar datos"
                     >
                         <RefreshCcw className="w-4 h-4 mr-2" />
                         Actualizar
                     </Button>
 
-                    <div className={`flex flex-1 sm:flex-none min-w-0 items-center gap-2 sm:gap-3 p-2 rounded-2xl border shadow-sm bg-white border-stone-200`}>
-                        <Calendar className={`w-5 h-5 ml-1 sm:ml-2 shrink-0 text-emerald-500`} />
+                    <div className={`flex flex-1 sm:flex-none min-w-0 items-center gap-2 sm:gap-3 p-2 rounded-2xl border shadow-sm bg-sauna-surface border-sauna-border`}>
+                        <Calendar className={`w-5 h-5 ml-1 sm:ml-2 shrink-0 text-sauna-green`} />
                         <input
                             type="date"
                             value={dateRange.inicio}
                             onChange={(e) => setDateRange(prev => ({ ...prev, inicio: e.target.value }))}
-                            className="bg-transparent border-none text-sm font-bold text-stone-700 focus:ring-0 min-w-0 flex-1 sm:flex-none sm:w-32 p-1"
+                            className="bg-transparent border-none text-sm font-bold text-sauna-ink-secondary focus:ring-0 min-w-0 flex-1 sm:flex-none sm:w-32 p-1"
                         />
-                        <span className="text-stone-300 font-bold shrink-0">→</span>
+                        <span className="text-sauna-ink-muted font-bold shrink-0">→</span>
                         <input
                             type="date"
                             value={dateRange.fin}
                             onChange={(e) => setDateRange(prev => ({ ...prev, fin: e.target.value }))}
-                            className="bg-transparent border-none text-sm font-bold text-stone-700 focus:ring-0 min-w-0 flex-1 sm:flex-none sm:w-32 p-1"
+                            className="bg-transparent border-none text-sm font-bold text-sauna-ink-secondary focus:ring-0 min-w-0 flex-1 sm:flex-none sm:w-32 p-1"
                         />
                     </div>
                 </div>
             </div>
 
+            {sunatDisponible && (
+                <div className="flex flex-wrap items-center gap-2">
+                    {[{ valor: 'todas' as const, etiqueta: 'Todas', total: movimientos?.length ?? 0 },
+                      ...FILTROS_SUNAT.map((f) => ({ ...f, total: conteosSunat[f.valor] }))
+                    ].map(({ valor, etiqueta, total }) => (
+                        <button
+                            key={valor}
+                            onClick={() => setFiltroSunat(valor)}
+                            aria-pressed={filtroSunat === valor}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                                filtroSunat === valor
+                                    ? 'bg-sauna-green text-sauna-on-accent border-sauna-green shadow-sm'
+                                    : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
+                            }`}
+                        >
+                            {etiqueta}
+                            <span className={`ml-1.5 font-mono ${filtroSunat === valor ? 'text-sauna-on-accent/70' : 'text-sauna-ink-muted'}`}>
+                                {total}
+                            </span>
+                        </button>
+                    ))}
+                </div>
+            )}
+
             <Card
-                className={`overflow-hidden p-0 transition-all border-none shadow-xl shadow-stone-900/5 bg-white`}>
+                className={`overflow-hidden p-0 transition-all border-none shadow-xl bg-sauna-surface`}>
                 {isLoading ? (
                     <div className="p-12 flex justify-center">
                         <Spinner size="lg" />
@@ -274,7 +410,7 @@ export default function HistorialVentasPage() {
                 ) : (
                     <DataTable
                         rows={filteredMovimientos}
-                        rowKey={(mov: any) => mov.id}
+                        rowKey={(mov) => mov.id}
                         // Un mes normal son ~840 boletas, y ampliar el rango al
                         // año pasa de 1.600. El buscador filtra sobre el rango
                         // completo, no sobre la página visible.
@@ -308,6 +444,8 @@ export default function HistorialVentasPage() {
                 boleta={ajusteAdminData}
                 onClose={() => setAjusteAdminData(null)}
             />
+
+            <BoletaModal boletaId={verTicketId} onClose={() => setVerTicketId(null)} />
         </div>
     );
 }

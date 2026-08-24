@@ -14,6 +14,7 @@ import ReservasPage from './pages/ReservasPage';
 import ReportesPage from './pages/ReportesPage';
 import HistorialVentasPage from './pages/HistorialVentasPage';
 import ConfiguracionPage from './pages/admin/ConfiguracionPage';
+import FacturacionPage from './pages/admin/FacturacionPage';
 import PerdidasPage from './pages/PerdidasPage';
 import BoletaViewPage from './pages/BoletaViewPage';
 import StaffManagementPage from './pages/admin/StaffManagementPage';
@@ -119,6 +120,7 @@ export function Router() {
                     {/* Administración: solo ADMINISTRADOR. */}
                     <Route path="admin/personal" element={<SoloRoles roles={ROLES_ADMIN}><StaffManagementPage /></SoloRoles>} />
                     <Route path="admin/configuracion" element={<SoloRoles roles={ROLES_ADMIN}><ConfiguracionPage /></SoloRoles>} />
+                    <Route path="admin/facturacion" element={<SoloRoles roles={ROLES_ADMIN}><FacturacionPage /></SoloRoles>} />
                 </Route>
 
                 {/* Redirect to appropriate page based on auth status */}

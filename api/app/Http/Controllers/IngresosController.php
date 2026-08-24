@@ -703,6 +703,15 @@ final class IngresosController extends Controller
      *
      * Ventana de 24 horas móvil. Una cuenta que se quede abierta más de un día
      * desaparece de la pantalla de recepción sin cerrarse.
+     *
+     * Orden: la cuenta recién abierta encabeza la lista. Antes el ORDER BY
+     * empezaba por `CASE WHEN estado = 'PENDIENTE_DEVOLUCION' THEN 0 ELSE 1`,
+     * que empujaba al final TODO lo demás —incluido el ingreso que la
+     * recepcionista acaba de registrar— cuando había una cuenta en ese estado.
+     * Ese estado ya no se produce (el camino que lo creaba se cerró en
+     * `BoletasController::processCheckout`; no queda ni un registro en la base),
+     * así que la excepción solo podía romper el orden cronológico. El desempate
+     * por `id` cubre dos cajas abriendo cuenta en el mismo segundo.
      */
     public function getActivos(): JsonResponse
     {
@@ -723,9 +732,7 @@ final class IngresosController extends Controller
             LEFT JOIN reservas r ON i.reserva_id = r.id
             WHERE i.fecha_ingreso >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
             AND i.estado IN ('ACTIVO', 'PENDIENTE_PAGO', 'PENDIENTE_DEVOLUCION')
-            ORDER BY
-                CASE WHEN i.estado = 'PENDIENTE_DEVOLUCION' THEN 0 ELSE 1 END,
-                i.fecha_ingreso DESC
+            ORDER BY i.fecha_ingreso DESC, i.id DESC
         "));
     }
 

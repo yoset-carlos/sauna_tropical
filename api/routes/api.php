@@ -9,6 +9,7 @@ use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\ClientesController;
 use App\Http\Controllers\ConsumosController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FacturacionConfigController;
 use App\Http\Controllers\IngresosController;
 use App\Http\Controllers\PerdidaController;
 use App\Http\Controllers\ProductoController;
@@ -61,6 +62,13 @@ Route::any('/health', static fn () => Legacy::success([
  */
 Route::get('/categorias', [CatalogoController::class, 'categorias']);
 Route::get('/recursos', [CatalogoController::class, 'recursos']);
+/*
+ * Los datos del emisor que van impresos en el ticket. Ruta nueva: el RUC estaba
+ * escrito a mano en `TicketBoleta.tsx` y ahora sale de `configuracion`, que es
+ * la única fuente. Sin rol —lo necesita quien imprime—, a diferencia de
+ * `/admin/config`, que devuelve la tabla entera.
+ */
+Route::get('/empresa', [CatalogoController::class, 'empresa']);
 Route::get('/recursos/disponibilidad', [CatalogoController::class, 'disponibilidad']);
 // Solo las consultan las pantallas de administración, así que van protegidas
 // igual que sus hermanas de escritura (ver el bloque de la fase A5).
@@ -324,6 +332,42 @@ Route::post('/boletas/items/update', [BoletasController::class, 'updateAjusteIte
 Route::post('/boletas/anular', [BoletasController::class, 'anular']);
 Route::post('/boletas/cambiar-metodo', [BoletasController::class, 'cambiarMetodo']);
 Route::post('/boletas/cambiar-monto', [BoletasController::class, 'cambiarMonto']);
+
+/*
+ * Facturación electrónica SUNAT.
+ *
+ * Las tres rutas van ANTES que cualquier `/boletas/{algo}` para que el router no
+ * intente casar «sunat» como un parámetro. Hoy no hay ninguna así, pero el orden
+ * es gratis y el fallo sería silencioso.
+ *
+ * `estado` y `pdf` los usa la pantalla de impresión: piden token pero no rol,
+ * porque cualquier empleado que cobra necesita entregar el comprobante.
+ * `reintentar` es otra cosa —puede crear un documento ante SUNAT— y va con rol.
+ */
+Route::get('/facturacion', [BoletasController::class, 'facturacionEstado']);
+Route::get('/boletas/sunat', [BoletasController::class, 'sunatEstado']);
+Route::get('/boletas/sunat/listado', [BoletasController::class, 'sunatListado']);
+Route::get('/boletas/sunat/pdf', [BoletasController::class, 'sunatPdf']);
+Route::post('/boletas/sunat/reintentar', [BoletasController::class, 'sunatReintentar'])
+    ->middleware(RequiereRol::class . ':ADMINISTRADOR');
+
+/*
+ * El apartado de facturación de Administración.
+ *
+ * Las cuatro con rol, y no por costumbre: aquí se escribe el `api_secret` con el
+ * que se firman comprobantes fiscales, y se enciende la emisión. `GET
+ * /facturacion` —la de arriba, sin rol— es otra cosa: solo dice si el módulo
+ * está activo, y la consulta el modal de cobro de cualquier recepcionista.
+ *
+ * Van DESPUÉS de `/facturacion` a secas y con su propio segmento, así que no se
+ * pisan.
+ */
+Route::middleware(RequiereRol::class . ':ADMINISTRADOR')->group(function (): void {
+    Route::get('/facturacion/config', [FacturacionConfigController::class, 'ver']);
+    Route::post('/facturacion/config', [FacturacionConfigController::class, 'guardar']);
+    Route::post('/facturacion/probar', [FacturacionConfigController::class, 'probar']);
+    Route::get('/facturacion/diagnostico', [FacturacionConfigController::class, 'diagnostico']);
+});
 
 /*
  * Fase A10b — solicitudes de ajuste.

@@ -34,13 +34,29 @@ function consultasDe(path: string): Consulta[] {
             return [{ queryKey: ['dashboard-metrics'], queryFn: traer('/dashboard/metrics') }];
 
         case '/ingresos':
-            return [{ queryKey: ['activos'], queryFn: traer('/ingresos/activos') }];
+            return [
+                { queryKey: ['activos'], queryFn: traer('/ingresos/activos') },
+                // Los datos del emisor que imprime el ticket. Se precargan aquí
+                // porque el ticket aparece nada más cobrar y no puede salir con
+                // el RUC en blanco esperando una petición. Ver `useEmpresa()`.
+                { queryKey: ['empresa'], queryFn: traer('/empresa') },
+            ];
 
         case '/ingresos/historial': {
             const r = mesEnCurso();
+            // Las dos consultas de la pantalla: los movimientos y el estado
+            // SUNAT de cada uno. Van juntas o la tabla aparece y la columna de
+            // comprobante llega tarde.
             return [{
                 queryKey: ['historial-ventas', r],
                 queryFn: traer(`/reportes/detalle-movimientos?inicio=${r.inicio}&fin=${r.fin}`),
+            }, {
+                queryKey: ['historial-sunat', r],
+                queryFn: traer(`/boletas/sunat/listado?inicio=${r.inicio}&fin=${r.fin}`),
+            }, {
+                // Desde aquí se reimprime, así que el emisor tiene que estar listo.
+                queryKey: ['empresa'],
+                queryFn: traer('/empresa'),
             }];
         }
 

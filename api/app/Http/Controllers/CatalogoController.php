@@ -85,6 +85,41 @@ final class CatalogoController extends Controller
     }
 
     /** GET /admin/config */
+    /**
+     * GET /empresa — los datos del emisor que van impresos en el ticket.
+     *
+     * Existe para que el RUC deje de estar escrito a mano en
+     * `TicketBoleta.tsx`. Había tres a la vez —el del componente, el de
+     * `configuracion` y el del emisor de la API— y ninguno mandaba sobre los
+     * otros. Ahora la tabla `configuracion` es la única fuente, editable desde
+     * Administración, y es contra la que compara el panel de facturación.
+     *
+     * Sin rol, a diferencia de `/admin/config`: esto lo necesita cualquiera que
+     * imprima una boleta, y son datos que van en el papel que se entrega al
+     * cliente. No devuelve el resto de la tabla.
+     */
+    public function empresa(): JsonResponse
+    {
+        if (!auth('api')->id()) {
+            throw ApiException::make('No autenticado', 401);
+        }
+
+        $filas = [];
+
+        foreach (Db::all("
+            SELECT codigo, valor FROM configuracion WHERE categoria = 'EMPRESA'
+        ") as $fila) {
+            $filas[(string) $fila['codigo']] = (string) $fila['valor'];
+        }
+
+        return Legacy::success([
+            'nombre'    => $filas['EMPRESA_NOMBRE'] ?? '',
+            'ruc'       => $filas['EMPRESA_RUC'] ?? '',
+            'direccion' => $filas['EMPRESA_DIRECCION'] ?? '',
+            'telefono'  => $filas['EMPRESA_TELEFONO'] ?? '',
+        ]);
+    }
+
     public function configuracion(): JsonResponse
     {
         return Legacy::success(

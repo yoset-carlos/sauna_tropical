@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Printer } from 'lucide-react';
 import { Modal, Button, Spinner, DataTable } from '../ui';
 import api from '../../api/axios.config';
+import { BoletaModal } from '../boletas/BoletaModal';
 
 interface Props {
     boletaId: number | null;
@@ -11,6 +13,14 @@ interface Props {
 }
 
 export function DetalleVentaModal({ boletaId, onClose }: Props) {
+    /*
+     * El ticket se enseña ENCIMA de este detalle, no en una pestaña nueva. Aquí
+     * sí se apilan dos diálogos, y es lo correcto: se ha entrado a ver el
+     * detalle y el ticket es un paso más adentro; al cerrarlo se vuelve al
+     * detalle en vez de perderlo.
+     */
+    const [verTicket, setVerTicket] = useState(false);
+
     const { data, isLoading, isError } = useQuery({
         queryKey: ['boleta', boletaId],
         queryFn: async () => {
@@ -23,10 +33,11 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
 
     if (!boletaId) return null;
 
-    const handlePrint = () => {
-        // Abrir la página de impresión en nueva pestaña
-        window.open(`/boleta/${boletaId}`, '_blank');
-    };
+    const handlePrint = () => setVerTicket(true);
+
+    if (verTicket) {
+        return <BoletaModal boletaId={boletaId} onClose={() => setVerTicket(false)} />;
+    }
 
     return (
         <Modal
@@ -37,21 +48,21 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
             {isLoading ? (
                 <div className="p-8 flex justify-center"><Spinner size="lg" /></div>
             ) : isError || !data ? (
-                <div className="p-8 text-center text-stone-500">
+                <div className="p-8 text-center text-sauna-ink-secondary">
                     <p className="font-bold">Error al cargar el detalle</p>
                     <p className="text-sm">No se pudo obtener la información de la boleta.</p>
                     <Button variant="secondary" onClick={onClose} className="mt-4">Cerrar</Button>
                 </div>
             ) : (
                 <div className="space-y-6">
-                    <div className="grid grid-cols-2 gap-4 text-sm bg-stone-50 p-4 rounded-xl border border-stone-100">
+                    <div className="grid grid-cols-2 gap-4 text-sm bg-sauna-control p-4 rounded-xl border border-sauna-border">
                         <div>
-                            <span className="text-stone-400 font-bold text-xs uppercase block">Comprobante</span>
-                            <span className="font-mono font-bold text-stone-800">{data.cabecera.serie}-{data.cabecera.numero_boleta}</span>
+                            <span className="text-sauna-ink-muted font-bold text-xs uppercase block">Comprobante</span>
+                            <span className="font-mono font-bold text-sauna-ink">{data.cabecera.serie}-{data.cabecera.numero_boleta}</span>
                         </div>
                         <div>
-                            <span className="text-stone-400 font-bold text-xs uppercase block">Fecha</span>
-                            <span className="font-bold text-stone-800">
+                            <span className="text-sauna-ink-muted font-bold text-xs uppercase block">Fecha</span>
+                            <span className="font-bold text-sauna-ink">
                                 {(() => {
                                     if (!data.cabecera.creado_at) return '-';
                                     const d = new Date(data.cabecera.creado_at);
@@ -60,12 +71,12 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                             </span>
                         </div>
                         <div>
-                            <span className="text-stone-400 font-bold text-xs uppercase block">Cliente</span>
-                            <span className="font-bold text-stone-800">{data.cabecera.cliente_nombre || 'VARIOS'}</span>
+                            <span className="text-sauna-ink-muted font-bold text-xs uppercase block">Cliente</span>
+                            <span className="font-bold text-sauna-ink">{data.cabecera.cliente_nombre || 'VARIOS'}</span>
                         </div>
                         <div>
-                            <span className="text-stone-400 font-bold text-xs uppercase block">Método Pago</span>
-                            <span className="font-bold text-stone-800">{data.cabecera.metodo_pago}</span>
+                            <span className="text-sauna-ink-muted font-bold text-xs uppercase block">Método Pago</span>
+                            <span className="font-bold text-sauna-ink">{data.cabecera.metodo_pago}</span>
                         </div>
                     </div>
 
@@ -74,24 +85,24 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                             rows={data.items}
                             rowKey={(_item: any, idx: number) => idx}
                             minWidth="460px"
-                            theadRowClassName="bg-stone-100 text-stone-500 font-bold text-xs uppercase"
-                            tbodyClassName="divide-y divide-stone-100"
+                            theadRowClassName="bg-sauna-control text-sauna-ink-secondary font-bold text-xs uppercase"
+                            tbodyClassName="divide-y divide-sauna-border"
                             rowClassName=""
                             headerCellClassName="py-2 px-4"
                             bodyCellClassName="py-3 px-4"
-                            empty={<p className="text-stone-400 text-sm">Esta boleta no tiene items</p>}
+                            empty={<p className="text-sauna-ink-muted text-sm">Esta boleta no tiene items</p>}
                             footer={{
-                                className: 'bg-stone-50',
+                                className: 'bg-sauna-control',
                                 tableRow: (
                                     <tr>
-                                        <td colSpan={2} className="py-3 px-4 text-right font-black text-stone-600 uppercase">Total</td>
-                                        <td className="py-3 px-4 text-right font-black text-emerald-600 text-lg">S/ {(parseFloat(data.cabecera.total || '0') || 0).toFixed(2)}</td>
+                                        <td colSpan={2} className="py-3 px-4 text-right font-black text-sauna-ink-secondary uppercase">Total</td>
+                                        <td className="py-3 px-4 text-right font-black text-sauna-green text-lg">S/ {(parseFloat(data.cabecera.total || '0') || 0).toFixed(2)}</td>
                                     </tr>
                                 ),
                                 card: (
                                     <div className="flex items-center justify-between py-3 px-4">
-                                        <span className="font-black text-stone-600 uppercase text-xs">Total</span>
-                                        <span className="font-black text-emerald-600 text-lg">S/ {(parseFloat(data.cabecera.total || '0') || 0).toFixed(2)}</span>
+                                        <span className="font-black text-sauna-ink-secondary uppercase text-xs">Total</span>
+                                        <span className="font-black text-sauna-green text-lg">S/ {(parseFloat(data.cabecera.total || '0') || 0).toFixed(2)}</span>
                                     </div>
                                 ),
                             }}
@@ -100,14 +111,14 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                                     key: 'descripcion',
                                     header: 'Producto / Servicio',
                                     mobile: 'title',
-                                    cellClassName: 'text-stone-800 font-medium',
+                                    cellClassName: 'text-sauna-ink font-medium',
                                     cell: (item: any) => item.descripcion,
                                 },
                                 {
                                     key: 'cantidad',
                                     header: 'Cant',
                                     align: 'right',
-                                    cellClassName: 'text-stone-600',
+                                    cellClassName: 'text-sauna-ink-secondary',
                                     cell: (item: any) => item.cantidad,
                                 },
                                 {
@@ -115,14 +126,14 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                                     header: 'Importe',
                                     align: 'right',
                                     mobile: 'meta',
-                                    cellClassName: 'text-stone-800 font-bold',
-                                    cell: (item: any) => <span className="font-bold text-stone-800">S/ {(item.cantidad * item.precio).toFixed(2)}</span>,
+                                    cellClassName: 'text-sauna-ink font-bold',
+                                    cell: (item: any) => <span className="font-bold text-sauna-ink">S/ {(item.cantidad * item.precio).toFixed(2)}</span>,
                                 },
                             ]}
                         />
                     </div>
 
-                    <div className="flex justify-end gap-3 pt-4 border-t border-stone-100">
+                    <div className="flex justify-end gap-3 pt-4 border-t border-sauna-border">
                         <Button variant="secondary" onClick={onClose} >
                             Cerrar
                         </Button>

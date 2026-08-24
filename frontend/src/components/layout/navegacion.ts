@@ -10,6 +10,7 @@ import {
     BarChart3,
     UserCog,
     Settings,
+    ReceiptText,
     type LucideIcon,
 } from 'lucide-react';
 
@@ -84,6 +85,7 @@ export const DESTINOS: DestinoNav[] = [
     // ── Administración ──
     { label: 'Personal', path: '/admin/personal', icon: UserCog, grupo: 'Administración', roles: ADMIN },
     { label: 'Configuración', path: '/admin/configuracion', icon: Settings, grupo: 'Administración', roles: ADMIN },
+    { label: 'Facturación electrónica', path: '/admin/facturacion', icon: ReceiptText, grupo: 'Administración', roles: ADMIN },
 ];
 
 export const ORDEN_GRUPOS: GrupoNav[] = ['Operación', 'Gestión', 'Administración'];

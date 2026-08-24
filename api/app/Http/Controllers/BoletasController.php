@@ -9,6 +9,7 @@ use App\Support\Actor;
 use App\Support\Db;
 use App\Support\Legacy;
 use App\Support\Rol;
+use App\Support\Sunat\EmisorBoletas;
 use App\Support\TarifaColumnas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -71,6 +72,19 @@ final class BoletasController extends Controller
             throw ApiException::make('Datos de cobro incompletos', 422);
         }
 
+        /*
+         * El interruptor de comprobante del modal de cobro.
+         *
+         * Por defecto SÍ se emite: quien no manda el campo —el frontend viejo,
+         * una integración, una prueba— obtiene el comportamiento correcto. Solo
+         * un `false` explícito lo desactiva.
+         *
+         * `FILTER_VALIDATE_BOOL` y no un cast: `(bool) "false"` es `true`, y esa
+         * cadena es exactamente lo que llega si algún día alguien manda el campo
+         * por query en vez de por JSON.
+         */
+        $emitirComprobante = filter_var($input['emitir_boleta'] ?? true, FILTER_VALIDATE_BOOL);
+
         try {
             /*
              * El legacy corta con `Response::error()`, que hace `exit` dejando la
@@ -78,7 +92,7 @@ final class BoletasController extends Controller
              * revierta. Aquí se lanza dentro del closure: Laravel revierte de
              * forma explícita y el resultado observable es el mismo.
              */
-            $resultado = \Illuminate\Support\Facades\DB::transaction(function () use ($input) {
+            $resultado = \Illuminate\Support\Facades\DB::transaction(function () use ($input, $emitirComprobante) {
                 /*
                  * `FOR UPDATE`: la guarda de reentrada solo sirve si nadie más
                  * puede leer la fila mientras se decide.
@@ -401,6 +415,27 @@ final class BoletasController extends Controller
                         $sesionCajaId,
                         $usuarioId,
                     ]);
+
+                    /*
+                     * FACTURACIÓN ELECTRÓNICA — se deja en cola, no se emite.
+                     *
+                     * Aquí dentro seguimos con la fila de `ingresos` bloqueada
+                     * por el `FOR UPDATE` de arriba. Llamar a una API remota en
+                     * este punto tendría la caja esperando y, peor, un fallo de
+                     * SUNAT revertiría un cobro que ya ocurrió físicamente.
+                     *
+                     * Lo único que se escribe es la marca. Si el proceso muere
+                     * en el siguiente milisegundo, el barrido del cron la
+                     * encuentra. La emisión de verdad ocurre tras el COMMIT.
+                     *
+                     * Con el módulo apagado no se escribe nada y la boleta queda
+                     * exactamente como siempre: `sunat_estado` a NULL.
+                     */
+                    if ($this->emisor()->habilitada()) {
+                        $emitirComprobante
+                            ? $this->emisor()->encolar((int) $boletaId)
+                            : $this->emisor()->omitir((int) $boletaId);
+                    }
                 }
 
                 $nuevoEstado = ($hayPendientesKeys || $hayPendientesAlquiler) ? 'PENDIENTE_DEVOLUCION' : 'FINALIZADO';
@@ -463,6 +498,23 @@ final class BoletasController extends Controller
                 ];
             });
 
+            /*
+             * El cobro ya está confirmado. A partir de aquí nada puede tumbarlo.
+             *
+             * La emisión electrónica se intenta una vez, en caliente, para que
+             * el cajero pueda entregar el comprobante en el momento. Si la API
+             * tarda, rechaza o no está, la boleta se queda en cola y el barrido
+             * la recoge: `emitir()` no lanza nunca y el cobro se devuelve igual.
+             */
+            if ($resultado['boleta_id'] && $this->emisor()->habilitada()) {
+                $resultado['sunat'] = $emitirComprobante
+                    ? $this->emisor()->emitir((int) $resultado['boleta_id'])
+                    // Sin emisión, pero se devuelve el estado igual: así el
+                    // frontend puede decir «cobro sin comprobante» en vez de
+                    // callarse, que es lo que haría si no llegara nada.
+                    : $this->emisor()->estado((int) $resultado['boleta_id']);
+            }
+
             return Legacy::success($resultado, 201);
         } catch (ApiException $e) {
             throw $e;
@@ -470,6 +522,231 @@ final class BoletasController extends Controller
             report($e);
             throw ApiException::make('Error al procesar el checkout: ' . Db::mensajeDriver($e), 500);
         }
+    }
+
+    /**
+     * GET /facturacion — si el módulo está activo, y con qué serie.
+     *
+     * Lo pregunta el modal de cobro para decidir si enseña el interruptor de
+     * comprobante. Sin esto tendría que enseñarlo siempre, y un interruptor que
+     * no hace nada porque el módulo está apagado es peor que no tenerlo.
+     *
+     * NO devuelve credenciales. Solo lo que el navegador necesita para pintar.
+     */
+    public function facturacionEstado(): JsonResponse
+    {
+        if (!auth('api')->id()) {
+            throw ApiException::make('No autenticado', 401);
+        }
+
+        return Legacy::success([
+            'habilitada' => $this->emisor()->habilitada(),
+            'serie'      => (string) config('facturacion.serie'),
+        ]);
+    }
+
+    /**
+     * GET /boletas/sunat?id=N — estado de la emisión electrónica.
+     *
+     * El frontend lo consulta después del cobro: el envío a SUNAT es asíncrono
+     * también del lado de la API, así que el `aceptado` llega más tarde que el
+     * número de comprobante.
+     */
+    public function sunatEstado(Request $request): JsonResponse
+    {
+        if (!auth('api')->id()) {
+            throw ApiException::make('No autenticado', 401);
+        }
+
+        $id = (int) ($request->query('id') ?? 0);
+
+        if ($id <= 0) {
+            throw ApiException::make('ID de boleta requerido', 422);
+        }
+
+        $estado = $this->emisor()->estado($id);
+
+        if ($estado === []) {
+            throw ApiException::make('Boleta no encontrada', 404);
+        }
+
+        // Si sigue en vuelo, se aprovecha la consulta para pedirle el veredicto
+        // a la API. Es lo que hace que la pantalla pase de «enviado» a
+        // «aceptado» sin esperar al cron.
+        if (in_array($estado['sunat_estado'] ?? '', ['pendiente', 'enviado'], true) && !empty($estado['sunat_id'])) {
+            $this->emisor()->refrescar($id);
+            $estado = $this->emisor()->estado($id);
+        }
+
+        return Legacy::success($estado);
+    }
+
+    /**
+     * GET /boletas/sunat/listado?inicio=&fin= — el estado SUNAT de todo un rango.
+     *
+     * Existe para que «Ventas y comprobantes» pueda enseñar en qué anda cada
+     * boleta y filtrar por ello, sin pedir `/boletas/sunat?id=N` ochocientas
+     * veces.
+     *
+     * NO se añadió a `/reportes/detalle-movimientos`, que sería lo natural,
+     * porque ESA ruta está en el manifiesto del harness A/B y `ab.php` restaura
+     * `sauna_qa` desde un volcado anterior a la migración `sunat_*`. Nombrar
+     * esas columnas allí rompería el 304/304 en cada corrida. Aquí, en una ruta
+     * nueva que el harness no conoce, no molesta a nadie.
+     *
+     * Sin rol, igual que `sunatEstado`: quien cobra necesita ver y reimprimir el
+     * comprobante. `sunat_mensaje` no viaja —el detalle del error ya lo da
+     * `/boletas/sunat?id=N` al abrir el ticket— y son ~1.600 filas por mes.
+     */
+    public function sunatListado(Request $request): JsonResponse
+    {
+        if (!auth('api')->id()) {
+            throw ApiException::make('No autenticado', 401);
+        }
+
+        // Sin las columnas no hay nada que contar, y preguntarlo evita un 500 en
+        // cada carga de la pantalla contra una base sin migrar — que es
+        // exactamente el estado en el que el harness deja `sauna_qa`.
+        if (!$this->columnasSunatPresentes()) {
+            return Legacy::success(['disponible' => false, 'boletas' => []]);
+        }
+
+        // Mismo formato que `ReporteController::rango()` a propósito: las dos
+        // consultas de esa pantalla tienen que cubrir exactamente las mismas
+        // filas o los contadores de los filtros mentirían.
+        $inicio = ($request->query('inicio') ?? date('Y-m-01')) . ' 00:00:00';
+        $fin = ($request->query('fin') ?? date('Y-m-d')) . ' 23:59:59';
+
+        $boletas = Db::all('
+            SELECT id, sunat_id, sunat_estado, sunat_numero
+            FROM boletas
+            WHERE created_at BETWEEN ? AND ?
+              AND anulada = 0
+            ORDER BY created_at DESC
+        ', [$inicio, $fin]);
+
+        return Legacy::success(['disponible' => true, 'boletas' => $boletas]);
+    }
+
+    /**
+     * ¿Está aplicada la migración `boletas_datos_sunat`?
+     *
+     * Por el esquema y no con `SHOW COLUMNS`: las pruebas corren sobre SQLite,
+     * donde esa sentencia no existe.
+     */
+    private function columnasSunatPresentes(): bool
+    {
+        return \Illuminate\Support\Facades\Schema::hasColumn('boletas', 'sunat_estado');
+    }
+
+    /**
+     * POST /boletas/sunat/reintentar — fuerza un intento de emisión.
+     *
+     * Solo ADMINISTRADOR —el rol lo exige el middleware de la ruta—, y no por
+     * capricho: el estado `revisar` significa «puede que el comprobante ya
+     * exista y no lo sepamos». Reintentar sin comprobarlo en el panel de
+     * facturación crea un duplicado, y un duplicado ante SUNAT solo se quita
+     * con un resumen de anulación.
+     */
+    public function sunatReintentar(Request $request): JsonResponse
+    {
+        $input = json_decode($request->getContent(), true) ?? [];
+        $id = (int) ($input['id'] ?? $request->query('id') ?? 0);
+
+        if ($id <= 0) {
+            throw ApiException::make('ID de boleta requerido', 422);
+        }
+
+        $boleta = Db::one('SELECT id, sunat_id, sunat_estado FROM boletas WHERE id = ?', [$id]);
+
+        if (!$boleta) {
+            throw ApiException::make('Boleta no encontrada', 404);
+        }
+
+        if (!empty($boleta['sunat_id'])) {
+            // Ya tiene comprobante: lo que procede es refrescar su estado, no
+            // emitir otro.
+            $this->emisor()->refrescar($id);
+
+            return Legacy::success($this->emisor()->estado($id));
+        }
+
+        if (!$this->emisor()->habilitada()) {
+            throw ApiException::make('La facturación electrónica no está activada.', 422);
+        }
+
+        /*
+         * `revisar` significa «la petición salió y no sabemos si creó el
+         * comprobante». Reemitir sin más sería exactamente el duplicado que ese
+         * estado existe para evitar, así que primero se BUSCA: si el documento
+         * está en la API, se adopta y aquí se acaba.
+         *
+         * Ocurrió de verdad el 2026-08-21 y por eso está escrito: un reintento
+         * a ciegas dejó `B001-000076` y `B001-000077` para el mismo cobro.
+         */
+        if (($boleta['sunat_estado'] ?? '') === 'revisar' && $this->emisor()->conciliarPendiente($id)) {
+            return Legacy::success($this->emisor()->estado($id));
+        }
+
+        /*
+         * `revisar` y `error` son estados terminales: el barrido no los toca. Un
+         * reintento manual es justo la forma de sacarlas de ahí, así que se
+         * devuelven a la cola —y se reinicia el contador de intentos, porque
+         * quien pulsa el botón ya ha mirado qué pasaba—.
+         */
+        Db::run("UPDATE boletas SET sunat_estado = 'pendiente', sunat_intentos = 0 WHERE id = ?", [$id]);
+
+        return Legacy::success($this->emisor()->emitir($id));
+    }
+
+    /**
+     * GET /boletas/sunat/pdf?id=N — la representación impresa que da la API.
+     *
+     * El PDF lo descarga ESTE backend y lo reenvía. La alternativa —que el
+     * navegador llame directamente a la API— exigiría mandarle el `api_secret`
+     * al frontend, que es exactamente lo que no puede ocurrir.
+     */
+    public function sunatPdf(Request $request): mixed
+    {
+        if (!auth('api')->id()) {
+            throw ApiException::make('No autenticado', 401);
+        }
+
+        $id = (int) ($request->query('id') ?? 0);
+        $boleta = $id > 0 ? Db::one('SELECT sunat_id, sunat_numero FROM boletas WHERE id = ?', [$id]) : null;
+
+        if (!$boleta) {
+            throw ApiException::make('Boleta no encontrada', 404);
+        }
+
+        if (empty($boleta['sunat_id'])) {
+            throw ApiException::make('Esta boleta todavía no tiene comprobante electrónico.', 409);
+        }
+
+        $formato = (string) $request->query('formato', (string) config('facturacion.formato_pdf'));
+
+        if (!in_array($formato, ['a4', 'a5', 'ticket-80', 'ticket-58'], true)) {
+            throw ApiException::make('Formato de impresión no válido', 422);
+        }
+
+        $pdf = app(\App\Support\Sunat\ClienteApi::class)->descargarPdf((int) $boleta['sunat_id'], $formato);
+
+        if ($pdf === null) {
+            throw ApiException::make('El PDF todavía no está disponible. Inténtalo en unos segundos.', 409);
+        }
+
+        $nombre = ($boleta['sunat_numero'] ?: 'boleta') . '.pdf';
+
+        return response($pdf, 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $nombre . '"',
+        ]);
+    }
+
+    /** El emisor, resuelto por el contenedor para poder falsearlo en pruebas. */
+    private function emisor(): EmisorBoletas
+    {
+        return app(EmisorBoletas::class);
     }
 
     /**

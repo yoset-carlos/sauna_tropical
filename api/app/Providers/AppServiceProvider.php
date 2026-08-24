@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Auth\JwtGuard;
+use App\Support\Sunat\Ajustes;
+use App\Support\Sunat\ClienteApi;
+use App\Support\Sunat\EmisorBoletas;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
 use RuntimeException;
@@ -16,7 +19,25 @@ class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        //
+        $this->configuracionDeFacturacionDesdeLaBase();
+    }
+
+    /**
+     * Deja que la configuración guardada en `facturacion_config` pise a la del
+     * `.env`, justo antes de que alguien vaya a usar la API de facturación.
+     *
+     * Aquí y no en `boot()` a propósito: una consulta en cada arranque se
+     * pagaría también en `GET /timers/*`, que el frontend llama en bucle y es el
+     * endpoint más solicitado del sistema. Enganchado a la resolución de estas
+     * dos clases, la consulta ocurre en un cobro, en el panel y en el cron
+     * `sunat:emitir` — y en ningún otro sitio.
+     *
+     * `Ajustes::aplicar()` se protege sola si no hay tabla ni base.
+     */
+    private function configuracionDeFacturacionDesdeLaBase(): void
+    {
+        $this->app->resolving(ClienteApi::class, static fn () => Ajustes::aplicar());
+        $this->app->resolving(EmisorBoletas::class, static fn () => Ajustes::aplicar());
     }
 
     public function boot(): void
