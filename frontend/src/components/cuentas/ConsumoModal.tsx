@@ -234,10 +234,10 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                 <div className="px-4 sm:px-6 pt-4 pb-2 bg-sauna-surface flex gap-2 overflow-x-auto no-scrollbar shrink-0">
                     <button
                         onClick={() => setSelectedCategory('ALL')}
-                        className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all border ${selectedCategory === 'ALL'
-                            ? (isCocina ? 'bg-sauna-warning border-sauna-warning' : 'bg-sauna-green border-sauna-green') + ' text-sauna-on-accent shadow-md'
-                            : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
-                            }`}
+                        className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors border ${selectedCategory === 'ALL'
+ ? (isCocina ? 'bg-sauna-warning border-sauna-warning' : 'bg-sauna-green border-sauna-green') + ' text-sauna-on-accent shadow-md'
+ : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
+ }`}
                     >
                         Todo
                     </button>
@@ -274,10 +274,10 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                             <button
                                 key={cat.id}
                                 onClick={() => setSelectedCategory(cat.id)}
-                                className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all border ${selectedCategory === cat.id
-                                    ? (isCocina ? 'bg-sauna-warning border-sauna-warning' : 'bg-sauna-green border-sauna-green') + ' text-sauna-on-accent shadow-md'
-                                    : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
-                                    }`}
+                                className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors border ${selectedCategory === cat.id
+ ? (isCocina ? 'bg-sauna-warning border-sauna-warning' : 'bg-sauna-green border-sauna-green') + ' text-sauna-on-accent shadow-md'
+ : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
+ }`}
                             >
                                 {cat.nombre}
                             </button>
@@ -355,12 +355,12 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                         <span className={!isInfiniteStock(prod) && prod.stock <= 0 ? 'text-sauna-danger font-bold' : ''}>
                                             {!isInfiniteStock(prod) && prod.stock <= 0 ? 'AGOTADO' : `Stock: ${isInfiniteStock(prod) ? '∞' : prod.stock}`}
                                         </span>
-                                        <div className={`p-2 rounded-control transition-all ${agregado
-                                            ? 'bg-sauna-green text-sauna-on-accent'
-                                            : !isInfiniteStock(prod) && prod.stock <= 0
-                                                ? 'bg-sauna-border text-sauna-ink-muted'
-                                                : 'bg-sauna-control text-sauna-ink-muted group-hover:bg-sauna-green group-hover:text-sauna-on-accent'
-                                            }`}>
+                                        <div className={`p-2 rounded-control transition-colors ${agregado
+ ? 'bg-sauna-green text-sauna-on-accent'
+ : !isInfiniteStock(prod) && prod.stock <= 0
+ ? 'bg-sauna-border text-sauna-ink-muted'
+ : 'bg-sauna-control text-sauna-ink-muted group-hover:bg-sauna-green group-hover:text-sauna-on-accent'
+ }`}>
                                             {agregado ? <Check className="w-4 h-4" /> : isInfiniteStock(prod) ? <Timer className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                                         </div>
                                     </div>

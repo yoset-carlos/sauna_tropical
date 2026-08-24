@@ -162,7 +162,7 @@ export function ComprobanteSunat({ boletaId }: { boletaId: number | string }) {
                         type="button"
                         onClick={abrirPdf}
                         disabled={abriendoPdf}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-control border border-sauna-border text-xs font-semibold text-sauna-ink hover:bg-sauna-control disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-control border border-sauna-border text-xs font-semibold text-sauna-ink hover:bg-sauna-control transition-colors duration-150 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                     >
                         {abriendoPdf ? <Spinner size="sm" /> : <FileText className="w-3.5 h-3.5" />}
                         Comprobante PDF
@@ -174,7 +174,7 @@ export function ComprobanteSunat({ boletaId }: { boletaId: number | string }) {
                         type="button"
                         onClick={() => reintentar.mutate()}
                         disabled={reintentar.isPending}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-control border border-sauna-border text-xs font-semibold text-sauna-ink hover:bg-sauna-control disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-control border border-sauna-border text-xs font-semibold text-sauna-ink hover:bg-sauna-control transition-colors duration-150 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                     >
                         {reintentar.isPending ? <Spinner size="sm" /> : <RefreshCw className="w-3.5 h-3.5" />}
                         {estado === 'omitido' ? 'Emitir comprobante' : 'Reintentar emisión'}

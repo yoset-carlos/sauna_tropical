@@ -53,7 +53,7 @@ export default function BoletaViewPage() {
                 <button
                     type="button"
                     onClick={() => window.print()}
-                    className="flex items-center gap-2 px-4 py-2 bg-sauna-green text-sauna-on-accent rounded-control font-bold uppercase text-xs hover:opacity-95 transition-all"
+                    className="flex items-center gap-2 px-4 py-2 bg-sauna-green text-sauna-on-accent rounded-control font-bold uppercase text-xs hover:opacity-95 transition-opacity"
                 >
                     <Printer className="w-4 h-4" />
                     <span>Imprimir</span>

@@ -123,7 +123,7 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                     {allCategories.map((cat) => {
                         const val = counts[cat.key] || 0;
                         return (
-                            <div key={cat.key} className="flex items-center justify-between p-4 bg-sauna-surface rounded-card border border-sauna-border shadow-sm hover:border-sauna-green/20 transition-all group">
+                            <div key={cat.key} className="flex items-center justify-between p-4 bg-sauna-surface rounded-card border border-sauna-border shadow-sm hover:border-sauna-green/20 transition-colors group">
                                 <div className="flex-1">
                                     <p className="font-bold text-sauna-ink leading-none group-hover:text-sauna-green transition-colors">{cat.label}</p>
                                     <p className="text-2xs text-sauna-ink-muted font-medium mt-1">{cat.sub}</p>
@@ -133,10 +133,10 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                                     <button
                                         onClick={() => handleDecrement(cat.key)}
                                         disabled={val <= 0}
-                                        className={`w-9 h-9 flex items-center justify-center rounded-xl font-bold transition-all
-                                            ${val <= 0
-                                                ? 'bg-transparent text-sauna-ink-muted cursor-not-allowed'
-                                                : 'bg-sauna-surface border border-sauna-border text-sauna-ink-secondary hover:bg-sauna-control hover:border-sauna-border-strong shadow-sm'}`}
+                                        className={`w-9 h-9 flex items-center justify-center rounded-xl font-bold transition-colors
+ ${val <= 0
+ ? 'bg-transparent text-sauna-ink-muted cursor-not-allowed'
+ : 'bg-sauna-surface border border-sauna-border text-sauna-ink-secondary hover:bg-sauna-control hover:border-sauna-border-strong shadow-sm'}`}
                                     >
                                         -
                                     </button>
@@ -149,7 +149,7 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
 
                                     <button
                                         onClick={() => handleIncrement(cat.key)}
-                                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover hover:shadow-lg font-bold transition-all active:scale-95"
+                                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover hover:shadow-lg font-bold transition-[color,background-color,border-color,transform] active:scale-95"
                                     >
                                         +
                                     </button>

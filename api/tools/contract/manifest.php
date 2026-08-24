@@ -369,6 +369,13 @@ return [
         'method' => 'POST', 'path' => '/ingresos/anular',
         'body' => ['token' => TOKEN_QA, 'id' => 2024], 'expect_status' => 200,
         'mutating' => true, 'tables' => ['ingresos', 'boletas', 'productos', 'consumos'],
+        'desviaciones' => [
+            // `boletas` ya tenia `anulada_por` y `motivo_anulacion`, y solo se
+            // rellenaba `anulada_at`: no quedaba rastro de quien anulaba ni por
+            // que. Anular repone stock, descuadra el arqueo y marca una boleta
+            // ya entregada al cliente.
+            'efectos en BD' => 'A deja `boletas.anulada_por` a NULL; B lo firma con el usuario del token. El motivo sigue siendo el literal de siempre cuando la peticion no manda uno, que es lo que hace este caso',
+        ],
     ],
     /*
      * ── Anular un ingreso exige ADMINISTRADOR ─────────────────────────────
@@ -1541,6 +1548,7 @@ return [
         'tables' => ['boletas', 'ingresos'],
         'desviaciones' => [
             'efectos en BD' => 'A firma la boleta con el usuario 2 del cuerpo; B con el 9 del token',
+            'cuerpo' => 'B anade el bloque `sunat` con el estado del comprobante electronico; A no emite a SUNAT (facturacion electronica, docs/08)',
         ],
     ],
 
@@ -1599,6 +1607,10 @@ return [
                    'descuento' => 10, 'devolver_todo' => true],
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['boletas', 'ingresos'],
+        'desviaciones' => [
+            'cuerpo' => 'B anade el bloque `sunat` con el estado del comprobante electronico; A no emite a SUNAT (facturacion electronica, docs/08)',
+            'efectos en BD' => 'B escribe las columnas `sunat_*` de `boletas` (migracion 2026_08_21_boletas_datos_sunat); A las deja a NULL',
+        ],
     ],
     'checkout.datos_incompletos' => [
         'method' => 'POST', 'path' => '/checkout', 'query' => ['token' => TOKEN_QA], 'body' => [], 'expect_status' => 422,
@@ -1629,7 +1641,8 @@ return [
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['boletas', 'ingresos', 'consumos', 'servicios_activos', 'caja_movimientos', 'sesiones_caja'],
         'desviaciones' => [
-            'efectos en BD' => 'A suma al ingreso el importe entregado (vuelto incluido); B suma lo realmente cobrado',
+            'efectos en BD' => 'A suma al ingreso el importe entregado (vuelto incluido) y deja las columnas `sunat_*` a NULL; B suma lo realmente cobrado y las escribe',
+            'cuerpo' => 'B anade el bloque `sunat` con el estado del comprobante electronico; A no emite a SUNAT (facturacion electronica, docs/08)',
         ],
     ],
     'checkout.permitir_pendientes' => [
@@ -1639,7 +1652,8 @@ return [
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['boletas', 'ingresos', 'consumos', 'caja_movimientos'],
         'desviaciones' => [
-            'efectos en BD' => 'A suma al ingreso el importe entregado (vuelto incluido); B suma lo realmente cobrado',
+            'efectos en BD' => 'A suma al ingreso el importe entregado (vuelto incluido) y deja las columnas `sunat_*` a NULL; B suma lo realmente cobrado y las escribe',
+            'cuerpo' => 'B anade el bloque `sunat` con el estado del comprobante electronico; A no emite a SUNAT (facturacion electronica, docs/08)',
         ],
     ],
     /*
@@ -1916,7 +1930,8 @@ return [
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['boletas', 'ingresos'],
         'desviaciones' => [
-            'efectos en BD' => 'A suma al ingreso el importe entregado (vuelto incluido); B suma lo realmente cobrado',
+            'efectos en BD' => 'A suma al ingreso el importe entregado (vuelto incluido) y deja las columnas `sunat_*` a NULL; B suma lo realmente cobrado y las escribe',
+            'cuerpo' => 'B anade el bloque `sunat` con el estado del comprobante electronico; A no emite a SUNAT (facturacion electronica, docs/08)',
         ],
     ],
     'checkout.caja_cerrada' => [
@@ -1973,6 +1988,10 @@ return [
                    'devolver_todo' => true, 'usuario_id' => 1],
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['boletas', 'ingresos', 'caja_movimientos'],
+        'desviaciones' => [
+            'cuerpo' => 'B anade el bloque `sunat` con el estado del comprobante electronico; A no emite a SUNAT (facturacion electronica, docs/08)',
+            'efectos en BD' => 'B escribe las columnas `sunat_*` de `boletas` (migracion 2026_08_21_boletas_datos_sunat); A las deja a NULL',
+        ],
     ],
     'checkout.metodo_mixto' => [
         // Efectivo insuficiente + digital: el único camino que produce un valor
@@ -1983,7 +2002,8 @@ return [
         'expect_status' => 201, 'mutating' => true, 'requires' => ['caja_abierta'],
         'tables' => ['boletas', 'ingresos'],
         'desviaciones' => [
-            'efectos en BD' => 'A suma al ingreso el importe entregado (vuelto incluido); B suma lo realmente cobrado',
+            'efectos en BD' => 'A suma al ingreso el importe entregado (vuelto incluido) y deja las columnas `sunat_*` a NULL; B suma lo realmente cobrado y las escribe',
+            'cuerpo' => 'B anade el bloque `sunat` con el estado del comprobante electronico; A no emite a SUNAT (facturacion electronica, docs/08)',
         ],
     ],
 

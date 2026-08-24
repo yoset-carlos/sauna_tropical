@@ -227,7 +227,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                             <button
                                 type="button"
                                 onClick={() => setIsTemporal(!isTemporal)}
-                                className={`text-3xs font-black px-2 py-1 rounded-full border transition-all ${isTemporal ? 'bg-sauna-warning-soft border-sauna-warning/20 text-sauna-warning' : 'bg-sauna-surface border-sauna-border text-sauna-ink-muted'}`}
+                                className={`text-3xs font-black px-2 py-1 rounded-full border transition-colors ${isTemporal ? 'bg-sauna-warning-soft border-sauna-warning/20 text-sauna-warning' : 'bg-sauna-surface border-sauna-border text-sauna-ink-muted'}`}
                             >
                                 {isTemporal ? 'BUSCAR EXISTENTE' : 'REGISTRAR MANUAL'}
                             </button>
@@ -284,10 +284,10 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                     key={r.id}
                                     type="button"
                                     onClick={() => setFormData(prev => ({ ...prev, recurso_id: String(r.id) }))}
-                                    className={`p-2.5 rounded-xl border-2 transition-all text-left relative ${formData.recurso_id === String(r.id)
-                                        ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-md'
-                                        : 'bg-sauna-surface border-sauna-border text-sauna-ink-secondary hover:border-sauna-green/20'
-                                        }`}
+                                    className={`p-2.5 rounded-xl border-2 transition-colors text-left relative ${formData.recurso_id === String(r.id)
+ ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-md'
+ : 'bg-sauna-surface border-sauna-border text-sauna-ink-secondary hover:border-sauna-green/20'
+ }`}
                                 >
                                     <p className="text-2xs font-black uppercase mb-0.5 truncate">{r.nombre}</p>
                                     <p className={`text-3xs font-bold ${formData.recurso_id === String(r.id) ? 'text-sauna-on-accent/80' : 'text-sauna-green'}`}>
@@ -309,7 +309,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                             key={pax}
                                             type="button"
                                             onClick={() => setSillonPax(pax as 1 | 2)}
-                                            className={`flex-1 py-1.5 rounded-control border-2 transition-all text-3xs font-black ${sillonPax === pax ? 'bg-sauna-surface border-sauna-green text-sauna-green shadow-sm' : 'bg-transparent border-sauna-green/20 text-sauna-green'}`}
+                                            className={`flex-1 py-1.5 rounded-control border-2 transition-colors text-3xs font-black ${sillonPax === pax ? 'bg-sauna-surface border-sauna-green text-sauna-green shadow-sm' : 'bg-transparent border-sauna-green/20 text-sauna-green'}`}
                                         >
                                             {pax} PERS. (S/ {pax === 1 ? '8.00' : '15.00'})
                                         </button>
@@ -400,10 +400,10 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                     <button
                         type="button"
                         onClick={() => setImmediateCheckIn(!immediateCheckIn)}
-                        className={`w-full p-3 rounded-card border-2 transition-all flex items-center justify-between ${immediateCheckIn
-                            ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-md'
-                            : 'bg-sauna-control border-sauna-border text-sauna-ink-muted hover:bg-sauna-green-soft hover:border-sauna-green/20'
-                            }`}
+                        className={`w-full p-3 rounded-card border-2 transition-colors flex items-center justify-between ${immediateCheckIn
+ ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-md'
+ : 'bg-sauna-control border-sauna-border text-sauna-ink-muted hover:bg-sauna-green-soft hover:border-sauna-green/20'
+ }`}
                     >
                         <div className="flex items-center gap-3 text-left">
                             <div className={`p-1.5 rounded-control ${immediateCheckIn ? 'bg-sauna-surface' : 'bg-sauna-border'}`}>

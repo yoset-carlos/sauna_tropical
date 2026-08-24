@@ -83,11 +83,11 @@ export function CalendarioReservas({ fecha, onReservaClick, onSlotClick }: Props
                                             e.stopPropagation();
                                             onReservaClick(reserva);
                                         }}
-                                        className={`absolute left-1 right-1 rounded-xl p-2 border shadow-sm transition-all hover:scale-[1.02] cursor-pointer z-20 flex flex-col justify-between overflow-hidden
-                                            ${reserva.estado === 'PENDIENTE' ? 'bg-sauna-warning-soft border-sauna-warning/20 text-sauna-warning' :
-                                                reserva.estado === 'CONFIRMADA' ? 'bg-sauna-green-soft border-sauna-green/20 text-sauna-green' :
-                                                    reserva.estado === 'EN_USO' ? 'bg-sauna-green-soft border-sauna-green/20 text-sauna-green' :
-                                                        'bg-sauna-control border-sauna-border text-sauna-ink-secondary'}`}
+                                        className={`absolute left-1 right-1 rounded-xl p-2 border shadow-sm transition-transform hover:scale-[1.02] cursor-pointer z-20 flex flex-col justify-between overflow-hidden
+ ${reserva.estado === 'PENDIENTE' ? 'bg-sauna-warning-soft border-sauna-warning/20 text-sauna-warning' :
+ reserva.estado === 'CONFIRMADA' ? 'bg-sauna-green-soft border-sauna-green/20 text-sauna-green' :
+ reserva.estado === 'EN_USO' ? 'bg-sauna-green-soft border-sauna-green/20 text-sauna-green' :
+ 'bg-sauna-control border-sauna-border text-sauna-ink-secondary'}`}
                                         style={{ top: `${top}px`, height: `${height}px` }}
                                     >
                                         <div className="space-y-0.5">

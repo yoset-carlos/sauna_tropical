@@ -84,10 +84,10 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
                             <button
                                 key={idx}
                                 onClick={() => setSelectedOpcion(idx)}
-                                className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all ${selectedOpcion === idx
-                                    ? "border-sauna-green bg-sauna-green-soft shadow-md transform scale-[1.02]"
-                                    : "border-sauna-border hover:border-sauna-green/20 hover:bg-sauna-control"
-                                    }`}
+                                className={`flex items-center justify-between p-4 rounded-xl border-2 transition-colors ${selectedOpcion === idx
+ ? "border-sauna-green bg-sauna-green-soft shadow-md transform scale-[1.02]"
+ : "border-sauna-border hover:border-sauna-green/20 hover:bg-sauna-control"
+ }`}
                             >
                                 <div className="flex items-center gap-3">
                                     <div className={`p-2 rounded-control ${selectedOpcion === idx ? "bg-sauna-green text-sauna-on-accent" : "bg-sauna-control text-sauna-ink-muted"}`}>

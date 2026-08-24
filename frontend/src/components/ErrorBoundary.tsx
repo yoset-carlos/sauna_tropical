@@ -37,14 +37,14 @@ class ErrorBoundary extends Component<Props, State> {
 
             return (
                 <div className="min-h-screen bg-sauna-control flex items-center justify-center p-6 text-center">
-                    <Card className="max-w-md w-full p-8 border-sauna-danger/20 shadow-xl space-y-6">
+                    <Card className="max-w-md w-full p-8 border-sauna-danger/20 sombra-flotante space-y-6">
                         <div className="w-16 h-16 bg-sauna-danger-soft text-sauna-danger rounded-full flex items-center justify-center mx-auto">
                             <AlertCircle className="w-8 h-8" />
                         </div>
                         <div className="space-y-2">
                             <h2 className="text-2xl font-black text-sauna-ink leading-tight">
                                 {isChunkError ? "Nueva versión disponible" : "Ups, algo salió mal"}
-                                <span className="ml-2 text-2xs bg-sauna-border text-sauna-ink-secondary px-1 rounded uppercase">v2.1</span>
+                                <span className="ml-2 text-2xs bg-sauna-border text-sauna-ink-secondary px-1 rounded-control uppercase">{__APP_VERSION__}</span>
                             </h2>
                             <p className="text-sauna-ink-secondary font-medium">
                                 {isChunkError
@@ -63,7 +63,7 @@ class ErrorBoundary extends Component<Props, State> {
                         <div className="space-y-2">
                             <Button
                                 variant="primary"
-                                className="w-full bg-sauna-green hover:bg-sauna-green-hover gap-2 shadow-lg"
+                                className="w-full bg-sauna-green hover:bg-sauna-green-hover gap-2"
                                 onClick={() => window.location.reload()}
                             >
                                 <RefreshCw className="w-4 h-4" />

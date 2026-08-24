@@ -153,20 +153,20 @@ export default function ProductosPage() {
                 <div className="flex items-center gap-2 bg-sauna-control p-1 rounded-xl">
                     <button
                         onClick={() => setActiveLocation('RECEPCION')}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-bold transition-all ${activeLocation === 'RECEPCION'
-                            ? 'bg-sauna-surface text-sauna-green shadow-sm'
-                            : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'
-                            }`}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-bold transition-colors ${activeLocation === 'RECEPCION'
+ ? 'bg-sauna-surface text-sauna-green shadow-sm'
+ : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'
+ }`}
                     >
                         <Store className="w-4 h-4" />
                         Recepción (Ventas)
                     </button>
                     <button
                         onClick={() => setActiveLocation('COCINA')}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-bold transition-all ${activeLocation === 'COCINA'
-                            ? 'bg-sauna-surface text-sauna-warning shadow-sm'
-                            : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'
-                            }`}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-bold transition-colors ${activeLocation === 'COCINA'
+ ? 'bg-sauna-surface text-sauna-warning shadow-sm'
+ : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'
+ }`}
                     >
                         <ChefHat className="w-4 h-4" />
                         Cocina (Costos)
@@ -190,12 +190,12 @@ export default function ProductosPage() {
                     <button
                         onClick={() => setFilterCategory('ALL')}
                         className={`
-                            px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all transform hover:scale-105
-                            ${filterCategory === 'ALL'
-                                ? (activeLocation === 'COCINA' ? 'bg-sauna-warning text-sauna-on-accent ring-2 ring-sauna-warning' : 'bg-sauna-green text-sauna-on-accent shadow-lg ring-2 ring-sauna-green')
-                                : 'bg-sauna-surface text-sauna-ink-secondary border border-sauna-border hover:border-sauna-border-strong hover:bg-sauna-control shadow-sm'
-                            }
-                        `}
+ px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-colors transform 
+ ${filterCategory === 'ALL'
+ ? (activeLocation === 'COCINA' ? 'bg-sauna-warning text-sauna-on-accent ring-2 ring-sauna-warning' : 'bg-sauna-green text-sauna-on-accent shadow-lg ring-2 ring-sauna-green')
+ : 'bg-sauna-surface text-sauna-ink-secondary border border-sauna-border hover:border-sauna-border-strong hover:bg-sauna-control shadow-sm'
+ }
+ `}
                     >
                         Todo
                     </button>
@@ -237,12 +237,12 @@ export default function ProductosPage() {
                                 key={cat.id}
                                 onClick={() => setFilterCategory(String(cat.id))}
                                 className={`
-                                    px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all transform hover:scale-105
-                                    ${filterCategory === String(cat.id)
-                                        ? (activeLocation === 'COCINA' ? 'bg-sauna-warning text-sauna-on-accent ring-2 ring-sauna-warning' : 'bg-sauna-green text-sauna-on-accent shadow-lg ring-2 ring-sauna-green')
-                                        : 'bg-sauna-surface text-sauna-ink-secondary border border-sauna-border hover:border-sauna-border-strong hover:bg-sauna-control shadow-sm'
-                                    }
-                                `}
+ px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-colors transform 
+ ${filterCategory === String(cat.id)
+ ? (activeLocation === 'COCINA' ? 'bg-sauna-warning text-sauna-on-accent ring-2 ring-sauna-warning' : 'bg-sauna-green text-sauna-on-accent shadow-lg ring-2 ring-sauna-green')
+ : 'bg-sauna-surface text-sauna-ink-secondary border border-sauna-border hover:border-sauna-border-strong hover:bg-sauna-control shadow-sm'
+ }
+ `}
                             >
                                 {cat.nombre.replace(/\s*\(.*?\)\s*/g, '')}
                             </button>
@@ -258,7 +258,7 @@ export default function ProductosPage() {
                                 <Search className="w-5 h-5" />
                             </div>
                             <input
-                                className="block w-full pl-11 pr-4 py-4 bg-sauna-surface border-0 ring-1 ring-sauna-border rounded-card text-sauna-ink placeholder:text-sauna-ink-muted focus:ring-2 focus:ring-sauna-green/50 shadow-sm transition-all text-base font-medium"
+                                className="block w-full pl-11 pr-4 py-4 bg-sauna-surface border-0 ring-1 ring-sauna-border rounded-card text-sauna-ink placeholder:text-sauna-ink-muted focus:ring-2 focus:ring-sauna-green/50 shadow-sm transition-colors text-base font-medium"
                                 placeholder={activeLocation === 'COCINA' ? "Buscar insumo, fruta, verdura..." : "Buscar producto por nombre o código..."}
                                 value={texto}
                                 onChange={(e) => setTexto(e.target.value)}

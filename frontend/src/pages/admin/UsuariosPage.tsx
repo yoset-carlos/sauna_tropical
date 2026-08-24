@@ -130,7 +130,7 @@ export default function UsuariosPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {users?.map((user: any) => (
-                    <Card key={user.id} className={`overflow-hidden transition-all hover:shadow-lg ${!user.activo ? 'opacity-60 grayscale' : ''}`}>
+                    <Card key={user.id} className={`overflow-hidden transition-colors hover:shadow-lg ${!user.activo ? 'opacity-60 grayscale' : ''}`}>
                         <div className="p-6">
                             <div className="flex justify-between items-start mb-4">
                                 <div className="flex items-center gap-3">
@@ -237,9 +237,9 @@ export default function UsuariosPage() {
                                             <div
                                                 key={rol.id}
                                                 onClick={() => handleRoleToggle(rol.id)}
-                                                className={`cursor-pointer p-3 rounded-xl border-2 transition-all flex items-center gap-2
-                                                    ${isSelected ? 'border-sauna-green bg-sauna-green-soft text-sauna-green' : 'border-sauna-border bg-sauna-surface text-sauna-ink-secondary hover:border-sauna-green/20'}
-                                                `}
+                                                className={`cursor-pointer p-3 rounded-xl border-2 transition-colors flex items-center gap-2
+ ${isSelected ? 'border-sauna-green bg-sauna-green-soft text-sauna-green' : 'border-sauna-border bg-sauna-surface text-sauna-ink-secondary hover:border-sauna-green/20'}
+ `}
                                             >
                                                 <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${isSelected ? 'bg-sauna-green border-sauna-green' : 'border-sauna-border-strong'}`}>
                                                     {isSelected && <Check className="w-3 h-3 text-sauna-on-accent" />}

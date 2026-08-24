@@ -231,7 +231,7 @@ export default function ReportesPage() {
             {/* Header Glassmorphism */}
             {/* Los márgenes negativos deben coincidir con el padding de <main> (p-4 sm:p-6 lg:p-8),
                 o el header sobresale y genera scroll horizontal de página. */}
-            <div className="sticky top-0 z-10 -mx-4 px-4 py-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 bg-sauna-control/80 border-b border-sauna-border/50 print:hidden transition-all duration-300">
+            <div className="sticky top-0 z-10 -mx-4 px-4 py-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 bg-sauna-control/80 border-b border-sauna-border/50 print:hidden transition-colors duration-300">
                 <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
                     <div className="flex items-center gap-5">
                         <motion.div
@@ -270,10 +270,10 @@ export default function ReportesPage() {
                                 <button
                                     key={btn.id}
                                     onClick={() => setQuickRange(btn.id as any)}
-                                    className={`px-5 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap ${(dateRange as any).label === btn.id
-                                        ? 'bg-sauna-surface text-sauna-green shadow-md transform scale-105'
-                                        : 'text-sauna-ink-secondary hover:text-sauna-ink hover:bg-sauna-surface'
-                                        }`}
+                                    className={`px-5 py-2 rounded-xl text-xs font-bold transition-colors duration-300 whitespace-nowrap ${(dateRange as any).label === btn.id
+ ? 'bg-sauna-surface text-sauna-green shadow-md transform scale-105'
+ : 'text-sauna-ink-secondary hover:text-sauna-ink hover:bg-sauna-surface'
+ }`}
                                 >
                                     {btn.label}
                                 </button>
@@ -304,7 +304,7 @@ export default function ReportesPage() {
                         <div className="flex gap-2 w-full sm:w-auto">
                             <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                                 <Button
-                                    className="bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent rounded-card px-5 h-11 border-none shadow-lg transition-all font-bold text-sm"
+                                    className="bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent rounded-card px-5 h-11 border-none shadow-lg transition-colors font-bold text-sm"
                                     onClick={() => handleExport('pdf')}
                                 >
                                     <Download className="w-4 h-4 mr-2" />

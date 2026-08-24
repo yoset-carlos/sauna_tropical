@@ -75,13 +75,13 @@ export function PanelTimersActivos() {
                     return (
                         <div
                             key={timer.id}
-                            className={`group relative flex items-center justify-between p-3 rounded-card transition-all border
-                                ${isPendiente ? 'bg-sauna-control border-sauna-border' :
-                                    timer.vencido ? 'bg-sauna-danger-soft border-sauna-danger/20' :
-                                        timer.minutos_restantes <= 5 ? 'bg-sauna-warning-soft border-sauna-warning/20' :
-                                            timer.minutos_restantes <= 10 ? 'bg-sauna-warning-soft border-sauna-warning/20' :
-                                                'bg-sauna-control border-sauna-border'
-                                } hover:scale-[1.01]`}
+                            className={`group relative flex items-center justify-between p-3 rounded-card transition-transform border
+ ${isPendiente ? 'bg-sauna-control border-sauna-border' :
+ timer.vencido ? 'bg-sauna-danger-soft border-sauna-danger/20' :
+ timer.minutos_restantes <= 5 ? 'bg-sauna-warning-soft border-sauna-warning/20' :
+ timer.minutos_restantes <= 10 ? 'bg-sauna-warning-soft border-sauna-warning/20' :
+ 'bg-sauna-control border-sauna-border'
+ } hover:scale-[1.01]`}
                         >
                             <div className="flex items-center gap-3">
                                 <div className={`w-2 h-2 rounded-full ${isPendiente ? 'bg-sauna-ink-muted' :

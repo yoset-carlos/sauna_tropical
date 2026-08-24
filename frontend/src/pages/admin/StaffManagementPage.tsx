@@ -121,7 +121,7 @@ export default function StaffManagementPage() {
             ) : (
                 <div className="grid grid-cols-1 gap-4">
                     {filteredUsers?.map((user) => (
-                        <Card key={user.id} className="p-6 hover:shadow-lg transition-all">
+                        <Card key={user.id} className="p-6 hover:shadow-lg transition-colors">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-4">
                                     {user.foto_perfil ? (

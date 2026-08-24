@@ -393,9 +393,9 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                         <button
                             onClick={onClose}
                             aria-label="Cerrar"
-                            className="w-8 h-8 rounded-control bg-sauna-control hover:bg-sauna-border flex items-center justify-center text-sauna-ink-secondary hover:text-sauna-ink-secondary transition-colors shrink-0"
+                            className="w-10 h-10 rounded-control bg-sauna-control hover:bg-sauna-border flex items-center justify-center text-sauna-ink-secondary hover:text-sauna-ink transition-colors duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                         >
-                            <X className="w-4 h-4" />
+                            <X className="w-5 h-5" />
                         </button>
                     </div>
 
@@ -1059,11 +1059,11 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                         <button
                             onClick={handleCheckout}
                             disabled={checkoutMutation.isPending || bloqueadoPorPendientes}
-                            className={`w-full h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold transition-all active:scale-[0.98] ${faltante > 0.01
-                                ? 'bg-sauna-control text-sauna-ink-muted cursor-not-allowed'
-                                : bloqueadoPorPendientes
-                                    ? 'bg-sauna-warning-soft text-sauna-warning border border-sauna-warning/20 cursor-not-allowed'
-                                    : 'bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover shadow-lg'}`}
+                            className={`w-full h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold transition-[color,background-color,border-color,transform] active:scale-[0.98] ${faltante > 0.01
+ ? 'bg-sauna-control text-sauna-ink-muted cursor-not-allowed'
+ : bloqueadoPorPendientes
+ ? 'bg-sauna-warning-soft text-sauna-warning border border-sauna-warning/20 cursor-not-allowed'
+ : 'bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover shadow-lg'}`}
                         >
                             {checkoutMutation.isPending ? (
                                 <span className="w-5 h-5 border-2 border-sauna-on-accent/30 border-t-sauna-on-accent rounded-full animate-spin" />

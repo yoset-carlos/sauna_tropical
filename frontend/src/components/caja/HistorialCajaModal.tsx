@@ -142,7 +142,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 cell: (sesion: any) => (
                                     <button
                                         onClick={() => setSelectedSesionId(sesion.id)}
-                                        className="inline-flex w-full md:w-auto items-center justify-center gap-1.5 px-3 py-1.5 bg-sauna-surface border border-sauna-border rounded-xl text-xs font-bold text-sauna-green hover:bg-sauna-green-soft hover:border-sauna-green/20 transition-all shadow-sm"
+                                        className="inline-flex w-full md:w-auto items-center justify-center gap-1.5 px-3 py-1.5 bg-sauna-surface border border-sauna-border rounded-xl text-xs font-bold text-sauna-green hover:bg-sauna-green-soft hover:border-sauna-green/20 transition-colors shadow-sm"
                                     >
                                         <span className="text-sm">🖨️</span> Reporte
                                     </button>

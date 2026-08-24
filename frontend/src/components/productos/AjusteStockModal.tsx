@@ -71,7 +71,7 @@ export function AjusteStockModal({ isOpen, onClose, producto, onSuccess }: Props
                         <button
                             type="button"
                             onClick={() => setAccion('SUMAR')}
-                            className={`p-4 rounded-card border-2 transition-all flex flex-col items-center gap-2 ${accion === 'SUMAR' ? 'border-sauna-green bg-sauna-green-soft text-sauna-green' : 'border-sauna-border bg-sauna-surface text-sauna-ink-muted hover:border-sauna-border'}`}
+                            className={`p-4 rounded-card border-2 transition-colors flex flex-col items-center gap-2 ${accion === 'SUMAR' ? 'border-sauna-green bg-sauna-green-soft text-sauna-green' : 'border-sauna-border bg-sauna-surface text-sauna-ink-muted hover:border-sauna-border'}`}
                         >
                             <Plus className="w-6 h-6" />
                             <span className="font-bold">Agregar Stock</span>
@@ -79,7 +79,7 @@ export function AjusteStockModal({ isOpen, onClose, producto, onSuccess }: Props
                         <button
                             type="button"
                             onClick={() => setAccion('RESTAR')}
-                            className={`p-4 rounded-card border-2 transition-all flex flex-col items-center gap-2 ${accion === 'RESTAR' ? 'border-sauna-danger bg-sauna-danger-soft text-sauna-danger' : 'border-sauna-border bg-sauna-surface text-sauna-ink-muted hover:border-sauna-border'}`}
+                            className={`p-4 rounded-card border-2 transition-colors flex flex-col items-center gap-2 ${accion === 'RESTAR' ? 'border-sauna-danger bg-sauna-danger-soft text-sauna-danger' : 'border-sauna-border bg-sauna-surface text-sauna-ink-muted hover:border-sauna-border'}`}
                         >
                             <Minus className="w-6 h-6" />
                             <span className="font-bold">Retirar Stock</span>

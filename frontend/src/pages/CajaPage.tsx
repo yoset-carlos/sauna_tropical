@@ -283,7 +283,7 @@ export default function CajaPage() {
                             {movimientos.map((mov: any) => (
                                 <div
                                     key={mov.id || mov.codigo}
-                                    className="flex items-center justify-between p-4 bg-sauna-control rounded-card border border-sauna-border hover:border-sauna-green/20 transition-all group"
+                                    className="flex items-center justify-between p-4 bg-sauna-control rounded-card border border-sauna-border hover:border-sauna-green/20 transition-colors group"
                                 >
                                     <div className="flex-1">
                                         <div className="flex items-center gap-2">

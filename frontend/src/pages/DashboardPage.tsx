@@ -104,7 +104,7 @@ export default function DashboardPage() {
 
 
     const stats = [
-        { label: 'Personas Dentro', value: metrics?.metrics?.personas_dentro || 0, icon: Users, color: 'text-cyan-600', bg: 'bg-cyan-100/50' },
+        { label: 'Personas Dentro', value: metrics?.metrics?.personas_dentro || 0, icon: Users, color: 'text-sauna-info', bg: 'bg-sauna-info-soft' },
         { label: 'Ingresos Hoy', value: formatCurrency(metrics?.metrics?.ingresos_hoy?.total || 0), icon: Ticket, color: 'text-sauna-green', bg: 'bg-sauna-green-soft/50' },
         { label: 'Ventas Productos', value: formatCurrency(metrics?.metrics?.ventas_productos || 0), icon: ShoppingCart, color: 'text-sauna-green', bg: 'bg-sauna-green-soft' },
         { label: 'Total Caja', value: formatCurrency(metrics?.metrics?.total_caja || 0), icon: Wallet, color: 'text-sauna-green', bg: 'bg-sauna-green-soft/50' },
@@ -161,9 +161,9 @@ export default function DashboardPage() {
                     <Card
                         key={i}
                         hoverable
-                        className="group flex items-center gap-4 md:gap-6 p-5 md:p-8 transition-all duration-500"
+                        className="group flex items-center gap-4 md:gap-6 p-5 md:p-8 transition-colors duration-500"
                     >
-                        <div className={`p-5 rounded-modal ${stat.bg} ${stat.color} transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 relative shadow-inner`}>
+                        <div className={`p-5 rounded-modal ${stat.bg} ${stat.color} transition-transform duration-500 group-hover:rotate-6 relative shadow-inner`}>
                             <div className={`absolute inset-0 blur-xl opacity-20 ${stat.bg}`}></div>
                             <stat.icon className="w-8 h-8 relative z-10" strokeWidth={2.5} />
                         </div>
@@ -281,7 +281,7 @@ export default function DashboardPage() {
                                     <Button
                                         variant="ghost"
                                         size="sm"
-                                        className="mt-2 pl-0 hover:pl-2 transition-all text-sauna-danger hover:text-sauna-danger hover:bg-transparent font-bold"
+                                        className="mt-2 pl-0 hover:pl-2 transition-colors text-sauna-danger hover:text-sauna-danger hover:bg-transparent font-bold"
                                         onClick={() => navigate('/productos')}
                                     >
                                         Ver productos →

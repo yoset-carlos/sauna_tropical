@@ -165,10 +165,10 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
                         {roles.map((role) => (
                             <label
                                 key={role.id}
-                                className={`flex items-center gap-3 p-3 border-2 rounded-xl cursor-pointer transition-all ${formData.roles.includes(role.id)
-                                    ? 'border-sauna-green bg-sauna-green-soft'
-                                    : 'border-sauna-border hover:border-sauna-green'
-                                    }`}
+                                className={`flex items-center gap-3 p-3 border-2 rounded-xl cursor-pointer transition-colors ${formData.roles.includes(role.id)
+ ? 'border-sauna-green bg-sauna-green-soft'
+ : 'border-sauna-border hover:border-sauna-green'
+ }`}
                             >
                                 <input
                                     type="checkbox"

@@ -318,7 +318,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                         <button
                             type="button"
                             onClick={() => setIsAdding(!isAdding)}
-                            className={`text-2xs font-black px-3 py-1 rounded-control border transition-all ${isAdding ? 'bg-sauna-ink border-sauna-ink text-sauna-canvas' : 'bg-sauna-surface border-sauna-border text-sauna-ink-secondary hover:border-sauna-green'}`}
+                            className={`text-2xs font-black px-3 py-1 rounded-control border transition-colors ${isAdding ? 'bg-sauna-ink border-sauna-ink text-sauna-canvas' : 'bg-sauna-surface border-sauna-border text-sauna-ink-secondary hover:border-sauna-green'}`}
                         >
                             {isAdding ? 'CANCELAR' : '+ AÑADIR'}
                         </button>
@@ -365,7 +365,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                         type="button"
                                         onClick={() => handleQuickAdd(p)}
                                         disabled={isLoading}
-                                        className="text-left p-2 rounded-xl border border-sauna-border bg-sauna-surface hover:border-sauna-green transition-all shadow-sm group relative"
+                                        className="text-left p-2 rounded-xl border border-sauna-border bg-sauna-surface hover:border-sauna-green transition-colors shadow-sm group relative"
                                     >
                                         <div className="pr-4">
                                             <p className="text-2xs font-bold text-sauna-ink-secondary truncate">{p.nombre}</p>
@@ -422,9 +422,9 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                 <button
                                     type="button"
                                     onClick={() => setPagarSaldo(!pagarSaldo)}
-                                    className={`w-full py-3.5 rounded-xl text-xs font-black transition-all border-2 ${pagarSaldo
-                                        ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-lg'
-                                        : 'bg-sauna-surface border-sauna-warning/20 text-sauna-warning hover:border-sauna-warning'}`}
+                                    className={`w-full py-3.5 rounded-xl text-xs font-black transition-colors border-2 ${pagarSaldo
+ ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-lg'
+ : 'bg-sauna-surface border-sauna-warning/20 text-sauna-warning hover:border-sauna-warning'}`}
                                 >
                                     {pagarSaldo ? 'ESTÁ PAGANDO TODO' : `PAGAR SALDO (S/ ${saldoPendiente.toFixed(2)})`}
                                 </button>

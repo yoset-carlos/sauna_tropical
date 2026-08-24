@@ -161,7 +161,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                     <button
                                         onClick={() => handleStartService(timer.consumo_id)}
                                         disabled={startingService === timer.consumo_id}
-                                        className="flex items-center gap-2 h-9 px-4 rounded-control bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-xs font-bold uppercase shadow-md transition-all disabled:opacity-50"
+                                        className="flex items-center gap-2 h-9 px-4 rounded-control bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-xs font-bold uppercase shadow-md transition-[color,background-color,border-color,opacity] disabled:opacity-50"
                                     >
                                         {startingService === timer.consumo_id ? (
                                             <div className="w-4 h-4 border-2 border-sauna-on-accent border-t-transparent rounded-full animate-spin" />
@@ -324,7 +324,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                         <button
                                             onClick={() => handleDeleteConsumo(item.id)}
                                             disabled={deletingId === item.id}
-                                            className="p-2 text-sauna-ink-muted hover:text-sauna-danger hover:bg-sauna-danger-soft rounded-control transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50"
+                                            className="p-2 text-sauna-ink-muted hover:text-sauna-danger hover:bg-sauna-danger-soft rounded-control transition-[color,background-color,border-color,opacity] opacity-0 group-hover:opacity-100 disabled:opacity-50"
                                             title="Eliminar este consumo"
                                         >
                                             {deletingId === item.id ? <Spinner size="sm" /> : <Trash2 className="w-4 h-4" />}

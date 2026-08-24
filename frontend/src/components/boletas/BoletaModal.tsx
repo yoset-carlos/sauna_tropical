@@ -149,7 +149,7 @@ export function BoletaModal({ boletaId, onClose, reciénCobrada = false }: Props
                         onClick={imprimir}
                         disabled={!data}
                         autoFocus
-                        className="flex-1 h-11 rounded-xl bg-sauna-green text-sauna-on-accent text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-40"
+                        className="flex-1 h-11 rounded-xl bg-sauna-green text-sauna-on-accent text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-[transform,opacity] disabled:opacity-40"
                     >
                         <Printer className="w-4 h-4" />
                         Imprimir ticket

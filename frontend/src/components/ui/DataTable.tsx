@@ -104,7 +104,8 @@ function BotonPagina({
             type="button"
             {...props}
             className={clsx(
-                'min-w-9 h-9 px-2.5 rounded-control text-sm font-semibold transition-colors duration-150',
+                'min-w-10 h-10 px-2.5 rounded-control text-sm font-semibold transition-colors duration-150',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green',
                 'disabled:opacity-30 disabled:cursor-not-allowed',
                 activa
                     ? 'bg-sauna-green text-sauna-on-accent'

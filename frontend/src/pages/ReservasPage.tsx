@@ -86,14 +86,14 @@ export default function ReservasPage() {
                     <div className="bg-sauna-control p-1 rounded-card flex">
                         <button
                             onClick={() => setViewMode('CALENDAR')}
-                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-all ${viewMode === 'CALENDAR' ? 'bg-sauna-surface shadow-sm text-sauna-green font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
+                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-colors ${viewMode === 'CALENDAR' ? 'bg-sauna-surface shadow-sm text-sauna-green font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
                         >
                             <LayoutGrid className="w-4 h-4" />
                             <span className="text-xs uppercase tracking-widest font-black">Calendario</span>
                         </button>
                         <button
                             onClick={() => setViewMode('LIST')}
-                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-all ${viewMode === 'LIST' ? 'bg-sauna-surface shadow-sm text-sauna-green font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
+                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-colors ${viewMode === 'LIST' ? 'bg-sauna-surface shadow-sm text-sauna-green font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
                         >
                             <List className="w-4 h-4" />
                             <span className="text-xs uppercase tracking-widest font-black">Lista</span>
@@ -258,7 +258,7 @@ export default function ReservasPage() {
                                                     e.stopPropagation();
                                                     handleDelete(r.id);
                                                 }}
-                                                className="text-sauna-danger hover:text-sauna-danger hover:bg-sauna-danger-soft border-sauna-danger/20 transition-all shadow-sm"
+                                                className="text-sauna-danger hover:text-sauna-danger hover:bg-sauna-danger-soft border-sauna-danger/20 transition-colors shadow-sm"
                                                 title="Eliminar definitiva"
                                             >
                                                 <Trash2 className="w-3.5 h-3.5" />

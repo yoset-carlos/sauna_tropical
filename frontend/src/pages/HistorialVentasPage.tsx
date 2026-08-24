@@ -293,22 +293,25 @@ export default function HistorialVentasPage() {
                         comprobante, el PDF oficial de SUNAT y —si es
                         administrador— el reintento de emisión. */}
                     <button
-                        className="h-9 w-9 flex items-center justify-center rounded-xl transition-all shadow-sm bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-control hover:scale-105 border border-sauna-border"
+                        className="h-10 w-10 shrink-0 flex items-center justify-center rounded-control transition-colors duration-150 bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border hover:text-sauna-ink border border-sauna-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                         title="Imprimir / ver comprobante"
+                        aria-label="Imprimir o ver el comprobante"
                         onClick={() => setVerTicketId(mov.id)}
                     >
                         <Printer className="w-5 h-5" />
                     </button>
                     <button
-                        className="h-9 w-9 flex items-center justify-center rounded-xl transition-all shadow-sm bg-sauna-green-soft text-sauna-green hover:bg-sauna-green-soft hover:scale-105 border border-sauna-green/20"
-                        title="Ver Detalle"
+                        className="h-10 w-10 shrink-0 flex items-center justify-center rounded-control transition-colors duration-150 bg-sauna-green-soft text-sauna-green hover:bg-sauna-green hover:text-sauna-on-accent border border-sauna-green/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                        title="Ver detalle"
+                        aria-label="Ver el detalle de la venta"
                         onClick={() => setVerDetalleId(mov.id)}
                     >
                         <Eye className="w-5 h-5" />
                     </button>
                     <button
-                        className="h-9 w-9 flex items-center justify-center rounded-xl transition-all shadow-sm bg-sauna-warning-soft text-sauna-warning hover:bg-sauna-warning-soft hover:scale-105 border border-sauna-warning/20"
-                        title={isAdmin ? "Ajustar Venta" : "Solicitar Ajuste"}
+                        className="h-10 w-10 shrink-0 flex items-center justify-center rounded-control transition-colors duration-150 bg-sauna-warning-soft text-sauna-warning hover:bg-sauna-warning hover:text-sauna-on-accent border border-sauna-warning/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                        title={isAdmin ? 'Corregir venta' : 'Solicitar ajuste'}
+                        aria-label={isAdmin ? 'Corregir esta venta' : 'Solicitar un ajuste de esta venta'}
                         onClick={() => isAdmin
                             ? setAjusteAdminData({ id: mov.ingreso_id, boleta_id: mov.id, comprobante: mov.comprobante, total: mov.total })
                             : setAjusteData({ id: mov.ingreso_id, comprobante: mov.comprobante })
@@ -318,8 +321,9 @@ export default function HistorialVentasPage() {
                     </button>
                     {isAdmin && (
                         <button
-                            className="h-9 w-9 flex items-center justify-center rounded-xl transition-all shadow-sm bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger-soft hover:scale-105 border border-sauna-danger/20"
-                            title="Anular / Eliminar de Caja"
+                            className="h-10 w-10 shrink-0 flex items-center justify-center rounded-control transition-colors duration-150 bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger hover:text-sauna-on-accent border border-sauna-danger/20 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                            title="Anular venta"
+                            aria-label="Anular esta venta"
                             onClick={() => handleAnular(mov.ingreso_id)}
                             disabled={isAnulando === mov.ingreso_id}
                         >
@@ -398,11 +402,11 @@ export default function HistorialVentasPage() {
                             key={valor}
                             onClick={() => setFiltroSunat(valor)}
                             aria-pressed={filtroSunat === valor}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                                filtroSunat === valor
-                                    ? 'bg-sauna-green text-sauna-on-accent border-sauna-green shadow-sm'
-                                    : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
-                            }`}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+ filtroSunat === valor
+ ? 'bg-sauna-green text-sauna-on-accent border-sauna-green shadow-sm'
+ : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
+ }`}
                         >
                             {etiqueta}
                             <span className={`ml-1.5 font-mono ${filtroSunat === valor ? 'text-sauna-on-accent/70' : 'text-sauna-ink-muted'}`}>
@@ -414,7 +418,7 @@ export default function HistorialVentasPage() {
             )}
 
             <Card
-                className={`overflow-hidden p-0 transition-all border-none shadow-xl bg-sauna-surface`}>
+                className={`overflow-hidden p-0 transition-colors border-none shadow-xl bg-sauna-surface`}>
                 {isLoading ? (
                     <div className="p-12 flex justify-center">
                         <Spinner size="lg" />

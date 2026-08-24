@@ -125,7 +125,7 @@ function CuentaCard({
     const { total, pagado, saldo, saldado } = resumenDe(item);
 
     return (
-        <article className="rounded-card border border-sauna-border bg-sauna-surface shadow-sm hover:border-sauna-green hover:shadow-md transition-all overflow-hidden flex flex-col">
+        <article className="rounded-card border border-sauna-border bg-sauna-surface shadow-sm hover:border-sauna-green hover:shadow-md transition-colors overflow-hidden flex flex-col">
 
             {/* Identidad: el nombre manda, el código baja al pie */}
             <div className="px-4 pt-3.5 pb-3 space-y-2">
@@ -143,7 +143,7 @@ function CuentaCard({
                             disabled={isAnulando}
                             title="Eliminar registro por error"
                             aria-label="Eliminar registro por error"
-                            className="shrink-0 -mt-0.5 -mr-1 p-1 rounded-control text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger transition-colors"
+                            className="shrink-0 -mt-1.5 -mr-2 min-w-10 min-h-10 flex items-center justify-center rounded-control text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                         >
                             {isAnulando ? <Spinner size="sm" /> : <Trash2 className="w-4 h-4" />}
                         </button>
