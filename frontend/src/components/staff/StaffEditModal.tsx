@@ -87,7 +87,7 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
             <form onSubmit={handleSubmit} className="p-6 space-y-6">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="p-3 bg-sauna-green-soft rounded-2xl">
+                        <div className="p-3 bg-sauna-green-soft rounded-card">
                             <UserPlus className="w-6 h-6 text-sauna-green" />
                         </div>
                         <div>
@@ -99,7 +99,7 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
                             </p>
                         </div>
                     </div>
-                    <button type="button" onClick={onClose} className="p-2 hover:bg-sauna-control rounded-lg transition-colors">
+                    <button type="button" onClick={onClose} className="p-2 hover:bg-sauna-control rounded-control transition-colors">
                         <X className="w-6 h-6" />
                     </button>
                 </div>

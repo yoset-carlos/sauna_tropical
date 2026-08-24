@@ -53,7 +53,7 @@ class ErrorBoundary extends Component<Props, State> {
                             </p>
                         </div>
 
-                        <div className="p-4 bg-sauna-control rounded-2xl text-left overflow-hidden">
+                        <div className="p-4 bg-sauna-control rounded-card text-left overflow-hidden">
                             <p className="text-2xs font-black text-sauna-ink-muted uppercase tracking-widest mb-1">Detalles del error:</p>
                             <p className="text-xs font-mono text-sauna-danger break-words">
                                 {errorMessage || "Error desconocido"}

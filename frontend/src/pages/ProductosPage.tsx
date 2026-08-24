@@ -153,7 +153,7 @@ export default function ProductosPage() {
                 <div className="flex items-center gap-2 bg-sauna-control p-1 rounded-xl">
                     <button
                         onClick={() => setActiveLocation('RECEPCION')}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeLocation === 'RECEPCION'
+                        className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-bold transition-all ${activeLocation === 'RECEPCION'
                             ? 'bg-sauna-surface text-sauna-green shadow-sm'
                             : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'
                             }`}
@@ -163,7 +163,7 @@ export default function ProductosPage() {
                     </button>
                     <button
                         onClick={() => setActiveLocation('COCINA')}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeLocation === 'COCINA'
+                        className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-bold transition-all ${activeLocation === 'COCINA'
                             ? 'bg-sauna-surface text-sauna-warning shadow-sm'
                             : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'
                             }`}
@@ -258,7 +258,7 @@ export default function ProductosPage() {
                                 <Search className="w-5 h-5" />
                             </div>
                             <input
-                                className="block w-full pl-11 pr-4 py-4 bg-sauna-surface border-0 ring-1 ring-sauna-border rounded-2xl text-sauna-ink placeholder:text-sauna-ink-muted focus:ring-2 focus:ring-sauna-green/50 shadow-sm transition-all text-base font-medium"
+                                className="block w-full pl-11 pr-4 py-4 bg-sauna-surface border-0 ring-1 ring-sauna-border rounded-card text-sauna-ink placeholder:text-sauna-ink-muted focus:ring-2 focus:ring-sauna-green/50 shadow-sm transition-all text-base font-medium"
                                 placeholder={activeLocation === 'COCINA' ? "Buscar insumo, fruta, verdura..." : "Buscar producto por nombre o código..."}
                                 value={texto}
                                 onChange={(e) => setTexto(e.target.value)}
@@ -307,7 +307,7 @@ export default function ProductosPage() {
                             cellClassName: 'pl-6',
                             cell: (p: any) => (
                                         <div className="flex items-center gap-3">
-                                            <div className={`w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden ${activeLocation === 'COCINA' ? 'bg-sauna-warning-soft text-sauna-warning' : 'bg-sauna-control text-sauna-ink-muted'}`}>
+                                            <div className={`w-10 h-10 rounded-control flex items-center justify-center overflow-hidden ${activeLocation === 'COCINA' ? 'bg-sauna-warning-soft text-sauna-warning' : 'bg-sauna-control text-sauna-ink-muted'}`}>
                                                 {p.imagen ? (
                                                     <img src={p.imagen} alt={p.nombre} className="w-full h-full object-cover" />
                                                 ) : activeLocation === 'COCINA' ? (

@@ -42,7 +42,7 @@ export default function RoleSelectionPage() {
                                 onClick={() => handleSelect(role)}
                                 className="flex flex-col items-center text-center p-8 space-y-4"
                             >
-                                <div className="w-16 h-16 bg-sauna-green-soft rounded-3xl flex items-center justify-center text-sauna-green">
+                                <div className="w-16 h-16 bg-sauna-green-soft rounded-modal flex items-center justify-center text-sauna-green">
                                     <Icon className="w-8 h-8" />
                                 </div>
                                 <div>

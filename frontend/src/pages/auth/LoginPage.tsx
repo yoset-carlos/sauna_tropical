@@ -125,7 +125,7 @@ export default function LoginPage() {
             <PanelPromocional />
 
             <div className="flex flex-1 items-center justify-center overflow-y-auto border-l border-sauna-border bg-sauna-canvas p-4 sm:p-6">
-                <div className="flex w-full max-w-md flex-col gap-8 rounded-3xl bg-sauna-surface border border-sauna-border p-6 sombra-flotante sm:p-8">
+                <div className="flex w-full max-w-md flex-col gap-8 rounded-modal bg-sauna-surface border border-sauna-border p-6 sombra-flotante sm:p-8">
                     <div className="flex flex-col items-center gap-4">
                         <div className="px-8 py-3">
                             <img

@@ -75,7 +75,7 @@ export function PanelTimersActivos() {
                     return (
                         <div
                             key={timer.id}
-                            className={`group relative flex items-center justify-between p-3 rounded-2xl transition-all border
+                            className={`group relative flex items-center justify-between p-3 rounded-card transition-all border
                                 ${isPendiente ? 'bg-sauna-control border-sauna-border' :
                                     timer.vencido ? 'bg-sauna-danger-soft border-sauna-danger/20' :
                                         timer.minutos_restantes <= 5 ? 'bg-sauna-warning-soft border-sauna-warning/20' :
@@ -105,7 +105,7 @@ export function PanelTimersActivos() {
                                 {isPendiente ? (
                                     <button
                                         onClick={() => handleIniciar(timer)}
-                                        className="h-8 px-3 rounded-lg bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-xs font-bold uppercase shadow-sm transition-colors flex items-center gap-1"
+                                        className="h-8 px-3 rounded-control bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-xs font-bold uppercase shadow-sm transition-colors flex items-center gap-1"
                                     >
                                         <Clock className="w-3 h-3" /> Iniciar
                                     </button>
@@ -123,7 +123,7 @@ export function PanelTimersActivos() {
                                         e.stopPropagation();
                                         handleDelete(timer);
                                     }}
-                                    className={`p-2 rounded-lg transition-colors text-sauna-ink-muted hover:text-sauna-danger hover:bg-sauna-danger-soft`}
+                                    className={`p-2 rounded-control transition-colors text-sauna-ink-muted hover:text-sauna-danger hover:bg-sauna-danger-soft`}
                                     title="Eliminar servicio"
                                 >
                                     <Trash2 className="w-4 h-4" />

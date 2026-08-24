@@ -122,7 +122,7 @@ export function ComprobanteSunat({ boletaId }: { boletaId: number | string }) {
 
     return (
         <>
-        <div className="print-hidden border border-sauna-border rounded-lg p-3 text-left bg-sauna-surface">
+        <div className="print-hidden border border-sauna-border rounded-control p-3 text-left bg-sauna-surface">
             <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-xs font-bold uppercase tracking-wide text-sauna-ink-secondary">
                     Boleta electrónica
@@ -162,7 +162,7 @@ export function ComprobanteSunat({ boletaId }: { boletaId: number | string }) {
                         type="button"
                         onClick={abrirPdf}
                         disabled={abriendoPdf}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-sauna-border text-xs font-semibold text-sauna-ink hover:bg-sauna-control disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-control border border-sauna-border text-xs font-semibold text-sauna-ink hover:bg-sauna-control disabled:opacity-50"
                     >
                         {abriendoPdf ? <Spinner size="sm" /> : <FileText className="w-3.5 h-3.5" />}
                         Comprobante PDF
@@ -174,7 +174,7 @@ export function ComprobanteSunat({ boletaId }: { boletaId: number | string }) {
                         type="button"
                         onClick={() => reintentar.mutate()}
                         disabled={reintentar.isPending}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-sauna-border text-xs font-semibold text-sauna-ink hover:bg-sauna-control disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-control border border-sauna-border text-xs font-semibold text-sauna-ink hover:bg-sauna-control disabled:opacity-50"
                     >
                         {reintentar.isPending ? <Spinner size="sm" /> : <RefreshCw className="w-3.5 h-3.5" />}
                         {estado === 'omitido' ? 'Emitir comprobante' : 'Reintentar emisión'}

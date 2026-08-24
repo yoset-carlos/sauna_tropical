@@ -206,7 +206,7 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 hover:bg-sauna-control rounded-lg transition-colors"
+                        className="p-2 hover:bg-sauna-control rounded-control transition-colors"
                     >
                         <X className="w-5 h-5" />
                     </button>

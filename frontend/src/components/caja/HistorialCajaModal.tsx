@@ -58,7 +58,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 key: 'id',
                                 header: 'ID',
                                 mobile: 'title',
-                                headerClassName: 'rounded-l-lg',
+                                headerClassName: 'rounded-l-control',
                                 cellClassName: 'font-black text-sauna-green',
                                 cell: (sesion: any) => `#${sesion.id.toString().padStart(5, '0')}`,
                             },
@@ -111,7 +111,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 header: 'Ventas',
                                 align: 'center',
                                 cell: (sesion: any) => (
-                                    <span className="bg-sauna-green-soft text-sauna-green px-2 py-0.5 rounded-lg font-black text-xs">
+                                    <span className="bg-sauna-green-soft text-sauna-green px-2 py-0.5 rounded-control font-black text-xs">
                                         +{sesion.total_ventas_count || 0}
                                     </span>
                                 ),
@@ -121,7 +121,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 header: 'Gastos',
                                 align: 'center',
                                 cell: (sesion: any) => (
-                                    <span className="bg-sauna-danger-soft text-sauna-danger px-2 py-0.5 rounded-lg font-black text-xs">
+                                    <span className="bg-sauna-danger-soft text-sauna-danger px-2 py-0.5 rounded-control font-black text-xs">
                                         -{sesion.total_egresos_count || 0}
                                     </span>
                                 ),
@@ -138,7 +138,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 header: 'Acciones',
                                 align: 'center',
                                 mobile: 'actions',
-                                headerClassName: 'rounded-r-lg',
+                                headerClassName: 'rounded-r-control',
                                 cell: (sesion: any) => (
                                     <button
                                         onClick={() => setSelectedSesionId(sesion.id)}

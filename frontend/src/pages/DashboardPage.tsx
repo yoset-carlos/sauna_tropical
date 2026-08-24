@@ -163,7 +163,7 @@ export default function DashboardPage() {
                         hoverable
                         className="group flex items-center gap-4 md:gap-6 p-5 md:p-8 transition-all duration-500"
                     >
-                        <div className={`p-5 rounded-[2rem] ${stat.bg} ${stat.color} transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 relative shadow-inner`}>
+                        <div className={`p-5 rounded-modal ${stat.bg} ${stat.color} transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 relative shadow-inner`}>
                             <div className={`absolute inset-0 blur-xl opacity-20 ${stat.bg}`}></div>
                             <stat.icon className="w-8 h-8 relative z-10" strokeWidth={2.5} />
                         </div>
@@ -187,7 +187,7 @@ export default function DashboardPage() {
                     {/* Charts */}
                     <Card>
                         <div className="mb-6 flex items-center gap-2">
-                            <div className={`p-2 rounded-lg bg-sauna-green-soft`}>
+                            <div className={`p-2 rounded-control bg-sauna-green-soft`}>
                                 <TrendingUp className={`w-5 h-5 text-sauna-green`} />
                             </div>
                             <h3 className="text-lg font-semibold text-sauna-ink">
@@ -247,7 +247,7 @@ export default function DashboardPage() {
                                 </Badge>
                             </div>
                             <div className="space-y-4">
-                                <div className={`p-4 rounded-2xl border bg-sauna-control border-sauna-border`}>
+                                <div className={`p-4 rounded-card border bg-sauna-control border-sauna-border`}>
                                     <div className="flex justify-between items-center mb-2">
                                         <span className={`text-sm font-medium text-sauna-ink-secondary`}>Monto Inicial</span>
                                         <span className={`font-bold text-sauna-ink`}>

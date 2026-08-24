@@ -218,7 +218,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                 {/* FORMULARIO PRINCIPAL DE RESERVA */}
                 <div className="space-y-6">
                     {/* SECCIÓN 1: CLIENTE */}
-                    <div className="bg-sauna-control/50 p-4 rounded-2xl border border-sauna-border space-y-4">
+                    <div className="bg-sauna-control/50 p-4 rounded-card border border-sauna-border space-y-4">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <UserIcon className="w-4 h-4 text-sauna-green" />
@@ -272,7 +272,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                     </div>
 
                     {/* SECCIÓN 2: SERVICIO Y FECHA */}
-                    <div className="bg-sauna-surface p-4 rounded-2xl border border-sauna-border shadow-sm space-y-5">
+                    <div className="bg-sauna-surface p-4 rounded-card border border-sauna-border shadow-sm space-y-5">
                         <div className="flex items-center gap-2">
                             <TargetIcon className="w-4 h-4 text-sauna-green" />
                             <h3 className="text-2xs font-black text-sauna-ink-muted uppercase tracking-widest leading-none">Servicio y Horario</h3>
@@ -309,7 +309,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                             key={pax}
                                             type="button"
                                             onClick={() => setSillonPax(pax as 1 | 2)}
-                                            className={`flex-1 py-1.5 rounded-lg border-2 transition-all text-3xs font-black ${sillonPax === pax ? 'bg-sauna-surface border-sauna-green text-sauna-green shadow-sm' : 'bg-transparent border-sauna-green/20 text-sauna-green'}`}
+                                            className={`flex-1 py-1.5 rounded-control border-2 transition-all text-3xs font-black ${sillonPax === pax ? 'bg-sauna-surface border-sauna-green text-sauna-green shadow-sm' : 'bg-transparent border-sauna-green/20 text-sauna-green'}`}
                                         >
                                             {pax} PERS. (S/ {pax === 1 ? '8.00' : '15.00'})
                                         </button>
@@ -358,7 +358,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                 </div>
 
                 {/* SECCIÓN 3: PAGO Y CONFIRMACIÓN */}
-                <div className="bg-sauna-control/50 p-4 rounded-2xl border border-sauna-border space-y-4">
+                <div className="bg-sauna-control/50 p-4 rounded-card border border-sauna-border space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                         <div className="space-y-3">
                             <div className="flex items-center gap-2">
@@ -388,7 +388,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                             </div>
                         </div>
 
-                        <div className="p-4 bg-sauna-green rounded-2xl text-sauna-on-accent shadow-lg text-center">
+                        <div className="p-4 bg-sauna-green rounded-card text-sauna-on-accent shadow-lg text-center">
                             <p className="text-3xs font-black uppercase opacity-60">Total Estimado</p>
                             <p className="text-2xl font-black">S/ {formData.precio_total.toFixed(2)}</p>
                         </div>
@@ -400,13 +400,13 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                     <button
                         type="button"
                         onClick={() => setImmediateCheckIn(!immediateCheckIn)}
-                        className={`w-full p-3 rounded-2xl border-2 transition-all flex items-center justify-between ${immediateCheckIn
+                        className={`w-full p-3 rounded-card border-2 transition-all flex items-center justify-between ${immediateCheckIn
                             ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-md'
                             : 'bg-sauna-control border-sauna-border text-sauna-ink-muted hover:bg-sauna-green-soft hover:border-sauna-green/20'
                             }`}
                     >
                         <div className="flex items-center gap-3 text-left">
-                            <div className={`p-1.5 rounded-lg ${immediateCheckIn ? 'bg-sauna-surface' : 'bg-sauna-border'}`}>
+                            <div className={`p-1.5 rounded-control ${immediateCheckIn ? 'bg-sauna-surface' : 'bg-sauna-border'}`}>
                                 <KeyIcon className="w-4 h-4" />
                             </div>
                             <p className="text-3xs font-black uppercase tracking-tight">Iniciar servicio ahora (Check-in)</p>
@@ -415,14 +415,14 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                     </button>
 
                     {immediateCheckIn && (
-                        <div className="p-4 bg-sauna-green-soft rounded-2xl border border-sauna-green/20 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div className="p-4 bg-sauna-green-soft rounded-card border border-sauna-green/20 grid grid-cols-2 sm:grid-cols-3 gap-3">
                             <div className="space-y-1">
                                 <label className="text-3xs font-black text-sauna-green uppercase">Llaves</label>
                                 <Input
                                     type="number"
                                     value={llavesEntregadas}
                                     onChange={(e) => setLlavesEntregadas(e.target.value)}
-                                    className="h-9 rounded-lg border-sauna-green/20 font-black bg-sauna-surface"
+                                    className="h-9 rounded-control border-sauna-green/20 font-black bg-sauna-surface"
                                 />
                             </div>
                             <div className="space-y-1">
@@ -435,7 +435,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                         const val = e.target.value;
                                         if (/^[0-9.,]*$/.test(val)) setMontoEfectivo(val);
                                     }}
-                                    className="h-9 rounded-lg border-sauna-green/20 font-black bg-sauna-surface"
+                                    className="h-9 rounded-control border-sauna-green/20 font-black bg-sauna-surface"
                                 />
                             </div>
                             <div className="space-y-1">
@@ -448,7 +448,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                         const val = e.target.value;
                                         if (/^[0-9.,]*$/.test(val)) setMontoYape(val);
                                     }}
-                                    className="h-9 rounded-lg border-sauna-green/20 font-black bg-sauna-surface"
+                                    className="h-9 rounded-control border-sauna-green/20 font-black bg-sauna-surface"
                                 />
                             </div>
                         </div>

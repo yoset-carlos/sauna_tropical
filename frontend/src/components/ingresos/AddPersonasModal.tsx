@@ -109,7 +109,7 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
             <div className="p-6 space-y-6">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-sauna-green-soft rounded-2xl border border-sauna-green/20 shadow-sm">
+                        <div className="p-2.5 bg-sauna-green-soft rounded-card border border-sauna-green/20 shadow-sm">
                             <Users className="w-6 h-6 text-sauna-green" />
                         </div>
                         <div>
@@ -123,13 +123,13 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                     {allCategories.map((cat) => {
                         const val = counts[cat.key] || 0;
                         return (
-                            <div key={cat.key} className="flex items-center justify-between p-4 bg-sauna-surface rounded-2xl border border-sauna-border shadow-sm hover:border-sauna-green/20 transition-all group">
+                            <div key={cat.key} className="flex items-center justify-between p-4 bg-sauna-surface rounded-card border border-sauna-border shadow-sm hover:border-sauna-green/20 transition-all group">
                                 <div className="flex-1">
                                     <p className="font-bold text-sauna-ink leading-none group-hover:text-sauna-green transition-colors">{cat.label}</p>
                                     <p className="text-2xs text-sauna-ink-muted font-medium mt-1">{cat.sub}</p>
                                 </div>
 
-                                <div className="flex items-center gap-4 bg-sauna-control p-1.5 rounded-2xl border border-sauna-border/60 shadow-inner">
+                                <div className="flex items-center gap-4 bg-sauna-control p-1.5 rounded-card border border-sauna-border/60 shadow-inner">
                                     <button
                                         onClick={() => handleDecrement(cat.key)}
                                         disabled={val <= 0}

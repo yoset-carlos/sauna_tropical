@@ -1,7 +1,9 @@
 // frontend/src/components/timers/NotificacionReservaModal.tsx
+import { useId, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, Clock, User, Calendar, AlertOctagon, CheckCircle2 } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useDialogoModal } from '../../hooks/useDialogoModal';
 
 
 interface Props {
@@ -23,12 +25,22 @@ export function NotificacionReservaModal({
     horaFinEstimada,
     minutosRestantes
 }: Props) {
+    const { currentRole } = useAuthStore();
+
+    // Foco atrapado y Escape. Este aviso interrumpe la pantalla entera y es el
+    // unico que se apila por encima de un modal, asi que si no atrapa el foco lo
+    // deja suelto sobre un dialogo que ya no se ve.
+    const dialogoRef = useRef<HTMLDivElement>(null);
+    const tituloId = useId();
+    useDialogoModal({ abierto: isOpen, onCerrar: onClose, ref: dialogoRef });
+
+    // El corte va DESPUES de los hooks: llamarlos condicionalmente cambia su
+    // numero entre renders y React lo rechaza.
     if (!isOpen) return null;
 
     const is1Min = tipoAlerta === '1min';
     const is5Min = tipoAlerta === '5min';
 
-    const { currentRole } = useAuthStore();
     const isCocina = currentRole?.nombre === 'COCINA';
 
     // Determine styles based on alert level AND role
@@ -86,6 +98,7 @@ export function NotificacionReservaModal({
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     className="absolute inset-0 bg-[var(--sauna-overlay)]"
+                    aria-hidden="true"
                 />
 
                 {/* Modal Principal */}
@@ -94,7 +107,12 @@ export function NotificacionReservaModal({
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.9, opacity: 0, y: 20 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                    className={`relative ${mainBg} rounded-modal sombra-flotante max-w-lg w-full overflow-hidden ${isCocina ? '' : 'border border-sauna-border'}`}
+                    ref={dialogoRef}
+                    role="alertdialog"
+                    aria-modal="true"
+                    aria-labelledby={tituloId}
+                    tabIndex={-1}
+                    className={`relative outline-none ${mainBg} rounded-modal sombra-flotante max-w-lg w-full overflow-hidden ${isCocina ? '' : 'border border-sauna-border'}`}
                 >
                     {/* Cabecera: el color solido ES la senal de urgencia. */}
                     <div className={`relative p-8 overflow-hidden ${fondoAcento}`}>
@@ -107,7 +125,7 @@ export function NotificacionReservaModal({
                                 {(is1Min || is5Min) && (
                                     <span className="absolute inset-0 rounded-full bg-sauna-on-accent/30 animate-ping"></span>
                                 )}
-                                <div className="bg-sauna-on-accent/15 p-4 rounded-2xl border border-sauna-on-accent/25 relative z-10">
+                                <div className="bg-sauna-on-accent/15 p-4 rounded-card border border-sauna-on-accent/25 relative z-10">
                                     {is1Min ? (
                                         <AlertOctagon className="w-10 h-10 text-sauna-on-accent" />
                                     ) : (
@@ -117,7 +135,7 @@ export function NotificacionReservaModal({
                             </div>
 
                             <div>
-                                <h2 className="text-2xl md:text-3xl font-black text-sauna-on-accent uppercase tracking-tight">
+                                <h2 id={tituloId} className="text-2xl md:text-3xl font-black text-sauna-on-accent uppercase tracking-tight">
                                     {title}
                                 </h2>
                                 <p className="text-sauna-on-accent/90 font-medium text-lg mt-1">
@@ -155,7 +173,7 @@ export function NotificacionReservaModal({
                         <div className={`${detailsBg} rounded-card p-5 ${borderStyle} space-y-4`}>
                             <div className={`flex items-center justify-between ${isCocina ? 'border-sauna-green/20' : 'border-sauna-border'} border-b pb-3 last:border-0 last:pb-0`}>
                                 <div className="flex items-center gap-3">
-                                    <div className={`p-2 rounded-lg ${lightBg} ${textColor}`}>
+                                    <div className={`p-2 rounded-control ${lightBg} ${textColor}`}>
                                         <Clock className="w-5 h-5" />
                                     </div>
                                     <span className={`text-base font-bold ${secondaryText} uppercase tracking-wide`}>Servicio</span>
@@ -165,7 +183,7 @@ export function NotificacionReservaModal({
 
                             <div className={`flex items-center justify-between ${isCocina ? 'border-sauna-green/20' : 'border-sauna-border'} border-b pb-3 last:border-0 last:pb-0`}>
                                 <div className="flex items-center gap-3">
-                                    <div className={`p-2 rounded-lg ${lightBg} ${textColor}`}>
+                                    <div className={`p-2 rounded-control ${lightBg} ${textColor}`}>
                                         <User className="w-5 h-5" />
                                     </div>
                                     <span className={`text-base font-bold ${secondaryText} uppercase tracking-wide`}>Cliente</span>
@@ -177,7 +195,7 @@ export function NotificacionReservaModal({
 
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <div className={`p-2 rounded-lg ${lightBg} ${textColor}`}>
+                                    <div className={`p-2 rounded-control ${lightBg} ${textColor}`}>
                                         <Calendar className="w-5 h-5" />
                                     </div>
                                     <span className={`text-base font-bold ${secondaryText} uppercase tracking-wide`}>Fin Estimado</span>

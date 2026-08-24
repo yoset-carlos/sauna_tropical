@@ -149,7 +149,7 @@ export default function UsuariosPage() {
 
                             <div className="flex flex-wrap gap-2 mb-6">
                                 {user.roles.split(', ').map((rol: string) => (
-                                    <span key={rol} className="px-2 py-1 bg-sauna-control text-sauna-ink-secondary text-xs font-bold rounded-lg flex items-center gap-1">
+                                    <span key={rol} className="px-2 py-1 bg-sauna-control text-sauna-ink-secondary text-xs font-bold rounded-control flex items-center gap-1">
                                         <Shield className="w-3 h-3" />
                                         {rol}
                                     </span>

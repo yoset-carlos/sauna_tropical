@@ -239,7 +239,7 @@ export default function ReportesPage() {
                             whileTap={{ scale: 0.95 }}
                             className="relative group"
                         >
-                            <div className="relative bg-sauna-surface p-3 rounded-2xl border border-sauna-border">
+                            <div className="relative bg-sauna-surface p-3 rounded-card border border-sauna-border">
                                 <img
                                     src="/logo-tropical.png?v=1"
                                     alt="Logo"
@@ -260,7 +260,7 @@ export default function ReportesPage() {
 
                     <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 items-center w-full lg:w-auto">
                         {/* Filtros Premium */}
-                        <div className="flex bg-sauna-border/50 p-1.5 rounded-2xl border border-sauna-border-strong/30 w-full sm:w-auto overflow-x-auto scrollbar-hide shrink-0">
+                        <div className="flex bg-sauna-border/50 p-1.5 rounded-card border border-sauna-border-strong/30 w-full sm:w-auto overflow-x-auto scrollbar-hide shrink-0">
                             {[
                                 { id: 'hoy', label: 'Hoy' },
                                 { id: '7dias', label: '7 Días' },
@@ -280,7 +280,7 @@ export default function ReportesPage() {
                             ))}
                         </div>
 
-                        <div className="flex items-center gap-3 bg-sauna-surface px-4 py-2.5 rounded-2xl border border-sauna-border shadow-sm w-full sm:w-auto">
+                        <div className="flex items-center gap-3 bg-sauna-surface px-4 py-2.5 rounded-card border border-sauna-border shadow-sm w-full sm:w-auto">
                             <Calendar className="w-4 h-4 text-sauna-green" />
                             <div className="flex items-center gap-2">
                                 <input
@@ -304,7 +304,7 @@ export default function ReportesPage() {
                         <div className="flex gap-2 w-full sm:w-auto">
                             <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                                 <Button
-                                    className="bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent rounded-2xl px-5 h-11 border-none shadow-lg transition-all font-bold text-sm"
+                                    className="bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent rounded-card px-5 h-11 border-none shadow-lg transition-all font-bold text-sm"
                                     onClick={() => handleExport('pdf')}
                                 >
                                     <Download className="w-4 h-4 mr-2" />
@@ -313,7 +313,7 @@ export default function ReportesPage() {
                             </motion.div>
                             <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                                 <Button
-                                    className="bg-sauna-surface border border-sauna-border hover:bg-sauna-control text-sauna-ink-secondary rounded-2xl px-5 h-11 shadow-sm font-bold text-sm"
+                                    className="bg-sauna-surface border border-sauna-border hover:bg-sauna-control text-sauna-ink-secondary rounded-card px-5 h-11 shadow-sm font-bold text-sm"
                                     onClick={() => navigate('/ingresos/historial')}
                                 >
                                     <FileText className="w-4 h-4 mr-2 text-sauna-green" />
@@ -405,7 +405,7 @@ export default function ReportesPage() {
                             INSIGHTS RÁPIDOS
                         </h4>
                         <div className="space-y-6 flex-grow">
-                            <div className="flex items-start gap-4 p-3 rounded-2xl hover:bg-sauna-control transition-colors">
+                            <div className="flex items-start gap-4 p-3 rounded-card hover:bg-sauna-control transition-colors">
                                 <div className="p-2.5 rounded-xl bg-sauna-warning-soft text-sauna-warning">
                                     <Calendar className="w-5 h-5" />
                                 </div>
@@ -415,7 +415,7 @@ export default function ReportesPage() {
                                 </div>
                             </div>
 
-                            <div className="flex items-start gap-4 p-3 rounded-2xl hover:bg-sauna-control transition-colors">
+                            <div className="flex items-start gap-4 p-3 rounded-card hover:bg-sauna-control transition-colors">
                                 <div className="p-2.5 rounded-xl bg-sauna-green-soft text-sauna-green">
                                     <FileText className="w-5 h-5" />
                                 </div>
@@ -428,7 +428,7 @@ export default function ReportesPage() {
                                 </div>
                             </div>
 
-                            <div className="flex items-start gap-4 p-3 rounded-2xl hover:bg-sauna-control transition-colors">
+                            <div className="flex items-start gap-4 p-3 rounded-card hover:bg-sauna-control transition-colors">
                                 <div className="p-2.5 rounded-xl bg-sauna-info-soft text-sauna-info">
                                     <div className="w-5 h-5 flex items-center justify-center font-black">%</div>
                                 </div>
@@ -475,7 +475,7 @@ export default function ReportesPage() {
 
             {/* LAYER 4: OPERATIONAL DETAILS (Chronology Table) */}
             <motion.div variants={itemVariants}>
-                <Card className="p-0 border-none shadow-2xl bg-sauna-surface overflow-hidden rounded-3xl">
+                <Card className="p-0 border-none shadow-2xl bg-sauna-surface overflow-hidden rounded-modal">
                     <div className="px-8 py-6 border-b border-sauna-border flex items-center justify-between bg-sauna-control/50">
                         <div className="flex items-center gap-3">
                             <div className="p-2 bg-sauna-surface rounded-xl shadow-sm border border-sauna-border">

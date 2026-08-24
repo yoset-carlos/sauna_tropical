@@ -283,7 +283,7 @@ export default function CajaPage() {
                             {movimientos.map((mov: any) => (
                                 <div
                                     key={mov.id || mov.codigo}
-                                    className="flex items-center justify-between p-4 bg-sauna-control rounded-2xl border border-sauna-border hover:border-sauna-green/20 transition-all group"
+                                    className="flex items-center justify-between p-4 bg-sauna-control rounded-card border border-sauna-border hover:border-sauna-green/20 transition-all group"
                                 >
                                     <div className="flex-1">
                                         <div className="flex items-center gap-2">
@@ -308,7 +308,7 @@ export default function CajaPage() {
                                         <div className="flex items-center gap-1 mt-1">
                                             <p className="font-bold text-sauna-ink">{mov.descripcion || mov.cliente_nombre || mov.concepto || 'Movimiento'}</p>
                                             {mov.atendido_por && (
-                                                <span className="text-2xs bg-sauna-border text-sauna-ink-secondary px-1.5 py-0.5 rounded-md font-bold ml-2">
+                                                <span className="text-2xs bg-sauna-border text-sauna-ink-secondary px-1.5 py-0.5 rounded-control font-bold ml-2">
                                                     👤 {mov.atendido_por}
                                                 </span>
                                             )}
@@ -389,7 +389,7 @@ export default function CajaPage() {
                     </Card>
 
                     {isCajaAbierta && (
-                        <div className="bg-sauna-green p-6 rounded-2xl shadow-lg text-sauna-on-accent relative overflow-hidden group">
+                        <div className="bg-sauna-green p-6 rounded-card shadow-lg text-sauna-on-accent relative overflow-hidden group">
                             <DollarSign className="absolute -bottom-4 -right-4 w-32 h-32 opacity-10 group-hover:scale-110 transition-transform" />
                             <h4 className="font-bold text-sauna-on-accent/80 uppercase text-2xs tracking-widest mb-1">Turno Actual</h4>
                             <p className="text-2xl font-black mb-4">¡Caja Operativa!</p>

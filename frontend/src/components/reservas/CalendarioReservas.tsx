@@ -34,7 +34,7 @@ export function CalendarioReservas({ fecha, onReservaClick, onSlotClick }: Props
     if (isLoading) return <div className="h-96 flex items-center justify-center"><Spinner size="lg" /></div>;
 
     return (
-        <div className="bg-sauna-surface rounded-3xl border border-sauna-border shadow-sm overflow-hidden flex">
+        <div className="bg-sauna-surface rounded-modal border border-sauna-border shadow-sm overflow-hidden flex">
             {/* Timeline */}
             <div className="w-20 border-r border-sauna-border bg-sauna-control/50 pt-14">
                 {HOURS.map((hour) => (

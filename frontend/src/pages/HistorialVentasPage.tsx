@@ -370,7 +370,7 @@ export default function HistorialVentasPage() {
                         Actualizar
                     </Button>
 
-                    <div className={`flex flex-1 sm:flex-none min-w-0 items-center gap-2 sm:gap-3 p-2 rounded-2xl border shadow-sm bg-sauna-surface border-sauna-border`}>
+                    <div className={`flex flex-1 sm:flex-none min-w-0 items-center gap-2 sm:gap-3 p-2 rounded-card border shadow-sm bg-sauna-surface border-sauna-border`}>
                         <Calendar className={`w-5 h-5 ml-1 sm:ml-2 shrink-0 text-sauna-green`} />
                         <input
                             type="date"

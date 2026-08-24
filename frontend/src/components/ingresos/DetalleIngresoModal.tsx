@@ -135,7 +135,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
 
                 {/* Sección Servicios - Mostrar primero si hay timers */}
                 {hasTimers && (
-                    <div className="bg-sauna-green-soft/50 p-5 rounded-2xl border border-sauna-green/20">
+                    <div className="bg-sauna-green-soft/50 p-5 rounded-card border border-sauna-green/20">
                         <h3 className="text-sm font-bold text-sauna-green uppercase tracking-widest mb-4 flex items-center gap-2">
                             <Clock className="w-4 h-4" /> Servicios
                             {pendienteTimers.length > 0 && (
@@ -161,7 +161,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                     <button
                                         onClick={() => handleStartService(timer.consumo_id)}
                                         disabled={startingService === timer.consumo_id}
-                                        className="flex items-center gap-2 h-9 px-4 rounded-lg bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-xs font-bold uppercase shadow-md transition-all disabled:opacity-50"
+                                        className="flex items-center gap-2 h-9 px-4 rounded-control bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-xs font-bold uppercase shadow-md transition-all disabled:opacity-50"
                                     >
                                         {startingService === timer.consumo_id ? (
                                             <div className="w-4 h-4 border-2 border-sauna-on-accent border-t-transparent rounded-full animate-spin" />
@@ -193,7 +193,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
 
                 {/* Sección Llaves */}
                 {!isCocina && (
-                    <div className="bg-sauna-control p-5 rounded-2xl border border-sauna-border">
+                    <div className="bg-sauna-control p-5 rounded-card border border-sauna-border">
                         <h3 className="text-sm font-bold text-sauna-ink-secondary uppercase tracking-widest mb-4 flex items-center gap-2">
                             <Key className="w-4 h-4" /> Control de Llaves
                         </h3>
@@ -300,7 +300,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                             {consumos?.filter((c: any) => c.tipo === 'VENTA').map((item: any) => (
                                 <div key={item.id} className="flex justify-between items-center p-3 bg-sauna-surface border border-sauna-border rounded-xl shadow-sm group">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-lg bg-sauna-control flex items-center justify-center text-sauna-ink-muted font-bold text-xs">
+                                        <div className="w-8 h-8 rounded-control bg-sauna-control flex items-center justify-center text-sauna-ink-muted font-bold text-xs">
                                             {item.cantidad}x
                                         </div>
                                         <div>
@@ -324,7 +324,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                         <button
                                             onClick={() => handleDeleteConsumo(item.id)}
                                             disabled={deletingId === item.id}
-                                            className="p-2 text-sauna-ink-muted hover:text-sauna-danger hover:bg-sauna-danger-soft rounded-lg transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50"
+                                            className="p-2 text-sauna-ink-muted hover:text-sauna-danger hover:bg-sauna-danger-soft rounded-control transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50"
                                             title="Eliminar este consumo"
                                         >
                                             {deletingId === item.id ? <Spinner size="sm" /> : <Trash2 className="w-4 h-4" />}

@@ -173,7 +173,7 @@ export default function ConfiguracionPage() {
                 <Card className="p-0 overflow-hidden">
                     <div className="px-6 py-4 bg-sauna-control border-b border-sauna-border flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-sauna-surface rounded-lg shadow-sm border border-sauna-border">
+                            <div className="p-2 bg-sauna-surface rounded-control shadow-sm border border-sauna-border">
                                 <Coins className="w-5 h-5 text-sauna-info" />
                             </div>
                             <h3 className="font-bold text-sauna-ink-secondary tracking-wide">GESTIÓN DE TARIFAS</h3>
@@ -215,7 +215,7 @@ export default function ConfiguracionPage() {
                 {grouped && Object.keys(grouped).map((categoria: string) => (
                     <Card key={categoria} className="p-0 overflow-hidden">
                         <div className="px-6 py-4 bg-sauna-control border-b border-sauna-border flex items-center gap-3">
-                            <div className="p-2 bg-sauna-surface rounded-lg shadow-sm border border-sauna-border">
+                            <div className="p-2 bg-sauna-surface rounded-control shadow-sm border border-sauna-border">
                                 {getIcon(categoria)}
                             </div>
                             <h3 className="font-bold text-sauna-ink-secondary tracking-wide">{categoria}</h3>

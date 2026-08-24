@@ -125,7 +125,7 @@ function CuentaCard({
     const { total, pagado, saldo, saldado } = resumenDe(item);
 
     return (
-        <article className="rounded-2xl border border-sauna-border bg-sauna-surface shadow-sm hover:border-sauna-green hover:shadow-md transition-all overflow-hidden flex flex-col">
+        <article className="rounded-card border border-sauna-border bg-sauna-surface shadow-sm hover:border-sauna-green hover:shadow-md transition-all overflow-hidden flex flex-col">
 
             {/* Identidad: el nombre manda, el código baja al pie */}
             <div className="px-4 pt-3.5 pb-3 space-y-2">
@@ -143,7 +143,7 @@ function CuentaCard({
                             disabled={isAnulando}
                             title="Eliminar registro por error"
                             aria-label="Eliminar registro por error"
-                            className="shrink-0 -mt-0.5 -mr-1 p-1 rounded-lg text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger transition-colors"
+                            className="shrink-0 -mt-0.5 -mr-1 p-1 rounded-control text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger transition-colors"
                         >
                             {isAnulando ? <Spinner size="sm" /> : <Trash2 className="w-4 h-4" />}
                         </button>
@@ -387,7 +387,7 @@ export default function ActiveAccountsPage() {
             {isLoading ? (
                 <div className="h-96 flex items-center justify-center"><Spinner size="lg" /></div>
             ) : filteredActivos.length === 0 ? (
-                <div className="py-20 text-center border-2 border-dashed border-sauna-border rounded-2xl bg-sauna-control/50">
+                <div className="py-20 text-center border-2 border-dashed border-sauna-border rounded-card bg-sauna-control/50">
                     <div className="inline-flex p-4 rounded-full bg-sauna-control text-sauna-ink-muted mb-4">
                         <CheckCircle className="w-7 h-7" />
                     </div>

@@ -1,11 +1,12 @@
 // frontend/src/components/boletas/BoletaModal.tsx
-import { useCallback, useEffect } from 'react';
+import { useCallback, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Printer, X, AlertTriangle } from 'lucide-react';
 import { Spinner } from '../ui';
 import { TicketBoleta } from './TicketBoleta';
 import { ComprobanteSunat } from './ComprobanteSunat';
 import api from '../../api/axios.config';
+import { useDialogoModal } from '../../hooks/useDialogoModal';
 
 interface Props {
     boletaId: number | string | null;
@@ -51,34 +52,32 @@ export function BoletaModal({ boletaId, onClose, reciénCobrada = false }: Props
      * El foco arranca en «Imprimir»: es lo que se hace el 99 % de las veces
      * nada más cobrar, así que se llega con un Enter.
      */
-    useEffect(() => {
-        if (boletaId === null || boletaId === undefined) return;
-
-        const anterior = document.activeElement as HTMLElement | null;
-        document.body.style.overflow = 'hidden';
-
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
-        document.addEventListener('keydown', onKeyDown);
-
-        return () => {
-            document.removeEventListener('keydown', onKeyDown);
-            document.body.style.overflow = 'unset';
-            anterior?.focus?.();
-        };
-    }, [boletaId, onClose]);
+    // Scroll bloqueado, Escape, foco devuelto y -esto es lo que faltaba- foco
+    // atrapado dentro. Antes esto eran veinte lineas a mano sin la trampa: al
+    // tabular desde el ticket, el foco se escapaba al menu de detras.
+    // El hook respeta el `autoFocus` de «Imprimir».
+    const dialogoRef = useRef<HTMLDivElement>(null);
+    useDialogoModal({
+        abierto: boletaId !== null && boletaId !== undefined,
+        onCerrar: onClose,
+        ref: dialogoRef,
+    });
 
     if (boletaId === null || boletaId === undefined) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-label="Boleta">
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-0 sm:p-4">
             {/* El velo no se imprime: la regla de impresión lo esconde con todo
                 lo que no sea el ticket. */}
             <div className="absolute inset-0 bg-[var(--sauna-overlay)]" onClick={onClose} aria-hidden="true" />
 
             <div
-                className="relative w-full max-w-sm h-full sm:h-auto sm:max-h-[90vh] bg-sauna-elevated sm:rounded-modal border border-sauna-border sombra-flotante overflow-hidden flex flex-col"
+                ref={dialogoRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Boleta"
+                tabIndex={-1}
+                className="relative w-full max-w-sm h-full sm:h-auto sm:max-h-[90vh] outline-none anima-entrada bg-sauna-elevated sm:rounded-modal border border-sauna-border sombra-flotante overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Encabezado */}

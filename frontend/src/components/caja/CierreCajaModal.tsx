@@ -114,7 +114,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
             <form onSubmit={handleSubmit} className="space-y-6">
                 {paso === 'contar' ? (
                     <>
-                        <div className="p-4 sm:p-5 bg-sauna-control rounded-2xl border border-sauna-border">
+                        <div className="p-4 sm:p-5 bg-sauna-control rounded-card border border-sauna-border">
                             <p className="text-sm font-bold text-sauna-ink mb-1">Cuente el efectivo del cajón</p>
                             <p className="text-xs text-sauna-ink-secondary leading-relaxed">
                                 Anote solo los billetes y monedas que tiene físicamente. Los cobros por
@@ -145,7 +145,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                 ) : (
                     <>
                         {conteo?.ya_registrado && (
-                            <div className="p-4 rounded-2xl border-2 border-sauna-warning/20 bg-sauna-warning-soft">
+                            <div className="p-4 rounded-card border-2 border-sauna-warning/20 bg-sauna-warning-soft">
                                 <p className="text-sm font-bold text-sauna-warning mb-1">
                                     Este conteo ya estaba registrado
                                 </p>
@@ -156,7 +156,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                             </div>
                         )}
 
-                        <div className="p-4 rounded-2xl border-2 border-sauna-border bg-sauna-control flex items-center justify-between gap-3">
+                        <div className="p-4 rounded-card border-2 border-sauna-border bg-sauna-control flex items-center justify-between gap-3">
                             <div className="flex items-center gap-2 min-w-0">
                                 <Lock className="w-4 h-4 text-sauna-ink-secondary shrink-0" />
                                 <p className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wide truncate">
@@ -183,7 +183,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                             </div>
                         </div>
 
-                        <div className="p-5 bg-sauna-green-soft rounded-2xl border-2 border-sauna-green/20">
+                        <div className="p-5 bg-sauna-green-soft rounded-card border-2 border-sauna-green/20">
                             <p className="text-sm font-bold text-sauna-green uppercase tracking-wider mb-1 flex items-center gap-2">
                                 <Eye className="w-4 h-4" />
                                 Debería haber en el cajón

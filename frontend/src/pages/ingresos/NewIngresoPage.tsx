@@ -94,7 +94,7 @@ const registrarUso = (ids: number[]) => {
 function Panel({ className = '', children }: { className?: string; children: React.ReactNode }) {
     return (
         <section
-            className={`rounded-2xl border border-sauna-border/80 bg-sauna-surface shadow-sm ${className}`}
+            className={`rounded-card border border-sauna-border/80 bg-sauna-surface shadow-sm ${className}`}
         >
             {children}
         </section>
@@ -111,7 +111,7 @@ function Encabezado({
         <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">
                 <span
-                    className={`w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center ${acento ? 'bg-sauna-green text-sauna-on-accent' : 'bg-sauna-ink text-sauna-canvas'}`}
+                    className={`w-6 h-6 rounded-control text-xs font-bold flex items-center justify-center ${acento ? 'bg-sauna-green text-sauna-on-accent' : 'bg-sauna-ink text-sauna-canvas'}`}
                 >
                     {paso}
                 </span>
@@ -166,7 +166,7 @@ function ContadorTarifa({
                     type="button"
                     aria-label={`Quitar ${categoria}`}
                     onClick={e => { e.stopPropagation(); onCambiar(-1); }}
-                    className="w-8 h-8 rounded-lg bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center active:scale-90 transition"
+                    className="w-8 h-8 rounded-control bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center active:scale-90 transition"
                 >
                     <Minus className="w-4 h-4" />
                 </button>
@@ -177,7 +177,7 @@ function ContadorTarifa({
                     type="button"
                     aria-label={`Agregar ${categoria}`}
                     onClick={e => { e.stopPropagation(); onCambiar(1); }}
-                    className="w-8 h-8 rounded-lg bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center active:scale-90 transition"
+                    className="w-8 h-8 rounded-control bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center active:scale-90 transition"
                 >
                     <Plus className="w-4 h-4" />
                 </button>
@@ -588,7 +588,7 @@ export default function NewIngresoPage() {
             </div>
 
             {reserva && (
-                <div className="rounded-2xl border border-sauna-warning/20 bg-sauna-warning-soft/80 px-4 py-3 flex items-center gap-3">
+                <div className="rounded-card border border-sauna-warning/20 bg-sauna-warning-soft/80 px-4 py-3 flex items-center gap-3">
                     <Calendar className="w-4 h-4 text-sauna-warning shrink-0" />
                     <div className="flex-1 min-w-0 text-base text-sauna-warning">
                         <span className="font-semibold text-sauna-warning">{reserva.recurso_nombre}</span>
@@ -761,7 +761,7 @@ export default function NewIngresoPage() {
                                             type="button"
                                             aria-label={`Quitar uno de ${c.nombre}`}
                                             onClick={() => cambiarCantidadItem(c.producto_id, -1)}
-                                            className="w-7 h-7 rounded-lg bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center"
+                                            className="w-7 h-7 rounded-control bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center"
                                         >
                                             <Minus className="w-3.5 h-3.5" />
                                         </button>
@@ -770,7 +770,7 @@ export default function NewIngresoPage() {
                                             type="button"
                                             aria-label={`Agregar uno de ${c.nombre}`}
                                             onClick={() => cambiarCantidadItem(c.producto_id, 1)}
-                                            className="w-7 h-7 rounded-lg bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center"
+                                            className="w-7 h-7 rounded-control bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center"
                                         >
                                             <Plus className="w-3.5 h-3.5" />
                                         </button>
@@ -795,7 +795,7 @@ export default function NewIngresoPage() {
                                     key={p.id}
                                     type="button"
                                     onClick={() => agregarProducto(p)}
-                                    className="px-3 py-1.5 rounded-lg border border-sauna-border bg-sauna-surface hover:border-sauna-green hover:bg-sauna-green-soft text-left transition active:scale-95"
+                                    className="px-3 py-1.5 rounded-control border border-sauna-border bg-sauna-surface hover:border-sauna-green hover:bg-sauna-green-soft text-left transition active:scale-95"
                                 >
                                     <span className="block text-sm font-medium text-sauna-ink-secondary truncate max-w-[170px]">{p.nombre}</span>
                                     <span className="block text-sm font-semibold text-sauna-green tabular-nums">S/ {precioDe(p).toFixed(2)}</span>
@@ -827,7 +827,7 @@ export default function NewIngresoPage() {
                             </span>
                         </div>
                         {reserva && (
-                            <p className="text-sm text-sauna-warning bg-sauna-warning-soft rounded-lg px-2 py-1.5">
+                            <p className="text-sm text-sauna-warning bg-sauna-warning-soft rounded-control px-2 py-1.5">
                                 El servicio reservado se suma a la cuenta al vincularla.
                             </p>
                         )}
@@ -842,7 +842,7 @@ export default function NewIngresoPage() {
                                 type="button"
                                 aria-label="Menos llaves"
                                 onClick={() => setLlaves(v => Math.max(0, v - 1))}
-                                className="w-8 h-8 rounded-lg bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center"
+                                className="w-8 h-8 rounded-control bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center"
                             >
                                 <Minus className="w-4 h-4" />
                             </button>
@@ -852,13 +852,13 @@ export default function NewIngresoPage() {
                                 value={llaves}
                                 onChange={e => setLlaves(Math.max(0, parseInt(e.target.value.replace(/\D/g, ''), 10) || 0))}
                                 onFocus={e => e.target.select()}
-                                className="w-12 h-8 text-center text-sm font-semibold tabular-nums bg-sauna-surface border border-sauna-border rounded-lg outline-none focus:border-sauna-green"
+                                className="w-12 h-8 text-center text-sm font-semibold tabular-nums bg-sauna-surface border border-sauna-border rounded-control outline-none focus:border-sauna-green"
                             />
                             <button
                                 type="button"
                                 aria-label="Más llaves"
                                 onClick={() => setLlaves(v => v + 1)}
-                                className="w-8 h-8 rounded-lg bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center"
+                                className="w-8 h-8 rounded-control bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center"
                             >
                                 <Plus className="w-4 h-4" />
                             </button>
@@ -892,7 +892,7 @@ export default function NewIngresoPage() {
                                 key={m.campo}
                                 type="button"
                                 onClick={() => setMetodo(m.campo)}
-                                className={`px-3.5 py-2 rounded-lg text-base font-medium border transition ${metodo === m.campo
+                                className={`px-3.5 py-2 rounded-control text-base font-medium border transition ${metodo === m.campo
                                     ? 'border-sauna-green bg-sauna-green-soft text-sauna-green'
                                     : 'border-sauna-border bg-sauna-surface text-sauna-ink-secondary hover:border-sauna-border-strong'}`}
                             >
@@ -905,14 +905,14 @@ export default function NewIngresoPage() {
                         <button
                             type="button"
                             onClick={() => setMontoAdelanto(totalCuenta.toFixed(2))}
-                            className="h-10 px-3.5 rounded-lg border border-sauna-border bg-sauna-surface hover:border-sauna-green text-base font-medium text-sauna-ink-secondary tabular-nums"
+                            className="h-10 px-3.5 rounded-control border border-sauna-border bg-sauna-surface hover:border-sauna-green text-base font-medium text-sauna-ink-secondary tabular-nums"
                         >
                             Todo · S/ {totalCuenta.toFixed(2)}
                         </button>
                         <button
                             type="button"
                             onClick={() => setMontoAdelanto(totalPersonas.toFixed(2))}
-                            className="h-10 px-3.5 rounded-lg border border-sauna-border bg-sauna-surface hover:border-sauna-green text-base font-medium text-sauna-ink-secondary tabular-nums"
+                            className="h-10 px-3.5 rounded-control border border-sauna-border bg-sauna-surface hover:border-sauna-green text-base font-medium text-sauna-ink-secondary tabular-nums"
                         >
                             Solo entradas · S/ {totalPersonas.toFixed(2)}
                         </button>
@@ -922,7 +922,7 @@ export default function NewIngresoPage() {
                             value={montoAdelanto}
                             onChange={e => setMontoAdelanto(e.target.value.replace(/[^0-9.]/g, ''))}
                             onFocus={e => e.target.select()}
-                            className="w-32 h-10 px-3 text-center text-sm font-semibold tabular-nums bg-sauna-surface border border-sauna-border rounded-lg outline-none placeholder:font-normal placeholder:text-sauna-ink-secondary focus:border-sauna-green"
+                            className="w-32 h-10 px-3 text-center text-sm font-semibold tabular-nums bg-sauna-surface border border-sauna-border rounded-control outline-none placeholder:font-normal placeholder:text-sauna-ink-secondary focus:border-sauna-green"
                         />
                     </div>
 
@@ -955,7 +955,7 @@ export default function NewIngresoPage() {
              * «Abrir cuenta», que es la acción principal de la pantalla.
              */}
             <div className="sticky bottom-24 lg:bottom-4 z-30 pt-2">
-                <div className="rounded-2xl border border-sauna-border bg-sauna-elevated sombra-flotante pl-4 pr-18 lg:pr-20 py-3 flex flex-wrap items-center gap-3">
+                <div className="rounded-card border border-sauna-border bg-sauna-elevated sombra-flotante pl-4 pr-18 lg:pr-20 py-3 flex flex-wrap items-center gap-3">
                     <div className="mr-auto">
                         <p className="text-xs font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">
                             {pagaAhora ? 'Adelanta ahora' : 'Cuenta'}

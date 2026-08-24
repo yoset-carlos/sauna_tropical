@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useId } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ShoppingCart, Timer, X, Search, Check, Plus, CheckCircle2, Minus } from 'lucide-react';
 import { Badge, Spinner, Input, Button, BusquedaDiferida } from '../ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useDialogoModal } from '../../hooks/useDialogoModal';
 
 interface Props {
     ingresoId: number;
@@ -20,6 +21,12 @@ interface ConsumoAgregado {
 
 export function ConsumoModal({ ingresoId, onClose }: Props) {
     const [busqueda, setBusqueda] = useState('');
+
+    // Foco atrapado, scroll de fondo bloqueado y Escape. Esta pantalla es la
+    // que mas veces se abre en una jornada y no tenia ninguna de las tres.
+    const dialogoRef = useRef<HTMLDivElement>(null);
+    const tituloId = useId();
+    useDialogoModal({ abierto: true, onCerrar: onClose, ref: dialogoRef });
     const [consumosAgregados, setConsumosAgregados] = useState<ConsumoAgregado[]>([]);
 
     // States for functional logic
@@ -193,22 +200,33 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
     const totalItems = consumosAgregados.reduce((sum, c) => sum + c.cantidad, 0);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--sauna-overlay)] p-0 sm:p-4">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-[var(--sauna-overlay)] p-0 sm:p-4">
             {/* Se usa un div y no <Card>: Card envuelve a sus hijos en un contenedor propio,
                 así que el flex-col no llegaba al pie y el botón "Finalizar" quedaba fuera de la pantalla. */}
-            <div className="bg-sauna-elevated border border-sauna-border sombra-flotante relative overflow-hidden group max-w-4xl w-full h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-modal">
+            <div
+                ref={dialogoRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={tituloId}
+                tabIndex={-1}
+                className="bg-sauna-elevated border border-sauna-border sombra-flotante relative overflow-hidden group max-w-4xl w-full h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-modal outline-none anima-entrada"
+            >
                 <div className="p-4 sm:p-6 border-b border-sauna-border flex items-center justify-between bg-sauna-control shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-sauna-green text-sauna-on-accent rounded-xl">
                             <ShoppingCart className="w-6 h-6" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-sauna-ink">Registrar Consumos</h2>
+                            <h2 id={tituloId} className="text-xl font-bold text-sauna-ink">Registrar Consumos</h2>
                             <p className="text-sm text-sauna-ink-secondary">Selecciona productos (Click para agregar)</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-2 hover:bg-sauna-border rounded-full transition-colors">
-                        <X className="w-6 h-6 text-sauna-ink-secondary" />
+                    <button
+                        onClick={onClose}
+                        aria-label="Cerrar"
+                        className="shrink-0 min-w-10 min-h-10 flex items-center justify-center rounded-control text-sauna-ink-muted hover:bg-sauna-border hover:text-sauna-ink transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                    >
+                        <X className="w-6 h-6" />
                     </button>
                 </div>
 
@@ -295,7 +313,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                 <div
                                     key={prod.id}
                                     onClick={() => handleAddConsumo(prod)}
-                                    className={`relative flex flex-col gap-3 p-4 md:p-6 rounded-3xl border bg-sauna-surface group transition-colors
+                                    className={`relative flex flex-col gap-3 p-4 md:p-6 rounded-modal border bg-sauna-surface group transition-colors
                                         ${agregado ? 'ring-2 ring-sauna-green border-sauna-green' : 'border-sauna-border'}
                                         ${!isInfiniteStock(prod) && prod.stock <= 0
                                             ? 'opacity-50 grayscale pointer-events-none'
@@ -337,7 +355,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                         <span className={!isInfiniteStock(prod) && prod.stock <= 0 ? 'text-sauna-danger font-bold' : ''}>
                                             {!isInfiniteStock(prod) && prod.stock <= 0 ? 'AGOTADO' : `Stock: ${isInfiniteStock(prod) ? '∞' : prod.stock}`}
                                         </span>
-                                        <div className={`p-2 rounded-lg transition-all ${agregado
+                                        <div className={`p-2 rounded-control transition-all ${agregado
                                             ? 'bg-sauna-green text-sauna-on-accent'
                                             : !isInfiniteStock(prod) && prod.stock <= 0
                                                 ? 'bg-sauna-border text-sauna-ink-muted'

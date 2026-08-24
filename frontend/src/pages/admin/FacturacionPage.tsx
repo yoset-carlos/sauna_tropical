@@ -566,7 +566,7 @@ export default function FacturacionPage() {
 function Cabecera({ icono, titulo }: { icono: React.ReactNode; titulo: string }) {
     return (
         <div className="px-6 py-4 bg-sauna-control border-b border-sauna-border flex items-center gap-3">
-            <div className="p-2 bg-sauna-surface rounded-lg shadow-sm border border-sauna-border">{icono}</div>
+            <div className="p-2 bg-sauna-surface rounded-control shadow-sm border border-sauna-border">{icono}</div>
             <h3 className="font-bold text-sauna-ink-secondary tracking-wide">{titulo}</h3>
         </div>
     );

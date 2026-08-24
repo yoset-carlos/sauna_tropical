@@ -83,7 +83,7 @@ export default function ReservasPage() {
                     <p className="text-sauna-ink-secondary font-medium">Control de agendas y ocupación de recursos</p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <div className="bg-sauna-control p-1 rounded-2xl flex">
+                    <div className="bg-sauna-control p-1 rounded-card flex">
                         <button
                             onClick={() => setViewMode('CALENDAR')}
                             className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-all ${viewMode === 'CALENDAR' ? 'bg-sauna-surface shadow-sm text-sauna-green font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}

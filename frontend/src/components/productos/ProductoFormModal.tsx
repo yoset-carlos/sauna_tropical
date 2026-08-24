@@ -154,7 +154,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                             const baseName = formData.nombre.replace(/ (1\/2 Jarra|Jarra Entera|Vaso)$/, '');
                                             setFormData(prev => ({ ...prev, nombre: `${baseName} ${size} `.trim() }));
                                         }}
-                                        className="px-3 py-1 text-xs font-bold bg-sauna-warning-soft text-sauna-warning rounded-lg border border-sauna-warning/20 hover:bg-sauna-warning-soft transition-all active:scale-95"
+                                        className="px-3 py-1 text-xs font-bold bg-sauna-warning-soft text-sauna-warning rounded-control border border-sauna-warning/20 hover:bg-sauna-warning-soft transition-all active:scale-95"
                                     >
                                         + {size}
                                     </button>

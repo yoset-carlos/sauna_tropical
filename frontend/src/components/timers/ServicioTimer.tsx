@@ -105,7 +105,7 @@ export function ServicioTimer({ consumoId, showLabel = true, onExpire, onClick, 
     const isWarning = !isPending && timeLeft <= 600 && timeLeft > 300; // 10 min
     const isExpired = !isPending && timeLeft <= 0;
 
-    let containerClass = "flex items-center gap-2 px-2 py-1 rounded-lg transition-all duration-500 cursor-pointer ";
+    let containerClass = "flex items-center gap-2 px-2 py-1 rounded-control transition-all duration-500 cursor-pointer ";
     if (isPending) containerClass += "bg-sauna-control text-sauna-ink-secondary border border-sauna-border hover:bg-sauna-green-soft hover:text-sauna-green hover:border-sauna-green/20 group";
     else if (isExpired) containerClass += "bg-sauna-danger-soft text-sauna-danger animate-pulse border border-sauna-danger/20";
     else if (isUrgent) containerClass += "bg-sauna-warning-soft text-sauna-warning border border-sauna-warning/20";

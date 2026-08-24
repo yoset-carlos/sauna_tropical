@@ -1,6 +1,7 @@
 // frontend/src/components/boletas/PdfModal.tsx
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { Download, X } from 'lucide-react';
+import { useDialogoModal } from '../../hooks/useDialogoModal';
 
 interface Props {
     /** URL de tipo `blob:` con el PDF ya descargado. */
@@ -28,28 +29,15 @@ interface Props {
  * revocara al desmontarse, reabrir el PDF mostraría una hoja en blanco.
  */
 export function PdfModal({ url, titulo, nombreArchivo, onClose }: Props) {
-    useEffect(() => {
-        if (!url) return;
-
-        const anterior = document.activeElement as HTMLElement | null;
-        document.body.style.overflow = 'hidden';
-
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
-        document.addEventListener('keydown', onKeyDown);
-
-        return () => {
-            document.removeEventListener('keydown', onKeyDown);
-            document.body.style.overflow = 'unset';
-            anterior?.focus?.();
-        };
-    }, [url, onClose]);
+    // Ver la nota de `BoletaModal`: lo mismo que habia a mano, mas la trampa
+    // de foco que faltaba.
+    const dialogoRef = useRef<HTMLDivElement>(null);
+    useDialogoModal({ abierto: Boolean(url), onCerrar: onClose, ref: dialogoRef });
 
     if (!url) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-label={titulo}>
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-0 sm:p-4">
             <div className="absolute inset-0 bg-[var(--sauna-overlay)]" onClick={onClose} aria-hidden="true" />
 
             {/*
@@ -58,7 +46,12 @@ export function PdfModal({ url, titulo, nombreArchivo, onClose }: Props) {
                 pedido, y con la anchura del ticket el A4 quedaría ilegible.
             */}
             <div
-                className="relative w-full max-w-3xl h-full sm:h-[85vh] bg-sauna-elevated sm:rounded-modal border border-sauna-border sombra-flotante overflow-hidden flex flex-col"
+                ref={dialogoRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={titulo}
+                tabIndex={-1}
+                className="relative w-full max-w-3xl h-full sm:h-[85vh] outline-none anima-entrada bg-sauna-elevated sm:rounded-modal border border-sauna-border sombra-flotante overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3 bg-sauna-surface border-b border-sauna-border">

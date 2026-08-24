@@ -42,8 +42,8 @@ export function SolicitarAjusteModal({ ingresoId, comprobante, onClose }: Props)
             title="Solicitar Ajuste"
         >
             <form onSubmit={handleSubmit} className="space-y-8">
-                <div className="bg-sauna-green-soft p-6 rounded-[2rem] border border-sauna-green/20 flex gap-4 text-sauna-green group transition-all duration-500 hover:shadow-xl">
-                    <div className="bg-sauna-surface p-3 rounded-2xl shadow-sm h-fit group-hover:scale-110 transition-transform duration-500">
+                <div className="bg-sauna-green-soft p-6 rounded-modal border border-sauna-green/20 flex gap-4 text-sauna-green group transition-all duration-500 hover:shadow-xl">
+                    <div className="bg-sauna-surface p-3 rounded-card shadow-sm h-fit group-hover:scale-110 transition-transform duration-500">
                         <AlertCircle className="w-6 h-6 text-sauna-green" />
                     </div>
                     <div className="space-y-2">
@@ -52,7 +52,7 @@ export function SolicitarAjusteModal({ ingresoId, comprobante, onClose }: Props)
                         </p>
                         <div className="flex items-center gap-2 pt-1">
                             <span className="text-2xs font-black uppercase tracking-wider text-sauna-green">Comprobante</span>
-                            <span className="text-sm font-bold text-sauna-green bg-sauna-green-soft/50 px-2 py-0.5 rounded-lg">{comprobante}</span>
+                            <span className="text-sm font-bold text-sauna-green bg-sauna-green-soft/50 px-2 py-0.5 rounded-control">{comprobante}</span>
                         </div>
                     </div>
                 </div>
@@ -60,7 +60,7 @@ export function SolicitarAjusteModal({ ingresoId, comprobante, onClose }: Props)
                 <div className="space-y-3">
                     <label className="text-sm font-black uppercase tracking-widest text-sauna-ink-secondary ml-1">Motivo de la corrección</label>
                     <textarea
-                        className="w-full p-5 rounded-[2rem] border-2 border-sauna-border bg-sauna-control/50 focus:bg-sauna-surface focus:border-sauna-green focus:ring-4 focus:ring-sauna-green/10 min-h-[140px] text-sm font-bold text-sauna-ink-secondary transition-all duration-300 placeholder:text-sauna-ink-muted outline-none"
+                        className="w-full p-5 rounded-modal border-2 border-sauna-border bg-sauna-control/50 focus:bg-sauna-surface focus:border-sauna-green focus:ring-4 focus:ring-sauna-green/10 min-h-[140px] text-sm font-bold text-sauna-ink-secondary transition-all duration-300 placeholder:text-sauna-ink-muted outline-none"
                         placeholder="Describe el motivo del ajuste solicitado..."
                         value={motivo}
                         onChange={(e) => setMotivo(e.target.value)}

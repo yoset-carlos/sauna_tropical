@@ -1,10 +1,11 @@
 // frontend/src/components/timers/ExtenderTiempoModal.tsx
-import { useState } from 'react';
+import { useState, useRef, useId } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Clock, Hourglass, X, CheckCircle2 } from 'lucide-react';
-import { Button, Card, Spinner } from '../ui';
+import { Button, Spinner } from '../ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
+import { useDialogoModal } from '../../hooks/useDialogoModal';
 
 interface Props {
     consumoId: number;
@@ -20,6 +21,9 @@ const OPCIONES = [
 
 export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Props) {
     const [selectedOpcion, setSelectedOpcion] = useState<number | null>(null);
+    const dialogoRef = useRef<HTMLDivElement>(null);
+    const tituloId = useId();
+    useDialogoModal({ abierto: true, onCerrar: onClose, ref: dialogoRef });
     const queryClient = useQueryClient();
 
     const mutation = useMutation({
@@ -47,14 +51,25 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
 
     return (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-[var(--sauna-overlay)] p-4">
-            <Card className="max-w-md w-full p-0 overflow-hidden bg-sauna-surface">
+            <div
+                ref={dialogoRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={tituloId}
+                tabIndex={-1}
+                className="max-w-md w-full overflow-hidden rounded-modal bg-sauna-elevated border border-sauna-border sombra-flotante outline-none anima-entrada"
+            >
                 <div className="p-4 border-b border-sauna-border flex items-center justify-between bg-sauna-control">
                     <div className="flex items-center gap-2">
                         <Clock className="w-5 h-5 text-sauna-green" />
-                        <h2 className="text-lg font-bold text-sauna-ink">Extender Tiempo</h2>
+                        <h2 id={tituloId} className="text-lg font-bold text-sauna-ink">Extender Tiempo</h2>
                     </div>
-                    <button onClick={onClose} className="p-1 hover:bg-sauna-border rounded-full transition-colors">
-                        <X className="w-5 h-5 text-sauna-ink-secondary" />
+                    <button
+                        onClick={onClose}
+                        aria-label="Cerrar"
+                        className="shrink-0 min-w-10 min-h-10 flex items-center justify-center rounded-control text-sauna-ink-muted hover:bg-sauna-border hover:text-sauna-ink transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                    >
+                        <X className="w-5 h-5" />
                     </button>
                 </div>
 
@@ -75,7 +90,7 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
                                     }`}
                             >
                                 <div className="flex items-center gap-3">
-                                    <div className={`p-2 rounded-lg ${selectedOpcion === idx ? "bg-sauna-green text-sauna-on-accent" : "bg-sauna-control text-sauna-ink-muted"}`}>
+                                    <div className={`p-2 rounded-control ${selectedOpcion === idx ? "bg-sauna-green text-sauna-on-accent" : "bg-sauna-control text-sauna-ink-muted"}`}>
                                         <Hourglass className="w-5 h-5" />
                                     </div>
                                     <div className="text-left">
@@ -105,7 +120,7 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
                         </Button>
                     </div>
                 </div>
-            </Card>
+            </div>
         </div>
     );
 }

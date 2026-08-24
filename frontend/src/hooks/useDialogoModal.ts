@@ -58,8 +58,15 @@ export function useDialogoModal({ abierto, onCerrar, ref }: Opciones): void {
 
         const anterior = document.activeElement as HTMLElement | null;
 
-        // El primer control del diálogo, o el diálogo mismo si no tiene ninguno.
-        const primero = ref.current?.querySelector<HTMLElement>(FOCUSABLES);
+        // Manda `autofocus` si el diálogo lo declara; si no, el primer control;
+        // y si no tiene ninguno, el diálogo mismo.
+        //
+        // Lo de `autofocus` no es cortesía con el atributo: el diálogo de la
+        // boleta lo pone en «Imprimir» porque es lo que se hace el 99 % de las
+        // veces nada más cobrar, y sin esta línea el foco caería en la aspa de
+        // cerrar y un Enter de inercia tiraría el ticket a la basura.
+        const preferido = ref.current?.querySelector<HTMLElement>('[autofocus]');
+        const primero = preferido ?? ref.current?.querySelector<HTMLElement>(FOCUSABLES);
         (primero ?? ref.current)?.focus();
 
         const onKeyDown = (e: KeyboardEvent) => {
