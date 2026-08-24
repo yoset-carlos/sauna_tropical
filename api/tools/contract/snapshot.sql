@@ -1030,3 +1030,54 @@ UNLOCK TABLES;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed
+
+--
+-- Facturación electrónica: la migración `2026_08_21_100000_boletas_datos_sunat`,
+-- aplicada sobre el snapshot.
+--
+-- Va aquí y no en el CREATE TABLE de arriba para que el volcado de datos siga
+-- siendo el que produce `mysqldump` sin retocar. Sin estas columnas el checkout
+-- responde 500 (`Unknown column 'sunat_estado'`) en cuanto
+-- FACTURACION_HABILITADO está en true, porque `EmisorBoletas::encolar()` las
+-- nombra dentro de la transacción del cobro.
+--
+ALTER TABLE `boletas`
+    ADD COLUMN `sunat_id` INT NULL COMMENT 'id del comprobante en la API de facturación',
+    ADD COLUMN `sunat_serie` VARCHAR(4) NULL,
+    ADD COLUMN `sunat_correlativo` VARCHAR(20) NULL,
+    ADD COLUMN `sunat_numero` VARCHAR(40) NULL COMMENT 'numero_completo devuelto por la API',
+    ADD COLUMN `sunat_estado` VARCHAR(30) NULL COMMENT 'pendiente|enviando|enviado|aceptado|rechazado|anulado|error',
+    ADD COLUMN `sunat_mensaje` TEXT NULL,
+    ADD COLUMN `sunat_hash` VARCHAR(200) NULL,
+    ADD COLUMN `sunat_intentos` SMALLINT NOT NULL DEFAULT 0,
+    ADD COLUMN `sunat_ultimo_intento_at` DATETIME NULL,
+    ADD COLUMN `sunat_emitida_at` DATETIME NULL;
+CREATE INDEX `idx_sunat_estado` ON `boletas` (`sunat_estado`);
+
+--
+-- Configuración de la facturación electrónica: la migración
+-- `2026_08_22_100000_facturacion_config`, aplicada sobre el snapshot.
+--
+-- Misma razón que el bloque de arriba: `Ajustes::fila()` se protege con
+-- `Schema::hasTable`, así que sin esto la QA no rompería — pero tampoco
+-- ejercitaría el camino en el que la configuración viene de la base, que es el
+-- que corre en producción.
+--
+CREATE TABLE `facturacion_config` (
+    `id` TINYINT UNSIGNED NOT NULL PRIMARY KEY COMMENT 'siempre 1: fila única',
+    `url` VARCHAR(255) NULL,
+    `api_key` VARCHAR(255) NULL COMMENT 'identificador público del tenant',
+    `api_secret_cifrado` TEXT NULL COMMENT 'Crypt::encryptString. NUNCA se devuelve al navegador',
+    `serie` VARCHAR(4) NULL,
+    `formato_pdf` VARCHAR(20) NULL,
+    `habilitado` TINYINT(1) NULL COMMENT 'NULL = lo que diga FACTURACION_HABILITADO',
+    `timeout` SMALLINT UNSIGNED NULL,
+    `timeout_pdf` SMALLINT UNSIGNED NULL,
+    `probado_at` DATETIME NULL,
+    `probado_ruc` VARCHAR(11) NULL,
+    `probado_razon_social` VARCHAR(255) NULL,
+    `probado_entorno` VARCHAR(20) NULL,
+    `actualizado_por` INT NULL,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+INSERT INTO `facturacion_config` (`id`) VALUES (1);

@@ -16,6 +16,8 @@ columna y endpoint— sobre la prosa.
 | [05-modelo-de-datos.md](05-modelo-de-datos.md) | Las 27 tablas, cuáles están muertas, columnas trampa | escribas **cualquier SQL** |
 | [06-deuda-y-pendientes.md](06-deuda-y-pendientes.md) | Qué está roto, qué está dormido, qué decidir | vayas a **priorizar trabajo** |
 | [07-despliegue.md](07-despliegue.md) | Pasos y comandos para subir a producción, y cómo revertir | vayas a **desplegar** |
+| [08-facturacion-electronica.md](08-facturacion-electronica.md) | Boletas SUNAT: cómo se acopla al cobro, estados, no emitir dos veces | toques la **facturación electrónica** |
+| [09-entorno-local.md](09-entorno-local.md) | Qué sirve qué en desarrollo: es Laragon, no XAMPP, pese a la ruta | montes o arregles el **entorno local** |
 
 ## Reglas de esta carpeta
 

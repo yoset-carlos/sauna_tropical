@@ -291,6 +291,12 @@ return [
     // ────────────────────────────── Ingresos ─────────────────────────────
     'ingresos.activos' => [
         // Ventana de 24 h: con el snapshot histórico devuelve lista vacía.
+        //
+        // Por eso este caso NO ve el cambio de orden de `getActivos`: B ya no
+        // antepone las cuentas en PENDIENTE_DEVOLUCION, ordena por
+        // `fecha_ingreso DESC, id DESC` a secas. La lista sale vacía en ambos
+        // lados, así que no hay nada que declarar como desviación; queda escrito
+        // aquí para que nadie lo lea como cobertura.
         'method' => 'GET', 'path' => '/ingresos/activos', 'expect_status' => 200,
     ],
     'ingresos.check_status.con_activo' => [

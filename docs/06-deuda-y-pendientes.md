@@ -38,6 +38,7 @@ está declarada como desviación aprobada en el harness, con justificación escr
 | **[D-26]** Historial paginado: 1.683 nodos en vez de 24.555, tecleo de 1638 a 3,5 ms | `HistorialVentasPage.tsx` |
 | **[D-27]** Buscadores aislados en los tres modales de productos | `BusquedaDiferida.tsx` + 3 modales |
 | **[D-28]** Cerrar una cuenta ya cobrada deja de cobrarla otra vez | `processCheckout` |
+| **[D-29]** El checkout emite boleta electrónica SUNAT (apagado por defecto) | `Support/Sunat/` |
 
 > ⚠️ **Al desplegar esto:** todas las sesiones abiertas se invalidan (secreto
 > rotado), y las 50 sesiones de caja históricas pasan a mostrar su descuadre real
@@ -121,11 +122,42 @@ reprogramando reservas PENDIENTES y forzando duraciones a 20 minutos.
 **15. Endpoints declarados que nadie llama**, sobre todo la familia
 `/solicitudes-ajuste*`, duplicada de `/solicitudes/*`.
 
-**16. `api/legacy/` salvo `Utils/JWT.php`** puede borrarse. Ver
-`api/legacy/README.md`.
+**16. `api/legacy/` salvo `Utils/JWT.php`** · *resuelto en agosto de 2026*
+Se borró la copia de referencia; solo queda `Utils/JWT.php`, que sí se
+ejecuta. Ver `api/legacy/README.md`.
 
 **17. [D-11] El checkout nunca devuelve el número de boleta** · *verificado*
 Cosmético: la boleta sí queda numerada, se pierde solo en la respuesta.
+
+---
+
+## Pendiente — facturación electrónica
+
+Contexto completo en [08-facturacion-electronica.md](08-facturacion-electronica.md).
+El módulo está implementado. El interruptor ya no vive solo en el `.env`: se
+enciende desde **Administración → Facturación electrónica**, y la fila de
+`facturacion_config` manda sobre `FACTURACION_HABILITADO`.
+
+**18. El emisor configurado no es el sauna** · *verificado*
+El tenant de la API de facturación es `20161515648 — MNY Systems`, entorno
+`beta`, régimen NRUS; el RUC del sauna es `10480425109`. Lo que se emita así
+**no tiene validez fiscal**. Hay que registrar el RUC del sauna con su
+certificado digital y su clave SOL antes de encender nada en producción.
+
+Desde el 2026-08-21 se ve en `/admin/facturacion`, y encender la emisión contra
+ese emisor exige confirmarlo a mano.
+
+**19. La cola de la API de facturación no procesa** · *verificado*
+Todas las boletas de ese tenant creadas después del 2026-08-19 ~15:00 se quedan
+en `enviado` y nunca llegan a `aceptado`; las anteriores sí llegaban. Es el
+worker del servidor de facturación, no esta integración. Mientras siga así, los
+comprobantes se crean y se firman pero **no llegan a SUNAT**.
+
+**20. Anular o corregir una boleta no se propaga a SUNAT** · *leído*
+`boletas/anular`, `cambiar-monto`, `cambiar-metodo` e `items/update` reescriben
+la fila local y no tocan el comprobante. Una boleta electrónica aceptada solo se
+revierte con **nota de crédito** o resumen de anulación, y eso no está hecho:
+queda la incoherencia de «anulada aquí, viva ante SUNAT».
 
 ---
 

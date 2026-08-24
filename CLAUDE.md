@@ -17,6 +17,7 @@ indexa el resto.
 | escribir SQL | `docs/05-modelo-de-datos.md` |
 | tocar código | `docs/02-arquitectura.md` |
 | priorizar trabajo | `docs/06-deuda-y-pendientes.md` |
+| tocar la facturación electrónica | `docs/08-facturacion-electronica.md` |
 
 ## Las cinco reglas que más caro cuesta ignorar
 
@@ -45,7 +46,7 @@ indexa el resto.
 
 ```bash
 cd api/tools/contract && php ab.php --all    # 280 casos, compara legacy vs Laravel
-cd api && php artisan test                   # 45 tests
+cd api && php artisan test
 cd api && php tools/contract/lint_tx.php     # respuestas dentro de transacciones
 ```
 

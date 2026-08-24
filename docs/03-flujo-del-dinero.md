@@ -87,6 +87,13 @@ Es la pieza con más dinero en juego. Lo que hace, en orden:
 10. Marca el ingreso como `FINALIZADO`, finaliza los servicios activos y completa
     la reserva si la hubiera.
 
+**Y, ya fuera de la transacción, emite la boleta electrónica.** Con
+`FACTURACION_HABILITADO=true`, tras confirmar el cobro se intenta crear el
+comprobante SUNAT contra una API externa; si falla, la boleta queda en cola y un
+cron la recoge. El cobro no depende de que eso salga bien: ver
+[08-facturacion-electronica.md](08-facturacion-electronica.md). Con el
+interruptor apagado —que es como viene— este paso no existe.
+
 ### Métodos de pago
 
 `boletas.metodo_pago` es `enum('EFECTIVO','YAPE','MIXTO')`. Las columnas de
