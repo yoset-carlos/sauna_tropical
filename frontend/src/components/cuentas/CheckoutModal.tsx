@@ -1,9 +1,10 @@
 // frontend/src/components/cuentas/CheckoutModal.tsx
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Wallet, X, CheckCircle, AlertTriangle, Key, Package, Plus, Trash2, Users, Smartphone } from 'lucide-react';
+import { Wallet, X, CheckCircle, AlertTriangle, Key, Package, Plus, Trash2, Users, Smartphone, Receipt } from 'lucide-react';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
+import { BoletaModal } from '../boletas/BoletaModal';
 
 interface Props {
     ingreso: any;
@@ -30,6 +31,34 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
         total: number;
     }
     const [itemsPerdidos, setItemsPerdidos] = useState<ItemPerdido[]>([]);
+
+    /*
+     * Comprobante electrónico: se emite salvo que el cajero lo desactive.
+     *
+     * El valor por defecto es SÍ y se reinicia en cada apertura del modal —el
+     * componente se desmonta al cerrarse—, para que apagarlo en un cobro no
+     * arrastre la decisión al siguiente. Un interruptor pegajoso aquí dejaría
+     * un turno entero de cobros sin comprobante sin que nadie lo notara.
+     */
+    const [emitirBoleta, setEmitirBoleta] = useState(true);
+
+    /*
+     * Boleta recién cobrada. Mientras tenga valor, este componente pinta el
+     * ticket EN LUGAR del formulario de cobro: el cobro ya terminó y volver a
+     * enseñar los importes solo invita a tocarlos.
+     */
+    const [boletaEmitida, setBoletaEmitida] = useState<number | null>(null);
+
+    /*
+     * Si el módulo está apagado en el servidor no se enseña el interruptor: un
+     * control que no hace nada engaña más que la ausencia del control.
+     * `staleTime` alto porque esto solo cambia al tocar el `.env`.
+     */
+    const { data: facturacion } = useQuery<{ habilitada: boolean; serie: string }>({
+        queryKey: ['facturacion-estado'],
+        queryFn: async () => (await api.get('/facturacion')).data.data,
+        staleTime: 10 * 60 * 1000,
+    });
     /** Una fila del detalle de acceso: categoría, columna `cantidad_*`, precio y cantidad. */
     interface LineaPersonas { l: string; k: string; p: number; c: number }
     const cargoPorPerdida = itemsPerdidos.reduce((sum, item) => sum + item.total, 0);
@@ -135,46 +164,36 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                 : `Recibe las ${alquileresPendientes.length} prendas`;
 
     const checkoutMutation = useMutation({
-        mutationFn: (data: any) => api.post('/checkout', data),
+        /*
+         * Timeout propio, mayor que los 10 s de axios. El cobro ya no es una
+         * operación puramente local: tras confirmar la transacción intenta
+         * emitir el comprobante electrónico, y esa llamada tiene su propio
+         * margen en el servidor. Si axios cortara antes, el cajero vería un
+         * error de red sobre un cobro que SÍ se hizo.
+         */
+        mutationFn: (data: any) => api.post('/checkout', data, { timeout: 25000 }),
         onSuccess: (res) => {
             queryClient.invalidateQueries({ queryKey: ['activos'] });
 
+            /*
+             * El ticket ya NO se abre en una pestaña nueva.
+             *
+             * `window.open` en una caja es mal negocio: el navegador puede
+             * bloquear la ventana emergente, quedan pestañas huérfanas que nadie
+             * cierra, y el cajero pierde el foco justo cuando tiene que atender
+             * al siguiente. Ahora el ticket sustituye a esta pantalla y al
+             * cerrarlo se vuelve a las cuentas.
+             *
+             * Tampoco hay ya un toast de confirmación: el propio ticket es la
+             * confirmación, y dos avisos para el mismo hecho enseñan a ignorar
+             * los avisos.
+             */
             if (res.data.data.boleta_id) {
-                {
-                    const url = `/boleta/${res.data.data.boleta_id}`;
-                    window.open(url, '_blank');
-
-                    // Fallback / Helper Toast
-                    toast.custom((t) => (
-                        <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-md w-full bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5`}>
-                            <div className="flex-1 w-0 p-4">
-                                <div className="flex items-start">
-                                    <div className="flex-shrink-0 pt-0.5">
-                                        <CheckCircle className="h-10 w-10 text-emerald-500" />
-                                    </div>
-                                    <div className="ml-3 flex-1">
-                                        <p className="text-sm font-medium text-gray-900">¡Pago Exitoso!</p>
-                                        <p className="mt-1 text-sm text-gray-500">Boleta #{res.data.data.numero}</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="flex border-l border-gray-200">
-                                <button
-                                    onClick={() => {
-                                        window.open(url, '_blank');
-                                        toast.dismiss(t.id);
-                                    }}
-                                    className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-sm font-bold text-emerald-600 hover:text-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                >
-                                    Abrir Boleta
-                                </button>
-                            </div>
-                        </div>
-                    ), { duration: 6000 });
-                }
-            } else {
-                toast.success('Salida finalizada. Todo cubierto.');
+                setBoletaEmitida(res.data.data.boleta_id);
+                return;
             }
+
+            toast.success('Salida finalizada. Todo cubierto.');
             onClose();
         },
         onError: (error: any) => {
@@ -280,12 +299,36 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
             devolver_todo: false,
             cargo_perdida: cargoPorPerdida,
             items_perdidos: itemsPerdidos,
+            // Solo un `false` explícito desactiva la emisión; el servidor asume
+            // que sí ante la ausencia del campo.
+            emitir_boleta: emitirBoleta,
             // Sin `usuario_id`: el servidor lo saca del token. Era editable, y en
             // `boletas.usuario_id` esa columna es lo unico que dice quien vendio.
         });
     };
 
 
+
+    /*
+     * Cobrado: el ticket ocupa el sitio del formulario.
+     *
+     * Va DESPUÉS de todos los hooks —las reglas de React no admiten un `return`
+     * antes— y sustituye la pantalla entera en vez de apilar un diálogo sobre
+     * otro: dos velos superpuestos oscurecen el fondo el doble y dejan al cajero
+     * sin saber cuál cierra con `Escape`.
+     */
+    if (boletaEmitida !== null) {
+        return (
+            <BoletaModal
+                boletaId={boletaEmitida}
+                reciénCobrada
+                onClose={() => {
+                    setBoletaEmitida(null);
+                    onClose();
+                }}
+            />
+        );
+    }
 
     /*
      * Mismo criterio que la pantalla de ingreso: una sola escala tipográfica,
@@ -296,32 +339,32 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
             {/* Fondo */}
-            <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-all" onClick={onClose} />
+            <div className="absolute inset-0 bg-[var(--sauna-overlay)] transition-opacity" onClick={onClose} />
 
             {/* En móvil los dos paneles se apilan y el scroll lo lleva este contenedor;
                 desde md vuelven a ser dos columnas con scroll interno independiente. */}
-            <div className="relative w-full max-w-7xl h-full sm:h-[92vh] bg-slate-50 rounded-none sm:rounded-3xl shadow-2xl flex flex-col md:flex-row overflow-y-auto md:overflow-hidden ring-1 ring-black/5">
+            <div className="relative w-full max-w-7xl h-full sm:h-[92vh] bg-sauna-control rounded-none sm:rounded-modal sombra-flotante flex flex-col md:flex-row overflow-y-auto md:overflow-hidden ">
 
                 {/* ------------------------------------------------------------------
                  * IZQUIERDA · Devoluciones, incidencias y detalle de la cuenta
                  * ------------------------------------------------------------------ */}
-                <div className="w-full md:w-[60%] flex flex-col h-auto md:h-full min-h-0 relative z-10 bg-slate-50">
+                <div className="w-full md:w-[60%] flex flex-col h-auto md:h-full min-h-0 relative z-10 bg-sauna-control">
 
-                    <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex justify-between items-center sticky top-0 z-20">
+                    <div className="px-5 py-3.5 bg-sauna-surface border-b border-sauna-border flex justify-between items-center sticky top-0 z-20">
                         <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-xl bg-sauna-green text-sauna-on-accent flex items-center justify-center shrink-0">
                                 <Users className="w-4 h-4" />
                             </div>
                             <div className="min-w-0">
-                                <h1 className="text-base font-bold text-slate-900 leading-tight truncate">
+                                <h1 className="text-base font-bold text-sauna-ink leading-tight truncate">
                                     {ingreso.cliente_nombre || 'Cliente general'}
                                 </h1>
                                 <div className="flex items-center gap-2 mt-0.5">
-                                    <span className="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-medium text-slate-500">
+                                    <span className="px-1.5 py-0.5 rounded bg-sauna-control text-[10px] font-medium text-sauna-ink-secondary">
                                         Locker #{ingreso.codigo.split('-')[1]}
                                     </span>
-                                    <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                    <span className="text-[11px] text-sauna-ink-muted flex items-center gap-1">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-sauna-green" />
                                         En servicio
                                     </span>
                                 </div>
@@ -330,7 +373,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                         <button
                             onClick={onClose}
                             aria-label="Cerrar"
-                            className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-700 transition-colors shrink-0"
+                            className="w-8 h-8 rounded-lg bg-sauna-control hover:bg-sauna-border flex items-center justify-center text-sauna-ink-secondary hover:text-sauna-ink-secondary transition-colors shrink-0"
                         >
                             <X className="w-4 h-4" />
                         </button>
@@ -339,36 +382,36 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                     <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 custom-scrollbar">
 
                         {/* 1 · Devoluciones ------------------------------------------ */}
-                        <section className="bg-white rounded-2xl border border-slate-200 p-4">
+                        <section className="bg-sauna-surface rounded-2xl border border-sauna-border p-4">
                             <div className="flex items-center justify-between gap-3 mb-3">
-                                <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                                <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">
                                     <Key className="w-3.5 h-3.5" /> Devoluciones
                                 </h3>
                                 {hasPendingItems && (
-                                    <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-semibold uppercase tracking-wide">
+                                    <span className="px-2 py-0.5 rounded-md bg-sauna-warning-soft text-sauna-warning text-[10px] font-semibold uppercase tracking-wide">
                                         Revisión requerida
                                     </span>
                                 )}
                             </div>
 
                             {!hasPendingItems ? (
-                                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2.5 flex items-center gap-2.5">
-                                    <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                                    <p className="text-[13px] text-emerald-800">
+                                <div className="rounded-xl border border-sauna-green/20 bg-sauna-green-soft/60 px-3 py-2.5 flex items-center gap-2.5">
+                                    <CheckCircle className="w-4 h-4 text-sauna-green shrink-0" />
+                                    <p className="text-[13px] text-sauna-green">
                                         Todo recibido: locker y prendas en orden.
                                     </p>
                                 </div>
                             ) : (
                                 <div className="space-y-2">
                                     {llavesPendientes > 0 && (
-                                        <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                                        <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-sauna-border bg-sauna-control/60">
                                             <div className="flex items-center gap-3 min-w-0">
-                                                <div className="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-amber-500 shrink-0">
+                                                <div className="w-9 h-9 rounded-lg bg-sauna-surface border border-sauna-border flex items-center justify-center text-sauna-warning shrink-0">
                                                     <Key className="w-4 h-4" />
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <p className="text-[13px] font-medium text-slate-800">Llave del locker</p>
-                                                    <p className="text-[11px] text-slate-400">
+                                                    <p className="text-[13px] font-medium text-sauna-ink">Llave del locker</p>
+                                                    <p className="text-[11px] text-sauna-ink-muted">
                                                         Cantidad {llavesPendientes} · obligatorio
                                                     </p>
                                                 </div>
@@ -376,7 +419,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                             <div className="flex items-center gap-1.5 shrink-0">
                                                 <button
                                                     onClick={() => returnKeyMutation.mutate()}
-                                                    className="h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-medium transition-colors active:scale-95 flex items-center gap-1.5"
+                                                    className="h-9 px-3.5 rounded-lg bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-[13px] font-medium transition-colors active:scale-95 flex items-center gap-1.5"
                                                 >
                                                     <CheckCircle className="w-3.5 h-3.5" /> Recibir
                                                 </button>
@@ -389,7 +432,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                         }
                                                     }}
                                                     title="Reportar pérdida"
-                                                    className="w-9 h-9 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-500 flex items-center justify-center transition-colors"
+                                                    className="w-9 h-9 rounded-lg text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger flex items-center justify-center transition-colors"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
@@ -398,20 +441,20 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                     )}
 
                                     {alquileresPendientes.map((item: any) => (
-                                        <div key={item.id} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                                        <div key={item.id} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-sauna-border bg-sauna-control/60">
                                             <div className="flex items-center gap-3 min-w-0">
-                                                <div className="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-sky-500 shrink-0">
+                                                <div className="w-9 h-9 rounded-lg bg-sauna-surface border border-sauna-border flex items-center justify-center text-sauna-info shrink-0">
                                                     <Package className="w-4 h-4" />
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <p className="text-[13px] font-medium text-slate-800 truncate">{item.producto_nombre}</p>
-                                                    <p className="text-[11px] text-slate-400">Alquiler · en uso</p>
+                                                    <p className="text-[13px] font-medium text-sauna-ink truncate">{item.producto_nombre}</p>
+                                                    <p className="text-[11px] text-sauna-ink-muted">Alquiler · en uso</p>
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-1.5 shrink-0">
                                                 <button
                                                     onClick={() => returnItemMutation.mutate({ id: item.id, estado: 'DEVUELTO' })}
-                                                    className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[13px] font-medium hover:border-emerald-500 hover:text-emerald-600 transition-colors active:scale-95 flex items-center gap-1.5"
+                                                    className="h-9 px-3.5 rounded-lg border border-sauna-border bg-sauna-surface text-sauna-ink-secondary text-[13px] font-medium hover:border-sauna-green hover:text-sauna-green transition-colors active:scale-95 flex items-center gap-1.5"
                                                 >
                                                     <CheckCircle className="w-3.5 h-3.5" /> Recibir
                                                 </button>
@@ -425,7 +468,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                         }
                                                     }}
                                                     title="Reportar pérdida"
-                                                    className="w-9 h-9 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-500 flex items-center justify-center transition-colors"
+                                                    className="w-9 h-9 rounded-lg text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger flex items-center justify-center transition-colors"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
@@ -437,17 +480,17 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                         </section>
 
                         {/* 2 · Incidencias y multas ---------------------------------- */}
-                        <section className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-                            <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                        <section className="bg-sauna-surface rounded-2xl border border-sauna-border p-4 space-y-3">
+                            <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">
                                 <AlertTriangle className="w-3.5 h-3.5" /> Incidencias y multas
                             </h3>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-500 mb-1.5">Plantilla de cobro</label>
+                                    <label className="block text-[11px] font-medium text-sauna-ink-secondary mb-1.5">Plantilla de cobro</label>
                                     <div className="relative">
                                         <select
-                                            className="w-full h-10 pl-3 pr-9 text-[13px] text-slate-700 bg-white border border-slate-200 rounded-xl outline-none appearance-none cursor-pointer hover:border-slate-300 focus:border-emerald-500 transition-colors"
+                                            className="w-full h-10 pl-3 pr-9 text-[13px] text-sauna-ink-secondary bg-sauna-surface border border-sauna-border rounded-xl outline-none appearance-none cursor-pointer hover:border-sauna-border-strong focus:border-sauna-green transition-colors"
                                             onChange={(e) => {
                                                 const value = e.target.value;
                                                 if (value === 'CUSTOM') {
@@ -485,19 +528,19 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                 </optgroup>
                                             )}
                                         </select>
-                                        <Package className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
+                                        <Package className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-sauna-ink-muted" />
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-500 mb-1.5">Monto de la multa</label>
+                                    <label className="block text-[11px] font-medium text-sauna-ink-secondary mb-1.5">Monto de la multa</label>
                                     <div className="flex items-center gap-2">
-                                        <div className="flex-1 h-10 flex items-center bg-white border border-slate-200 rounded-xl overflow-hidden focus-within:border-emerald-500 transition-colors">
-                                            <span className="pl-3 pr-1 text-[13px] text-slate-400">S/</span>
+                                        <div className="flex-1 h-10 flex items-center bg-sauna-surface border border-sauna-border rounded-xl overflow-hidden focus-within:border-sauna-green transition-colors">
+                                            <span className="pl-3 pr-1 text-[13px] text-sauna-ink-muted">S/</span>
                                             <input
                                                 type="text"
                                                 inputMode="decimal"
-                                                className="w-full pr-3 bg-transparent text-sm font-semibold text-slate-800 tabular-nums outline-none placeholder:font-normal placeholder:text-slate-300"
+                                                className="w-full pr-3 bg-transparent text-sm font-semibold text-sauna-ink tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
                                                 value={pendingIncidence.precio === '0' ? '' : pendingIncidence.precio}
                                                 onChange={(e) => {
                                                     const val = e.target.value;
@@ -520,8 +563,8 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                             disabled={!pendingIncidence.nombre || parseVal(pendingIncidence.precio) <= 0}
                                             aria-label="Agregar multa"
                                             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${(!pendingIncidence.nombre || parseVal(pendingIncidence.precio) <= 0)
-                                                ? 'bg-slate-100 text-slate-300 cursor-not-allowed'
-                                                : 'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95'}`}
+                                                ? 'bg-sauna-control text-sauna-ink-muted cursor-not-allowed'
+                                                : 'bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover active:scale-95'}`}
                                         >
                                             <Plus className="w-4 h-4" />
                                         </button>
@@ -530,10 +573,10 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                             </div>
 
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-500 mb-1.5">Descripción del motivo</label>
+                                <label className="block text-[11px] font-medium text-sauna-ink-secondary mb-1.5">Descripción del motivo</label>
                                 <input
                                     type="text"
-                                    className="w-full h-10 px-3 text-[13px] text-slate-800 bg-white border border-slate-200 rounded-xl outline-none focus:border-emerald-500 transition-colors placeholder:text-slate-400"
+                                    className="w-full h-10 px-3 text-[13px] text-sauna-ink bg-sauna-surface border border-sauna-border rounded-xl outline-none focus:border-sauna-green transition-colors placeholder:text-sauna-ink-muted"
                                     value={pendingIncidence.nombre}
                                     onChange={(e) => setPendingIncidence({ ...pendingIncidence, nombre: e.target.value })}
                                     placeholder="Ej: plato roto, llave extraviada…"
@@ -543,30 +586,30 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                             {itemsPerdidos.length > 0 && (
                                 <div className="space-y-2 pt-1 animate-in fade-in slide-in-from-top-2 duration-300">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-rose-500">
+                                        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sauna-danger">
                                             Faltantes confirmados
                                         </span>
-                                        <span className="text-[11px] text-slate-400">{itemsPerdidos.length} ítems</span>
+                                        <span className="text-[11px] text-sauna-ink-muted">{itemsPerdidos.length} ítems</span>
                                     </div>
                                     {itemsPerdidos.map((item, idx) => (
-                                        <div key={`lost-${idx}`} className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/50">
+                                        <div key={`lost-${idx}`} className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-sauna-danger/20 bg-sauna-danger-soft/50">
                                             <div className="flex items-center gap-2.5 min-w-0">
-                                                <Package className="w-4 h-4 text-rose-500 shrink-0" />
+                                                <Package className="w-4 h-4 text-sauna-danger shrink-0" />
                                                 <div className="min-w-0">
-                                                    <p className="text-[13px] font-medium text-slate-800 truncate">{item.nombre}</p>
-                                                    <p className="text-[11px] text-slate-400">
+                                                    <p className="text-[13px] font-medium text-sauna-ink truncate">{item.nombre}</p>
+                                                    <p className="text-[11px] text-sauna-ink-muted">
                                                         Multa · {item.tipo === 'LLAVE' ? 'accesorio' : 'inventario'}
                                                     </p>
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2 shrink-0">
-                                                <span className="text-[13px] font-semibold text-slate-900 tabular-nums">
+                                                <span className="text-[13px] font-semibold text-sauna-ink tabular-nums">
                                                     S/ {item.total.toFixed(2)}
                                                 </span>
                                                 <button
                                                     onClick={() => setItemsPerdidos(prev => prev.filter((_, i) => i !== idx))}
                                                     title="Quitar"
-                                                    className="w-7 h-7 rounded-lg text-slate-400 hover:bg-rose-100 hover:text-rose-600 flex items-center justify-center transition-colors"
+                                                    className="w-7 h-7 rounded-lg text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger flex items-center justify-center transition-colors"
                                                 >
                                                     <X className="w-3.5 h-3.5" />
                                                 </button>
@@ -578,12 +621,12 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                         </section>
 
                         {/* 3 · Detalle de la cuenta ---------------------------------- */}
-                        <section className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                            <div className="px-4 py-2.5 border-b border-slate-100 flex justify-between items-center">
-                                <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                        <section className="bg-sauna-surface rounded-2xl border border-sauna-border overflow-hidden">
+                            <div className="px-4 py-2.5 border-b border-sauna-border flex justify-between items-center">
+                                <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">
                                     Detalle de consumos
                                 </h3>
-                                <span className="text-[11px] text-slate-400 tabular-nums">#{ingreso.id}</span>
+                                <span className="text-[11px] text-sauna-ink-muted tabular-nums">#{ingreso.id}</span>
                             </div>
 
                             <div className="p-2 max-h-[280px] overflow-y-auto custom-scrollbar">
@@ -596,15 +639,15 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                     }))
                                     .filter((x: LineaPersonas) => x.c > 0)
                                     .map((item: LineaPersonas) => (
-                                        <div key={item.k} className="px-2 py-2 flex justify-between items-center gap-3 rounded-lg hover:bg-slate-50 transition-colors">
+                                        <div key={item.k} className="px-2 py-2 flex justify-between items-center gap-3 rounded-lg hover:bg-sauna-control transition-colors">
                                             <div className="flex items-center gap-3 min-w-0">
-                                                <span className="w-6 h-6 rounded bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums flex items-center justify-center shrink-0">
+                                                <span className="w-6 h-6 rounded bg-sauna-control text-sauna-ink-secondary text-[11px] font-semibold tabular-nums flex items-center justify-center shrink-0">
                                                     {item.c}
                                                 </span>
-                                                <span className="text-[13px] text-slate-700 truncate">{item.l}</span>
+                                                <span className="text-[13px] text-sauna-ink-secondary truncate">{item.l}</span>
                                             </div>
                                             <div className="flex items-center gap-2 shrink-0">
-                                                <span className="text-[13px] font-semibold text-slate-900 tabular-nums">
+                                                <span className="text-[13px] font-semibold text-sauna-ink tabular-nums">
                                                     S/ {(item.c * item.p).toFixed(2)}
                                                 </span>
                                                 <button
@@ -615,7 +658,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                     }}
                                                     disabled={quitarPersonasMutation.isPending}
                                                     aria-label={`Quitar ${item.l}`}
-                                                    className="w-7 h-7 rounded-lg text-slate-400 hover:bg-rose-100 hover:text-rose-600 disabled:opacity-40 flex items-center justify-center transition-colors"
+                                                    className="w-7 h-7 rounded-lg text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger disabled:opacity-40 flex items-center justify-center transition-colors"
                                                 >
                                                     <X className="w-3.5 h-3.5" />
                                                 </button>
@@ -623,29 +666,29 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                         </div>
                                     ))}
 
-                                <div className="px-2 py-2 my-1 flex justify-between items-center rounded-lg bg-slate-50">
-                                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Subtotal acceso</span>
-                                    <span className="text-[13px] font-semibold text-slate-800 tabular-nums">
+                                <div className="px-2 py-2 my-1 flex justify-between items-center rounded-lg bg-sauna-control">
+                                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">Subtotal acceso</span>
+                                    <span className="text-[13px] font-semibold text-sauna-ink tabular-nums">
                                         S/ {parseFloat(ingreso.subtotal_acceso).toFixed(2)}
                                     </span>
                                 </div>
 
                                 {consumos?.filter((c: any) => ['VENTA', 'ALQUILER', 'SERVICIO'].includes(c.tipo)).map((c: any) => (
-                                    <div key={c.id} className="px-2 py-2 flex justify-between items-center gap-3 rounded-lg hover:bg-slate-50 transition-colors">
+                                    <div key={c.id} className="px-2 py-2 flex justify-between items-center gap-3 rounded-lg hover:bg-sauna-control transition-colors">
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded tabular-nums shrink-0">
+                                            <span className="text-[11px] font-semibold text-sauna-ink-secondary bg-sauna-control px-1.5 py-0.5 rounded tabular-nums shrink-0">
                                                 x{c.cantidad}
                                             </span>
-                                            <span className="text-[13px] text-slate-700 truncate">{c.producto_nombre}</span>
+                                            <span className="text-[13px] text-sauna-ink-secondary truncate">{c.producto_nombre}</span>
                                         </div>
                                         <div className="flex items-center gap-2 shrink-0">
-                                            <span className="text-[13px] font-semibold text-slate-900 tabular-nums">
+                                            <span className="text-[13px] font-semibold text-sauna-ink tabular-nums">
                                                 S/ {(c.cantidad * c.precio_unitario).toFixed(2)}
                                             </span>
                                             <button
                                                 onClick={() => { if (confirm('¿Eliminar este consumo?')) deleteConsumoMutation.mutate(c.id) }}
                                                 aria-label={`Eliminar ${c.producto_nombre}`}
-                                                className="w-7 h-7 rounded-lg text-slate-400 hover:bg-rose-100 hover:text-rose-600 flex items-center justify-center transition-colors"
+                                                className="w-7 h-7 rounded-lg text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger flex items-center justify-center transition-colors"
                                             >
                                                 <X className="w-3.5 h-3.5" />
                                             </button>
@@ -654,20 +697,20 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                 ))}
 
                                 {pagadoPreviamente > 0 && (
-                                    <div className="px-2 py-2 mt-1 flex justify-between items-center rounded-lg bg-emerald-50 border border-emerald-100">
-                                        <span className="flex items-center gap-1.5 text-[13px] text-emerald-700">
+                                    <div className="px-2 py-2 mt-1 flex justify-between items-center rounded-lg bg-sauna-green-soft border border-sauna-green/20">
+                                        <span className="flex items-center gap-1.5 text-[13px] text-sauna-green">
                                             <CheckCircle className="w-3.5 h-3.5" /> Adelanto
                                         </span>
-                                        <span className="text-[13px] font-semibold text-emerald-700 tabular-nums">
+                                        <span className="text-[13px] font-semibold text-sauna-green tabular-nums">
                                             − S/ {pagadoPreviamente.toFixed(2)}
                                         </span>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex justify-between items-baseline">
-                                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Total calculado</span>
-                                <span className="text-lg font-bold text-slate-900 tabular-nums">S/ {totalPagar.toFixed(2)}</span>
+                            <div className="px-4 py-3 border-t border-sauna-border bg-sauna-control flex justify-between items-baseline">
+                                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">Total calculado</span>
+                                <span className="text-lg font-bold text-sauna-ink tabular-nums">S/ {totalPagar.toFixed(2)}</span>
                             </div>
                         </section>
                     </div>
@@ -676,7 +719,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                 {/* ------------------------------------------------------------------
                  * DERECHA · Terminal de caja
                  * ------------------------------------------------------------------ */}
-                <div className="w-full md:w-[40%] bg-white flex flex-col min-h-0 z-20 border-t md:border-t-0 md:border-l border-slate-200">
+                <div className="w-full md:w-[40%] bg-sauna-surface flex flex-col min-h-0 z-20 border-t md:border-t-0 md:border-l border-sauna-border">
 
                     <div className="flex-1 overflow-y-auto custom-scrollbar">
 
@@ -685,19 +728,19 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                          * llegar a Yape o a los ajustes, justo cuando el cajero lo
                          * necesita para contar el vuelto.
                          */}
-                        <div className="sticky top-0 z-10 bg-white border-b border-slate-100 px-4 sm:px-6 pt-4 pb-4">
+                        <div className="sticky top-0 z-10 bg-sauna-surface border-b border-sauna-border px-4 sm:px-6 pt-4 pb-4">
                             <div className="flex items-center justify-between gap-2 mb-3">
-                                <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                                <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">
                                     <Wallet className="w-3.5 h-3.5" /> Terminal de caja
                                 </h2>
                                 <div className="flex gap-1.5">
                                     {parseVal(descuento) > 0 && (
-                                        <span className="px-2 py-0.5 rounded-md bg-rose-50 border border-rose-100 text-[11px] font-medium text-rose-600 tabular-nums">
+                                        <span className="px-2 py-0.5 rounded-md bg-sauna-danger-soft border border-sauna-danger/20 text-[11px] font-medium text-sauna-danger tabular-nums">
                                             Desc. −S/ {parseVal(descuento).toFixed(2)}
                                         </span>
                                     )}
                                     {pagadoPreviamente > 0 && (
-                                        <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-100 text-[11px] font-medium text-emerald-700 tabular-nums">
+                                        <span className="px-2 py-0.5 rounded-md bg-sauna-green-soft border border-sauna-green/20 text-[11px] font-medium text-sauna-green tabular-nums">
                                             Abono S/ {pagadoPreviamente.toFixed(2)}
                                         </span>
                                     )}
@@ -706,22 +749,22 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
 
                             <div className="space-y-1.5 text-[13px]">
                                 <div className="flex justify-between">
-                                    <span className="text-slate-500">Total de la sesión</span>
-                                    <span className="font-medium text-slate-800 tabular-nums">S/ {totalConRecargos.toFixed(2)}</span>
+                                    <span className="text-sauna-ink-secondary">Total de la sesión</span>
+                                    <span className="font-medium text-sauna-ink tabular-nums">S/ {totalConRecargos.toFixed(2)}</span>
                                 </div>
                                 {pagadoPreviamente > 0 && (
                                     <div className="flex justify-between">
-                                        <span className="text-slate-500">Abono recibido</span>
-                                        <span className="font-medium text-emerald-600 tabular-nums">− S/ {pagadoPreviamente.toFixed(2)}</span>
+                                        <span className="text-sauna-ink-secondary">Abono recibido</span>
+                                        <span className="font-medium text-sauna-green tabular-nums">− S/ {pagadoPreviamente.toFixed(2)}</span>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 py-3 text-center">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                            <div className="mt-3 rounded-2xl border border-sauna-border bg-sauna-control py-3 text-center">
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sauna-ink-muted">
                                     Saldo neto a cobrar
                                 </p>
-                                <p className="text-3xl font-bold text-slate-900 tabular-nums leading-tight mt-0.5">
+                                <p className="text-3xl font-bold text-sauna-ink tabular-nums leading-tight mt-0.5">
                                     S/ {totalPagar.toFixed(2)}
                                 </p>
                             </div>
@@ -732,15 +775,15 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                 <div className="space-y-4">
 
                                     {/* Efectivo */}
-                                    <div className="rounded-2xl border border-slate-200 p-4 focus-within:border-emerald-500 transition-colors">
+                                    <div className="rounded-2xl border border-sauna-border p-4 focus-within:border-sauna-green transition-colors">
                                         <div className="flex items-center gap-3 mb-3">
-                                            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
+                                            <div className="w-10 h-10 rounded-xl bg-sauna-green-soft border border-sauna-green/20 flex items-center justify-center text-sauna-green shrink-0">
                                                 <Wallet className="w-4 h-4" />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <label className="block text-[11px] font-medium text-slate-500 mb-0.5">Efectivo recibido</label>
+                                                <label className="block text-[11px] font-medium text-sauna-ink-secondary mb-0.5">Efectivo recibido</label>
                                                 <div className="flex items-center gap-1.5">
-                                                    <span className="text-sm text-slate-400">S/</span>
+                                                    <span className="text-sm text-sauna-ink-muted">S/</span>
                                                     <input
                                                         type="text"
                                                         inputMode="decimal"
@@ -749,7 +792,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                             const val = e.target.value;
                                                             if (/^[0-9.,]*$/.test(val)) setEfectivo(val);
                                                         }}
-                                                        className="w-full bg-transparent text-xl font-bold text-slate-900 tabular-nums outline-none placeholder:font-normal placeholder:text-slate-300"
+                                                        className="w-full bg-transparent text-xl font-bold text-sauna-ink tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
                                                         placeholder="0.00"
                                                         autoFocus
                                                         onFocus={(e) => e.target.select()}
@@ -760,7 +803,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                 <button
                                                     onClick={() => setEfectivo('0')}
                                                     aria-label="Limpiar efectivo"
-                                                    className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-500 text-slate-400 flex items-center justify-center transition-colors shrink-0"
+                                                    className="w-7 h-7 rounded-lg bg-sauna-control hover:bg-sauna-danger-soft hover:text-sauna-danger text-sauna-ink-muted flex items-center justify-center transition-colors shrink-0"
                                                 >
                                                     <X className="w-3.5 h-3.5" />
                                                 </button>
@@ -771,14 +814,14 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                 <button
                                                     key={opt}
                                                     onClick={() => setEfectivo(opt.toString())}
-                                                    className="flex-1 h-9 rounded-lg border border-slate-200 bg-white text-[13px] font-medium text-slate-600 tabular-nums hover:border-emerald-400 hover:text-emerald-600 transition-colors"
+                                                    className="flex-1 h-9 rounded-lg border border-sauna-border bg-sauna-surface text-[13px] font-medium text-sauna-ink-secondary tabular-nums hover:border-sauna-green hover:text-sauna-green transition-colors"
                                                 >
                                                     {opt}
                                                 </button>
                                             ))}
                                             <button
                                                 onClick={() => setEfectivo(Math.max(0, totalPagar - parseVal(yape.toString())).toString())}
-                                                className="px-3 h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-medium transition-colors active:scale-95"
+                                                className="px-3 h-9 rounded-lg bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-[13px] font-medium transition-colors active:scale-95"
                                             >
                                                 Exacto
                                             </button>
@@ -786,15 +829,15 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                     </div>
 
                                     {/* Yape / digital */}
-                                    <div className="rounded-2xl border border-sky-200 bg-sky-50/50 p-4 flex items-center justify-between gap-3 focus-within:border-sky-400 transition-colors">
+                                    <div className="rounded-2xl border border-sauna-info/20 bg-sauna-info-soft/50 p-4 flex items-center justify-between gap-3 focus-within:border-sauna-info transition-colors">
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="w-10 h-10 rounded-xl bg-white border border-sky-100 flex items-center justify-center text-sky-500 shrink-0">
+                                            <div className="w-10 h-10 rounded-xl bg-sauna-surface border border-sauna-info/20 flex items-center justify-center text-sauna-info shrink-0">
                                                 <Smartphone className="w-4 h-4" />
                                             </div>
                                             <div className="min-w-0">
-                                                <label className="block text-[11px] font-medium text-sky-700/70 mb-0.5">Yape / Plin / transf.</label>
+                                                <label className="block text-[11px] font-medium text-sauna-info/70 mb-0.5">Yape / Plin / transf.</label>
                                                 <div className="flex items-center gap-1.5">
-                                                    <span className="text-sm text-sky-400">S/</span>
+                                                    <span className="text-sm text-sauna-info">S/</span>
                                                     <input
                                                         type="text"
                                                         inputMode="decimal"
@@ -803,7 +846,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                             const val = e.target.value;
                                                             if (/^[0-9.,]*$/.test(val)) setYape(val);
                                                         }}
-                                                        className="w-28 bg-transparent text-xl font-bold text-sky-900 tabular-nums outline-none placeholder:font-normal placeholder:text-sky-200"
+                                                        className="w-28 bg-transparent text-xl font-bold text-sauna-info tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
                                                         placeholder="0.00"
                                                         onFocus={(e) => e.target.select()}
                                                     />
@@ -813,7 +856,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                         <button
                                             onClick={() => setYape(Math.max(0, totalPagar - parseVal(efectivo.toString())).toString())}
                                             title="Completar con el saldo restante"
-                                            className="h-9 px-3.5 rounded-lg bg-white border border-sky-200 text-sky-600 text-[13px] font-medium hover:bg-sky-500 hover:text-white hover:border-sky-500 transition-colors active:scale-95 shrink-0"
+                                            className="h-9 px-3.5 rounded-lg bg-sauna-surface border border-sauna-info/20 text-sauna-info text-[13px] font-medium hover:bg-sauna-info hover:text-sauna-on-accent hover:border-sauna-info transition-colors active:scale-95 shrink-0"
                                         >
                                             Exacto
                                         </button>
@@ -822,9 +865,9 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                     {/* Ajustes */}
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <label className="block text-[11px] font-medium text-slate-500 mb-1.5">Descuento</label>
-                                            <div className="h-10 flex items-center px-3 rounded-xl border border-slate-200 focus-within:border-emerald-500 transition-colors">
-                                                <span className="text-[13px] text-slate-400 mr-1.5">S/</span>
+                                            <label className="block text-[11px] font-medium text-sauna-ink-secondary mb-1.5">Descuento</label>
+                                            <div className="h-10 flex items-center px-3 rounded-xl border border-sauna-border focus-within:border-sauna-green transition-colors">
+                                                <span className="text-[13px] text-sauna-ink-muted mr-1.5">S/</span>
                                                 <input
                                                     type="text"
                                                     inputMode="decimal"
@@ -833,15 +876,15 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                         const val = e.target.value;
                                                         if (/^[0-9.,]*$/.test(val)) setDescuento(val);
                                                     }}
-                                                    className="w-full bg-transparent text-sm font-semibold text-slate-800 tabular-nums outline-none placeholder:font-normal placeholder:text-slate-300"
+                                                    className="w-full bg-transparent text-sm font-semibold text-sauna-ink tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
                                                     placeholder="0.00"
                                                 />
                                             </div>
                                         </div>
                                         <div>
-                                            <label className="block text-[11px] font-medium text-slate-500 mb-1.5">Recargo / extra</label>
-                                            <div className="h-10 flex items-center px-3 rounded-xl border border-slate-200 focus-within:border-rose-400 transition-colors">
-                                                <span className="text-[13px] text-slate-400 mr-1.5">S/</span>
+                                            <label className="block text-[11px] font-medium text-sauna-ink-secondary mb-1.5">Recargo / extra</label>
+                                            <div className="h-10 flex items-center px-3 rounded-xl border border-sauna-border focus-within:border-sauna-danger transition-colors">
+                                                <span className="text-[13px] text-sauna-ink-muted mr-1.5">S/</span>
                                                 <input
                                                     type="text"
                                                     inputMode="decimal"
@@ -850,7 +893,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                         const val = e.target.value;
                                                         if (/^[0-9.,]*$/.test(val)) setPenalidad(val);
                                                     }}
-                                                    className="w-full bg-transparent text-sm font-semibold text-rose-600 tabular-nums outline-none placeholder:font-normal placeholder:text-slate-300"
+                                                    className="w-full bg-transparent text-sm font-semibold text-sauna-danger tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
                                                     placeholder="0.00"
                                                 />
                                             </div>
@@ -860,11 +903,11 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                 </div>
                             ) : (
                                 <div className="flex flex-col items-center justify-center py-12 text-center animate-in fade-in duration-300">
-                                    <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 mb-4">
+                                    <div className="w-16 h-16 rounded-2xl bg-sauna-green-soft border border-sauna-green/20 flex items-center justify-center text-sauna-green mb-4">
                                         <CheckCircle className="w-8 h-8" />
                                     </div>
-                                    <h3 className="text-base font-bold text-slate-900 mb-1">Cuenta saldada</h3>
-                                    <p className="text-[13px] text-slate-500 max-w-[220px]">
+                                    <h3 className="text-base font-bold text-sauna-ink mb-1">Cuenta saldada</h3>
+                                    <p className="text-[13px] text-sauna-ink-secondary max-w-[220px]">
                                         {hasPendingItems
                                             ? 'Falta completar la recepción de activos.'
                                             : 'Todos los saldos y activos están cubiertos.'}
@@ -875,34 +918,109 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                     </div>
 
                     {/* Pie: faltante o vuelto, y la acción */}
-                    <div className="px-4 sm:px-6 py-4 bg-white border-t border-slate-200 flex flex-col gap-3">
+                    <div className="px-4 sm:px-6 py-4 bg-sauna-surface border-t border-sauna-border flex flex-col gap-3">
                         <div className="flex items-baseline justify-between">
                             {faltante > 0 ? (
                                 <>
-                                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Falta</span>
-                                    <span className="text-lg font-bold text-rose-600 tabular-nums">S/ {faltante.toFixed(2)}</span>
+                                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sauna-ink-muted">Falta</span>
+                                    <span className="text-lg font-bold text-sauna-danger tabular-nums">S/ {faltante.toFixed(2)}</span>
                                 </>
                             ) : (
                                 <>
-                                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Vuelto</span>
-                                    <span className="text-lg font-bold text-emerald-600 tabular-nums">
+                                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sauna-ink-muted">Vuelto</span>
+                                    <span className="text-lg font-bold text-sauna-green tabular-nums">
                                         S/ {Math.abs(totalPagar - totalInput).toFixed(2)}
                                     </span>
                                 </>
                             )}
                         </div>
 
+                        {/*
+                            Comprobante electrónico. Solo aparece si el módulo
+                            está activo en el servidor; ver la consulta
+                            `facturacion-estado` arriba.
+
+                            El aviso en ámbar al apagarlo NO es decoración: un
+                            cobro sin comprobante queda fuera del registro
+                            fiscal, y esa consecuencia tiene que estar delante
+                            del cajero en el momento de decidir, no escondida en
+                            un manual.
+                        */}
+                        {facturacion?.habilitada && (
+                            <div className={`rounded-xl border px-3 py-2.5 transition-colors ${emitirBoleta ? 'border-sauna-border' : 'border-sauna-warning bg-sauna-warning-soft/60'}`}>
+                                <div className="flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <Receipt className={`w-4 h-4 shrink-0 ${emitirBoleta ? 'text-sauna-info' : 'text-sauna-ink-muted'}`} />
+                                        <div className="min-w-0">
+                                            <p className="text-[13px] font-semibold text-sauna-ink leading-tight">
+                                                Boleta electrónica
+                                            </p>
+                                            <p className="text-[11px] text-sauna-ink-secondary leading-tight">
+                                                {emitirBoleta ? `Serie ${facturacion.serie}` : 'No se emitirá'}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/*
+                                        El interruptor lleva su estado ESCRITO al
+                                        lado. En una caja, un cajero con prisa no
+                                        se para a interpretar la posición de una
+                                        bolita: «SÍ» y «NO» se leen de un vistazo
+                                        y no dependen del color, que es además lo
+                                        que pide el documento de estados.
+                                    */}
+                                    <button
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={emitirBoleta}
+                                        aria-label="Emitir boleta electrónica"
+                                        onClick={() => setEmitirBoleta(v => !v)}
+                                        className="flex items-center gap-2 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-sauna-info focus-visible:ring-offset-2"
+                                    >
+                                        <span className={`text-[11px] font-bold tabular-nums ${emitirBoleta ? 'text-sauna-info' : 'text-sauna-warning'}`}>
+                                            {emitirBoleta ? 'SÍ' : 'NO'}
+                                        </span>
+                                        <span
+                                            className={`relative block w-11 h-6 rounded-full transition-colors ${emitirBoleta ? 'bg-sauna-info' : 'bg-sauna-border-strong'}`}
+                                        >
+                                            {/*
+                                                `left-0.5` explícito, no solo el
+                                                `translate`: un `<button>` centra
+                                                su contenido por defecto, así que
+                                                sin anclaje la bolita partía del
+                                                centro y el recorrido salía
+                                                descuadrado.
+
+                                                w-11 (44) − w-5 (20) − 2 de margen
+                                                a cada lado = 20 de recorrido.
+                                            */}
+                                            <span
+                                                className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-sauna-surface shadow-sm transition-transform duration-200 ${emitirBoleta ? 'translate-x-5' : 'translate-x-0'}`}
+                                            />
+                                        </span>
+                                    </button>
+                                </div>
+
+                                {!emitirBoleta && (
+                                    <p className="flex gap-1.5 mt-2 pt-2 border-t border-sauna-border text-[11px] text-sauna-warning leading-snug">
+                                        <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" />
+                                        <span>Este cobro quedará <strong>sin comprobante ante SUNAT</strong>. Queda registrado como omitido y un administrador puede emitirlo después.</span>
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
                         <button
                             onClick={handleCheckout}
                             disabled={checkoutMutation.isPending || bloqueadoPorPendientes}
                             className={`w-full h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold transition-all active:scale-[0.98] ${faltante > 0.01
-                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                                ? 'bg-sauna-control text-sauna-ink-muted cursor-not-allowed'
                                 : bloqueadoPorPendientes
-                                    ? 'bg-amber-50 text-amber-700 border border-amber-200 cursor-not-allowed'
-                                    : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-lg shadow-emerald-600/20'}`}
+                                    ? 'bg-sauna-warning-soft text-sauna-warning border border-sauna-warning/20 cursor-not-allowed'
+                                    : 'bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover shadow-lg'}`}
                         >
                             {checkoutMutation.isPending ? (
-                                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                <span className="w-5 h-5 border-2 border-sauna-on-accent/30 border-t-sauna-on-accent rounded-full animate-spin" />
                             ) : bloqueadoPorPendientes ? (
                                 <><AlertTriangle className="w-4 h-4" /> {textoBloqueo}</>
                             ) : (
