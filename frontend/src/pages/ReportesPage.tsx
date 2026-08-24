@@ -495,11 +495,7 @@ export default function ReportesPage() {
                         rows={ventas}
                         rowKey={(v: any, idx: number) => v.fecha || idx}
                         minWidth="760px"
-                        theadRowClassName="bg-sauna-surface text-sauna-ink-muted border-b border-sauna-border"
                         tbodyClassName="divide-y divide-sauna-border/50"
-                        rowClassName="hover:bg-sauna-green-soft/20 transition-colors group"
-                        headerCellClassName="px-4 py-4 lg:px-8 lg:py-5 font-black text-2xs uppercase tracking-widest"
-                        bodyCellClassName="px-4 py-4 lg:px-8 lg:py-5"
                         empty={
                             <div className="px-6 py-20 text-center text-sauna-ink-muted italic">
                                 No se encontraron movimientos registrados en este periodo

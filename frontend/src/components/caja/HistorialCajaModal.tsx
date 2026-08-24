@@ -47,11 +47,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                         rows={sesiones}
                         rowKey={(sesion: any) => sesion.id}
                         minWidth="900px"
-                        theadRowClassName="bg-sauna-control text-sauna-ink-secondary uppercase font-bold text-xs"
                         tbodyClassName="divide-y divide-sauna-border"
-                        rowClassName="hover:bg-sauna-control transition-colors"
-                        headerCellClassName="px-4 py-3"
-                        bodyCellClassName="px-4 py-3"
                         empty={<p className="text-sauna-ink-muted">No hay registros de sesiones de caja.</p>}
                         columns={[
                             {

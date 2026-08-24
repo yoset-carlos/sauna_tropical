@@ -209,6 +209,9 @@ export default function HistorialVentasPage() {
         {
             key: 'fecha',
             header: 'Fecha / Hora',
+            // Sobre la cadena ISO cruda, no sobre lo que se pinta: «24/08/2026»
+            // ordenado como texto pone diciembre antes que febrero.
+            ordenar: (mov) => mov.fecha ?? null,
             cell: (mov) => {
                 const d = mov.fecha ? new Date(mov.fecha) : null;
                 const valido = d && !isNaN(d.getTime());
@@ -260,6 +263,7 @@ export default function HistorialVentasPage() {
             key: 'cliente',
             header: 'Cliente',
             mobile: 'title',
+            ordenar: (mov) => mov.cliente_nombre || null,
             cellClassName: 'font-black text-base text-sauna-ink-secondary',
             cell: (mov) => mov.cliente_nombre || 'Cliente General',
         },
@@ -276,6 +280,7 @@ export default function HistorialVentasPage() {
             key: 'total',
             header: 'Total',
             align: 'right',
+            ordenar: (mov) => Number(mov.total) || 0,
             mobile: 'meta',
             cellClassName: 'font-black text-sauna-ink',
             cell: (mov) => (

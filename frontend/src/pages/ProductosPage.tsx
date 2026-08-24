@@ -283,11 +283,7 @@ export default function ProductosPage() {
                     // sobre el catálogo entero, no sobre la página visible.
                     pageSize={50}
                     minWidth="760px"
-                    theadRowClassName="bg-sauna-control border-sauna-border border-b"
                     tbodyClassName="divide-y divide-sauna-border"
-                    rowClassName={`transition-colors group ${activeLocation === 'COCINA' ? 'hover:bg-sauna-warning-soft/30' : 'hover:bg-sauna-green-soft/30'}`}
-                    headerCellClassName="p-4 text-xs font-bold text-sauna-ink-muted uppercase tracking-widest"
-                    bodyCellClassName="p-4"
                     empty={
                         <div className="py-20 text-center">
                             {activeLocation === 'COCINA' ? (
@@ -303,6 +299,7 @@ export default function ProductosPage() {
                             key: 'producto',
                             header: activeLocation === 'COCINA' ? 'Artículo / Insumo' : 'Producto',
                             mobile: 'title',
+                            ordenar: (p: any) => p.nombre || null,
                             headerClassName: 'pl-6',
                             cellClassName: 'pl-6',
                             cell: (p: any) => (
@@ -351,6 +348,7 @@ export default function ProductosPage() {
                         {
                             key: 'precio',
                             header: activeLocation === 'COCINA' ? 'Costo / Estado' : 'Precio / Costo',
+                            ordenar: (p: any) => Number(p.precio_venta ?? p.precio_compra) || 0,
                             cell: (p: any) => activeLocation === 'COCINA' ? (
                                             <div className="flex items-center gap-2">
                                                 {p.stock <= p.stock_minimo ? (
@@ -375,6 +373,9 @@ export default function ProductosPage() {
                             key: 'cantidad',
                             header: 'Cantidad Actual',
                             align: 'center',
+                            // Lo que de verdad se busca aqui es «que esta a punto
+                            // de acabarse», y por eso ordena por stock crudo.
+                            ordenar: (p: any) => Number(p.stock) || 0,
                             mobile: 'meta',
                             cell: (p: any) => p.tipo === 'SERVICIO' || p.tipo === 'ALQUILER' || activeLocation === 'COCINA' && (p.categoria_id === 3 || p.categoria_id === 13) ? (
                                             <div className="flex flex-col items-center gap-1">

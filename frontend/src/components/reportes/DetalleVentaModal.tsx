@@ -85,11 +85,7 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                             rows={data.items}
                             rowKey={(_item: any, idx: number) => idx}
                             minWidth="460px"
-                            theadRowClassName="bg-sauna-control text-sauna-ink-secondary font-bold text-xs uppercase"
                             tbodyClassName="divide-y divide-sauna-border"
-                            rowClassName=""
-                            headerCellClassName="py-2 px-4"
-                            bodyCellClassName="py-3 px-4"
                             empty={<p className="text-sauna-ink-muted text-sm">Esta boleta no tiene items</p>}
                             footer={{
                                 className: 'bg-sauna-control',

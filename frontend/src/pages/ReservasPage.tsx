@@ -167,11 +167,7 @@ export default function ReservasPage() {
                         rows={Array.isArray(reservas) ? reservas : []}
                         rowKey={(r: any, i: number) => r?.id ?? i}
                         minWidth="820px"
-                        theadRowClassName="bg-sauna-control border-b border-sauna-border"
                         tbodyClassName="divide-y divide-sauna-border"
-                        rowClassName="hover:bg-sauna-green-soft/30 transition-colors group"
-                        headerCellClassName="p-4 text-xs font-bold text-sauna-ink-muted uppercase tracking-widest"
-                        bodyCellClassName="p-4"
                         empty={
                             <div className="p-12 text-center text-sauna-ink-muted font-medium">
                                 {isLoadingList ? <Spinner size="sm" /> : 'No hay reservas registradas para este día.'}

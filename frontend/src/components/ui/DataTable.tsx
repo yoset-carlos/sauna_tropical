@@ -1,6 +1,7 @@
 // frontend/src/components/ui/DataTable.tsx
-import React, { useEffect, useState, type ReactNode } from 'react';
+import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
+import { ChevronDown, ChevronsUpDown, ChevronUp } from 'lucide-react';
 import { useIsTabletUp } from '../../hooks/useMediaQuery';
 
 /**
@@ -26,6 +27,17 @@ export interface DataTableColumn<T> {
     cellClassName?: string;
     /** Clases extra para la cabecera (`th`). */
     headerClassName?: string;
+    /**
+     * Valor por el que ordena esta columna. Declararlo la vuelve ordenable.
+     *
+     * Va aparte de `cell` porque `cell` devuelve JSX -«S/ 1.234,50» dentro de un
+     * `<span>`- y de ahi no sale un valor comparable. Aqui se devuelve el dato
+     * crudo: el numero, la fecha en ISO o el texto.
+     *
+     * `null` y `undefined` van SIEMPRE al final, suba o baje el orden: una fila
+     * sin dato no es «la mas pequena», es una fila sin dato.
+     */
+    ordenar?: (row: T) => string | number | null | undefined;
 }
 
 interface DataTableProps<T> {
@@ -139,9 +151,51 @@ export function DataTable<T>({
     onRowClick,
     pageSize,
 }: DataTableProps<T>) {
-    const data = rows ?? [];
+    const sinOrdenar = rows ?? [];
+
+    const [orden, setOrden] = useState<{ key: string; asc: boolean } | null>(null);
+
+    const data = useMemo(() => {
+        if (!orden) return sinOrdenar;
+        const col = columns.find((c) => c.key === orden.key);
+        if (!col?.ordenar) return sinOrdenar;
+
+        const extraer = col.ordenar;
+        // Copia: ordenar la prop en su sitio mutaria la caché de React Query.
+        return [...sinOrdenar].sort((a, b) => {
+            const va = extraer(a);
+            const vb = extraer(b);
+
+            // Los huecos, al final en los dos sentidos.
+            const aVacio = va === null || va === undefined || va === '';
+            const bVacio = vb === null || vb === undefined || vb === '';
+            if (aVacio && bVacio) return 0;
+            if (aVacio) return 1;
+            if (bVacio) return -1;
+
+            let cmp: number;
+            if (typeof va === 'number' && typeof vb === 'number') {
+                cmp = va - vb;
+            } else {
+                // `numeric` para que «B001-9» quede antes que «B001-10», y
+                // `es` para que la ene y los acentos caigan donde toca.
+                cmp = String(va).localeCompare(String(vb), 'es', { numeric: true });
+            }
+            return orden.asc ? cmp : -cmp;
+        });
+    }, [sinOrdenar, orden, columns]);
 
     const [pagina, setPagina] = useState(1);
+
+    const alternarOrden = (key: string) => {
+        setOrden((previo) =>
+            previo?.key === key
+                ? (previo.asc ? { key, asc: false } : null)   // asc → desc → sin orden
+                : { key, asc: true }
+        );
+        setPagina(1);
+    };
+
     const totalPaginas = pageSize ? Math.max(1, Math.ceil(data.length / pageSize)) : 1;
 
     // Al filtrar cambia el número de filas y la página en la que estabas puede
@@ -247,18 +301,44 @@ export function DataTable<T>({
                 <table className="w-full text-sm text-left border-collapse" style={{ minWidth }}>
                     <thead>
                         <tr className={theadRowClassName}>
-                            {columns.map((col) => (
-                                <th
-                                    key={col.key}
-                                    className={clsx(
-                                        headerCellClassName,
-                                        alignToTextClass[col.align ?? 'left'],
-                                        col.headerClassName
-                                    )}
-                                >
-                                    {col.header}
-                                </th>
-                            ))}
+                            {columns.map((col) => {
+                                const activa = orden?.key === col.key;
+                                return (
+                                    <th
+                                        key={col.key}
+                                        aria-sort={
+                                            !col.ordenar ? undefined
+                                                : activa ? (orden!.asc ? 'ascending' : 'descending')
+                                                    : 'none'
+                                        }
+                                        className={clsx(
+                                            headerCellClassName,
+                                            alignToTextClass[col.align ?? 'left'],
+                                            col.headerClassName
+                                        )}
+                                    >
+                                        {col.ordenar ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => alternarOrden(col.key)}
+                                                className={clsx(
+                                                    'inline-flex items-center gap-1 min-h-6 -my-1 py-1 rounded-control',
+                                                    'transition-colors duration-150 hover:text-sauna-ink',
+                                                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green',
+                                                    activa && 'text-sauna-green'
+                                                )}
+                                            >
+                                                {col.header}
+                                                {/* El icono siempre ocupa sitio, tambien sin ordenar:
+                                                    si apareciera al pulsar, la cabecera daria un salto. */}
+                                                {!activa ? <ChevronsUpDown className="w-3 h-3 opacity-40" aria-hidden="true" />
+                                                    : orden!.asc ? <ChevronUp className="w-3 h-3" aria-hidden="true" />
+                                                        : <ChevronDown className="w-3 h-3" aria-hidden="true" />}
+                                            </button>
+                                        ) : col.header}
+                                    </th>
+                                );
+                            })}
                         </tr>
                     </thead>
                     <tbody className={tbodyClassName}>

@@ -128,11 +128,7 @@ export default function PerdidasPage() {
                     rows={perdidas}
                     rowKey={(item: any) => item.id}
                     minWidth="700px"
-                    theadRowClassName="bg-sauna-control border-b border-sauna-border"
                     tbodyClassName="divide-y divide-sauna-border"
-                    rowClassName="hover:bg-sauna-control/50 transition-colors"
-                    headerCellClassName="px-6 py-4 text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider"
-                    bodyCellClassName="px-6 py-4 text-sm"
                     empty={
                         <div className="px-6 py-12 text-center text-sauna-ink-muted">
                             <Archive className="w-12 h-12 mx-auto mb-3 opacity-20" />
