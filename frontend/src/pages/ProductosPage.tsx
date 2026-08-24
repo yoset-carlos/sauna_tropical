@@ -23,9 +23,11 @@ import { useMutation } from '@tanstack/react-query';
 // Modales
 import { ProductoFormModal } from '../components/productos/ProductoFormModal';
 import { AjusteStockModal } from '../components/productos/AjusteStockModal';
+import { useConfirmacion } from '../components/ui';
 
 export default function ProductosPage() {
     const queryClient = useQueryClient();
+    const confirmar = useConfirmacion();
     const [busquedaAplicada, setBusquedaAplicada] = useState('');
     const [filterCategory, setFilterCategory] = useState('ALL');
     const { currentRole } = useAuthStore();
@@ -116,11 +118,17 @@ export default function ProductosPage() {
         }
     });
 
-    const handleDelete = (producto: any) => {
-        if (window.confirm(`¿Estás seguro que deseas eliminar "${producto.nombre}"? Esta acción no se puede deshacer.`)) {
-            setSelectedProducto(producto);
-            deleteMutation.mutate(producto.id);
-        }
+    const handleDelete = async (producto: any) => {
+        const { ok } = await confirmar({
+            titulo: `Eliminar «${producto.nombre}»`,
+            descripcion: 'Deja de aparecer en el catálogo. No se puede deshacer.',
+            tono: 'peligro',
+            textoConfirmar: 'Eliminar producto',
+        });
+        if (!ok) return;
+
+        setSelectedProducto(producto);
+        deleteMutation.mutate(producto.id);
     };
 
     // Acotado a 60vh: con `h-screen` dentro de `main` la página crecía un
@@ -312,7 +320,7 @@ export default function ProductosPage() {
                                                 <div className="flex items-center gap-2">
                                                     <p className={`font-bold leading-none text-sauna-ink`}>{p.nombre}</p>
                                                     {p.solo_fines_semana && (
-                                                        <Badge variant="warning" className="text-[10px] px-2 py-0.5">
+                                                        <Badge variant="warning" className="text-2xs px-2 py-0.5">
                                                             🗓️ Fines de Semana
                                                         </Badge>
                                                     )}
@@ -335,7 +343,7 @@ export default function ProductosPage() {
                                             </Badge>
                                         ) : (
                                             <div className="space-y-1">
-                                                <Badge variant="neutral" className="text-[10px] uppercase">{p.tipo}</Badge>
+                                                <Badge variant="neutral" className="text-2xs uppercase">{p.tipo}</Badge>
                                                 <p className="text-xs text-sauna-ink-secondary font-medium">{p.categoria_nombre || 'Sin cat.'}</p>
                                             </div>
                             ),
@@ -357,9 +365,9 @@ export default function ProductosPage() {
                                             <div className="space-y-1">
                                                 <p className={`font-bold ${p.tipo === 'ALQUILER' ? 'text-sauna-info' : 'text-sauna-green'}`}>
                                                     S/ {parseFloat(p.tipo === 'ALQUILER' ? p.precio_alquiler : p.precio_venta).toFixed(2)}
-                                                    {p.tipo === 'ALQUILER' && <span className="text-[10px] ml-1 font-normal opacity-70">(Alq)</span>}
+                                                    {p.tipo === 'ALQUILER' && <span className="text-2xs ml-1 font-normal opacity-70">(Alq)</span>}
                                                 </p>
-                                                <p className="text-[10px] text-sauna-ink-muted">Costo: S/ {parseFloat(p.costo).toFixed(2)}</p>
+                                                <p className="text-2xs text-sauna-ink-muted">Costo: S/ {parseFloat(p.costo).toFixed(2)}</p>
                                             </div>
                             ),
                         },
@@ -371,7 +379,7 @@ export default function ProductosPage() {
                             cell: (p: any) => p.tipo === 'SERVICIO' || p.tipo === 'ALQUILER' || activeLocation === 'COCINA' && (p.categoria_id === 3 || p.categoria_id === 13) ? (
                                             <div className="flex flex-col items-center gap-1">
                                                 <Badge variant="neutral" className="text-xs">♾️ Ilimitado</Badge>
-                                                <p className="text-[10px] text-sauna-ink-muted">Sin control de stock</p>
+                                                <p className="text-2xs text-sauna-ink-muted">Sin control de stock</p>
                                             </div>
                                         ) : (
                                             <div className="flex flex-col items-center gap-1">

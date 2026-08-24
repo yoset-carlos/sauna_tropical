@@ -17,7 +17,7 @@ const FIRMA = 'Desarrollado por MYN Systems';
 function FirmaAnimada({ animar }: { animar: boolean }) {
     return (
         <p
-            className="flex flex-wrap text-[22px] leading-none font-extrabold tracking-[0.14em] text-sauna-green-bright uppercase"
+            className="flex flex-wrap text-xl leading-none font-extrabold tracking-[0.14em] text-sauna-green-bright uppercase"
             aria-label={FIRMA}
         >
             {FIRMA.split('').map((caracter, indice) => (
@@ -102,7 +102,7 @@ export function PanelPromocional() {
                         alt="Sauna Tropical"
                         className="h-16 w-auto object-contain object-left"
                     />
-                    <p className="text-[0.62rem] font-bold tracking-[0.12em] text-white/45 uppercase">
+                    <p className="text-2xs font-bold tracking-[0.12em] text-white/45 uppercase">
                         Sistema de gestión
                     </p>
                 </div>
@@ -111,7 +111,7 @@ export function PanelPromocional() {
                     <div className="flex flex-col gap-3" aria-live="polite">
                         <div className="flex items-center gap-1.5 text-sauna-green-bright">
                             <Icono className="w-3.5 h-3.5" aria-hidden />
-                            <span className="font-mono text-[0.68rem] font-bold tracking-[0.18em] uppercase">
+                            <span className="font-mono text-xs font-bold tracking-[0.18em] uppercase">
                                 {slide.eyebrow}
                             </span>
                         </div>

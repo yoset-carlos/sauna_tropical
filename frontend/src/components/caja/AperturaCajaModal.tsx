@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Modal, Button, Input } from '../ui';
 import { DollarSign, MessageSquare } from 'lucide-react';
 import api from '../../api/axios.config';
+import toast from 'react-hot-toast';
 
 interface Props {
     isOpen: boolean;
@@ -31,7 +32,7 @@ export function AperturaCajaModal({ isOpen, onClose, onSuccess }: Props) {
         } catch (error) {
             console.error('Error al abrir caja:', error);
             const msg = (error as any).response?.data?.error?.message || (error as any).message || 'Error desconocido';
-            alert('Error al abrir caja: ' + msg);
+            toast.error(`No se pudo abrir la caja. ${msg}`);
         } finally {
             setIsLoading(false);
         }

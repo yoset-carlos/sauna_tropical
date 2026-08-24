@@ -28,10 +28,12 @@ import { AperturaCajaModal } from '../components/caja/AperturaCajaModal';
 import { CierreCajaModal } from '../components/caja/CierreCajaModal';
 import { RegistroMovimientoModal } from '../components/caja/RegistroMovimientoModal';
 import { HistorialCajaModal } from '../components/caja/HistorialCajaModal';
+import { useConfirmacion } from '../components/ui';
 
 export default function CajaPage() {
     const queryClient = useQueryClient();
     const isAdmin = useEsAdmin();
+    const confirmar = useConfirmacion();
 
     const [isAperturaOpen, setIsAperturaOpen] = useState(false);
     const [isCierreOpen, setIsCierreOpen] = useState(false);
@@ -84,11 +86,20 @@ export default function CajaPage() {
 
     const handleAnular = async (ingresoId: number) => {
         if (!isAdmin) return;
-        if (!window.confirm('⚠️ ¿Anular este ingreso y sincronizar la caja? Se restaurará el stock y se descontará del total.')) return;
+
+        const { ok, motivo } = await confirmar({
+            titulo: 'Anular este movimiento',
+            descripcion:
+                'Se restaura el stock, se descuenta el importe del total de caja y la boleta queda anulada.',
+            tono: 'peligro',
+            textoConfirmar: 'Anular movimiento',
+            motivo: 'obligatorio',
+        });
+        if (!ok) return;
 
         setIsAnulando(ingresoId);
         try {
-            await api.post('/ingresos/anular', { id: ingresoId });
+            await api.post('/ingresos/anular', { id: ingresoId, motivo });
             toast.success('Registro anulado correctamente');
             handleSuccess();
         } catch (error: any) {
@@ -206,7 +217,7 @@ export default function CajaPage() {
                         <Button
                             variant="secondary"
                             size="sm"
-                            className="h-8 px-2 text-[10px] bg-sauna-green-soft text-sauna-green hover:bg-sauna-green-soft border-none"
+                            className="h-8 px-2 text-2xs bg-sauna-green-soft text-sauna-green hover:bg-sauna-green-soft border-none"
                             onClick={() => setMovimientoType('INGRESO')}
                             disabled={!isCajaAbierta}
                         >
@@ -229,7 +240,7 @@ export default function CajaPage() {
                         <Button
                             variant="secondary"
                             size="sm"
-                            className="h-8 px-2 text-[10px] bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger-soft border-none"
+                            className="h-8 px-2 text-2xs bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger-soft border-none"
                             onClick={() => setMovimientoType('EGRESO')}
                             disabled={!isCajaAbierta}
                         >
@@ -246,7 +257,7 @@ export default function CajaPage() {
                         S/ {isCajaAbierta ? netoEfectivo.toFixed(2) : '0.00'}
                     </p>
                     <div className="mt-2 flex items-center gap-1">
-                        <Badge variant="success" className="bg-sauna-green-soft text-sauna-green border-none text-[10px]">
+                        <Badge variant="success" className="bg-sauna-green-soft text-sauna-green border-none text-2xs">
                             Efectivo Real
                         </Badge>
                     </div>
@@ -289,7 +300,7 @@ export default function CajaPage() {
                                                 })()}
                                             </span>
                                             {mov.tipo_movimiento && mov.tipo_movimiento !== 'VENTA' && (
-                                                <Badge variant={mov.tipo_movimiento === 'INGRESO' ? 'success' : 'error'} className="text-[10px]">
+                                                <Badge variant={mov.tipo_movimiento === 'INGRESO' ? 'success' : 'error'} className="text-2xs">
                                                     {mov.tipo_movimiento}
                                                 </Badge>
                                             )}
@@ -297,7 +308,7 @@ export default function CajaPage() {
                                         <div className="flex items-center gap-1 mt-1">
                                             <p className="font-bold text-sauna-ink">{mov.descripcion || mov.cliente_nombre || mov.concepto || 'Movimiento'}</p>
                                             {mov.atendido_por && (
-                                                <span className="text-[10px] bg-sauna-border text-sauna-ink-secondary px-1.5 py-0.5 rounded-md font-bold ml-2">
+                                                <span className="text-2xs bg-sauna-border text-sauna-ink-secondary px-1.5 py-0.5 rounded-md font-bold ml-2">
                                                     👤 {mov.atendido_por}
                                                 </span>
                                             )}
@@ -309,7 +320,7 @@ export default function CajaPage() {
                                             <p className={`text-xl font-black ${mov.tipo_flujo === 'EGRESO' ? 'text-sauna-danger' : 'text-sauna-green'}`}>
                                                 {mov.tipo_flujo === 'EGRESO' ? '-' : '+'} S/ {parseFloat(mov.monto || mov.total).toFixed(2)}
                                             </p>
-                                            <span className="text-[10px] font-bold text-sauna-ink-muted uppercase tracking-wider">
+                                            <span className="text-2xs font-bold text-sauna-ink-muted uppercase tracking-wider">
                                                 {parseFloat(mov.monto_efectivo || '0') > 0 ? 'Efectivo' : parseFloat(mov.monto_yape || '0') > 0 ? 'Yape' : 'Movimiento'}
                                             </span>
                                         </div>
@@ -380,7 +391,7 @@ export default function CajaPage() {
                     {isCajaAbierta && (
                         <div className="bg-sauna-green p-6 rounded-2xl shadow-lg text-sauna-on-accent relative overflow-hidden group">
                             <DollarSign className="absolute -bottom-4 -right-4 w-32 h-32 opacity-10 group-hover:scale-110 transition-transform" />
-                            <h4 className="font-bold text-sauna-on-accent/80 uppercase text-[10px] tracking-widest mb-1">Turno Actual</h4>
+                            <h4 className="font-bold text-sauna-on-accent/80 uppercase text-2xs tracking-widest mb-1">Turno Actual</h4>
                             <p className="text-2xl font-black mb-4">¡Caja Operativa!</p>
                             <p className="text-sm text-sauna-on-accent/80 mb-6">
                                 Recuerde que todos los ingresos de efectivo deben registrarse para el arqueo final.

@@ -21,9 +21,11 @@ import { es } from 'date-fns/locale';
 import { CalendarioReservas } from '../components/reservas/CalendarioReservas';
 import { NuevaReservaModal } from '../components/reservas/NuevaReservaModal';
 import { DetalleReservaModal } from '../components/reservas/DetalleReservaModal';
+import { useConfirmacion } from '../components/ui';
 
 export default function ReservasPage() {
     const queryClient = useQueryClient();
+    const confirmar = useConfirmacion();
     const [viewMode, setViewMode] = useState<'CALENDAR' | 'LIST'>('CALENDAR');
     const [selectedDate, setSelectedDate] = useState(startOfToday());
     const [isNewModalOpen, setIsNewModalOpen] = useState(false);
@@ -55,7 +57,13 @@ export default function ReservasPage() {
     };
 
     const handleDelete = async (id: number) => {
-        if (!window.confirm('¿Estás seguro de que deseas eliminar esta reserva? Esta acción no se puede deshacer.')) return;
+        const { ok } = await confirmar({
+            titulo: 'Eliminar esta reserva',
+            descripcion: 'No se puede deshacer.',
+            tono: 'peligro',
+            textoConfirmar: 'Eliminar reserva',
+        });
+        if (!ok) return;
 
         try {
             await api.post(`/reservas/delete?id=${id}`);
@@ -178,7 +186,7 @@ export default function ReservasPage() {
                                 cell: (r: any) => (
                                     <div className="flex flex-col">
                                         <span className="font-black text-sauna-ink">{r?.hora_inicio?.substring(0, 5) || '--:--'}</span>
-                                        <span className="text-[10px] text-sauna-ink-muted uppercase font-bold">{r?.duracion_minutos || 0} min</span>
+                                        <span className="text-2xs text-sauna-ink-muted uppercase font-bold">{r?.duracion_minutos || 0} min</span>
                                     </div>
                                 ),
                             },
@@ -229,7 +237,7 @@ export default function ReservasPage() {
                                 cell: (r: any) => parseFloat(r?.adelanto || '0') > 0 ? (
                                     <div className="flex flex-col items-end">
                                         <span className="font-bold text-sauna-green">S/ {parseFloat(r?.adelanto || '0').toFixed(2)}</span>
-                                        <span className="text-[10px] text-sauna-ink-muted font-bold">{r?.adelanto_metodo || 'EFECTIVO'}</span>
+                                        <span className="text-2xs text-sauna-ink-muted font-bold">{r?.adelanto_metodo || 'EFECTIVO'}</span>
                                     </div>
                                 ) : (
                                     <span className="text-sauna-ink-muted">S/ 0.00</span>

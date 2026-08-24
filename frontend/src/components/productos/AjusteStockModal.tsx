@@ -4,6 +4,7 @@ import { Modal, Button, Input } from '../ui';
 import { AlertCircle, Plus, Minus, MessageSquare } from 'lucide-react';
 import api from '../../api/axios.config';
 import { useAuthStore } from '../../store/useAuthStore';
+import toast from 'react-hot-toast';
 
 interface Props {
     isOpen: boolean;
@@ -36,7 +37,7 @@ export function AjusteStockModal({ isOpen, onClose, producto, onSuccess }: Props
             onClose();
         } catch (error: any) {
             console.error('Error al ajustar stock:', error);
-            alert(error.response?.data?.error || 'Error al ajustar stock');
+            toast.error(error.response?.data?.error || 'No se pudo ajustar el stock');
         } finally {
             setIsLoading(false);
         }

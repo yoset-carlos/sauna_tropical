@@ -108,10 +108,10 @@ export function ReporteSesionModal({ isOpen, onClose, sesionId }: ReporteSesionM
                         <div className="flex justify-between items-start mb-6 pb-4 border-b-2 border-sauna-border">
                             <div>
                                 <h2 className="text-xl font-black text-sauna-ink tracking-tight">SAUNA TROPICAL</h2>
-                                <p className="text-[11px] text-sauna-ink-muted mt-1">Sistema de Gestión</p>
+                                <p className="text-xs text-sauna-ink-muted mt-1">Sistema de Gestión</p>
                             </div>
                             <div className="text-right">
-                                <p className="text-[10px] text-sauna-ink-muted uppercase tracking-widest font-bold">Acta de Cierre</p>
+                                <p className="text-2xs text-sauna-ink-muted uppercase tracking-widest font-bold">Acta de Cierre</p>
                                 <p className="text-2xl font-black text-sauna-ink">#{String(sesion.id).padStart(6, '0')}</p>
                             </div>
                         </div>
@@ -138,7 +138,7 @@ export function ReporteSesionModal({ isOpen, onClose, sesionId }: ReporteSesionM
                                 </div>
                                 <div className="flex gap-2">
                                     <span className="font-bold text-sauna-ink-muted text-xs uppercase w-20">Estado:</span>
-                                    <Badge variant={sesion.estado === 'ABIERTA' ? 'success' : 'neutral'} className="text-[10px]">
+                                    <Badge variant={sesion.estado === 'ABIERTA' ? 'success' : 'neutral'} className="text-2xs">
                                         {sesion.estado}
                                     </Badge>
                                 </div>
@@ -163,10 +163,10 @@ export function ReporteSesionModal({ isOpen, onClose, sesionId }: ReporteSesionM
                             <table className="w-full min-w-[560px] text-sm border-collapse">
                                 <thead>
                                     <tr className="bg-sauna-control">
-                                        <th className="text-left px-4 py-2.5 text-[11px] font-bold text-sauna-ink-secondary uppercase">Concepto</th>
-                                        <th className="text-right px-4 py-2.5 text-[11px] font-bold text-sauna-green uppercase">Ingresos (+)</th>
-                                        <th className="text-right px-4 py-2.5 text-[11px] font-bold text-sauna-danger uppercase">Egresos (-)</th>
-                                        <th className="text-right px-4 py-2.5 text-[11px] font-bold text-sauna-ink-secondary uppercase">Saldo</th>
+                                        <th className="text-left px-4 py-2.5 text-xs font-bold text-sauna-ink-secondary uppercase">Concepto</th>
+                                        <th className="text-right px-4 py-2.5 text-xs font-bold text-sauna-green uppercase">Ingresos (+)</th>
+                                        <th className="text-right px-4 py-2.5 text-xs font-bold text-sauna-danger uppercase">Egresos (-)</th>
+                                        <th className="text-right px-4 py-2.5 text-xs font-bold text-sauna-ink-secondary uppercase">Saldo</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -236,22 +236,22 @@ export function ReporteSesionModal({ isOpen, onClose, sesionId }: ReporteSesionM
                             </h3>
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                                 <div className="bg-sauna-green-soft rounded-xl p-3 text-center">
-                                    <p className="text-[10px] font-bold text-sauna-green uppercase">Efectivo</p>
+                                    <p className="text-2xs font-bold text-sauna-green uppercase">Efectivo</p>
                                     <p className="text-lg font-black text-sauna-green">{formatMoney(resumen.ventas_efectivo)}</p>
                                 </div>
                                 <div className="bg-sauna-info-soft rounded-xl p-3 text-center">
-                                    <p className="text-[10px] font-bold text-sauna-info uppercase">Yape</p>
+                                    <p className="text-2xs font-bold text-sauna-info uppercase">Yape</p>
                                     <p className="text-lg font-black text-sauna-info">{formatMoney(resumen.ventas_yape)}</p>
                                 </div>
                                 {resumen.ventas_plin > 0 && (
                                     <div className="bg-sauna-info-soft rounded-xl p-3 text-center">
-                                        <p className="text-[10px] font-bold text-sauna-info uppercase">Plin</p>
+                                        <p className="text-2xs font-bold text-sauna-info uppercase">Plin</p>
                                         <p className="text-lg font-black text-sauna-info">{formatMoney(resumen.ventas_plin)}</p>
                                     </div>
                                 )}
                                 {resumen.ventas_tarjeta > 0 && (
                                     <div className="bg-sauna-warning-soft rounded-xl p-3 text-center">
-                                        <p className="text-[10px] font-bold text-sauna-warning uppercase">Tarjeta</p>
+                                        <p className="text-2xs font-bold text-sauna-warning uppercase">Tarjeta</p>
                                         <p className="text-lg font-black text-sauna-warning">{formatMoney(resumen.ventas_tarjeta)}</p>
                                     </div>
                                 )}
@@ -272,13 +272,13 @@ export function ReporteSesionModal({ isOpen, onClose, sesionId }: ReporteSesionM
                                         <table className="w-full min-w-[720px] text-xs">
                                             <thead className="bg-sauna-green-soft sticky top-0">
                                                 <tr>
-                                                    <th className="text-left px-3 py-2 font-bold text-sauna-green uppercase text-[10px]">#</th>
-                                                    <th className="text-left px-3 py-2 font-bold text-sauna-green uppercase text-[10px]">Hora</th>
-                                                    <th className="text-left px-3 py-2 font-bold text-sauna-green uppercase text-[10px]">Código</th>
-                                                    <th className="text-left px-3 py-2 font-bold text-sauna-green uppercase text-[10px]">Cliente / Concepto</th>
-                                                    <th className="text-right px-3 py-2 font-bold text-sauna-green uppercase text-[10px]">Efectivo</th>
-                                                    <th className="text-right px-3 py-2 font-bold text-sauna-green uppercase text-[10px]">Yape</th>
-                                                    <th className="text-right px-3 py-2 font-bold text-sauna-green uppercase text-[10px]">Total</th>
+                                                    <th className="text-left px-3 py-2 font-bold text-sauna-green uppercase text-2xs">#</th>
+                                                    <th className="text-left px-3 py-2 font-bold text-sauna-green uppercase text-2xs">Hora</th>
+                                                    <th className="text-left px-3 py-2 font-bold text-sauna-green uppercase text-2xs">Código</th>
+                                                    <th className="text-left px-3 py-2 font-bold text-sauna-green uppercase text-2xs">Cliente / Concepto</th>
+                                                    <th className="text-right px-3 py-2 font-bold text-sauna-green uppercase text-2xs">Efectivo</th>
+                                                    <th className="text-right px-3 py-2 font-bold text-sauna-green uppercase text-2xs">Yape</th>
+                                                    <th className="text-right px-3 py-2 font-bold text-sauna-green uppercase text-2xs">Total</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-sauna-border">
@@ -331,11 +331,11 @@ export function ReporteSesionModal({ isOpen, onClose, sesionId }: ReporteSesionM
                                         <table className="w-full min-w-[720px] text-xs">
                                             <thead className="bg-sauna-danger-soft sticky top-0">
                                                 <tr>
-                                                    <th className="text-left px-3 py-2 font-bold text-sauna-danger uppercase text-[10px]">#</th>
-                                                    <th className="text-left px-3 py-2 font-bold text-sauna-danger uppercase text-[10px]">Hora</th>
-                                                    <th className="text-left px-3 py-2 font-bold text-sauna-danger uppercase text-[10px]">Código</th>
-                                                    <th className="text-left px-3 py-2 font-bold text-sauna-danger uppercase text-[10px]">Concepto</th>
-                                                    <th className="text-right px-3 py-2 font-bold text-sauna-danger uppercase text-[10px]">Monto</th>
+                                                    <th className="text-left px-3 py-2 font-bold text-sauna-danger uppercase text-2xs">#</th>
+                                                    <th className="text-left px-3 py-2 font-bold text-sauna-danger uppercase text-2xs">Hora</th>
+                                                    <th className="text-left px-3 py-2 font-bold text-sauna-danger uppercase text-2xs">Código</th>
+                                                    <th className="text-left px-3 py-2 font-bold text-sauna-danger uppercase text-2xs">Concepto</th>
+                                                    <th className="text-right px-3 py-2 font-bold text-sauna-danger uppercase text-2xs">Monto</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-sauna-border">

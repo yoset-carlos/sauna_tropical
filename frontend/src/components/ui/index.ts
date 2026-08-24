@@ -8,3 +8,7 @@ export * from './Select';
 export * from './Modal';
 export * from './DataTable';
 export * from './BusquedaDiferida';
+export * from './Textarea';
+export * from './DialogoConfirmacion';
+export * from './CabeceraPagina';
+export * from './EstadoVacio';

@@ -7,9 +7,11 @@ import { ExtenderTiempoModal } from './ExtenderTiempoModal';
 import { AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useTimers, type TimerActivo } from '../../context/TimerContext';
+import { useConfirmacion } from '../ui';
 
 export function PanelTimersActivos() {
     const { timers, refreshTimers } = useTimers();
+    const confirmar = useConfirmacion();
     const [extenderId, setExtenderId] = useState<number | null>(null);
     const [extenderNombre, setExtenderNombre] = useState<string>('');
 
@@ -32,7 +34,13 @@ export function PanelTimersActivos() {
     };
 
     const handleDelete = async (timer: TimerActivo) => {
-        if (!window.confirm(`¿Estás seguro de que deseas eliminar este servicio activo (${timer.producto_nombre})?`)) return;
+        const { ok } = await confirmar({
+            titulo: `Eliminar ${timer.producto_nombre}`,
+            descripcion: 'El servicio deja de contar y se quita de la cuenta.',
+            tono: 'peligro',
+            textoConfirmar: 'Eliminar servicio',
+        });
+        if (!ok) return;
 
         try {
             await api.post('/consumos/delete', { id: timer.consumo_id });
@@ -84,7 +92,7 @@ export function PanelTimersActivos() {
                                 <div>
                                     <p className={`text-sm font-black leading-none mb-1 text-sauna-ink`}>
                                         {timer.producto_nombre}
-                                        {isPendiente && <span className="text-[10px] ml-2 text-sauna-ink-secondary font-normal uppercase bg-sauna-border px-1 rounded">No Iniciado</span>}
+                                        {isPendiente && <span className="text-2xs ml-2 text-sauna-ink-secondary font-normal uppercase bg-sauna-border px-1 rounded">No Iniciado</span>}
                                     </p>
                                     <p className={`text-xs font-black uppercase mb-0.5 text-sauna-green`}>{timer.cliente_nombre}</p>
                                     {!isPendiente && (

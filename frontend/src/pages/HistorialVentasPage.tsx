@@ -25,6 +25,7 @@ import { BoletaModal } from '../components/boletas/BoletaModal';
 import { FILTROS_SUNAT, grupoSunat, presentarEstadoSunat } from '../components/boletas/estadoSunat';
 import type { GrupoSunat } from '../components/boletas/estadoSunat';
 import { useEsAdmin } from '../hooks/useEsAdmin';
+import { useConfirmacion } from '../components/ui';
 
 /** Una fila de `/reportes/detalle-movimientos`. */
 interface Movimiento {
@@ -49,6 +50,7 @@ export default function HistorialVentasPage() {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const isAdmin = useEsAdmin();
+    const confirmar = useConfirmacion();
 
     const [dateRange, setDateRange] = useState({
         inicio: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
@@ -109,11 +111,21 @@ export default function HistorialVentasPage() {
 
     const handleAnular = async (ingresoId: number) => {
         if (!isAdmin) return;
-        if (!window.confirm('⚠️ ¿ESTÁS SEGURO? Esta acción anulará la boleta, restaurará el stock y descontará el monto de la caja. Esta acción no se puede deshacer.')) return;
+
+        const { ok, motivo } = await confirmar({
+            titulo: 'Anular esta venta',
+            descripcion:
+                'La boleta queda anulada, el stock vuelve a su sitio y el importe se descuenta de caja. '
+                + 'No se puede deshacer. La anulación interna no da de baja el comprobante en SUNAT.',
+            tono: 'peligro',
+            textoConfirmar: 'Anular venta',
+            motivo: 'obligatorio',
+        });
+        if (!ok) return;
 
         setIsAnulando(ingresoId);
         try {
-            await api.post('/ingresos/anular', { id: ingresoId });
+            await api.post('/ingresos/anular', { id: ingresoId, motivo });
             toast.success('Registro anulado y caja sincronizada correctamente');
             refetch();
         } catch (error: any) {
@@ -238,7 +250,7 @@ export default function HistorialVentasPage() {
                     <div className="flex flex-col items-start gap-1">
                         <Badge variant={variant} dots>{texto}</Badge>
                         {fila.sunat_numero && (
-                            <span className="font-mono text-[11px] font-bold text-sauna-ink-muted">{fila.sunat_numero}</span>
+                            <span className="font-mono text-xs font-bold text-sauna-ink-muted">{fila.sunat_numero}</span>
                         )}
                     </div>
                 );

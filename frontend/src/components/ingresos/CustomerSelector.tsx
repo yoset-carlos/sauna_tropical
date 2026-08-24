@@ -143,10 +143,10 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
                     ) : dniData ? (
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <Badge variant="success" className="px-3 py-1 text-[10px] font-black uppercase tracking-widest">✓ DNI Encontrado</Badge>
+                                <Badge variant="success" className="px-3 py-1 text-2xs font-black uppercase tracking-widest">✓ DNI Encontrado</Badge>
                             </div>
                             <div className="bg-sauna-surface p-4 rounded-2xl border border-sauna-green/20 shadow-sm">
-                                <p className="text-[10px] font-black text-sauna-green uppercase tracking-widest mb-1">Nombre Completo</p>
+                                <p className="text-2xs font-black text-sauna-green uppercase tracking-widest mb-1">Nombre Completo</p>
                                 <p className="font-black text-lg text-sauna-ink leading-tight">{dniData.nombre_completo}</p>
                             </div>
 

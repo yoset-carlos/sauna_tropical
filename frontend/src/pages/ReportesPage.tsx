@@ -330,7 +330,7 @@ export default function ReportesPage() {
                 <motion.div variants={itemVariants}>
                     <Card className="p-4 border-none shadow-lg bg-sauna-green text-sauna-on-accent relative overflow-hidden group h-full flex flex-col justify-between">
                         <div className="absolute top-0 right-0 w-16 h-16 bg-sauna-on-accent/10 rounded-full -mr-8 -mt-8 group-hover:scale-150 transition-transform"></div>
-                        <p className="text-sauna-on-accent/80 font-bold text-[10px] uppercase tracking-wider">Consolidado</p>
+                        <p className="text-sauna-on-accent/80 font-bold text-2xs uppercase tracking-wider">Consolidado</p>
                         <h3 className="text-xl font-black mt-2 leading-tight">
                             {formatCurrency(stats?.totalVentas || 0)}
                         </h3>
@@ -339,7 +339,7 @@ export default function ReportesPage() {
 
                 <motion.div variants={itemVariants}>
                     <Card className="p-4 border-none shadow-md bg-sauna-surface h-full flex flex-col justify-between">
-                        <p className="text-sauna-ink-muted font-bold text-[10px] uppercase tracking-wider">Efectivo</p>
+                        <p className="text-sauna-ink-muted font-bold text-2xs uppercase tracking-wider">Efectivo</p>
                         <h3 className="text-lg font-black text-sauna-ink mt-2">
                             {formatCurrency(gerencial?.dinero?.efectivo || 0)}
                         </h3>
@@ -348,7 +348,7 @@ export default function ReportesPage() {
 
                 <motion.div variants={itemVariants}>
                     <Card className="p-4 border-none shadow-md bg-sauna-surface h-full flex flex-col justify-between">
-                        <p className="text-sauna-ink-muted font-bold text-[10px] uppercase tracking-wider">Digital</p>
+                        <p className="text-sauna-ink-muted font-bold text-2xs uppercase tracking-wider">Digital</p>
                         <h3 className="text-lg font-black text-sauna-info mt-2">
                             {formatCurrency(gerencial?.dinero?.digital || 0)}
                         </h3>
@@ -357,7 +357,7 @@ export default function ReportesPage() {
 
                 <motion.div variants={itemVariants}>
                     <Card className="p-4 border-none shadow-md bg-sauna-surface h-full flex flex-col justify-between">
-                        <p className="text-sauna-ink-muted font-bold text-[10px] uppercase tracking-wider">Egresos</p>
+                        <p className="text-sauna-ink-muted font-bold text-2xs uppercase tracking-wider">Egresos</p>
                         <h3 className="text-lg font-black text-sauna-danger mt-2">
                             {formatCurrency(gerencial?.dinero?.gastos || 0)}
                         </h3>
@@ -366,7 +366,7 @@ export default function ReportesPage() {
 
                 <motion.div variants={itemVariants} className="col-span-2 md:col-span-1">
                     <Card className="p-4 h-full flex flex-col justify-between relative overflow-hidden">
-                        <p className="text-sauna-ink-muted font-bold text-[10px] uppercase tracking-wider">Balance Neto</p>
+                        <p className="text-sauna-ink-muted font-bold text-2xs uppercase tracking-wider">Balance Neto</p>
                         <h3 className={`text-xl font-black mt-2 ${stats?.balanceNeto && stats.balanceNeto >= 0 ? 'text-sauna-green' : 'text-sauna-danger'}`}>
                             {formatCurrency(stats?.balanceNeto || 0)}
                         </h3>
@@ -383,7 +383,7 @@ export default function ReportesPage() {
                             <p className="text-xs font-bold text-sauna-ink-muted uppercase tracking-widest">Flujo de recaudación consolidada por periodo</p>
                         </div>
                         <div className="flex items-center gap-2">
-                            <div className="flex items-center gap-1.5 px-3 py-1 bg-sauna-green-soft text-sauna-green rounded-full text-[10px] font-black">
+                            <div className="flex items-center gap-1.5 px-3 py-1 bg-sauna-green-soft text-sauna-green rounded-full text-2xs font-black">
                                 <span className="w-1.5 h-1.5 rounded-full bg-sauna-green animate-pulse"></span>
                                 ANÁLISIS DE TENDENCIA
                             </div>
@@ -483,10 +483,10 @@ export default function ReportesPage() {
                             </div>
                             <div>
                                 <h2 className="text-lg font-black text-sauna-ink">Cronología Operativa</h2>
-                                <p className="text-[10px] font-bold text-sauna-ink-muted uppercase tracking-widest">Libro auxiliar de movimientos diarios</p>
+                                <p className="text-2xs font-bold text-sauna-ink-muted uppercase tracking-widest">Libro auxiliar de movimientos diarios</p>
                             </div>
                         </div>
-                        <div className="bg-sauna-surface px-4 py-1.5 rounded-full border border-sauna-border text-[10px] font-black text-sauna-ink-secondary uppercase">
+                        <div className="bg-sauna-surface px-4 py-1.5 rounded-full border border-sauna-border text-2xs font-black text-sauna-ink-secondary uppercase">
                             Auditoría de Caja
                         </div>
                     </div>
@@ -498,7 +498,7 @@ export default function ReportesPage() {
                         theadRowClassName="bg-sauna-surface text-sauna-ink-muted border-b border-sauna-border"
                         tbodyClassName="divide-y divide-sauna-border/50"
                         rowClassName="hover:bg-sauna-green-soft/20 transition-colors group"
-                        headerCellClassName="px-4 py-4 lg:px-8 lg:py-5 font-black text-[10px] uppercase tracking-widest"
+                        headerCellClassName="px-4 py-4 lg:px-8 lg:py-5 font-black text-2xs uppercase tracking-widest"
                         bodyCellClassName="px-4 py-4 lg:px-8 lg:py-5"
                         empty={
                             <div className="px-6 py-20 text-center text-sauna-ink-muted italic">
@@ -511,25 +511,25 @@ export default function ReportesPage() {
                                 <tr>
                                     <td className="px-4 py-6 lg:px-8 lg:py-8">
                                         <div className="flex flex-col">
-                                            <span className="text-[10px] font-black text-sauna-ink-secondary uppercase tracking-[0.2em] mb-1">AUDITORÍA FINAL</span>
+                                            <span className="text-2xs font-black text-sauna-ink-secondary uppercase tracking-[0.2em] mb-1">AUDITORÍA FINAL</span>
                                             <span className="text-xl font-black">RESUMEN DEL PERIODO</span>
                                         </div>
                                     </td>
                                     <td className="px-4 py-6 lg:px-8 lg:py-8 text-right align-bottom">
                                         <div className="flex flex-col">
-                                            <span className="text-[10px] font-black text-sauna-ink-secondary uppercase mb-1">INGRESO BRUTO</span>
+                                            <span className="text-2xs font-black text-sauna-ink-secondary uppercase mb-1">INGRESO BRUTO</span>
                                             <span className="text-lg font-black">{formatCurrency((stats?.totalVentas || 0) + (stats?.otrosIngresos || 0))}</span>
                                         </div>
                                     </td>
                                     <td className="px-4 py-6 lg:px-8 lg:py-8 text-right align-bottom">
                                         <div className="flex flex-col">
-                                            <span className="text-[10px] font-black text-sauna-danger/80 uppercase mb-1">EGRESOS TOTALES</span>
+                                            <span className="text-2xs font-black text-sauna-danger/80 uppercase mb-1">EGRESOS TOTALES</span>
                                             <span className="text-lg font-black text-sauna-danger/80">-{formatCurrency(stats?.totalEgresos || 0)}</span>
                                         </div>
                                     </td>
                                     <td className="px-4 py-6 lg:px-8 lg:py-8 text-right align-bottom">
                                         <div className="p-5 bg-sauna-green text-sauna-on-accent rounded-card flex flex-col items-end">
-                                            <span className="text-[10px] font-bold uppercase mb-1 opacity-70">BALANCE NETO FINAL</span>
+                                            <span className="text-2xs font-bold uppercase mb-1 opacity-70">BALANCE NETO FINAL</span>
                                             <span className="text-3xl font-black tracking-tighter">{formatCurrency(stats?.balanceNeto || 0)}</span>
                                         </div>
                                     </td>
@@ -537,18 +537,18 @@ export default function ReportesPage() {
                             ),
                             card: (
                                 <div className="p-4 space-y-3">
-                                    <span className="text-[10px] font-black text-sauna-ink-secondary uppercase tracking-[0.2em]">AUDITORÍA FINAL</span>
+                                    <span className="text-2xs font-black text-sauna-ink-secondary uppercase tracking-[0.2em]">AUDITORÍA FINAL</span>
                                     <p className="text-lg font-black">RESUMEN DEL PERIODO</p>
                                     <div className="flex items-center justify-between">
-                                        <span className="text-[10px] font-black text-sauna-ink-secondary uppercase">INGRESO BRUTO</span>
+                                        <span className="text-2xs font-black text-sauna-ink-secondary uppercase">INGRESO BRUTO</span>
                                         <span className="text-base font-black">{formatCurrency((stats?.totalVentas || 0) + (stats?.otrosIngresos || 0))}</span>
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <span className="text-[10px] font-black text-sauna-danger/80 uppercase">EGRESOS TOTALES</span>
+                                        <span className="text-2xs font-black text-sauna-danger/80 uppercase">EGRESOS TOTALES</span>
                                         <span className="text-base font-black text-sauna-danger/80">-{formatCurrency(stats?.totalEgresos || 0)}</span>
                                     </div>
                                     <div className="p-4 bg-sauna-green text-sauna-on-accent rounded-card flex items-center justify-between">
-                                        <span className="text-[10px] font-bold uppercase opacity-70">BALANCE NETO</span>
+                                        <span className="text-2xs font-bold uppercase opacity-70">BALANCE NETO</span>
                                         <span className="text-2xl font-black tracking-tighter">{formatCurrency(stats?.balanceNeto || 0)}</span>
                                     </div>
                                 </div>
@@ -564,7 +564,7 @@ export default function ReportesPage() {
                                         <span className="font-black text-sauna-ink">
                                             {v.fecha ? format(parseISO(v.fecha), 'EEEE, dd', { locale: es }) : 'S/F'}
                                         </span>
-                                        <span className="text-[10px] text-sauna-ink-muted font-bold uppercase">{v.fecha ? format(parseISO(v.fecha), 'MMMM yyyy', { locale: es }) : ''}</span>
+                                        <span className="text-2xs text-sauna-ink-muted font-bold uppercase">{v.fecha ? format(parseISO(v.fecha), 'MMMM yyyy', { locale: es }) : ''}</span>
                                     </div>
                                 ),
                             },
@@ -590,7 +590,7 @@ export default function ReportesPage() {
                                 cell: (v: any) => {
                                     const balance = parseFloat(v.balance_neto);
                                     return (
-                                        <span className={`inline-flex items-center justify-center min-w-24 px-4 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest ${balance >= 0 ? 'bg-sauna-green-soft text-sauna-green' : 'bg-sauna-danger-soft text-sauna-danger'}`}>
+                                        <span className={`inline-flex items-center justify-center min-w-24 px-4 py-1.5 rounded-xl text-2xs font-bold uppercase tracking-widest ${balance >= 0 ? 'bg-sauna-green-soft text-sauna-green' : 'bg-sauna-danger-soft text-sauna-danger'}`}>
                                             {formatCurrency(balance)}
                                         </span>
                                     );

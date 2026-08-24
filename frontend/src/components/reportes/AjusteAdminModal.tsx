@@ -195,7 +195,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                         <CreditCard className="w-6 h-6" />
                                     </div>
                                     <h3 className="font-black text-sauna-ink text-lg uppercase tracking-tight group-hover:text-sauna-on-accent transition-colors">Método de Pago</h3>
-                                    <p className="text-[11px] text-sauna-ink-muted font-bold uppercase tracking-widest mt-2 group-hover:text-sauna-on-accent/80 transition-colors">Cambiar entre Efectivo, Yape, etc.</p>
+                                    <p className="text-xs text-sauna-ink-muted font-bold uppercase tracking-widest mt-2 group-hover:text-sauna-on-accent/80 transition-colors">Cambiar entre Efectivo, Yape, etc.</p>
                                 </button>
 
                                 <button
@@ -209,7 +209,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                         <DollarSign className="w-6 h-6" />
                                     </div>
                                     <h3 className="font-black text-sauna-ink text-lg uppercase tracking-tight group-hover:text-sauna-on-accent transition-colors">Monto Total</h3>
-                                    <p className="text-[11px] text-sauna-ink-muted font-bold uppercase tracking-widest mt-2 group-hover:text-sauna-on-accent/80 transition-colors">Ajustar el precio final de la boleta.</p>
+                                    <p className="text-xs text-sauna-ink-muted font-bold uppercase tracking-widest mt-2 group-hover:text-sauna-on-accent/80 transition-colors">Ajustar el precio final de la boleta.</p>
                                 </button>
 
                                 <button
@@ -223,7 +223,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                         <LayoutList className="w-6 h-6" />
                                     </div>
                                     <h3 className="font-black text-sauna-ink text-lg uppercase tracking-tight group-hover:text-sauna-on-accent transition-colors">Detalle de Venta</h3>
-                                    <p className="text-[11px] text-sauna-ink-muted font-bold uppercase tracking-widest mt-2 group-hover:text-sauna-on-accent/80 transition-colors">Editar visitantes y consumos.</p>
+                                    <p className="text-xs text-sauna-ink-muted font-bold uppercase tracking-widest mt-2 group-hover:text-sauna-on-accent/80 transition-colors">Editar visitantes y consumos.</p>
                                 </button>
 
                                 <button
@@ -237,7 +237,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                         <Trash2 className="w-6 h-6" />
                                     </div>
                                     <h3 className="font-black text-sauna-ink text-lg uppercase tracking-tight group-hover:text-sauna-on-accent transition-colors">Anular Registro</h3>
-                                    <p className="text-[11px] text-sauna-ink-muted font-bold uppercase tracking-widest mt-2 group-hover:text-sauna-on-accent/80 transition-colors">Eliminar venta y liberar stock.</p>
+                                    <p className="text-xs text-sauna-ink-muted font-bold uppercase tracking-widest mt-2 group-hover:text-sauna-on-accent/80 transition-colors">Eliminar venta y liberar stock.</p>
                                 </button>
                             </motion.div>
                         </div>
@@ -251,7 +251,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                         <LayoutList className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h2 className="text-[10px] font-black text-sauna-ink-muted uppercase tracking-[0.2em] leading-none mb-1">Registro</h2>
+                                        <h2 className="text-2xs font-black text-sauna-ink-muted uppercase tracking-[0.2em] leading-none mb-1">Registro</h2>
                                         <p className="text-sm font-black text-sauna-ink tracking-tight">{boleta?.comprobante}</p>
                                     </div>
                                 </div>
@@ -261,7 +261,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                     <div className="p-6 bg-sauna-warning-soft/50 border border-sauna-warning/20 rounded-3xl">
                                         <div className="flex items-center gap-2 mb-4">
                                             <div className="w-1.5 h-4 bg-sauna-warning rounded-full" />
-                                            <h3 className="text-[10px] font-black text-sauna-ink-secondary uppercase tracking-widest">Subtotal Acceso</h3>
+                                            <h3 className="text-2xs font-black text-sauna-ink-secondary uppercase tracking-widest">Subtotal Acceso</h3>
                                         </div>
                                         <div className="space-y-3">
                                             {['cantidad_adultos', 'cantidad_ninos', 'cantidad_adolescentes', 'cantidad_academia'].map((key) => {
@@ -276,7 +276,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                 if (val === 0 && accion !== 'DETALLE') return null;
 
                                                 return (
-                                                    <div key={key} className="flex justify-between items-center text-[11px] group/item">
+                                                    <div key={key} className="flex justify-between items-center text-xs group/item">
                                                         <div className="flex items-center gap-2">
                                                             {accion === 'DETALLE' && val > 0 && (
                                                                 <button
@@ -304,7 +304,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                             <div className="space-y-4">
                                                 <div className="flex items-center gap-2 pt-2 px-2">
                                                     <div className="w-1.5 h-4 bg-sauna-green rounded-full" />
-                                                    <h3 className="text-[10px] font-black text-sauna-ink uppercase tracking-widest">Consumos & Alquiler</h3>
+                                                    <h3 className="text-2xs font-black text-sauna-ink uppercase tracking-widest">Consumos & Alquiler</h3>
                                                 </div>
                                                 <div className="space-y-2">
                                                     {items.map((c) => {
@@ -316,10 +316,10 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                                 className="p-3 bg-sauna-surface border border-sauna-border rounded-2xl flex items-center justify-between group shadow-sm hover:shadow-md transition-all"
                                                             >
                                                                 <div className="flex items-center gap-2.5">
-                                                                    <div className="w-7 h-7 bg-sauna-green rounded-lg flex items-center justify-center text-sauna-on-accent text-[10px] font-black">{c.cantidad}</div>
+                                                                    <div className="w-7 h-7 bg-sauna-green rounded-lg flex items-center justify-center text-sauna-on-accent text-2xs font-black">{c.cantidad}</div>
                                                                     <div>
-                                                                        <p className="text-[9.5px] font-black text-sauna-ink uppercase tracking-tighter truncate max-w-[120px] leading-tight">{c.nombre}</p>
-                                                                        <p className="text-[8px] font-bold text-sauna-green">S/ {(c.cantidad * c.precio_unitario).toFixed(2)}</p>
+                                                                        <p className="text-3xs font-black text-sauna-ink uppercase tracking-tighter truncate max-w-[120px] leading-tight">{c.nombre}</p>
+                                                                        <p className="text-3xs font-bold text-sauna-green">S/ {(c.cantidad * c.precio_unitario).toFixed(2)}</p>
                                                                     </div>
                                                                 </div>
                                                                 {accion === 'DETALLE' && (
@@ -345,7 +345,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                             <div className="space-y-4">
                                                 <div className="flex items-center gap-2 pt-2 px-2">
                                                     <div className="w-1.5 h-4 bg-sauna-green rounded-full" />
-                                                    <h3 className="text-[10px] font-black text-sauna-ink uppercase tracking-widest">Servicios (Saunas)</h3>
+                                                    <h3 className="text-2xs font-black text-sauna-ink uppercase tracking-widest">Servicios (Saunas)</h3>
                                                 </div>
                                                 <div className="space-y-2">
                                                     {items.map((c) => {
@@ -357,10 +357,10 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                                 className="p-3 bg-sauna-surface border border-sauna-green/20 rounded-2xl flex items-center justify-between group shadow-sm hover:shadow-md transition-all"
                                                             >
                                                                 <div className="flex items-center gap-2.5">
-                                                                    <div className="w-7 h-7 bg-sauna-green rounded-lg flex items-center justify-center text-sauna-on-accent text-[10px] font-black">{c.cantidad}</div>
+                                                                    <div className="w-7 h-7 bg-sauna-green rounded-lg flex items-center justify-center text-sauna-on-accent text-2xs font-black">{c.cantidad}</div>
                                                                     <div>
-                                                                        <p className="text-[9.5px] font-black text-sauna-ink uppercase tracking-tighter truncate max-w-[120px] leading-tight">{c.nombre}</p>
-                                                                        <p className="text-[8px] font-bold text-sauna-green">S/ {(c.cantidad * c.precio_unitario).toFixed(2)}</p>
+                                                                        <p className="text-3xs font-black text-sauna-ink uppercase tracking-tighter truncate max-w-[120px] leading-tight">{c.nombre}</p>
+                                                                        <p className="text-3xs font-bold text-sauna-green">S/ {(c.cantidad * c.precio_unitario).toFixed(2)}</p>
                                                                     </div>
                                                                 </div>
                                                                 {accion === 'DETALLE' && (
@@ -381,7 +381,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                     {/* SECCIÓN: PAGO ANTICIPADO */}
                                     {boleta?.pagado_inicio && (
                                         <div className="p-4 bg-sauna-green-soft/50 border border-sauna-green/20 rounded-[1.5rem] mt-4">
-                                            <div className="flex justify-between items-center text-[10px] font-black tracking-widest text-sauna-green">
+                                            <div className="flex justify-between items-center text-2xs font-black tracking-widest text-sauna-green">
                                                 <span className="uppercase tracking-widest">Pagado al Inicio (-)</span>
                                                 <span className="text-sm font-black tracking-tight">S/ {parseFloat(boleta.monto_pagado_inicio || 0).toFixed(2)}</span>
                                             </div>
@@ -395,7 +395,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                     <div className="mt-4 p-5 bg-sauna-ink rounded-[1.8rem] shadow-xl relative overflow-hidden group">
                                         <div className="absolute top-0 right-0 w-16 h-16 bg-sauna-canvas/10 rounded-full -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150" />
                                         <div className="relative z-10">
-                                            <span className="text-[8px] font-black text-sauna-canvas/70 uppercase tracking-[0.3em] mb-2 block">Total Estimado</span>
+                                            <span className="text-3xs font-black text-sauna-canvas/70 uppercase tracking-[0.3em] mb-2 block">Total Estimado</span>
                                             <div className="flex items-baseline justify-between gap-1 text-sauna-canvas">
                                                 <span className="text-sm font-black text-sauna-canvas/70">S/</span>
                                                 <span className="text-3xl font-black tracking-tighter">
@@ -459,7 +459,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                 <div className="mb-8 pr-12">
                                     <div className="inline-flex items-center gap-2 bg-sauna-green-soft px-4 py-2 rounded-2xl border border-sauna-green/20 text-sauna-green mb-4">
                                         <div className="w-2 h-2 rounded-full bg-sauna-green animate-pulse" />
-                                        <span className="text-[10px] font-black uppercase tracking-[0.2em]">Configuración Actual</span>
+                                        <span className="text-2xs font-black uppercase tracking-[0.2em]">Configuración Actual</span>
                                     </div>
                                     <h3 className="text-2xl font-black text-sauna-ink tracking-tighter">
                                         {accion === 'DETALLE' ? 'Ajustar Detalle de Venta' : accion?.replace('_', ' ')}
@@ -470,7 +470,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                     {accion === 'METODO' && (
                                         <div className="space-y-4">
                                             <div>
-                                                <p className="text-[11px] font-bold text-sauna-ink-muted uppercase tracking-widest pl-2 mb-4">Seleccione el nuevo medio de pago para esta venta</p>
+                                                <p className="text-xs font-bold text-sauna-ink-muted uppercase tracking-widest pl-2 mb-4">Seleccione el nuevo medio de pago para esta venta</p>
                                                 <div className="grid grid-cols-2 gap-3">
                                                     {['EFECTIVO', 'YAPE'].map(m => (
                                                         <button
@@ -491,14 +491,14 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                 <div className="flex gap-3">
                                                     <button
                                                         onClick={() => setAccion(null)}
-                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-[11px] rounded-[1.8rem] hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-all"
+                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-xs rounded-[1.8rem] hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-all"
                                                     >
                                                         Regresar
                                                     </button>
                                                     <button
                                                         onClick={handleAjuste}
                                                         disabled={loading}
-                                                        className="flex-[2] py-4 bg-sauna-green text-sauna-on-accent font-black text-[11px] rounded-[1.8rem] hover:bg-sauna-green-hover shadow-xl uppercase tracking-[0.2em] transition-all active:scale-95 disabled:opacity-50"
+                                                        className="flex-[2] py-4 bg-sauna-green text-sauna-on-accent font-black text-xs rounded-[1.8rem] hover:bg-sauna-green-hover shadow-xl uppercase tracking-[0.2em] transition-all active:scale-95 disabled:opacity-50"
                                                     >
                                                         {loading ? 'Procesando...' : 'Confirmar Cambio'}
                                                     </button>
@@ -511,15 +511,15 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                         <div className="space-y-4 max-w-md mx-auto flex flex-col h-full">
                                             <div className="flex-1 space-y-4">
                                                 <div className="text-center space-y-2">
-                                                    <h4 className="text-[11px] font-black text-sauna-ink-muted uppercase tracking-widest">Ingrese el nuevo valor</h4>
-                                                    <p className="text-[10px] text-sauna-ink-muted">Se aplicará un ajuste de descuento automático.</p>
+                                                    <h4 className="text-xs font-black text-sauna-ink-muted uppercase tracking-widest">Ingrese el nuevo valor</h4>
+                                                    <p className="text-2xs text-sauna-ink-muted">Se aplicará un ajuste de descuento automático.</p>
                                                 </div>
                                                 <div className="relative group">
                                                     <span className="absolute left-6 top-1/2 -translate-y-1/2 font-black text-sauna-ink-muted text-2xl sm:text-3xl group-focus-within:text-sauna-green transition-colors">S/</span>
                                                     <input
                                                         type="text"
                                                         inputMode="decimal"
-                                                        className="w-full pl-12 sm:pl-16 pr-4 sm:pr-8 py-4 sm:py-6 rounded-[2rem] border-2 border-sauna-border focus:border-sauna-green focus:ring-[10px] focus:ring-sauna-green/5 font-black text-3xl sm:text-5xl text-sauna-ink outline-none transition-all shadow-inner bg-sauna-control/50 focus:bg-sauna-surface"
+                                                        className="w-full pl-12 sm:pl-16 pr-4 sm:pr-8 py-4 sm:py-6 rounded-[2rem] border-2 border-sauna-border focus:border-sauna-green focus:ring-[10px] focus:ring-sauna-green/5 font-black text-3xl text-sauna-ink outline-none transition-all shadow-inner bg-sauna-control/50 focus:bg-sauna-surface"
                                                         placeholder="0.00"
                                                         value={nuevoMonto}
                                                         onChange={(e) => {
@@ -558,7 +558,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
 
                                                     {/* Observation Input */}
                                                     <div className="space-y-2">
-                                                        <label className="text-[10px] font-black text-sauna-ink-muted uppercase tracking-widest pl-2">
+                                                        <label className="text-2xs font-black text-sauna-ink-muted uppercase tracking-widest pl-2">
                                                             Motivo / Observación
                                                         </label>
                                                         <input
@@ -575,14 +575,14 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                 <div className="flex gap-3">
                                                     <button
                                                         onClick={() => setAccion(null)}
-                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-[11px] rounded-[1.8rem] hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-all"
+                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-xs rounded-[1.8rem] hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-all"
                                                     >
                                                         Regresar
                                                     </button>
                                                     <button
                                                         onClick={handleAjuste}
                                                         disabled={loading}
-                                                        className="flex-[2] py-4 bg-sauna-green text-sauna-on-accent font-black text-[11px] rounded-[1.8rem] hover:bg-sauna-green-hover shadow-xl uppercase tracking-[0.2em] transition-all active:scale-95 disabled:opacity-50"
+                                                        className="flex-[2] py-4 bg-sauna-green text-sauna-on-accent font-black text-xs rounded-[1.8rem] hover:bg-sauna-green-hover shadow-xl uppercase tracking-[0.2em] transition-all active:scale-95 disabled:opacity-50"
                                                     >
                                                         {loading ? 'Procesando...' : 'Confirmar Monto'}
                                                     </button>
@@ -599,8 +599,8 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                         <Trash2 className="w-6 h-6" />
                                                     </div>
                                                     <div>
-                                                        <h4 className="text-[11px] font-black text-sauna-danger uppercase tracking-widest mb-1">Confirmar Anulación</h4>
-                                                        <p className="text-[10px] text-sauna-danger font-medium leading-tight">Esta acción revertirá la venta y el stock.</p>
+                                                        <h4 className="text-xs font-black text-sauna-danger uppercase tracking-widest mb-1">Confirmar Anulación</h4>
+                                                        <p className="text-2xs text-sauna-danger font-medium leading-tight">Esta acción revertirá la venta y el stock.</p>
                                                     </div>
                                                 </div>
 
@@ -608,13 +608,13 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                     <label className="flex items-center gap-3 p-3 rounded-2xl border border-sauna-border bg-sauna-control cursor-pointer group hover:bg-sauna-surface hover:border-sauna-danger/20 transition-all">
                                                         <input type="checkbox" defaultChecked className="w-5 h-5 rounded-md border-sauna-border-strong text-sauna-danger focus:ring-sauna-danger accent-sauna-danger" />
                                                         <div>
-                                                            <span className="block text-[10px] font-black text-sauna-ink-secondary uppercase tracking-wider group-hover:text-sauna-danger">Retornar Productos</span>
-                                                            <span className="block text-[9px] text-sauna-ink-muted">Devolver items al inventario físico</span>
+                                                            <span className="block text-2xs font-black text-sauna-ink-secondary uppercase tracking-wider group-hover:text-sauna-danger">Retornar Productos</span>
+                                                            <span className="block text-3xs text-sauna-ink-muted">Devolver items al inventario físico</span>
                                                         </div>
                                                     </label>
 
                                                     <div className="space-y-2">
-                                                        <label className="text-[9px] font-black text-sauna-ink-muted uppercase tracking-widest pl-2">Motivo Obligatorio</label>
+                                                        <label className="text-3xs font-black text-sauna-ink-muted uppercase tracking-widest pl-2">Motivo Obligatorio</label>
                                                         <textarea
                                                             className="w-full p-4 rounded-3xl border-2 border-sauna-border focus:border-sauna-danger focus:ring-[4px] focus:ring-sauna-danger/5 min-h-[80px] outline-none transition-all font-bold text-sm text-sauna-ink-secondary bg-sauna-control/30 focus:bg-sauna-surface resize-none placeholder:text-sauna-ink-muted placeholder:font-medium"
                                                             placeholder="Explique la razón..."
@@ -628,14 +628,14 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                 <div className="flex gap-3">
                                                     <button
                                                         onClick={() => setAccion(null)}
-                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-[11px] rounded-[1.8rem] hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-all"
+                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-xs rounded-[1.8rem] hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-all"
                                                     >
                                                         Regresar
                                                     </button>
                                                     <button
                                                         onClick={handleAjuste}
                                                         disabled={loading || !motivoAnulacion.trim()}
-                                                        className="flex-[2] py-4 bg-sauna-danger text-sauna-on-accent font-black text-[11px] rounded-[1.8rem] hover:bg-sauna-danger shadow-xl uppercase tracking-[0.2em] transition-all active:scale-95 disabled:opacity-50 disabled:bg-sauna-border disabled:text-sauna-ink-muted"
+                                                        className="flex-[2] py-4 bg-sauna-danger text-sauna-on-accent font-black text-xs rounded-[1.8rem] hover:bg-sauna-danger shadow-xl uppercase tracking-[0.2em] transition-all active:scale-95 disabled:opacity-50 disabled:bg-sauna-border disabled:text-sauna-ink-muted"
                                                     >
                                                         {loading ? 'Procesando...' : 'Confirmar Anulación'}
                                                     </button>
@@ -650,7 +650,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                             <div className="space-y-3">
                                                 <div className="flex items-center gap-2 mb-1 px-1">
                                                     <div className="w-1.5 h-4 bg-sauna-warning rounded-full" />
-                                                    <h4 className="text-[9px] font-black text-sauna-ink-muted uppercase tracking-[0.2em]">Personalización de Afluencia</h4>
+                                                    <h4 className="text-3xs font-black text-sauna-ink-muted uppercase tracking-[0.2em]">Personalización de Afluencia</h4>
                                                 </div>
                                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                                     {(tarifas || []).map((t: any) => {
@@ -669,7 +669,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                             <div key={key} className="p-4 bg-sauna-control/50 rounded-[2rem] border border-sauna-border group transition-all hover:bg-sauna-surface hover:shadow-lg hover:border-sauna-warning/20">
                                                                 <div className="flex items-center gap-2 mb-3">
                                                                     <config.icon className={`w-4 h-4 ${config.color}`} />
-                                                                    <span className="text-[9px] font-black text-sauna-ink-secondary uppercase tracking-widest">{config.label}</span>
+                                                                    <span className="text-3xs font-black text-sauna-ink-secondary uppercase tracking-widest">{config.label}</span>
                                                                 </div>
                                                                 <div className="flex items-center justify-between">
                                                                     <span className="text-2xl font-black text-sauna-ink tracking-tighter">{val}</span>
@@ -697,7 +697,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                                 <Search className="w-5 h-5" />
                                                             </div>
                                                             <h3 className="text-sm font-black text-sauna-ink tracking-tighter uppercase mb-0.5">Explorar Catálogo</h3>
-                                                            <p className="text-sauna-ink-muted font-bold text-[8px] uppercase tracking-widest leading-relaxed">
+                                                            <p className="text-sauna-ink-muted font-bold text-3xs uppercase tracking-widest leading-relaxed">
                                                                 +2,000 PRODUCTOS
                                                             </p>
                                                         </div>
@@ -712,14 +712,14 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                         <Printer className="w-4 h-4" />
                                                     </div>
                                                     <div>
-                                                        <p className="text-[10px] font-black text-sauna-ink uppercase tracking-tighter">Imprimir al Guardar</p>
-                                                        <p className="text-[9px] font-medium text-sauna-ink-muted">Generar ticket automáticamente</p>
+                                                        <p className="text-2xs font-black text-sauna-ink uppercase tracking-tighter">Imprimir al Guardar</p>
+                                                        <p className="text-3xs font-medium text-sauna-ink-muted">Generar ticket automáticamente</p>
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center gap-4">
                                                     <button
                                                         onClick={(e) => { e.stopPropagation(); setTicketId(boleta.id); }}
-                                                        className="px-4 py-2 bg-sauna-surface border border-sauna-border rounded-xl text-[9px] font-black text-sauna-ink-secondary hover:bg-sauna-ink hover:text-sauna-canvas hover:border-sauna-ink transition-colors shadow-sm uppercase tracking-tighter"
+                                                        className="px-4 py-2 bg-sauna-surface border border-sauna-border rounded-xl text-3xs font-black text-sauna-ink-secondary hover:bg-sauna-ink hover:text-sauna-canvas hover:border-sauna-ink transition-colors shadow-sm uppercase tracking-tighter"
                                                     >
                                                         Imprimir Ahora
                                                     </button>
@@ -776,10 +776,10 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                                     <div className={`p-3 rounded-xl mb-3 group-hover:bg-sauna-green-soft transition-colors ${p.ubicacion === 'COCINA' ? 'bg-sauna-warning-soft text-sauna-warning' : 'bg-sauna-green-soft text-sauna-green'}`}>
                                                                         {p.ubicacion === 'COCINA' ? <Coffee className="w-6 h-6" /> : <Apple className="w-6 h-6" />}
                                                                     </div>
-                                                                    <span className="text-[10px] font-black text-sauna-ink uppercase tracking-tighter leading-tight mb-1 line-clamp-2 h-7">{p.nombre}</span>
+                                                                    <span className="text-2xs font-black text-sauna-ink uppercase tracking-tighter leading-tight mb-1 line-clamp-2 h-7">{p.nombre}</span>
                                                                     <div className="flex flex-col gap-0.5">
-                                                                        <span className="text-[7px] font-bold text-sauna-ink-muted uppercase tracking-widest">{p.tipo || 'VENTA'}</span>
-                                                                        <span className="text-[10px] font-bold text-sauna-green">S/ {(Number(p.precio_venta) || Number(p.precio_alquiler) || 0).toFixed(2)}</span>
+                                                                        <span className="text-3xs font-bold text-sauna-ink-muted uppercase tracking-widest">{p.tipo || 'VENTA'}</span>
+                                                                        <span className="text-2xs font-bold text-sauna-green">S/ {(Number(p.precio_venta) || Number(p.precio_alquiler) || 0).toFixed(2)}</span>
                                                                     </div>
                                                                 </button>
                                                             ))}
@@ -793,7 +793,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                                 {consumosEdit.length}
                                                             </div>
                                                             <div>
-                                                                <p className="text-[10px] font-black text-sauna-ink-muted uppercase tracking-widest leading-none mb-1">Items en canasta</p>
+                                                                <p className="text-2xs font-black text-sauna-ink-muted uppercase tracking-widest leading-none mb-1">Items en canasta</p>
                                                                 <p className="text-sm font-black text-sauna-ink">Presiona para añadir más productos</p>
                                                             </div>
                                                         </div>
@@ -812,14 +812,14 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                 <div className="flex gap-3">
                                                     <button
                                                         onClick={() => { setAccion(null); setCounts({}); setConsumosEdit([]); }}
-                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-[11px] rounded-[1.8rem] hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-all"
+                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-xs rounded-[1.8rem] hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-all"
                                                     >
                                                         Regresar
                                                     </button>
                                                     <button
                                                         onClick={handleAjuste}
                                                         disabled={loading}
-                                                        className="flex-[2] py-4 bg-sauna-green text-sauna-on-accent font-black text-[11px] rounded-[1.8rem] hover:bg-sauna-green-hover shadow-xl uppercase tracking-[0.2em] transition-all active:scale-95 disabled:opacity-50"
+                                                        className="flex-[2] py-4 bg-sauna-green text-sauna-on-accent font-black text-xs rounded-[1.8rem] hover:bg-sauna-green-hover shadow-xl uppercase tracking-[0.2em] transition-all active:scale-95 disabled:opacity-50"
                                                     >
                                                         {loading ? 'Procesando...' : 'Confirmar Cambios'}
                                                     </button>

@@ -17,9 +17,11 @@ import { PanelTimersActivos } from '../components/timers/PanelTimersActivos';
 import { CheckCircle2, XCircle, Clock, Bell, Pencil } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAuthStore } from '../store/useAuthStore';
+import { useConfirmacion } from '../components/ui';
 
 export default function DashboardPage() {
     const g = useTemaGrafico();
+    const confirmar = useConfirmacion();
 
     const navigate = useNavigate();
     const queryClient = useQueryClient();
@@ -66,7 +68,12 @@ export default function DashboardPage() {
     };
 
     const handleRechazarSolicitud = async (id: number) => {
-        if (!confirm('¿Rechazar esta solicitud de ajuste?')) return;
+        const { ok } = await confirmar({
+            titulo: 'Rechazar esta solicitud',
+            descripcion: 'Quien la pidió tendrá que volver a plantearla si sigue haciendo falta.',
+            textoConfirmar: 'Rechazar',
+        });
+        if (!ok) return;
         try {
             await api.post(`/solicitudes/rechazar`, { id });
             toast.success('Solicitud rechazada');
@@ -305,12 +312,12 @@ export default function DashboardPage() {
                                         </div>
                                         <p className="text-xs text-sauna-ink-secondary mb-2 line-clamp-1 italic">"{sol.motivo}"</p>
                                         <div className="flex justify-between items-center mt-3">
-                                            <span className="text-[10px] font-bold text-sauna-ink-muted uppercase tracking-tighter">De: {sol.solicitante_nombre}</span>
+                                            <span className="text-2xs font-bold text-sauna-ink-muted uppercase tracking-tighter">De: {sol.solicitante_nombre}</span>
                                             <div className="flex gap-1.5">
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
-                                                    className="h-8 px-2 text-[10px] font-black uppercase text-sauna-danger hover:bg-sauna-danger-soft border-sauna-danger/20"
+                                                    className="h-8 px-2 text-2xs font-black uppercase text-sauna-danger hover:bg-sauna-danger-soft border-sauna-danger/20"
                                                     onClick={() => handleRechazarSolicitud(sol.id)}
                                                 >
                                                     <XCircle className="w-3 h-3 mr-1" />
@@ -318,7 +325,7 @@ export default function DashboardPage() {
                                                 </Button>
                                                 <Button
                                                     size="sm"
-                                                    className="h-8 px-3 text-[10px] font-black uppercase bg-sauna-green hover:bg-sauna-green-hover shadow-md"
+                                                    className="h-8 px-3 text-2xs font-black uppercase bg-sauna-green hover:bg-sauna-green-hover shadow-md"
                                                     onClick={() => handleAprobarSolicitud(sol)}
                                                 >
                                                     <CheckCircle2 className="w-3 h-3 mr-1" />
@@ -353,7 +360,7 @@ export default function DashboardPage() {
                                                     <Button
                                                         size="sm"
                                                         variant="ghost"
-                                                        className="h-6 px-2 text-[8px] font-black uppercase bg-sauna-green-soft text-sauna-green hover:bg-sauna-green-hover border-none"
+                                                        className="h-6 px-2 text-3xs font-black uppercase bg-sauna-green-soft text-sauna-green hover:bg-sauna-green-hover border-none"
                                                         onClick={() => setAjusteAdminData({
                                                             id: notif.ingreso_id,
                                                             boleta_id: notif.boleta_id,
@@ -365,7 +372,7 @@ export default function DashboardPage() {
                                                         Editar
                                                     </Button>
                                                 )}
-                                                <Badge variant={notif.estado === 'APROBADA' ? 'success' : 'error'} className="text-[9px] py-0">
+                                                <Badge variant={notif.estado === 'APROBADA' ? 'success' : 'error'} className="text-3xs py-0">
                                                     {notif.estado}
                                                 </Badge>
                                             </div>
@@ -376,7 +383,7 @@ export default function DashboardPage() {
                                         >
                                             <XCircle className="w-3 h-3" />
                                         </button>
-                                        <p className="text-[10px] text-sauna-ink-muted mt-2 font-medium">Resolución: {format(new Date(notif.resuelto_at), "HH:mm")}</p>
+                                        <p className="text-2xs text-sauna-ink-muted mt-2 font-medium">Resolución: {format(new Date(notif.resuelto_at), "HH:mm")}</p>
                                     </div>
                                 ))}
                             </div>

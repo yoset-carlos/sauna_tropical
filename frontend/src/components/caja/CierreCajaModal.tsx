@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Modal, Button, Input, Badge } from '../ui';
 import { DollarSign, MessageSquare, AlertCircle, CheckCircle2, Eye, Lock } from 'lucide-react';
 import api from '../../api/axios.config';
+import toast from 'react-hot-toast';
 
 interface Props {
     isOpen: boolean;
@@ -87,7 +88,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                 setPaso('resultado');
             } catch (error) {
                 console.error('Error al registrar el conteo:', error);
-                alert('No se pudo registrar el conteo.');
+                toast.error('No se pudo registrar el conteo. Vuelve a intentarlo.');
             } finally {
                 setIsLoading(false);
             }
@@ -102,7 +103,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
             cerrarYLimpiar();
         } catch (error) {
             console.error('Error al cerrar caja:', error);
-            alert('Error al cerrar caja.');
+            toast.error('No se pudo cerrar la caja. El conteo registrado se conserva.');
         } finally {
             setIsLoading(false);
         }
@@ -187,7 +188,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                                 <Eye className="w-4 h-4" />
                                 Debería haber en el cajón
                             </p>
-                            <p className="text-3xl sm:text-4xl font-black text-sauna-green font-mono">
+                            <p className="text-3xl font-black text-sauna-green font-mono">
                                 S/ {montoEsperado.toFixed(2)}
                             </p>
                         </div>

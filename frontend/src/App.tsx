@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 import { Router } from './Router';
 import ErrorBoundary from './components/ErrorBoundary';
+import { ProveedorConfirmacion } from './components/ui';
 
 /**
  * Configuración de React Query.
@@ -54,7 +55,16 @@ function App() {
           * respetar la preferencia.
           */}
         <MotionConfig reducedMotion="user">
-          <Router />
+          {/**
+            * Las confirmaciones de acciones peligrosas se piden desde aquí, no
+            * al navegador. `window.confirm` no puede pedir el motivo que exige
+            * la ficha de principios, y bloquea el hilo: mientras está abierto
+            * no llega ni el refresco de cuentas ni el aviso de un temporizador
+            * vencido. Ver `ui/DialogoConfirmacion`.
+            */}
+          <ProveedorConfirmacion>
+            <Router />
+          </ProveedorConfirmacion>
         </MotionConfig>
         {/**
           * Los avisos se tematizan con `var()` y no con un hook a propósito:

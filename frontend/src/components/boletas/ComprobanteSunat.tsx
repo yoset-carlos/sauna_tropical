@@ -124,7 +124,7 @@ export function ComprobanteSunat({ boletaId }: { boletaId: number | string }) {
         <>
         <div className="print-hidden border border-sauna-border rounded-lg p-3 text-left bg-sauna-surface">
             <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wide text-sauna-ink-secondary">
+                <span className="text-xs font-bold uppercase tracking-wide text-sauna-ink-secondary">
                     Boleta electrónica
                 </span>
                 <Badge variant={variant} dots className={enVuelo ? 'animate-pulse' : undefined}>
@@ -137,20 +137,20 @@ export function ComprobanteSunat({ boletaId }: { boletaId: number | string }) {
             )}
 
             {conProblema && data.sunat_mensaje && (
-                <p className="flex gap-1.5 text-[11px] text-sauna-danger leading-snug mb-2">
+                <p className="flex gap-1.5 text-xs text-sauna-danger leading-snug mb-2">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" />
                     <span>{data.sunat_mensaje}</span>
                 </p>
             )}
 
             {estado === 'omitido' && (
-                <p className="text-[11px] text-sauna-ink-secondary leading-snug mb-2">
+                <p className="text-xs text-sauna-ink-secondary leading-snug mb-2">
                     Se cobró con la emisión desactivada, así que esta venta no tiene comprobante ante SUNAT.
                 </p>
             )}
 
             {estado === 'revisar' && (
-                <p className="text-[11px] text-sauna-ink-secondary leading-snug mb-2">
+                <p className="text-xs text-sauna-ink-secondary leading-snug mb-2">
                     No se pudo confirmar si el comprobante llegó a crearse. <strong>Compruébalo en el panel de
                     facturación antes de reintentar</strong>: emitirlo dos veces obliga a anularlo ante SUNAT.
                 </p>

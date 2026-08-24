@@ -141,7 +141,7 @@ export function NotificacionReservaModal({
                                     flex flex-col items-center justify-center w-36 h-36 rounded-full border-[6px] 
                                     ${borderColor} bg-sauna-surface relative overflow-hidden group
                                 `}>
-                                    <span className={`text-6xl font-black ${textColor} leading-none tracking-tighter z-10 cifras`}>
+                                    <span className={`text-3xl font-black ${textColor} leading-none tracking-tighter z-10 cifras`}>
                                         {minutosRestantes}
                                     </span>
                                     <span className={`text-sm font-black ${textColor} uppercase tracking-[0.2em] mt-1 z-10`}>

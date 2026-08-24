@@ -5,9 +5,11 @@ import { Settings, Save, Printer, Building2, Coins, Plus, Trash2 } from 'lucide-
 import { Button, Card, Input, Spinner, Modal } from '../../components/ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
+import { useConfirmacion } from '../../components/ui';
 
 export default function ConfiguracionPage() {
     const queryClient = useQueryClient();
+    const confirmar = useConfirmacion();
     const [formValues, setFormValues] = useState<Record<string, string>>({});
 
     const [isTarifaModalOpen, setIsTarifaModalOpen] = useState(false);
@@ -50,8 +52,15 @@ export default function ConfiguracionPage() {
         onError: (err: any) => toast.error(err.response?.data?.message || 'Error al eliminar')
     });
 
-    const handleDeleteTarifa = (id: number, nombre: string) => {
-        if (!confirm(`¿Eliminar la tarifa "${nombre}"? Esta acción no se puede deshacer.`)) return;
+    const handleDeleteTarifa = async (id: number, nombre: string) => {
+        const { ok } = await confirmar({
+            titulo: `Eliminar la tarifa «${nombre}»`,
+            descripcion: 'Deja de ofrecerse en nuevas entradas. No se puede deshacer.',
+            tono: 'peligro',
+            textoConfirmar: 'Eliminar tarifa',
+        });
+        if (!ok) return;
+
         deleteTarifaMutation.mutate(id);
     };
 
@@ -222,7 +231,7 @@ export default function ConfiguracionPage() {
                                         onChange={(e) => handleChange(conf.codigo, e.target.value)}
                                         className="font-medium text-sauna-ink"
                                     />
-                                    <p className="text-[10px] text-sauna-ink-muted font-mono ml-1">{conf.codigo}</p>
+                                    <p className="text-2xs text-sauna-ink-muted font-mono ml-1">{conf.codigo}</p>
                                 </div>
                             ))}
                         </div>

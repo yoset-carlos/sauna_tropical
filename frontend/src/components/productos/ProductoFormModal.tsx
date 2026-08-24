@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Modal, Button, Input } from '../ui';
 import { Package, DollarSign, Layers, Info, Timer } from 'lucide-react';
 import api from '../../api/axios.config';
+import toast from 'react-hot-toast';
 
 interface Props {
     isOpen: boolean;
@@ -110,7 +111,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
             if (typeof msg === 'object') {
                 msg = JSON.stringify(msg);
             }
-            alert(`Error al guardar producto: ${msg} `);
+            toast.error(`No se pudo guardar el producto. ${msg}`);
         } finally {
             setIsLoading(false);
         }

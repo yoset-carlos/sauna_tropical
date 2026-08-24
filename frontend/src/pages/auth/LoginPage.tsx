@@ -39,7 +39,7 @@ const CampoLogin = forwardRef<HTMLInputElement, CampoLoginProps>(
         <div className="space-y-1.5">
             <label
                 htmlFor={id}
-                className="ml-0.5 block text-[0.62rem] font-semibold tracking-[0.14em] text-sauna-ink-secondary uppercase"
+                className="ml-0.5 block text-2xs font-semibold tracking-[0.14em] text-sauna-ink-secondary uppercase"
             >
                 {etiqueta}
             </label>

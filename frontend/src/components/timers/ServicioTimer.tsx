@@ -130,7 +130,7 @@ export function ServicioTimer({ consumoId, showLabel = true, onExpire, onClick, 
 
             <div className="flex flex-col">
                 {showLabel && (
-                    <span className="text-[10px] font-bold uppercase tracking-wider opacity-70">
+                    <span className="text-2xs font-bold uppercase tracking-wider opacity-70">
                         {status.producto_nombre}
                     </span>
                 )}

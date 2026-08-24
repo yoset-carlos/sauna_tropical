@@ -7,6 +7,7 @@ import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
 import { ServicioTimer } from '../timers/ServicioTimer';
 import { useTimers } from '../../context/TimerContext';
+import { useConfirmacion } from '../ui';
 
 interface Props {
     ingresoId: number;
@@ -16,6 +17,7 @@ interface Props {
 
 export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
     const queryClient = useQueryClient();
+    const confirmar = useConfirmacion();
     const { refreshTimers } = useTimers();
     const [startingService, setStartingService] = useState<number | null>(null);
     const { currentRole } = useAuthStore();
@@ -101,7 +103,14 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
     };
 
     const handleDeleteConsumo = async (id: number) => {
-        if (!confirm('¿Estás seguro de eliminar este consumo?')) return;
+        const { ok } = await confirmar({
+            titulo: 'Quitar este consumo',
+            descripcion: 'Se descuenta de la cuenta y el stock vuelve a su sitio.',
+            tono: 'peligro',
+            textoConfirmar: 'Quitar consumo',
+        });
+        if (!ok) return;
+
         setDeletingId(id);
         try {
             await deleteConsumoMutation.mutateAsync(id);
@@ -130,7 +139,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                         <h3 className="text-sm font-bold text-sauna-green uppercase tracking-widest mb-4 flex items-center gap-2">
                             <Clock className="w-4 h-4" /> Servicios
                             {pendienteTimers.length > 0 && (
-                                <span className="bg-sauna-warning-soft text-sauna-warning text-[10px] font-black px-2 py-0.5 rounded-full ml-auto">
+                                <span className="bg-sauna-warning-soft text-sauna-warning text-2xs font-black px-2 py-0.5 rounded-full ml-auto">
                                     {pendienteTimers.length} POR INICIAR
                                 </span>
                             )}
@@ -144,7 +153,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                         <div className="w-2 h-2 rounded-full bg-sauna-warning animate-pulse" />
                                         <div>
                                             <p className="font-bold text-sauna-ink text-sm">{timer.producto_nombre}</p>
-                                            <span className="text-[10px] font-bold text-sauna-warning uppercase bg-sauna-warning-soft px-1.5 py-0.5 rounded">
+                                            <span className="text-2xs font-bold text-sauna-warning uppercase bg-sauna-warning-soft px-1.5 py-0.5 rounded">
                                                 No Iniciado • {timer.minutos_restantes} min
                                             </span>
                                         </div>
@@ -250,10 +259,18 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                                     size="sm"
                                                     variant="secondary"
                                                     className="bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger-soft border-sauna-danger/20"
-                                                    onClick={() => {
-                                                        if (confirm('¿Marcar como PERDIDO? Esto no genera cobro automático aún, pero cambia el estado.')) {
-                                                            returnItemMutation.mutate({ id: item.id, estado: 'PERDIDO' });
-                                                        }
+                                                    onClick={async () => {
+                                                        const { ok } = await confirmar({
+                                                            titulo: `Marcar ${item.producto_nombre} como perdido`,
+                                                            descripcion:
+                                                                'Cambia el estado del alquiler. El cargo por la pérdida '
+                                                                + 'todavía hay que añadirlo a mano en el cobro.',
+                                                            tono: 'peligro',
+                                                            textoConfirmar: 'Marcar perdido',
+                                                        });
+                                                        if (!ok) return;
+
+                                                        returnItemMutation.mutate({ id: item.id, estado: 'PERDIDO' });
                                                     }}
                                                     disabled={returnItemMutation.isPending}
                                                 >
@@ -289,7 +306,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                         <div>
                                             <p className="font-bold text-sauna-ink text-sm">{item.producto_nombre}</p>
                                             {!isCocina && (
-                                                <span className="text-[10px] text-sauna-ink-muted font-bold uppercase">
+                                                <span className="text-2xs text-sauna-ink-muted font-bold uppercase">
                                                     S/ {parseFloat(item.total).toFixed(2)}
                                                 </span>
                                             )}

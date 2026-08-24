@@ -89,7 +89,7 @@ export function TicketBoleta({ cabecera, items }: Props) {
             {/* Cabecera */}
             <div className="text-center mb-2">
                 <h1 className="font-bold text-base uppercase mb-1">SAUNA &amp; PISCINA TROPICAL</h1>
-                <div className="text-[11px] leading-tight space-y-0.5">
+                <div className="text-xs leading-tight space-y-0.5">
                     {empresa?.ruc && <p>RUC: {empresa.ruc}</p>}
                     <p>Cel: 981 776 888</p>
                     <p>AV. Confederación N° 646</p>
@@ -114,14 +114,14 @@ export function TicketBoleta({ cabecera, items }: Props) {
                 <>
                     <div className="border-b border-dashed border-black my-2" />
                     <div className="text-center py-1 border border-black">
-                        <p className="text-[10px] font-bold uppercase leading-tight">
+                        <p className="text-2xs font-bold uppercase leading-tight">
                             Boleta de Venta Electrónica
                         </p>
                         <p className="text-sm font-bold tracking-wide leading-tight">
                             {cabecera.sunat_numero}
                         </p>
                     </div>
-                    <p className="text-center text-[9px] mt-1 leading-tight">
+                    <p className="text-center text-3xs mt-1 leading-tight">
                         N.º interno {cabecera.numero_boleta}
                     </p>
                 </>
@@ -129,7 +129,7 @@ export function TicketBoleta({ cabecera, items }: Props) {
 
             <div className="border-b border-dashed border-black my-2" />
 
-            <div className="text-[11px] mb-2 leading-tight space-y-0.5">
+            <div className="text-xs mb-2 leading-tight space-y-0.5">
                 <div className="flex justify-between">
                     <span className="font-bold">FECHA:</span>
                     <span>{format(new Date(cabecera.creado_at || new Date()), 'dd/MM/yy HH:mm', { locale: es })}</span>
@@ -161,7 +161,7 @@ export function TicketBoleta({ cabecera, items }: Props) {
 
             <div className="border-b border-black border-dashed mb-2" />
 
-            <table className="w-full text-[11px] mb-2">
+            <table className="w-full text-xs mb-2">
                 <thead>
                     <tr className="text-left border-b border-black">
                         <th className="pb-1 w-full font-bold">DESCRIPCIÓN</th>
@@ -212,7 +212,7 @@ export function TicketBoleta({ cabecera, items }: Props) {
                     <span>S/ {totalFinal.toFixed(2)}</span>
                 </div>
 
-                <div className="mt-2 pt-1 text-[10px] border-t border-dotted border-black leading-tight">
+                <div className="mt-2 pt-1 text-2xs border-t border-dotted border-black leading-tight">
                     <div className="flex justify-between font-bold mb-1">
                         <span>MÉTODO DE PAGO:</span>
                     </div>
@@ -232,7 +232,7 @@ export function TicketBoleta({ cabecera, items }: Props) {
             </div>
 
             <div className="text-center mt-4 border-t border-black pt-2 space-y-1">
-                <p className="font-bold text-[11px] uppercase">¡Gracias por su preferencia!</p>
+                <p className="font-bold text-xs uppercase">¡Gracias por su preferencia!</p>
 
                 {/*
                     La leyenda que SUNAT exige en el papel de un comprobante
@@ -241,7 +241,7 @@ export function TicketBoleta({ cabecera, items }: Props) {
                     recibo interno cualquiera.
                 */}
                 {cabecera.sunat_numero && (
-                    <p className="text-[8px] leading-tight uppercase">
+                    <p className="text-3xs leading-tight uppercase">
                         Representación impresa de la boleta de venta electrónica.
                         Consúltela en www.sunat.gob.pe
                     </p>

@@ -88,7 +88,7 @@ export function BoletaModal({ boletaId, onClose, reciénCobrada = false }: Props
                             {reciénCobrada ? 'Cobro registrado' : 'Boleta'}
                         </h2>
                         {reciénCobrada && (
-                            <p className="text-[11px] text-sauna-ink-secondary leading-tight">
+                            <p className="text-xs text-sauna-ink-secondary leading-tight">
                                 Entrega el ticket al cliente
                             </p>
                         )}
@@ -110,7 +110,7 @@ export function BoletaModal({ boletaId, onClose, reciénCobrada = false }: Props
                         <div className="py-10 px-4 text-center">
                             <AlertTriangle className="w-8 h-8 mx-auto text-sauna-warning mb-2" />
                             <p className="text-sm font-semibold text-sauna-ink">No se pudo cargar la boleta</p>
-                            <p className="text-[12px] text-sauna-ink-secondary mt-1">
+                            <p className="text-xs text-sauna-ink-secondary mt-1">
                                 El cobro sí quedó registrado. Búscala en Ventas y comprobantes.
                             </p>
                         </div>

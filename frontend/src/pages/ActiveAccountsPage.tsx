@@ -25,6 +25,7 @@ import { AddPersonasModal } from '../components/ingresos/AddPersonasModal';
 import { DetalleIngresoModal } from '../components/ingresos/DetalleIngresoModal';
 import { useAuthStore } from '../store/useAuthStore';
 import { useEsAdmin } from '../hooks/useEsAdmin';
+import { useConfirmacion } from '../components/ui';
 
 /** Margen con el que el backend da una cuenta por saldada (ver `getActivos`). */
 const MARGEN_SALDADO = 1.0;
@@ -129,10 +130,10 @@ function CuentaCard({
             {/* Identidad: el nombre manda, el código baja al pie */}
             <div className="px-4 pt-3.5 pb-3 space-y-2">
                 <div className="flex items-start gap-2">
-                    <h3 className="flex-1 min-w-0 text-[15px] font-bold text-sauna-ink leading-snug truncate">
+                    <h3 className="flex-1 min-w-0 text-base font-bold text-sauna-ink leading-snug truncate">
                         {item.cliente_nombre || 'Cliente general'}
                     </h3>
-                    <span className="shrink-0 flex items-center gap-1.5 text-[11px] text-sauna-ink-muted tabular-nums pt-0.5">
+                    <span className="shrink-0 flex items-center gap-1.5 text-xs text-sauna-ink-muted tabular-nums pt-0.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-sauna-green" />
                         {transcurrido(item.fecha_ingreso)}
                     </span>
@@ -150,7 +151,7 @@ function CuentaCard({
                 </div>
 
                 {!isCocina && (
-                    <div className="flex items-center gap-3 text-[11px] text-sauna-ink-secondary">
+                    <div className="flex items-center gap-3 text-xs text-sauna-ink-secondary">
                         <span className="flex items-center gap-1.5">
                             <Users className="w-3.5 h-3.5 text-sauna-ink-muted" />
                             <span className="font-medium tabular-nums">{item.total_personas}</span>
@@ -178,7 +179,7 @@ function CuentaCard({
                         : 'border-sauna-danger/20 bg-sauna-danger-soft/60'}`}>
 
                         {pagado > 0 && !saldado && (
-                            <div className="space-y-1 pb-2 mb-2 border-b border-sauna-danger/20 text-[11px]">
+                            <div className="space-y-1 pb-2 mb-2 border-b border-sauna-danger/20 text-xs">
                                 <div className="flex justify-between">
                                     <span className="text-sauna-ink-secondary">Cuenta</span>
                                     <span className="font-medium text-sauna-ink-secondary tabular-nums">S/ {total.toFixed(2)}</span>
@@ -191,7 +192,7 @@ function CuentaCard({
                         )}
 
                         <div className="flex items-baseline justify-between gap-2">
-                            <span className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${saldado ? 'text-sauna-green' : 'text-sauna-danger'}`}>
+                            <span className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] ${saldado ? 'text-sauna-green' : 'text-sauna-danger'}`}>
                                 {saldado && <CheckCircle className="w-3.5 h-3.5" />}
                                 {saldado ? 'Pagada' : 'Debe'}
                             </span>
@@ -248,10 +249,10 @@ function CuentaCard({
             </div>
 
             <div className="px-4 py-2 border-t border-sauna-border flex items-center justify-between gap-2">
-                <span className="text-[11px] text-sauna-ink-muted tabular-nums truncate">{item.codigo}</span>
+                <span className="text-xs text-sauna-ink-muted tabular-nums truncate">{item.codigo}</span>
                 <button
                     onClick={onDetalle}
-                    className="shrink-0 text-[11px] font-medium text-sauna-ink-secondary hover:text-sauna-green transition-colors"
+                    className="shrink-0 text-xs font-medium text-sauna-ink-secondary hover:text-sauna-green transition-colors"
                 >
                     Detalle
                 </button>
@@ -273,6 +274,7 @@ export default function ActiveAccountsPage() {
     const { currentRole } = useAuthStore();
     const isCocina = currentRole?.nombre?.toUpperCase() === 'COCINA';
     const esAdmin = useEsAdmin();
+    const confirmar = useConfirmacion();
 
     const { data: activos, isLoading, refetch } = useQuery({
         queryKey: ['activos'],
@@ -285,11 +287,21 @@ export default function ActiveAccountsPage() {
 
     const handleAnular = async (id: number) => {
         if (!esAdmin) return;
-        if (!window.confirm('¿Estás seguro de que deseas ELIMINAR este ingreso registrado por error?')) return;
+
+        const { ok, motivo } = await confirmar({
+            titulo: 'Anular esta cuenta',
+            descripcion:
+                'Se restaura el stock de lo consumido y la cuenta desaparece de cuentas activas. '
+                + 'Es para entradas registradas por error, no para clientes que se van.',
+            tono: 'peligro',
+            textoConfirmar: 'Anular cuenta',
+            motivo: 'obligatorio',
+        });
+        if (!ok) return;
 
         setIsAnulando(id);
         try {
-            await api.post('/ingresos/anular', { id });
+            await api.post('/ingresos/anular', { id, motivo });
             toast.success('Ingreso eliminado correctamente');
             refetch();
         } catch (error: any) {
@@ -347,7 +359,7 @@ export default function ActiveAccountsPage() {
                             <span className="ml-2 text-sauna-ink-muted tabular-nums font-semibold">{filteredActivos.length}</span>
                         )}
                     </h1>
-                    <p className="text-[13px] text-sauna-ink-secondary">
+                    <p className="text-sm text-sauna-ink-secondary">
                         Se cobran al salir · <span className="font-semibold text-sauna-ink-secondary tabular-nums">S/ {porCobrar.toFixed(2)}</span> por cobrar
                     </p>
                 </div>
@@ -382,7 +394,7 @@ export default function ActiveAccountsPage() {
                     <p className="text-sauna-ink-secondary font-medium">
                         {searchTerm ? 'Ninguna cuenta coincide con la búsqueda' : 'No hay cuentas abiertas'}
                     </p>
-                    <p className="text-[13px] text-sauna-ink-muted mt-1">
+                    <p className="text-sm text-sauna-ink-muted mt-1">
                         {searchTerm ? 'Prueba con otro nombre o código.' : 'Abre una desde Nuevo Ingreso.'}
                     </p>
                 </div>

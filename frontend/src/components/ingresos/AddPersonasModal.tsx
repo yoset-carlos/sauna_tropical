@@ -114,7 +114,7 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                         </div>
                         <div>
                             <h2 className="text-xl font-black text-sauna-ink tracking-tight">Ajustar Capacidad</h2>
-                            <p className="text-[10px] text-sauna-ink-muted font-bold uppercase tracking-wider">Modifica el total de personas o ítems</p>
+                            <p className="text-2xs text-sauna-ink-muted font-bold uppercase tracking-wider">Modifica el total de personas o ítems</p>
                         </div>
                     </div>
                 </div>
@@ -126,7 +126,7 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                             <div key={cat.key} className="flex items-center justify-between p-4 bg-sauna-surface rounded-2xl border border-sauna-border shadow-sm hover:border-sauna-green/20 transition-all group">
                                 <div className="flex-1">
                                     <p className="font-bold text-sauna-ink leading-none group-hover:text-sauna-green transition-colors">{cat.label}</p>
-                                    <p className="text-[10px] text-sauna-ink-muted font-medium mt-1">{cat.sub}</p>
+                                    <p className="text-2xs text-sauna-ink-muted font-medium mt-1">{cat.sub}</p>
                                 </div>
 
                                 <div className="flex items-center gap-4 bg-sauna-control p-1.5 rounded-2xl border border-sauna-border/60 shadow-inner">
@@ -160,13 +160,13 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                 </div>
 
                 <div className="flex gap-3 pt-2">
-                    <Button variant="secondary" onClick={onClose} className="flex-1 border-sauna-border text-sauna-ink-secondary font-bold uppercase tracking-widest text-[10px]" disabled={isLoading}>
+                    <Button variant="secondary" onClick={onClose} className="flex-1 border-sauna-border text-sauna-ink-secondary font-bold uppercase tracking-widest text-2xs" disabled={isLoading}>
                         Cancelar
                     </Button>
                     <Button
                         variant="primary"
                         onClick={handleSubmit}
-                        className="flex-1 bg-sauna-green hover:bg-sauna-green-hover font-bold uppercase tracking-widest text-[10px] shadow-lg"
+                        className="flex-1 bg-sauna-green hover:bg-sauna-green-hover font-bold uppercase tracking-widest text-2xs shadow-lg"
                         isLoading={isLoading}
                         icon={<UserPlus className="w-3.5 h-3.5" />}
                     >

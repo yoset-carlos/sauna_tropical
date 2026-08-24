@@ -44,7 +44,7 @@ class ErrorBoundary extends Component<Props, State> {
                         <div className="space-y-2">
                             <h2 className="text-2xl font-black text-sauna-ink leading-tight">
                                 {isChunkError ? "Nueva versión disponible" : "Ups, algo salió mal"}
-                                <span className="ml-2 text-[10px] bg-sauna-border text-sauna-ink-secondary px-1 rounded uppercase">v2.1</span>
+                                <span className="ml-2 text-2xs bg-sauna-border text-sauna-ink-secondary px-1 rounded uppercase">v2.1</span>
                             </h2>
                             <p className="text-sauna-ink-secondary font-medium">
                                 {isChunkError
@@ -54,7 +54,7 @@ class ErrorBoundary extends Component<Props, State> {
                         </div>
 
                         <div className="p-4 bg-sauna-control rounded-2xl text-left overflow-hidden">
-                            <p className="text-[10px] font-black text-sauna-ink-muted uppercase tracking-widest mb-1">Detalles del error:</p>
+                            <p className="text-2xs font-black text-sauna-ink-muted uppercase tracking-widest mb-1">Detalles del error:</p>
                             <p className="text-xs font-mono text-sauna-danger break-words">
                                 {errorMessage || "Error desconocido"}
                             </p>
@@ -79,7 +79,7 @@ class ErrorBoundary extends Component<Props, State> {
                                     // Reload with timestamp to bypass proxies/cdn
                                     window.location.href = window.location.origin + window.location.pathname + '?v=' + Date.now();
                                 }}
-                                className="w-full text-[10px] font-bold text-sauna-ink-muted hover:text-sauna-ink-secondary transition-colors uppercase tracking-widest py-2"
+                                className="w-full text-2xs font-bold text-sauna-ink-muted hover:text-sauna-ink-secondary transition-colors uppercase tracking-widest py-2"
                             >
                                 ¿Sigue fallando? Forzar limpieza profunda
                             </button>

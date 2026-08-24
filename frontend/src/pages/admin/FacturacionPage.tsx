@@ -250,7 +250,7 @@ export default function FacturacionPage() {
                             placeholder={config?.api_key || 'Sin configurar'}
                             className="font-mono text-sm"
                         />
-                        <p className="text-[11px] text-sauna-ink-muted mt-1">
+                        <p className="text-xs text-sauna-ink-muted mt-1">
                             Déjalo vacío para conservar la que está en uso.
                         </p>
                     </Campo>
@@ -275,7 +275,7 @@ export default function FacturacionPage() {
                                 </Button>
                             </div>
                         )}
-                        <p className="flex gap-1.5 text-[11px] text-sauna-ink-muted mt-1 leading-snug">
+                        <p className="flex gap-1.5 text-xs text-sauna-ink-muted mt-1 leading-snug">
                             <KeyRound className="w-3.5 h-3.5 shrink-0 mt-px" />
                             <span>
                                 La API solo enseña el secreto <strong>una vez</strong>, al crear o regenerar las
@@ -362,7 +362,7 @@ export default function FacturacionPage() {
                             )}
 
                             {!prueba && config?.ultima_prueba && (
-                                <p className="text-[11px] text-sauna-ink-muted">
+                                <p className="text-xs text-sauna-ink-muted">
                                     Última comprobación: {config.ultima_prueba.fecha}
                                 </p>
                             )}
@@ -386,7 +386,7 @@ export default function FacturacionPage() {
                         />
                         <span>
                             <span className="font-bold text-sauna-ink block">Emitir boletas electrónicas al cobrar</span>
-                            <span className="text-[12px] text-sauna-ink-secondary">
+                            <span className="text-xs text-sauna-ink-secondary">
                                 {habilitadoV || puedeEncender
                                     ? 'Con esto apagado, el cobro funciona igual pero no se manda nada a SUNAT.'
                                     : 'Prueba la conexión antes de poder activarlo.'}
@@ -402,7 +402,7 @@ export default function FacturacionPage() {
                                 placeholder="B001"
                                 className="font-mono text-sm"
                             />
-                            <p className="text-[11px] text-sauna-ink-muted mt-1">
+                            <p className="text-xs text-sauna-ink-muted mt-1">
                                 Una boleta lleva serie «B» y tres dígitos. Es la serie <em>de la API</em>, con su
                                 propio correlativo: no tiene que ver con el número interno del ticket.
                             </p>
@@ -475,7 +475,7 @@ export default function FacturacionPage() {
                                     <Badge variant={diagnostico.sunat.disponible ? 'success' : 'error'} dots>
                                         {diagnostico.sunat.disponible ? 'Disponible' : 'No disponible'}
                                     </Badge>
-                                    <p className="text-[11px] text-sauna-ink-muted">
+                                    <p className="text-xs text-sauna-ink-muted">
                                         Circuito {diagnostico.sunat.circuit} · {diagnostico.sunat.fallas ?? 0} fallos
                                     </p>
                                 </div>
@@ -499,7 +499,7 @@ export default function FacturacionPage() {
                                         </span>
                                     </p>
                                     {diagnostico.plan.plan && (
-                                        <p className="text-[11px] text-sauna-ink-muted uppercase">
+                                        <p className="text-xs text-sauna-ink-muted uppercase">
                                             Plan {diagnostico.plan.plan}
                                             {diagnostico.plan.resetea_en && ` · se renueva el ${diagnostico.plan.resetea_en}`}
                                         </p>
@@ -510,7 +510,7 @@ export default function FacturacionPage() {
                                     {!diagnostico.plan.ilimitado
                                         && diagnostico.plan.limite_mensual !== null
                                         && diagnostico.plan.documentos_usados >= diagnostico.plan.limite_mensual * 0.9 && (
-                                        <p className="flex gap-1.5 text-[11px] text-sauna-warning leading-snug">
+                                        <p className="flex gap-1.5 text-xs text-sauna-warning leading-snug">
                                             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" />
                                             <span>Queda poco cupo. Agotado, la API deja de aceptar comprobantes.</span>
                                         </p>
@@ -541,7 +541,7 @@ export default function FacturacionPage() {
                             </li>
                         ))}
                     </ul>
-                    <p className="text-[12px] text-sauna-ink-muted">
+                    <p className="text-xs text-sauna-ink-muted">
                         Un comprobante emitido ante SUNAT no se borra: para revertirlo hace falta una nota de
                         crédito o un resumen de anulación.
                     </p>
@@ -587,7 +587,7 @@ function Campo({ etiqueta, origen, children }: { etiqueta: string; origen?: stri
                     {etiqueta}
                 </label>
                 {origen === 'env' && (
-                    <span className="text-[10px] font-bold text-sauna-ink-muted uppercase" title="Viene del .env del servidor, no de aquí">
+                    <span className="text-2xs font-bold text-sauna-ink-muted uppercase" title="Viene del .env del servidor, no de aquí">
                         del .env
                     </span>
                 )}

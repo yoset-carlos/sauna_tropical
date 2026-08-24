@@ -6,6 +6,7 @@ import { Card, Button, Input, Spinner, Badge } from '../../components/ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
 import { StaffEditModal } from '../../components/staff/StaffEditModal';
+import { useConfirmacion } from '../../components/ui';
 
 interface Usuario {
     id: number;
@@ -19,6 +20,7 @@ interface Usuario {
 
 export default function StaffManagementPage() {
     const [searchTerm, setSearchTerm] = useState('');
+    const confirmar = useConfirmacion();
     const [selectedUser, setSelectedUser] = useState<Usuario | null>(null);
     const [showEditModal, setShowEditModal] = useState(false);
     const queryClient = useQueryClient();
@@ -80,13 +82,18 @@ export default function StaffManagementPage() {
         setShowEditModal(true);
     };
 
-    const handleDelete = (user: Usuario) => {
-        const aviso = `¿Eliminar definitivamente a "${user.nombre_completo}"? Esta acción no se puede deshacer.`
-            + ' Si el usuario ya tiene movimientos registrados no se podrá borrar: desactívalo en su lugar.';
+    const handleDelete = async (user: Usuario) => {
+        const { ok } = await confirmar({
+            titulo: `Eliminar a ${user.nombre_completo}`,
+            descripcion:
+                'No se puede deshacer. Si ya tiene movimientos registrados no se podrá borrar: '
+                + 'desactívalo en su lugar y conservarás su historial.',
+            tono: 'peligro',
+            textoConfirmar: 'Eliminar usuario',
+        });
+        if (!ok) return;
 
-        if (window.confirm(aviso)) {
-            eliminarMutation.mutate(user.id);
-        }
+        eliminarMutation.mutate(user.id);
     };
 
     return (

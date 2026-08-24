@@ -39,7 +39,7 @@ export function ServiceTimer({ endTime, label }: Props) {
                     "bg-sauna-green-soft border-sauna-green/20 text-sauna-green"
         )}>
             <div className="flex-1">
-                <p className="text-[10px] font-bold uppercase tracking-widest leading-none mb-1 opacity-70">
+                <p className="text-2xs font-bold uppercase tracking-widest leading-none mb-1 opacity-70">
                     {label}
                 </p>
                 <div className="flex items-center gap-1.5">

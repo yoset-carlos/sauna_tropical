@@ -79,7 +79,7 @@ export function PdfModal({ url, titulo, nombreArchivo, onClose }: Props) {
                 />
 
                 <div className="shrink-0 px-4 py-3 bg-sauna-surface border-t border-sauna-border flex items-center justify-between gap-2">
-                    <p className="text-[11px] text-sauna-ink-secondary leading-tight hidden sm:block">
+                    <p className="text-xs text-sauna-ink-secondary leading-tight hidden sm:block">
                         Para imprimir, usa el icono de impresora del visor.
                     </p>
                     <div className="flex gap-2 ml-auto">

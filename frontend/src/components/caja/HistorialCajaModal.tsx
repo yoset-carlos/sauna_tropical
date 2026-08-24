@@ -77,7 +77,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                         <span className="font-bold text-sauna-ink text-xs">
                                             {isValidDate(sesion.fecha_apertura) ? format(new Date(sesion.fecha_apertura), "HH:mm", { locale: es }) : '--'}
                                         </span>
-                                        <span className="text-[10px] text-sauna-ink-muted uppercase tracking-tighter">
+                                        <span className="text-2xs text-sauna-ink-muted uppercase tracking-tighter">
                                             {sesion.username_apertura || 'ADMIN'}
                                         </span>
                                     </div>
@@ -91,7 +91,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                         <span className="font-bold text-sauna-ink text-xs">
                                             {isValidDate(sesion.fecha_cierre) ? format(new Date(sesion.fecha_cierre), "HH:mm", { locale: es }) : '--'}
                                         </span>
-                                        <span className="text-[10px] text-sauna-ink-muted uppercase tracking-tighter">
+                                        <span className="text-2xs text-sauna-ink-muted uppercase tracking-tighter">
                                             {sesion.username_cierre || (sesion.estado === 'CERRADA' ? 'ADMIN' : '--')}
                                         </span>
                                     </div>
@@ -101,7 +101,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 key: 'estado',
                                 header: 'Estado',
                                 cell: (sesion: any) => (
-                                    <Badge variant={sesion.estado === 'ABIERTA' ? 'success' : 'neutral'} className="text-[10px]">
+                                    <Badge variant={sesion.estado === 'ABIERTA' ? 'success' : 'neutral'} className="text-2xs">
                                         {sesion.estado}
                                     </Badge>
                                 ),
