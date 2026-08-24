@@ -1063,6 +1063,11 @@ CREATE INDEX `idx_sunat_estado` ON `boletas` (`sunat_estado`);
 -- ejercitaría el camino en el que la configuración viene de la base, que es el
 -- que corre en producción.
 --
+-- El DROP no es opcional: `boletas` sí lo trae del volcado de `mysqldump`,
+-- pero esta tabla se escribió a mano y sin él la restauración funcionaba una
+-- vez y fallaba en todas las siguientes con «Table already exists», que es
+-- como el arnés entero se quedó sin poder correr.
+DROP TABLE IF EXISTS `facturacion_config`;
 CREATE TABLE `facturacion_config` (
     `id` TINYINT UNSIGNED NOT NULL PRIMARY KEY COMMENT 'siempre 1: fila única',
     `url` VARCHAR(255) NULL,

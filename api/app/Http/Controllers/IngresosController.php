@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Exceptions\ApiException;
+use App\Support\Actor;
 use App\Support\Db;
 use App\Support\Legacy;
 use App\Support\TarifaColumnas;
@@ -798,8 +799,26 @@ final class IngresosController extends Controller
             throw ApiException::make('ID de ingreso requerido', 422);
         }
 
+        // El motivo y el responsable de la anulacion.
+        //
+        // `boletas` ya tenia las tres columnas -`motivo_anulacion`,
+        // `anulada_por` y `anulada_at`- y solo se rellenaba la ultima: el
+        // motivo era el literal 'Anulacion de ingreso' para todas, y quien
+        // anulaba no se guardaba en ninguna parte. Anular restaura stock,
+        // descuadra caja y marca una boleta ya entregada; que no quedara
+        // rastro de quien y por que era la peor laguna del registro.
+        //
+        // El parametro es OPCIONAL a proposito: exigirlo cambiaria la respuesta
+        // de los casos `ingresos.anular.*` del manifiesto de contrato, y la
+        // obligatoriedad ya la impone la interfaz, que es quien tiene delante a
+        // la persona a la que preguntarle. Sin motivo se conserva el literal
+        // anterior, que es lo que hay en las filas historicas.
+        $motivo = trim((string) ($input['motivo'] ?? ''));
+        $motivo = $motivo !== '' ? mb_substr($motivo, 0, 255) : 'Anulación de ingreso';
+        $responsable = Actor::autenticado();
+
         try {
-            \Illuminate\Support\Facades\DB::transaction(function () use ($id): void {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($id, $motivo, $responsable): void {
                 $ingreso = Db::one('SELECT * FROM ingresos WHERE id = ?', [$id]);
 
                 // Excepciones normales, no ApiException: el legacy las envuelve
@@ -811,7 +830,10 @@ final class IngresosController extends Controller
                     throw new \Exception('El ingreso ya está anulado');
                 }
 
-                Db::run("UPDATE boletas SET anulada = 1, motivo_anulacion = 'Anulación de ingreso', anulada_at = NOW() WHERE ingreso_id = ?", [$id]);
+                Db::run(
+                    'UPDATE boletas SET anulada = 1, motivo_anulacion = ?, anulada_por = ?, anulada_at = NOW() WHERE ingreso_id = ?',
+                    [$motivo, $responsable, $id]
+                );
 
                 // Reposición de stock: aquí las categorías exentas son {3, 13, 4},
                 // otra combinación distinta de las de ConsumosController. Y esta
