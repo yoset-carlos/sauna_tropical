@@ -73,13 +73,29 @@
    * Escala tipográfica del documento: 11, 14, 16, 18, 22 y 28 px.
    * Se sobrescribe la de Tailwind en vez de convivir con ella para que no haya
    * dos escalas compitiendo en la misma pantalla.
+   *
+   * Los tres peldaños de los extremos NO estaban en el documento 04 y se
+   * añadieron después, al migrar los tamaños sueltos: había 268 `text-[Npx]`
+   * arbitrarios repartidos por el 42 % de los componentes, y 193 de ellos
+   * pedían algo por debajo de 11 px. La escala de seis peldaños no cubría la
+   * interfaz densa —la etiqueta dentro de un badge, el metadato de una tarjeta—
+   * y por eso se saltaba. Ampliarla es lo que permite cerrar la fuga; sin los
+   * peldaños de abajo la migración volvería a fracasar como ya pasó una vez.
+   *
+   * Por arriba se cierra en `3xl`. `text-4xl` y siguientes NO se declaran a
+   * propósito: si alguien los escribe caen a los valores de Tailwind (36, 48,
+   * 60 px) y reaparecen las dos escalas que este bloque existe para evitar.
+   * Nada en un sistema de mostrador necesita 36 px.
    */
+  --text-3xs: 0.5625rem;  /*  9 — etiqueta mínima dentro de badge o pastilla */
+  --text-2xs: 0.625rem;   /* 10 — metadato denso en tarjetas y tablas */
   --text-xs: 0.6875rem;   /* 11 */
   --text-sm: 0.875rem;    /* 14 */
   --text-base: 1rem;      /* 16 */
   --text-lg: 1.125rem;    /* 18 */
   --text-xl: 1.375rem;    /* 22 */
   --text-2xl: 1.75rem;    /* 28 */
+  --text-3xl: 2.125rem;   /* 34 — cifra de cobro y poco más */
 
   /**
    * Radios por tipo de elemento, no por tamaño abstracto: un control y una
@@ -121,6 +137,31 @@
   --sauna-sombra-menu: 0 4px 6px -1px rgb(20 35 27 / 0.08), 0 2px 4px -2px rgb(20 35 27 / 0.06);
   --sauna-sombra-flotante: 0 20px 25px -5px rgb(20 35 27 / 0.12), 0 8px 10px -6px rgb(20 35 27 / 0.08);
 }
+
+/**
+ * Escalera de apilado.
+ *
+ * No son variables porque Tailwind v4 genera `z-<n>` para cualquier entero y
+ * no hay espacio de tema que interceptar: la escalera se aplica escribiendo el
+ * peldaño que toca. Está aquí escrita porque antes no lo estaba, y el resultado
+ * fue 20, 50, 55, 60, 70 y 200 conviviendo sin que nadie supiera cuál ganaba a
+ * cuál —el 200 existía solo para ganarle a todos los demás—.
+ *
+ *   z-20   header pegajoso
+ *   z-30   botón flotante de ayuda
+ *   z-40   barra de navegación inferior (móvil)
+ *   z-50   drawer lateral: velo y panel
+ *   z-60   modal y su velo
+ *   z-70   ayuda y paleta de comandos
+ *   z-80   aviso que interrumpe (temporizador vencido)
+ *
+ * Los `z-10` y `z-20` que hay dentro de los componentes NO son esta escalera:
+ * son apilados locales dentro de un contexto propio y no compiten con nada de
+ * aquí arriba.
+ *
+ * Un peldaño nuevo se añade aquí antes que en un componente. Si algo necesita
+ * pasar de 80, casi siempre significa que está en el peldaño equivocado.
+ */
 
 /**
  * Tema oscuro.
@@ -307,6 +348,40 @@ body {
 /* Respeta el hueco de la barra inferior en móviles con notch. */
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+/**
+ * La única animación de entrada del sistema.
+ *
+ * Existe porque hasta ahora había 31 `animate-in fade-in zoom-in-95` repartidas
+ * por 24 archivos que NO animaban nada: son clases de `tailwindcss-animate`,
+ * que este proyecto no tiene, y Tailwind v4 no las trae. Estaban compiladas a
+ * nada. Se retiraron todas y quedó esta, que sí existe.
+ *
+ * La usa `Modal` y nadie más. Las páginas no animan al montar: `05_estados_
+ * transversales.md` pide estructura estable sin saltos de layout, y una lista
+ * de cuentas que aparece desvaneciéndose retrasa la primera lectura sin dar
+ * ninguna orientación a cambio.
+ *
+ * Solo `opacity` y `transform`, 200 ms —la banda que el documento visual da a
+ * modal y drawer—, y 6 px de recorrido: lo justo para que el ojo sepa de dónde
+ * salió el diálogo. El bloque de movimiento reducido de más abajo la anula
+ * sola, sin que el componente tenga que enterarse.
+ */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anima-entrada {
+  animation: aparecer 200ms ease-out;
 }
 
 /**

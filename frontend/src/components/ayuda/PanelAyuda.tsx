@@ -56,7 +56,7 @@ export function PanelAyuda({ onCerrar, onAbrirBuscador }: Props) {
     });
 
     return (
-        <div className="fixed inset-0 z-[70] print:hidden">
+        <div className="fixed inset-0 z-70 print:hidden">
             <motion.div
                 className="absolute inset-0 bg-[var(--sauna-overlay)]"
                 initial={{ opacity: 0 }}

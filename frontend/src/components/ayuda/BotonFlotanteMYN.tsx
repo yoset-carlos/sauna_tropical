@@ -22,7 +22,7 @@
 export function BotonFlotanteMYN({ abierto, onAbrir }: { abierto: boolean; onAbrir: () => void }) {
     return (
         <div
-            className="fixed z-40 print:hidden right-4 lg:right-6
+            className="fixed z-30 print:hidden right-4 lg:right-6
                        bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-6"
         >
             <div className={abierto ? undefined : 'flotar'}>

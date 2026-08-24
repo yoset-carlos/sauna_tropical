@@ -337,7 +337,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
      * acción, sky = digital, amber = advertencia, rose = falta o multa.
      */
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4">
             {/* Fondo */}
             <div className="absolute inset-0 bg-[var(--sauna-overlay)] transition-opacity" onClick={onClose} />
 
@@ -584,7 +584,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                             </div>
 
                             {itemsPerdidos.length > 0 && (
-                                <div className="space-y-2 pt-1 animate-in fade-in slide-in-from-top-2 duration-300">
+                                <div className="space-y-2 pt-1">
                                     <div className="flex items-center justify-between">
                                         <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sauna-danger">
                                             Faltantes confirmados
@@ -902,7 +902,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
 
                                 </div>
                             ) : (
-                                <div className="flex flex-col items-center justify-center py-12 text-center animate-in fade-in duration-300">
+                                <div className="flex flex-col items-center justify-center py-12 text-center">
                                     <div className="w-16 h-16 rounded-2xl bg-sauna-green-soft border border-sauna-green/20 flex items-center justify-center text-sauna-green mb-4">
                                         <CheckCircle className="w-8 h-8" />
                                     </div>

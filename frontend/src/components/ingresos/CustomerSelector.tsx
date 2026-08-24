@@ -109,7 +109,7 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
             </div>
 
             {showResults && results.length > 0 && (
-                <Card className="absolute z-20 w-full mt-1 p-2 bg-sauna-elevated sombra-menu border-sauna-green/20 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                <Card className="absolute z-20 w-full mt-1 p-2 bg-sauna-elevated sombra-menu border-sauna-green/20 overflow-hidden">
                     <div className="max-h-60 overflow-y-auto">
                         {results.map((c) => (
                             <div
@@ -134,7 +134,7 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
             )}
 
             {query.length >= 2 && results.length === 0 && !isLoading && (
-                <Card className="p-4 border-dashed border-2 bg-sauna-control/50 border-sauna-border animate-in zoom-in-95 duration-200">
+                <Card className="p-4 border-dashed border-2 bg-sauna-control/50 border-sauna-border">
                     {isLoadingDni ? (
                         <div className="text-center py-4">
                             <Spinner size="sm" className="mx-auto mb-2 text-sauna-green" />

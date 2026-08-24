@@ -571,7 +571,7 @@ export default function NewIngresoPage() {
          * `pb-6` y no `pb-40`: la barra de acción ya no es `fixed`, así que no
          * hay que reservarle un hueco muerto al final de la página.
          */
-        <div className="max-w-6xl mx-auto pb-6 space-y-4 animate-in fade-in duration-300">
+        <div className="max-w-6xl mx-auto pb-6 space-y-4">
 
             {/* Encabezado */}
             <div className="flex items-center gap-3">
@@ -869,7 +869,7 @@ export default function NewIngresoPage() {
 
             {/* 5 · Adelanto opcional */}
             {adelantoAbierto && (
-                <Panel className="p-4 sm:p-5 space-y-3 border-sauna-green/20 animate-in slide-in-from-bottom-2 duration-200">
+                <Panel className="p-4 sm:p-5 space-y-3 border-sauna-green/20">
                     <Encabezado
                         paso={5}
                         acento

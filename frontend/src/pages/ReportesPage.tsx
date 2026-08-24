@@ -226,7 +226,7 @@ export default function ReportesPage() {
             initial="hidden"
             animate="visible"
             variants={containerVariants}
-            className="space-y-8 pb-12 animate-in fade-in duration-700 print:space-y-4 print:p-0"
+            className="space-y-8 pb-12 print:space-y-4 print:p-0"
         >
             {/* Header Glassmorphism */}
             {/* Los márgenes negativos deben coincidir con el padding de <main> (p-4 sm:p-6 lg:p-8),

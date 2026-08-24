@@ -196,7 +196,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--sauna-overlay)] p-0 sm:p-4">
             {/* Se usa un div y no <Card>: Card envuelve a sus hijos en un contenedor propio,
                 así que el flex-col no llegaba al pie y el botón "Finalizar" quedaba fuera de la pantalla. */}
-            <div className="bg-sauna-elevated border border-sauna-border sombra-flotante relative overflow-hidden group max-w-4xl w-full animate-in fade-in zoom-in-95 duration-200 h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-modal">
+            <div className="bg-sauna-elevated border border-sauna-border sombra-flotante relative overflow-hidden group max-w-4xl w-full h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-modal">
                 <div className="p-4 sm:p-6 border-b border-sauna-border flex items-center justify-between bg-sauna-control shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-sauna-green text-sauna-on-accent rounded-xl">

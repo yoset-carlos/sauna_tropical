@@ -311,7 +311,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                     </div>
 
                     {isAdding && (
-                        <div className="p-4 bg-sauna-control rounded-3xl border border-sauna-border space-y-3 animate-in fade-in zoom-in-95">
+                        <div className="p-4 bg-sauna-control rounded-3xl border border-sauna-border space-y-3">
                             <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
                                 <button
                                     type="button"
@@ -385,7 +385,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
 
                 {/* Control de Llaves para Ingreso Directo */}
                 {(reserva.estado === 'CONFIRMADA' || reserva.estado === 'PENDIENTE') && esParaHoy && (
-                    <div className="p-6 bg-sauna-warning-soft rounded-[2.5rem] border-2 border-dashed border-sauna-warning/20 space-y-5 animate-in slide-in-from-top-4 duration-500">
+                    <div className="p-6 bg-sauna-warning-soft rounded-[2.5rem] border-2 border-dashed border-sauna-warning/20 space-y-5">
                         <div className="flex items-center gap-2 text-sauna-warning">
                             <KeyIcon className="w-5 h-5" />
                             <h3 className="font-black uppercase tracking-tight text-sm">Control de Ingreso (Hoy)</h3>
@@ -418,7 +418,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                         </div>
 
                         {pagarSaldo && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-sauna-surface rounded-3xl border border-sauna-green/20 animate-in zoom-in-95 duration-200">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-sauna-surface rounded-3xl border border-sauna-green/20">
                                 <div className="space-y-1">
                                     <label className="text-[9px] font-black text-sauna-ink-muted uppercase tracking-widest px-1">Efectivo</label>
                                     <Input

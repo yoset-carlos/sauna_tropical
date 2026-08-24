@@ -78,7 +78,7 @@ export function BoletaModal({ boletaId, onClose, reciénCobrada = false }: Props
             <div className="absolute inset-0 bg-[var(--sauna-overlay)]" onClick={onClose} aria-hidden="true" />
 
             <div
-                className="relative w-full max-w-sm h-full sm:h-auto sm:max-h-[90vh] bg-sauna-elevated sm:rounded-modal border border-sauna-border sombra-flotante overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200"
+                className="relative w-full max-w-sm h-full sm:h-auto sm:max-h-[90vh] bg-sauna-elevated sm:rounded-modal border border-sauna-border sombra-flotante overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Encabezado */}

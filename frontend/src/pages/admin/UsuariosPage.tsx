@@ -117,7 +117,7 @@ export default function UsuariosPage() {
     if (isLoading) return <div className="flex h-96 items-center justify-center"><Spinner size="lg" /></div>;
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500">
+        <div className="space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">Gestión de Usuarios</h1>
@@ -183,7 +183,7 @@ export default function UsuariosPage() {
 
             {/* Modal */}
             {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--sauna-overlay)] p-4 animate-in fade-in duration-200">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--sauna-overlay)] p-4">
                     <Card className="w-full max-w-md p-6 bg-sauna-elevated sombra-flotante relative">
                         <button
                             onClick={() => setShowModal(false)}

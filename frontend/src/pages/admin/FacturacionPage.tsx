@@ -221,7 +221,7 @@ export default function FacturacionPage() {
     const puedeEncender = prueba?.ok === true;
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500 max-w-4xl mx-auto">
+        <div className="space-y-8 max-w-4xl mx-auto">
             <div>
                 <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">Facturación electrónica</h1>
                 <p className="text-sauna-ink-secondary font-medium">

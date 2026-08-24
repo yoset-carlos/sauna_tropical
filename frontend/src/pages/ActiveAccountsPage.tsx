@@ -338,7 +338,7 @@ export default function ActiveAccountsPage() {
     });
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500">
+        <div className="space-y-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-xl md:text-2xl font-bold text-sauna-ink tracking-tight">
@@ -387,7 +387,7 @@ export default function ActiveAccountsPage() {
                     </p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 animate-in fade-in duration-300">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {filteredActivos.map((item: any) => (
                         <CuentaCard key={item.id} {...propsDeCard(item)} />
                     ))}

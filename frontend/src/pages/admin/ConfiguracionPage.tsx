@@ -145,7 +145,7 @@ export default function ConfiguracionPage() {
     };
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500 max-w-4xl mx-auto">
+        <div className="space-y-8 max-w-4xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">Configuración Global</h1>

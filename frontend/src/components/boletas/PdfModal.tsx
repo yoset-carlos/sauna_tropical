@@ -58,7 +58,7 @@ export function PdfModal({ url, titulo, nombreArchivo, onClose }: Props) {
                 pedido, y con la anchura del ticket el A4 quedaría ilegible.
             */}
             <div
-                className="relative w-full max-w-3xl h-full sm:h-[85vh] bg-sauna-elevated sm:rounded-modal border border-sauna-border sombra-flotante overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200"
+                className="relative w-full max-w-3xl h-full sm:h-[85vh] bg-sauna-elevated sm:rounded-modal border border-sauna-border sombra-flotante overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3 bg-sauna-surface border-b border-sauna-border">

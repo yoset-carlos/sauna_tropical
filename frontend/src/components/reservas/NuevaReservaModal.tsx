@@ -234,7 +234,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                         </div>
 
                         {isTemporal ? (
-                            <div className="space-y-3 animate-in fade-in duration-300">
+                            <div className="space-y-3">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                     <Input
                                         label="DNI (Opcional)"

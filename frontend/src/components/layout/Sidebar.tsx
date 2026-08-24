@@ -92,7 +92,7 @@ export function Sidebar({ className, isOpen = false, onClose }: SidebarProps) {
             {/* Velo del drawer (solo móvil/tablet) */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 z-[55] bg-[var(--sauna-overlay)] lg:hidden print:hidden"
+                    className="fixed inset-0 z-50 bg-[var(--sauna-overlay)] lg:hidden print:hidden"
                     onClick={onClose}
                     aria-hidden="true"
                 />
@@ -101,7 +101,7 @@ export function Sidebar({ className, isOpen = false, onClose }: SidebarProps) {
             <aside
                 className={clsx(
                     // Móvil/tablet: drawer deslizante por encima del contenido
-                    'fixed top-0 left-0 h-screen w-70 max-w-[85vw] z-[60] flex flex-col',
+                    'fixed top-0 left-0 h-screen w-70 max-w-[85vw] z-50 flex flex-col',
                     'bg-sauna-surface border-r border-sauna-border',
                     'transition-transform duration-250 ease-out print:hidden',
                     isOpen ? 'translate-x-0' : '-translate-x-full',

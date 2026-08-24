@@ -46,8 +46,8 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
     };
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[var(--sauna-overlay)] p-4">
-            <Card className="max-w-md w-full p-0 overflow-hidden animate-in zoom-in duration-200 bg-sauna-surface">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-[var(--sauna-overlay)] p-4">
+            <Card className="max-w-md w-full p-0 overflow-hidden bg-sauna-surface">
                 <div className="p-4 border-b border-sauna-border flex items-center justify-between bg-sauna-control">
                     <div className="flex items-center gap-2">
                         <Clock className="w-5 h-5 text-sauna-green" />

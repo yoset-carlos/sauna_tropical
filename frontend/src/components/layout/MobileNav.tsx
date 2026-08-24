@@ -26,7 +26,7 @@ export function MobileNav() {
     if (destinos.length < 2) return null;
 
     return (
-        <nav className="lg:hidden print:hidden fixed bottom-0 left-0 right-0 bg-sauna-surface border-t border-sauna-border pb-safe px-2 py-1 z-50 flex justify-around items-stretch">
+        <nav className="lg:hidden print:hidden fixed bottom-0 left-0 right-0 bg-sauna-surface border-t border-sauna-border pb-safe px-2 py-1 z-40 flex justify-around items-stretch">
             {destinos.map((item) => (
                 <NavLink
                     key={item.path}

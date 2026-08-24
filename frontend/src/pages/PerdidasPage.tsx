@@ -56,7 +56,7 @@ export default function PerdidasPage() {
     if (isLoading) return <div className="flex h-96 items-center justify-center"><Spinner size="lg" /></div>;
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500 max-w-5xl mx-auto">
+        <div className="space-y-8 max-w-5xl mx-auto">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">Registro de Pérdidas</h1>
@@ -68,7 +68,7 @@ export default function PerdidasPage() {
             </div>
 
             {showForm && (
-                <Card className="p-6 bg-sauna-danger-soft border-sauna-danger/20 animate-in slide-in-from-top-4">
+                <Card className="p-6 bg-sauna-danger-soft border-sauna-danger/20">
                     <h3 className="font-bold text-sauna-danger mb-4 flex items-center gap-2">
                         <AlertTriangle className="w-5 h-5" /> Nueva Entrada de Pérdida
                     </h3>

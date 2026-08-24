@@ -31,7 +31,7 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4">
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-0 sm:p-4">
             {/* Fondo. El difuminado se va: el documento visual reserva la sombra y
                 el desenfoque para lo que flota, y con un velo sólido basta. */}
             <div
@@ -42,11 +42,12 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
 
             {/* A pantalla completa en móvil, tarjeta flotante desde sm.
 
-                Sin animación de entrada, y no por olvido: las clases
-                `animate-in fade-in zoom-in-95` que había aquí no existen en el
-                CSS compilado —no hay `tailwindcss-animate` en el proyecto y
-                Tailwind v4 no las trae—, así que llevaban tiempo sin hacer nada.
-                Se quitaron en lugar de fingir que animaban. */}
+                `anima-entrada` es la única animación de entrada del sistema y
+                está declarada en `index.css`. Aquí hubo un tiempo
+                `animate-in fade-in zoom-in-95`, que no existía en el CSS
+                compilado —son clases de `tailwindcss-animate`, que este
+                proyecto no tiene— y llevaba tiempo sin hacer nada. Se sustituyó
+                por una que sí existe en lugar de fingir que animaba. */}
             <div
                 ref={dialogRef}
                 role="dialog"
@@ -54,7 +55,7 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
                 aria-labelledby={title ? titleId : undefined}
                 tabIndex={-1}
                 className={`
-                    relative w-full outline-none
+                    relative w-full outline-none anima-entrada
                     rounded-none sm:rounded-modal
                     h-full sm:h-auto max-h-screen sm:max-h-[85vh]
                     ${sizeClasses[size]}
