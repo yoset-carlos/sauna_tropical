@@ -71,21 +71,21 @@ export default function ReservasPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl md:text-3xl font-extrabold text-stone-900 leading-tight">Gestión de Reservas</h1>
-                    <p className="text-stone-500 font-medium">Control de agendas y ocupación de recursos</p>
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink leading-tight">Gestión de Reservas</h1>
+                    <p className="text-sauna-ink-secondary font-medium">Control de agendas y ocupación de recursos</p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <div className="bg-stone-100 p-1 rounded-2xl flex">
+                    <div className="bg-sauna-control p-1 rounded-2xl flex">
                         <button
                             onClick={() => setViewMode('CALENDAR')}
-                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-all ${viewMode === 'CALENDAR' ? 'bg-white shadow-sm text-emerald-600 font-bold' : 'text-stone-500 hover:text-stone-700'}`}
+                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-all ${viewMode === 'CALENDAR' ? 'bg-sauna-surface shadow-sm text-sauna-green font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
                         >
                             <LayoutGrid className="w-4 h-4" />
                             <span className="text-xs uppercase tracking-widest font-black">Calendario</span>
                         </button>
                         <button
                             onClick={() => setViewMode('LIST')}
-                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-all ${viewMode === 'LIST' ? 'bg-white shadow-sm text-emerald-600 font-bold' : 'text-stone-500 hover:text-stone-700'}`}
+                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-all ${viewMode === 'LIST' ? 'bg-sauna-surface shadow-sm text-sauna-green font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
                         >
                             <List className="w-4 h-4" />
                             <span className="text-xs uppercase tracking-widest font-black">Lista</span>
@@ -97,7 +97,7 @@ export default function ReservasPage() {
                             setPreselectInfo({});
                             setIsNewModalOpen(true);
                         }}
-                        className="bg-emerald-600 hover:bg-emerald-700 gap-2 shadow-lg shadow-emerald-600/20"
+                        className="bg-sauna-green hover:bg-sauna-green-hover gap-2 shadow-lg"
                     >
                         <Plus className="w-4 h-4" />
                         Nueva Reserva
@@ -106,18 +106,18 @@ export default function ReservasPage() {
             </div>
 
             {(errorList) && (
-                <Card className="p-8 border-red-100 bg-red-50 text-center space-y-3">
-                    <div className="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto">
+                <Card className="p-8 border-sauna-danger/20 bg-sauna-danger-soft text-center space-y-3">
+                    <div className="w-12 h-12 bg-sauna-danger-soft text-sauna-danger rounded-full flex items-center justify-center mx-auto">
                         <AlertCircle className="w-6 h-6" />
                     </div>
-                    <h3 className="font-bold text-red-900">Error al cargar las reservas</h3>
-                    <p className="text-sm text-red-600">Hubo un problema al conectar con el servidor. Por favor, intenta recargar la página.</p>
+                    <h3 className="font-bold text-sauna-danger">Error al cargar las reservas</h3>
+                    <p className="text-sm text-sauna-danger">Hubo un problema al conectar con el servidor. Por favor, intenta recargar la página.</p>
                     <Button variant="secondary" onClick={() => refetch()} size="sm">Reintentar</Button>
                 </Card>
             )}
 
             {/* Date Selector */}
-            <Card className="p-4 border-stone-100 shadow-sm">
+            <Card className="p-4 border-sauna-border shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                         <Button variant="secondary" size="sm" onClick={handlePrevDay}>
@@ -131,7 +131,7 @@ export default function ReservasPage() {
                         </Button>
                     </div>
 
-                    <h2 className="text-xl font-black text-stone-800 capitalize">
+                    <h2 className="text-xl font-black text-sauna-ink capitalize">
                         {selectedDate instanceof Date && !isNaN(selectedDate.getTime())
                             ? format(selectedDate, "EEEE, d 'de' MMMM", { locale: es })
                             : 'Fecha Inválida'}
@@ -154,18 +154,18 @@ export default function ReservasPage() {
                     onSlotClick={handleSlotClick}
                 />
             ) : (
-                <Card className="overflow-hidden border-stone-100">
+                <Card className="overflow-hidden border-sauna-border">
                     <DataTable
                         rows={Array.isArray(reservas) ? reservas : []}
                         rowKey={(r: any, i: number) => r?.id ?? i}
                         minWidth="820px"
-                        theadRowClassName="bg-stone-50 border-b border-stone-100"
-                        tbodyClassName="divide-y divide-stone-50"
-                        rowClassName="hover:bg-emerald-50/30 transition-colors group"
-                        headerCellClassName="p-4 text-xs font-bold text-stone-400 uppercase tracking-widest"
+                        theadRowClassName="bg-sauna-control border-b border-sauna-border"
+                        tbodyClassName="divide-y divide-sauna-border"
+                        rowClassName="hover:bg-sauna-green-soft/30 transition-colors group"
+                        headerCellClassName="p-4 text-xs font-bold text-sauna-ink-muted uppercase tracking-widest"
                         bodyCellClassName="p-4"
                         empty={
-                            <div className="p-12 text-center text-stone-400 font-medium">
+                            <div className="p-12 text-center text-sauna-ink-muted font-medium">
                                 {isLoadingList ? <Spinner size="sm" /> : 'No hay reservas registradas para este día.'}
                             </div>
                         }
@@ -177,8 +177,8 @@ export default function ReservasPage() {
                                 mobile: 'meta',
                                 cell: (r: any) => (
                                     <div className="flex flex-col">
-                                        <span className="font-black text-stone-900">{r?.hora_inicio?.substring(0, 5) || '--:--'}</span>
-                                        <span className="text-[10px] text-stone-400 uppercase font-bold">{r?.duracion_minutos || 0} min</span>
+                                        <span className="font-black text-sauna-ink">{r?.hora_inicio?.substring(0, 5) || '--:--'}</span>
+                                        <span className="text-[10px] text-sauna-ink-muted uppercase font-bold">{r?.duracion_minutos || 0} min</span>
                                     </div>
                                 ),
                             },
@@ -188,8 +188,8 @@ export default function ReservasPage() {
                                 mobile: 'title',
                                 cell: (r: any) => (
                                     <div>
-                                        <p className="font-bold text-stone-900 leading-none">{r?.cliente_nombre || 'N/A'}</p>
-                                        <p className="text-xs text-stone-400 mt-1">{r?.codigo || '-'}</p>
+                                        <p className="font-bold text-sauna-ink leading-none">{r?.cliente_nombre || 'N/A'}</p>
+                                        <p className="text-xs text-sauna-ink-muted mt-1">{r?.codigo || '-'}</p>
                                     </div>
                                 ),
                             },
@@ -198,10 +198,10 @@ export default function ReservasPage() {
                                 header: 'Recurso',
                                 cell: (r: any) => (
                                     <div className="flex items-center gap-2 flex-wrap justify-end md:justify-start">
-                                        <Badge variant="neutral" className="bg-emerald-50 text-emerald-700 border-emerald-100">
+                                        <Badge variant="neutral" className="bg-sauna-green-soft text-sauna-green border-sauna-green/20">
                                             {r?.recurso_tipo || 'Servicio'}
                                         </Badge>
-                                        <span className="text-sm font-semibold text-stone-600">{r?.recurso_nombre || '-'}</span>
+                                        <span className="text-sm font-semibold text-sauna-ink-secondary">{r?.recurso_nombre || '-'}</span>
                                     </div>
                                 ),
                             },
@@ -228,11 +228,11 @@ export default function ReservasPage() {
                                 align: 'right',
                                 cell: (r: any) => parseFloat(r?.adelanto || '0') > 0 ? (
                                     <div className="flex flex-col items-end">
-                                        <span className="font-bold text-emerald-600">S/ {parseFloat(r?.adelanto || '0').toFixed(2)}</span>
-                                        <span className="text-[10px] text-stone-400 font-bold">{r?.adelanto_metodo || 'EFECTIVO'}</span>
+                                        <span className="font-bold text-sauna-green">S/ {parseFloat(r?.adelanto || '0').toFixed(2)}</span>
+                                        <span className="text-[10px] text-sauna-ink-muted font-bold">{r?.adelanto_metodo || 'EFECTIVO'}</span>
                                     </div>
                                 ) : (
-                                    <span className="text-stone-300">S/ 0.00</span>
+                                    <span className="text-sauna-ink-muted">S/ 0.00</span>
                                 ),
                             },
                             {
@@ -250,7 +250,7 @@ export default function ReservasPage() {
                                                     e.stopPropagation();
                                                     handleDelete(r.id);
                                                 }}
-                                                className="text-red-500 hover:text-red-700 hover:bg-red-50 border-red-50 transition-all shadow-sm"
+                                                className="text-sauna-danger hover:text-sauna-danger hover:bg-sauna-danger-soft border-sauna-danger/20 transition-all shadow-sm"
                                                 title="Eliminar definitiva"
                                             >
                                                 <Trash2 className="w-3.5 h-3.5" />

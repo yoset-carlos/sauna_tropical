@@ -60,6 +60,23 @@ const transcurrido = (desde: string): string => {
     return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
 };
 
+/**
+ * La cuenta recién abierta va primero.
+ *
+ * El endpoint ya las devuelve en este orden, pero la lista se repinta con datos
+ * de tres sitios —consulta, precarga del menú e invalidaciones tras cobrar o
+ * anotar consumo—, y aquí queda fijado para que el orden no dependa de cuál de
+ * ellos llegó último. `Date.parse` sobre el `DATETIME` de MySQL puede no
+ * resolver en todos los navegadores: cuando no resuelve, manda el `id`, que es
+ * creciente y sirve igual de desempate entre dos cuentas del mismo segundo.
+ */
+const masRecientePrimero = (a: any, b: any): number => {
+    const ta = Date.parse(a.fecha_ingreso);
+    const tb = Date.parse(b.fecha_ingreso);
+    if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) return tb - ta;
+    return Number(b.id) - Number(a.id);
+};
+
 function AccountTimers({ ingresoId, onExtend }: { ingresoId: number, onExtend: (timer: any) => void }) {
     const { data: timers, isLoading } = useQuery({
         queryKey: ['timers', ingresoId],
@@ -73,7 +90,7 @@ function AccountTimers({ ingresoId, onExtend }: { ingresoId: number, onExtend: (
     if (isLoading || !timers || timers.length === 0) return null;
 
     return (
-        <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+        <div className="flex flex-wrap gap-2 pt-2 border-t border-sauna-border">
             {timers.map((timer: any) => (
                 <ServicioTimer
                     key={timer.consumo_id}
@@ -107,16 +124,16 @@ function CuentaCard({
     const { total, pagado, saldo, saldado } = resumenDe(item);
 
     return (
-        <article className="rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm shadow-sm hover:border-emerald-300 hover:shadow-md transition-all overflow-hidden flex flex-col">
+        <article className="rounded-2xl border border-sauna-border bg-sauna-surface shadow-sm hover:border-sauna-green hover:shadow-md transition-all overflow-hidden flex flex-col">
 
             {/* Identidad: el nombre manda, el código baja al pie */}
             <div className="px-4 pt-3.5 pb-3 space-y-2">
                 <div className="flex items-start gap-2">
-                    <h3 className="flex-1 min-w-0 text-[15px] font-bold text-slate-900 leading-snug truncate">
+                    <h3 className="flex-1 min-w-0 text-[15px] font-bold text-sauna-ink leading-snug truncate">
                         {item.cliente_nombre || 'Cliente general'}
                     </h3>
-                    <span className="shrink-0 flex items-center gap-1.5 text-[11px] text-slate-400 tabular-nums pt-0.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <span className="shrink-0 flex items-center gap-1.5 text-[11px] text-sauna-ink-muted tabular-nums pt-0.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-sauna-green" />
                         {transcurrido(item.fecha_ingreso)}
                     </span>
                     {esAdmin && (
@@ -125,7 +142,7 @@ function CuentaCard({
                             disabled={isAnulando}
                             title="Eliminar registro por error"
                             aria-label="Eliminar registro por error"
-                            className="shrink-0 -mt-0.5 -mr-1 p-1 rounded-lg text-slate-300 hover:bg-rose-50 hover:text-rose-500 transition-colors"
+                            className="shrink-0 -mt-0.5 -mr-1 p-1 rounded-lg text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger transition-colors"
                         >
                             {isAnulando ? <Spinner size="sm" /> : <Trash2 className="w-4 h-4" />}
                         </button>
@@ -133,16 +150,16 @@ function CuentaCard({
                 </div>
 
                 {!isCocina && (
-                    <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                    <div className="flex items-center gap-3 text-[11px] text-sauna-ink-secondary">
                         <span className="flex items-center gap-1.5">
-                            <Users className="w-3.5 h-3.5 text-slate-400" />
+                            <Users className="w-3.5 h-3.5 text-sauna-ink-muted" />
                             <span className="font-medium tabular-nums">{item.total_personas}</span>
                         </span>
                         <span className="flex items-center gap-1.5">
-                            <Key className="w-3.5 h-3.5 text-slate-400" />
+                            <Key className="w-3.5 h-3.5 text-sauna-ink-muted" />
                             <span className="font-medium tabular-nums">{item.llaves_entregadas}</span>
                         </span>
-                        <span className="ml-auto tabular-nums text-slate-400">
+                        <span className="ml-auto tabular-nums text-sauna-ink-muted">
                             {format(new Date(item.fecha_ingreso), 'HH:mm', { locale: es })}
                         </span>
                     </div>
@@ -157,28 +174,28 @@ function CuentaCard({
                      * dos etiquetas distintas.
                      */}
                     <div className={`rounded-xl border px-3 py-2.5 ${saldado
-                        ? 'border-emerald-200 bg-emerald-50/60'
-                        : 'border-rose-100 bg-rose-50/60'}`}>
+                        ? 'border-sauna-green/20 bg-sauna-green-soft/60'
+                        : 'border-sauna-danger/20 bg-sauna-danger-soft/60'}`}>
 
                         {pagado > 0 && !saldado && (
-                            <div className="space-y-1 pb-2 mb-2 border-b border-rose-100 text-[11px]">
+                            <div className="space-y-1 pb-2 mb-2 border-b border-sauna-danger/20 text-[11px]">
                                 <div className="flex justify-between">
-                                    <span className="text-slate-500">Cuenta</span>
-                                    <span className="font-medium text-slate-700 tabular-nums">S/ {total.toFixed(2)}</span>
+                                    <span className="text-sauna-ink-secondary">Cuenta</span>
+                                    <span className="font-medium text-sauna-ink-secondary tabular-nums">S/ {total.toFixed(2)}</span>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-emerald-700">Adelanto</span>
-                                    <span className="font-medium text-emerald-700 tabular-nums">− S/ {pagado.toFixed(2)}</span>
+                                    <span className="text-sauna-green">Adelanto</span>
+                                    <span className="font-medium text-sauna-green tabular-nums">− S/ {pagado.toFixed(2)}</span>
                                 </div>
                             </div>
                         )}
 
                         <div className="flex items-baseline justify-between gap-2">
-                            <span className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${saldado ? 'text-emerald-700' : 'text-rose-700'}`}>
+                            <span className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${saldado ? 'text-sauna-green' : 'text-sauna-danger'}`}>
                                 {saldado && <CheckCircle className="w-3.5 h-3.5" />}
                                 {saldado ? 'Pagada' : 'Debe'}
                             </span>
-                            <span className={`text-xl font-bold tabular-nums ${saldado ? 'text-emerald-700' : 'text-rose-600'}`}>
+                            <span className={`text-xl font-bold tabular-nums ${saldado ? 'text-sauna-green' : 'text-sauna-danger'}`}>
                                 S/ {saldo.toFixed(2)}
                             </span>
                         </div>
@@ -192,7 +209,7 @@ function CuentaCard({
                 <AccountTimers ingresoId={item.id} onExtend={onExtenderTimer} />
             </div>
 
-            <div className={`mt-auto px-3 py-2.5 border-t border-slate-100 bg-slate-50/60 gap-2 ${isCocina ? 'flex justify-center' : 'grid grid-cols-3'}`}>
+            <div className={`mt-auto px-3 py-2.5 border-t border-sauna-border bg-sauna-control/60 gap-2 ${isCocina ? 'flex justify-center' : 'grid grid-cols-3'}`}>
                 <Button
                     variant="secondary"
                     size="sm"
@@ -230,11 +247,11 @@ function CuentaCard({
                 )}
             </div>
 
-            <div className="px-4 py-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span className="text-[11px] text-slate-400 tabular-nums truncate">{item.codigo}</span>
+            <div className="px-4 py-2 border-t border-sauna-border flex items-center justify-between gap-2">
+                <span className="text-[11px] text-sauna-ink-muted tabular-nums truncate">{item.codigo}</span>
                 <button
                     onClick={onDetalle}
-                    className="shrink-0 text-[11px] font-medium text-slate-500 hover:text-emerald-600 transition-colors"
+                    className="shrink-0 text-[11px] font-medium text-sauna-ink-secondary hover:text-sauna-green transition-colors"
                 >
                     Detalle
                 </button>
@@ -282,10 +299,11 @@ export default function ActiveAccountsPage() {
         }
     };
 
+    // `filter` ya devuelve un array nuevo: el `sort` no toca la caché de la consulta.
     const filteredActivos = useMemo(() => (activos || []).filter((a: any) =>
         a.cliente_nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         a.codigo?.toLowerCase().includes(searchTerm.toLowerCase())
-    ), [activos, searchTerm]);
+    ).sort(masRecientePrimero), [activos, searchTerm]);
 
     /*
      * UNA sola lista. Antes había una segunda pestaña, "Salidas / Devoluciones",
@@ -323,14 +341,14 @@ export default function ActiveAccountsPage() {
         <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
+                    <h1 className="text-xl md:text-2xl font-bold text-sauna-ink tracking-tight">
                         Cuentas abiertas
                         {filteredActivos.length > 0 && (
-                            <span className="ml-2 text-slate-400 tabular-nums font-semibold">{filteredActivos.length}</span>
+                            <span className="ml-2 text-sauna-ink-muted tabular-nums font-semibold">{filteredActivos.length}</span>
                         )}
                     </h1>
-                    <p className="text-[13px] text-slate-500">
-                        Se cobran al salir · <span className="font-semibold text-slate-700 tabular-nums">S/ {porCobrar.toFixed(2)}</span> por cobrar
+                    <p className="text-[13px] text-sauna-ink-secondary">
+                        Se cobran al salir · <span className="font-semibold text-sauna-ink-secondary tabular-nums">S/ {porCobrar.toFixed(2)}</span> por cobrar
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
@@ -344,7 +362,7 @@ export default function ActiveAccountsPage() {
                         variant="secondary"
                         icon={<FileText className="w-5 h-5" />}
                         onClick={() => navigate('/ingresos/historial')}
-                        className="bg-white border-slate-200"
+                        className="bg-sauna-surface border-sauna-border"
                     >
                         Ventas y comprobantes
                     </Button>
@@ -357,14 +375,14 @@ export default function ActiveAccountsPage() {
             {isLoading ? (
                 <div className="h-96 flex items-center justify-center"><Spinner size="lg" /></div>
             ) : filteredActivos.length === 0 ? (
-                <div className="py-20 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
-                    <div className="inline-flex p-4 rounded-full bg-slate-100 text-slate-400 mb-4">
+                <div className="py-20 text-center border-2 border-dashed border-sauna-border rounded-2xl bg-sauna-control/50">
+                    <div className="inline-flex p-4 rounded-full bg-sauna-control text-sauna-ink-muted mb-4">
                         <CheckCircle className="w-7 h-7" />
                     </div>
-                    <p className="text-slate-600 font-medium">
+                    <p className="text-sauna-ink-secondary font-medium">
                         {searchTerm ? 'Ninguna cuenta coincide con la búsqueda' : 'No hay cuentas abiertas'}
                     </p>
-                    <p className="text-[13px] text-slate-400 mt-1">
+                    <p className="text-[13px] text-sauna-ink-muted mt-1">
                         {searchTerm ? 'Prueba con otro nombre o código.' : 'Abre una desde Nuevo Ingreso.'}
                     </p>
                 </div>

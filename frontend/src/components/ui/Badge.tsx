@@ -22,9 +22,9 @@ interface BadgeProps {
 export function Badge({ children, variant = 'neutral', dots = false, className }: BadgeProps) {
     const variants = {
         success: 'bg-sauna-green-soft text-sauna-green border-sauna-green/20',
-        warning: 'bg-amber-50 text-sauna-warning border-sauna-warning/20',
-        error: 'bg-red-50 text-sauna-danger border-sauna-danger/20',
-        info: 'bg-blue-50 text-blue-700 border-blue-200',
+        warning: 'bg-sauna-warning-soft text-sauna-warning border-sauna-warning/20',
+        error: 'bg-sauna-danger-soft text-sauna-danger border-sauna-danger/20',
+        info: 'bg-sauna-info-soft text-sauna-info border-sauna-info/20',
         neutral: 'bg-sauna-control text-sauna-ink-secondary border-sauna-border',
     };
 
@@ -32,7 +32,7 @@ export function Badge({ children, variant = 'neutral', dots = false, className }
         success: 'bg-sauna-green',
         warning: 'bg-sauna-warning',
         error: 'bg-sauna-danger',
-        info: 'bg-blue-600',
+        info: 'bg-sauna-info',
         neutral: 'bg-sauna-ink-muted',
     };
 

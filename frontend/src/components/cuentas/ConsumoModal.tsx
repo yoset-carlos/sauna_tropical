@@ -193,32 +193,32 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
     const totalItems = consumosAgregados.reduce((sum, c) => sum + c.cantidad, 0);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-sauna-ink/40 p-0 sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--sauna-overlay)] p-0 sm:p-4">
             {/* Se usa un div y no <Card>: Card envuelve a sus hijos en un contenedor propio,
                 así que el flex-col no llegaba al pie y el botón "Finalizar" quedaba fuera de la pantalla. */}
-            <div className="bg-sauna-surface border border-sauna-border shadow-xl relative overflow-hidden group max-w-4xl w-full animate-in fade-in zoom-in-95 duration-200 h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-modal">
-                <div className="p-4 sm:p-6 border-b border-stone-100 flex items-center justify-between bg-stone-50 shrink-0">
+            <div className="bg-sauna-elevated border border-sauna-border sombra-flotante relative overflow-hidden group max-w-4xl w-full animate-in fade-in zoom-in-95 duration-200 h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-modal">
+                <div className="p-4 sm:p-6 border-b border-sauna-border flex items-center justify-between bg-sauna-control shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-emerald-500 text-white rounded-xl">
+                        <div className="p-2 bg-sauna-green text-sauna-on-accent rounded-xl">
                             <ShoppingCart className="w-6 h-6" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-stone-800">Registrar Consumos</h2>
-                            <p className="text-sm text-stone-500">Selecciona productos (Click para agregar)</p>
+                            <h2 className="text-xl font-bold text-sauna-ink">Registrar Consumos</h2>
+                            <p className="text-sm text-sauna-ink-secondary">Selecciona productos (Click para agregar)</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-2 hover:bg-stone-200 rounded-full transition-colors">
-                        <X className="w-6 h-6 text-stone-500" />
+                    <button onClick={onClose} className="p-2 hover:bg-sauna-border rounded-full transition-colors">
+                        <X className="w-6 h-6 text-sauna-ink-secondary" />
                     </button>
                 </div>
 
                 {/* Category Tabs */}
-                <div className="px-4 sm:px-6 pt-4 pb-2 bg-white flex gap-2 overflow-x-auto no-scrollbar shrink-0">
+                <div className="px-4 sm:px-6 pt-4 pb-2 bg-sauna-surface flex gap-2 overflow-x-auto no-scrollbar shrink-0">
                     <button
                         onClick={() => setSelectedCategory('ALL')}
                         className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all border ${selectedCategory === 'ALL'
-                            ? (isCocina ? 'bg-orange-500 border-orange-500' : 'bg-emerald-500 border-emerald-500') + ' text-white shadow-md shadow-emerald-500/20'
-                            : 'bg-white text-stone-500 border-stone-200 hover:bg-stone-50'
+                            ? (isCocina ? 'bg-sauna-warning border-sauna-warning' : 'bg-sauna-green border-sauna-green') + ' text-sauna-on-accent shadow-md'
+                            : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
                             }`}
                     >
                         Todo
@@ -257,8 +257,8 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                 key={cat.id}
                                 onClick={() => setSelectedCategory(cat.id)}
                                 className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all border ${selectedCategory === cat.id
-                                    ? (isCocina ? 'bg-orange-500 border-orange-500' : 'bg-emerald-500 border-emerald-500') + ' text-white shadow-md shadow-emerald-500/20'
-                                    : 'bg-white text-stone-500 border-stone-200 hover:bg-stone-50'
+                                    ? (isCocina ? 'bg-sauna-warning border-sauna-warning' : 'bg-sauna-green border-sauna-green') + ' text-sauna-on-accent shadow-md'
+                                    : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
                                     }`}
                             >
                                 {cat.nombre}
@@ -266,14 +266,14 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                         ))}
                 </div>
 
-                <div className="px-4 sm:px-6 py-4 bg-white border-b border-stone-50 shrink-0">
+                <div className="px-4 sm:px-6 py-4 bg-sauna-surface border-b border-sauna-border shrink-0">
                     <BusquedaDiferida onBuscar={setBusqueda}>
                         {(texto, setTexto) => (
                             <Input
                                 placeholder="Buscar producto..."
                                 value={texto}
                                 onChange={(e) => setTexto(e.target.value)}
-                                icon={<Search className="w-5 h-5 text-stone-400" />}
+                                icon={<Search className="w-5 h-5 text-sauna-ink-muted" />}
                                 className="w-full text-lg"
                                 autoFocus
                             />
@@ -281,7 +281,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                     </BusquedaDiferida>
                 </div>
 
-                <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-stone-50/30">
+                <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-sauna-control/30">
                     {loadingProds ? (
                         <div className="col-span-full py-20 flex justify-center"><Spinner /></div>
                     ) : (
@@ -295,16 +295,16 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                 <div
                                     key={prod.id}
                                     onClick={() => handleAddConsumo(prod)}
-                                    className={`relative flex flex-col gap-3 p-4 md:p-6 rounded-3xl border bg-white group transition-colors
-                                        ${agregado ? 'ring-2 ring-emerald-500 border-emerald-300' : 'border-stone-100'}
+                                    className={`relative flex flex-col gap-3 p-4 md:p-6 rounded-3xl border bg-sauna-surface group transition-colors
+                                        ${agregado ? 'ring-2 ring-sauna-green border-sauna-green' : 'border-sauna-border'}
                                         ${!isInfiniteStock(prod) && prod.stock <= 0
                                             ? 'opacity-50 grayscale pointer-events-none'
-                                            : 'cursor-pointer hover:border-emerald-300'}
+                                            : 'cursor-pointer hover:border-sauna-green'}
                                     `}
                                 >
                                     {/* Cantidad Badge */}
                                     {agregado && (
-                                        <div className="absolute -top-2 -right-2 w-7 h-7 bg-emerald-500 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-lg z-10">
+                                        <div className="absolute -top-2 -right-2 w-7 h-7 bg-sauna-green text-sauna-on-accent rounded-full flex items-center justify-center text-sm font-bold shadow-lg z-10">
                                             {agregado.cantidad}
                                         </div>
                                     )}
@@ -316,7 +316,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                                 e.stopPropagation(); // Prevent Adding
                                                 handleRemoveConsumo(prod);
                                             }}
-                                            className="absolute -top-2 -left-2 w-7 h-7 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-red-600 transition-colors z-20"
+                                            className="absolute -top-2 -left-2 w-7 h-7 bg-sauna-danger text-sauna-on-accent rounded-full flex items-center justify-center shadow-lg hover:bg-sauna-danger transition-colors z-20"
                                             title="Deshacer último agregado"
                                         >
                                             <Minus className="w-4 h-4" />
@@ -327,21 +327,21 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                         <Badge variant={prod.tipo === 'VENTA' ? 'success' : prod.tipo === 'ALQUILER' ? 'warning' : 'info'}>
                                             {prod.tipo}
                                         </Badge>
-                                        <span className="font-bold text-stone-900 text-lg">S/ {getPrice(prod).toFixed(2)}</span>
+                                        <span className="font-bold text-sauna-ink text-lg">S/ {getPrice(prod).toFixed(2)}</span>
                                     </div>
-                                    <h3 className="font-bold text-stone-800 text-base group-hover:text-emerald-600 transition-colors line-clamp-2">
+                                    <h3 className="font-bold text-sauna-ink text-base group-hover:text-sauna-green transition-colors line-clamp-2">
                                         {prod.nombre}
                                     </h3>
 
-                                    <div className="mt-auto pt-3 border-t border-stone-50 flex justify-between items-center text-xs text-stone-400 font-medium uppercase tracking-wider">
-                                        <span className={!isInfiniteStock(prod) && prod.stock <= 0 ? 'text-red-500 font-bold' : ''}>
+                                    <div className="mt-auto pt-3 border-t border-sauna-border flex justify-between items-center text-xs text-sauna-ink-muted font-medium uppercase tracking-wider">
+                                        <span className={!isInfiniteStock(prod) && prod.stock <= 0 ? 'text-sauna-danger font-bold' : ''}>
                                             {!isInfiniteStock(prod) && prod.stock <= 0 ? 'AGOTADO' : `Stock: ${isInfiniteStock(prod) ? '∞' : prod.stock}`}
                                         </span>
                                         <div className={`p-2 rounded-lg transition-all ${agregado
-                                            ? 'bg-emerald-500 text-white'
+                                            ? 'bg-sauna-green text-sauna-on-accent'
                                             : !isInfiniteStock(prod) && prod.stock <= 0
-                                                ? 'bg-stone-200 text-stone-400'
-                                                : 'bg-stone-100 text-stone-400 group-hover:bg-emerald-500 group-hover:text-white'
+                                                ? 'bg-sauna-border text-sauna-ink-muted'
+                                                : 'bg-sauna-control text-sauna-ink-muted group-hover:bg-sauna-green group-hover:text-sauna-on-accent'
                                             }`}>
                                             {agregado ? <Check className="w-4 h-4" /> : isInfiniteStock(prod) ? <Timer className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                                         </div>
@@ -351,14 +351,14 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                         })
                     )}
                     {filteredProds?.length === 0 && !loadingProds && (
-                        <div className="col-span-full py-10 text-center text-stone-400">
+                        <div className="col-span-full py-10 text-center text-sauna-ink-muted">
                             No se encontraron productos
                         </div>
                     )}
                 </div>
 
                 {/* Resumen y botón de finalizar */}
-                <div className="p-4 border-t border-stone-200 bg-white shrink-0 pb-safe">
+                <div className="p-4 border-t border-sauna-border bg-sauna-surface shrink-0 pb-safe">
                     {consumosAgregados.length > 0 ? (
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6">
                             <div className="flex-1 min-w-0">
@@ -370,35 +370,35 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                         <span
                                             key={c.id}
                                             title={`${c.cantidad}x ${c.nombre}`}
-                                            className="inline-flex items-center gap-1.5 max-w-[190px] py-1 pl-1 pr-3 rounded-full bg-emerald-50 border border-emerald-100"
+                                            className="inline-flex items-center gap-1.5 max-w-[190px] py-1 pl-1 pr-3 rounded-full bg-sauna-green-soft border border-sauna-green/20"
                                         >
-                                            <span className="shrink-0 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] font-bold">
+                                            <span className="shrink-0 w-5 h-5 rounded-full bg-sauna-green text-sauna-on-accent flex items-center justify-center text-[11px] font-bold">
                                                 {c.cantidad}
                                             </span>
-                                            <span className="truncate text-xs font-semibold text-emerald-800">
+                                            <span className="truncate text-xs font-semibold text-sauna-green">
                                                 {c.nombre}
                                             </span>
                                         </span>
                                     ))}
                                     {consumosAgregados.length > 3 && (
-                                        <span className="text-xs font-semibold text-stone-400">
+                                        <span className="text-xs font-semibold text-sauna-ink-muted">
                                             +{consumosAgregados.length - 3} más
                                         </span>
                                     )}
                                 </div>
-                                <p className="text-xs text-stone-500">
+                                <p className="text-xs text-sauna-ink-secondary">
                                     {totalItems} producto{totalItems !== 1 ? 's' : ''} agregado{totalItems !== 1 ? 's' : ''}
                                 </p>
                             </div>
                             <div className="flex items-center justify-between gap-4 sm:justify-end shrink-0">
                                 <div className="text-left sm:text-right">
-                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Total</p>
-                                    <p className="text-xl font-bold text-stone-900 leading-tight">S/ {totalAgregado.toFixed(2)}</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-sauna-ink-muted">Total</p>
+                                    <p className="text-xl font-bold text-sauna-ink leading-tight">S/ {totalAgregado.toFixed(2)}</p>
                                 </div>
                                 <Button
                                     onClick={onClose}
                                     icon={<CheckCircle2 className="w-5 h-5" />}
-                                    className="shrink-0 px-6 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600"
+                                    className="shrink-0 px-6 py-3 bg-sauna-green"
                                 >
                                     Finalizar
                                 </Button>
@@ -406,7 +406,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                         </div>
                     ) : (
                         <div className="flex items-center justify-between">
-                            <p className="text-sm text-stone-400">
+                            <p className="text-sm text-sauna-ink-muted">
                                 Haz clic en los productos para agregarlos a la cuenta
                             </p>
                             <Button

@@ -106,11 +106,11 @@ export function ServicioTimer({ consumoId, showLabel = true, onExpire, onClick, 
     const isExpired = !isPending && timeLeft <= 0;
 
     let containerClass = "flex items-center gap-2 px-2 py-1 rounded-lg transition-all duration-500 cursor-pointer ";
-    if (isPending) containerClass += "bg-stone-100 text-stone-600 border border-stone-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 group";
-    else if (isExpired) containerClass += "bg-red-100 text-red-700 animate-pulse border border-red-200";
-    else if (isUrgent) containerClass += "bg-orange-100 text-orange-700 border border-orange-200";
-    else if (isWarning) containerClass += "bg-amber-50 text-amber-700 border border-amber-200";
-    else containerClass += "bg-emerald-50 text-emerald-700";
+    if (isPending) containerClass += "bg-sauna-control text-sauna-ink-secondary border border-sauna-border hover:bg-sauna-green-soft hover:text-sauna-green hover:border-sauna-green/20 group";
+    else if (isExpired) containerClass += "bg-sauna-danger-soft text-sauna-danger animate-pulse border border-sauna-danger/20";
+    else if (isUrgent) containerClass += "bg-sauna-warning-soft text-sauna-warning border border-sauna-warning/20";
+    else if (isWarning) containerClass += "bg-sauna-warning-soft text-sauna-warning border border-sauna-warning/20";
+    else containerClass += "bg-sauna-green-soft text-sauna-green";
 
     return (
         <div
@@ -150,6 +150,6 @@ function Spinner({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
         lg: 'w-8 h-8'
     };
     return (
-        <div className={`${sizeMap[size]} border-2 border-stone-300 border-t-stone-600 rounded-full animate-spin`} />
+        <div className={`${sizeMap[size]} border-2 border-sauna-border-strong border-t-stone-600 rounded-full animate-spin`} />
     );
 }

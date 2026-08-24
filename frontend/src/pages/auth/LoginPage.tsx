@@ -39,14 +39,14 @@ const CampoLogin = forwardRef<HTMLInputElement, CampoLoginProps>(
         <div className="space-y-1.5">
             <label
                 htmlFor={id}
-                className="ml-0.5 block text-[0.62rem] font-semibold tracking-[0.14em] text-neutral-600 uppercase"
+                className="ml-0.5 block text-[0.62rem] font-semibold tracking-[0.14em] text-sauna-ink-secondary uppercase"
             >
                 {etiqueta}
             </label>
             <div className="relative">
                 <Icono
                     aria-hidden
-                    className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-neutral-400 sm:size-4"
+                    className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-sauna-ink-muted sm:size-4"
                 />
                 <input
                     id={id}
@@ -54,18 +54,18 @@ const CampoLogin = forwardRef<HTMLInputElement, CampoLoginProps>(
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? `${id}-error` : undefined}
                     className={clsx(
-                        'h-13 w-full rounded-xl bg-white pr-4 pl-11 text-base font-medium text-neutral-950 shadow-sm ring-1 outline-none',
-                        'placeholder:text-neutral-400',
+                        'h-13 w-full rounded-xl bg-sauna-control pr-4 pl-11 text-base font-medium text-sauna-ink ring-1 outline-none',
+                        'placeholder:text-sauna-ink-muted',
                         error
-                            ? 'ring-rose-500/40 focus:ring-2 focus:ring-rose-500'
-                            : 'ring-black/10 focus:ring-2 focus:ring-lime-500',
+                            ? 'ring-sauna-danger/40 focus:ring-2 focus:ring-sauna-danger'
+                            : 'ring-sauna-border-strong focus:ring-2 focus:ring-sauna-green',
                         className
                     )}
                     {...props}
                 />
             </div>
             {error && (
-                <p id={`${id}-error`} className="text-xs text-rose-600">
+                <p id={`${id}-error`} className="text-xs text-sauna-danger">
                     {error}
                 </p>
             )}
@@ -121,22 +121,22 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="isolate flex h-dvh overflow-hidden bg-[#f5f1e7] text-neutral-950 antialiased">
+        <div className="isolate flex h-dvh overflow-hidden bg-sauna-canvas text-sauna-ink antialiased">
             <PanelPromocional />
 
-            <div className="flex flex-1 items-center justify-center overflow-y-auto border-l border-black/5 bg-[radial-gradient(circle_at_12%_10%,rgb(190_242_100_/_0.34),transparent_36%),radial-gradient(circle_at_92%_88%,rgb(250_204_21_/_0.20),transparent_40%),#f5f1e7] p-4 sm:p-6">
-                <div className="flex w-full max-w-md flex-col gap-8 rounded-3xl bg-white/90 p-6 shadow-[0_0_0_1px_rgb(0_0_0_/_0.05),0_20px_50px_-24px_rgb(68_64_60_/_0.35)] backdrop-blur-sm sm:p-8">
+            <div className="flex flex-1 items-center justify-center overflow-y-auto border-l border-sauna-border bg-sauna-canvas p-4 sm:p-6">
+                <div className="flex w-full max-w-md flex-col gap-8 rounded-3xl bg-sauna-surface border border-sauna-border p-6 sombra-flotante sm:p-8">
                     <div className="flex flex-col items-center gap-4">
                         <div className="px-8 py-3">
                             <img
                                 src="/logo-tropical.png"
                                 alt="Sauna Tropical"
-                                className="h-24 w-auto object-contain drop-shadow-[0_8px_12px_rgb(63_98_18_/_0.18)]"
+                                className="h-24 w-auto object-contain"
                             />
                         </div>
                         <div className="text-center">
-                            <h1 className="text-balance text-2xl font-semibold tracking-tight text-neutral-950">Iniciar sesión</h1>
-                            <p className="mt-1 text-pretty text-base text-neutral-500">
+                            <h1 className="text-balance text-2xl font-semibold tracking-tight text-sauna-ink">Iniciar sesión</h1>
+                            <p className="mt-1 text-pretty text-base text-sauna-ink-secondary">
                                 Ingresa tus credenciales para entrar al sistema.
                             </p>
                         </div>
@@ -170,23 +170,23 @@ export default function LoginPage() {
                                 role="alert"
                                 initial={{ opacity: 0, y: -8 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="flex items-center gap-2.5 rounded-xl bg-rose-50 px-4 py-3 ring-1 ring-rose-600/15"
+                                className="flex items-center gap-2.5 rounded-xl bg-sauna-danger-soft px-4 py-3 ring-1 ring-sauna-danger/20"
                             >
-                                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-rose-600" />
-                                <p className="text-sm font-semibold text-rose-700">{serverError}</p>
+                                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-sauna-danger" />
+                                <p className="text-sm font-semibold text-sauna-danger">{serverError}</p>
                             </motion.div>
                         )}
 
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="mt-1 flex h-13 w-full items-center justify-center rounded-xl bg-lime-400 text-xs font-semibold tracking-[0.12em] text-lime-950 uppercase shadow-lg shadow-lime-500/20 transition-transform hover:bg-lime-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 active:scale-[0.96] disabled:pointer-events-none disabled:bg-lime-200 disabled:text-lime-700 disabled:shadow-none"
+                            className="mt-1 flex h-13 w-full items-center justify-center rounded-xl bg-sauna-green text-xs font-semibold tracking-[0.12em] text-sauna-on-accent uppercase transition-colors hover:bg-sauna-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauna-green disabled:pointer-events-none disabled:opacity-50  disabled:shadow-none"
                         >
                             {isLoading ? <Loader2 className="size-5 animate-spin" /> : 'Iniciar sesión'}
                         </button>
                     </form>
 
-                    <p className="border-t border-black/10 pt-4 text-center text-xs text-neutral-500">
+                    <p className="border-t border-sauna-border pt-4 text-center text-xs text-sauna-ink-secondary">
                         © {new Date().getFullYear()} Sauna Tropical · Desarrollado por MYN Systems.
                     </p>
                 </div>

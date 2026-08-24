@@ -49,14 +49,14 @@ export function PanelTimersActivos() {
 
     return (
         <Card
-            className={`p-4 shadow-xl transition-all duration-500 border-none bg-white border-stone-100 ring-1 ring-black/5`}
+            className={`p-4 sombra-flotante transition-colors duration-200 bg-sauna-elevated border border-sauna-border`}
         >
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                    <Clock className={`w-5 h-5 text-emerald-600`} />
-                    <h3 className={`font-black uppercase tracking-tight text-base text-stone-800`}>Servicios Activos</h3>
+                    <Clock className={`w-5 h-5 text-sauna-green`} />
+                    <h3 className={`font-black uppercase tracking-tight text-base text-sauna-ink`}>Servicios Activos</h3>
                 </div>
-                <span className={`bg-emerald-100 text-emerald-700 text-xs font-black px-2 py-0.5 rounded-full`}>
+                <span className={`bg-sauna-green-soft text-sauna-green text-xs font-black px-2 py-0.5 rounded-full`}>
                     {timers.length} EN CURSO
                 </span>
             </div>
@@ -68,27 +68,27 @@ export function PanelTimersActivos() {
                         <div
                             key={timer.id}
                             className={`group relative flex items-center justify-between p-3 rounded-2xl transition-all border
-                                ${isPendiente ? 'bg-slate-50 border-slate-200' :
-                                    timer.vencido ? 'bg-red-50 border-red-100' :
-                                        timer.minutos_restantes <= 5 ? 'bg-orange-50 border-orange-100' :
-                                            timer.minutos_restantes <= 10 ? 'bg-amber-50 border-amber-100' :
-                                                'bg-stone-50 border-stone-100'
+                                ${isPendiente ? 'bg-sauna-control border-sauna-border' :
+                                    timer.vencido ? 'bg-sauna-danger-soft border-sauna-danger/20' :
+                                        timer.minutos_restantes <= 5 ? 'bg-sauna-warning-soft border-sauna-warning/20' :
+                                            timer.minutos_restantes <= 10 ? 'bg-sauna-warning-soft border-sauna-warning/20' :
+                                                'bg-sauna-control border-sauna-border'
                                 } hover:scale-[1.01]`}
                         >
                             <div className="flex items-center gap-3">
-                                <div className={`w-2 h-2 rounded-full ${isPendiente ? 'bg-slate-400' :
-                                    timer.vencido ? 'bg-red-500 animate-pulse' :
-                                        timer.minutos_restantes <= 5 ? 'bg-orange-500 animate-bounce' :
-                                            timer.minutos_restantes <= 10 ? 'bg-amber-500' : 'bg-emerald-500'
+                                <div className={`w-2 h-2 rounded-full ${isPendiente ? 'bg-sauna-ink-muted' :
+                                    timer.vencido ? 'bg-sauna-danger animate-pulse' :
+                                        timer.minutos_restantes <= 5 ? 'bg-sauna-warning animate-bounce' :
+                                            timer.minutos_restantes <= 10 ? 'bg-sauna-warning' : 'bg-sauna-green'
                                     }`} />
                                 <div>
-                                    <p className={`text-sm font-black leading-none mb-1 text-stone-800`}>
+                                    <p className={`text-sm font-black leading-none mb-1 text-sauna-ink`}>
                                         {timer.producto_nombre}
-                                        {isPendiente && <span className="text-[10px] ml-2 text-slate-500 font-normal uppercase bg-slate-200 px-1 rounded">No Iniciado</span>}
+                                        {isPendiente && <span className="text-[10px] ml-2 text-sauna-ink-secondary font-normal uppercase bg-sauna-border px-1 rounded">No Iniciado</span>}
                                     </p>
-                                    <p className={`text-xs font-black uppercase mb-0.5 text-emerald-600`}>{timer.cliente_nombre}</p>
+                                    <p className={`text-xs font-black uppercase mb-0.5 text-sauna-green`}>{timer.cliente_nombre}</p>
                                     {!isPendiente && (
-                                        <p className={`text-xs font-bold uppercase text-stone-400`}>Fin: {timer.hora_fin_estimada.substring(11, 16)}</p>
+                                        <p className={`text-xs font-bold uppercase text-sauna-ink-muted`}>Fin: {timer.hora_fin_estimada.substring(11, 16)}</p>
                                     )}
                                 </div>
                             </div>
@@ -97,7 +97,7 @@ export function PanelTimersActivos() {
                                 {isPendiente ? (
                                     <button
                                         onClick={() => handleIniciar(timer)}
-                                        className="h-8 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold uppercase shadow-sm transition-colors flex items-center gap-1"
+                                        className="h-8 px-3 rounded-lg bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-xs font-bold uppercase shadow-sm transition-colors flex items-center gap-1"
                                     >
                                         <Clock className="w-3 h-3" /> Iniciar
                                     </button>
@@ -115,7 +115,7 @@ export function PanelTimersActivos() {
                                         e.stopPropagation();
                                         handleDelete(timer);
                                     }}
-                                    className={`p-2 rounded-lg transition-colors text-stone-400 hover:text-red-600 hover:bg-red-50`}
+                                    className={`p-2 rounded-lg transition-colors text-sauna-ink-muted hover:text-sauna-danger hover:bg-sauna-danger-soft`}
                                     title="Eliminar servicio"
                                 >
                                     <Trash2 className="w-4 h-4" />

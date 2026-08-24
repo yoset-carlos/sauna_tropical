@@ -109,12 +109,12 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
             <div className="p-6 space-y-6">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-emerald-50 rounded-2xl border border-emerald-100 shadow-sm">
-                            <Users className="w-6 h-6 text-emerald-600" />
+                        <div className="p-2.5 bg-sauna-green-soft rounded-2xl border border-sauna-green/20 shadow-sm">
+                            <Users className="w-6 h-6 text-sauna-green" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-black text-stone-900 tracking-tight">Ajustar Capacidad</h2>
-                            <p className="text-[10px] text-stone-400 font-bold uppercase tracking-wider">Modifica el total de personas o ítems</p>
+                            <h2 className="text-xl font-black text-sauna-ink tracking-tight">Ajustar Capacidad</h2>
+                            <p className="text-[10px] text-sauna-ink-muted font-bold uppercase tracking-wider">Modifica el total de personas o ítems</p>
                         </div>
                     </div>
                 </div>
@@ -123,33 +123,33 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                     {allCategories.map((cat) => {
                         const val = counts[cat.key] || 0;
                         return (
-                            <div key={cat.key} className="flex items-center justify-between p-4 bg-white rounded-2xl border border-stone-100 shadow-sm hover:border-emerald-200 transition-all group">
+                            <div key={cat.key} className="flex items-center justify-between p-4 bg-sauna-surface rounded-2xl border border-sauna-border shadow-sm hover:border-sauna-green/20 transition-all group">
                                 <div className="flex-1">
-                                    <p className="font-bold text-stone-800 leading-none group-hover:text-emerald-900 transition-colors">{cat.label}</p>
-                                    <p className="text-[10px] text-stone-400 font-medium mt-1">{cat.sub}</p>
+                                    <p className="font-bold text-sauna-ink leading-none group-hover:text-sauna-green transition-colors">{cat.label}</p>
+                                    <p className="text-[10px] text-sauna-ink-muted font-medium mt-1">{cat.sub}</p>
                                 </div>
 
-                                <div className="flex items-center gap-4 bg-stone-50 p-1.5 rounded-2xl border border-stone-200/60 shadow-inner">
+                                <div className="flex items-center gap-4 bg-sauna-control p-1.5 rounded-2xl border border-sauna-border/60 shadow-inner">
                                     <button
                                         onClick={() => handleDecrement(cat.key)}
                                         disabled={val <= 0}
                                         className={`w-9 h-9 flex items-center justify-center rounded-xl font-bold transition-all
                                             ${val <= 0
-                                                ? 'bg-transparent text-stone-300 cursor-not-allowed'
-                                                : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-100 hover:border-stone-300 shadow-sm'}`}
+                                                ? 'bg-transparent text-sauna-ink-muted cursor-not-allowed'
+                                                : 'bg-sauna-surface border border-sauna-border text-sauna-ink-secondary hover:bg-sauna-control hover:border-sauna-border-strong shadow-sm'}`}
                                     >
                                         -
                                     </button>
 
                                     <div className="w-10 text-center">
-                                        <span className="text-xl font-black text-stone-800 tabular-nums">
+                                        <span className="text-xl font-black text-sauna-ink tabular-nums">
                                             {val}
                                         </span>
                                     </div>
 
                                     <button
                                         onClick={() => handleIncrement(cat.key)}
-                                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 hover:shadow-lg hover:shadow-emerald-200 font-bold transition-all active:scale-95"
+                                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover hover:shadow-lg font-bold transition-all active:scale-95"
                                     >
                                         +
                                     </button>
@@ -160,13 +160,13 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                 </div>
 
                 <div className="flex gap-3 pt-2">
-                    <Button variant="secondary" onClick={onClose} className="flex-1 border-stone-200 text-stone-500 font-bold uppercase tracking-widest text-[10px]" disabled={isLoading}>
+                    <Button variant="secondary" onClick={onClose} className="flex-1 border-sauna-border text-sauna-ink-secondary font-bold uppercase tracking-widest text-[10px]" disabled={isLoading}>
                         Cancelar
                     </Button>
                     <Button
                         variant="primary"
                         onClick={handleSubmit}
-                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 font-bold uppercase tracking-widest text-[10px] shadow-lg shadow-emerald-100"
+                        className="flex-1 bg-sauna-green hover:bg-sauna-green-hover font-bold uppercase tracking-widest text-[10px] shadow-lg"
                         isLoading={isLoading}
                         icon={<UserPlus className="w-3.5 h-3.5" />}
                     >

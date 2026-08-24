@@ -32,56 +32,47 @@ export function NotificacionReservaModal({
     const isCocina = currentRole?.nombre === 'COCINA';
 
     // Determine styles based on alert level AND role
-    let gradientFrom, gradientTo, textColor, borderColor, title, message, shadowColor, lightBg;
-    let mainBg = 'bg-white';
-    let detailsBg = 'bg-stone-50';
-    let primaryText = 'text-stone-900';
-    let secondaryText = 'text-stone-500';
-    let accentText = 'text-stone-700';
-    let borderStyle = 'border-stone-100';
+    let fondoAcento, textColor, borderColor, title, message, lightBg;
+    let mainBg = 'bg-sauna-elevated';
+    let detailsBg = 'bg-sauna-control';
+    let primaryText = 'text-sauna-ink';
+    let secondaryText = 'text-sauna-ink-secondary';
+    let accentText = 'text-sauna-ink-secondary';
+    let borderStyle = 'border-sauna-border';
 
     if (isCocina) {
-        gradientFrom = 'from-emerald-600';
-        gradientTo = 'to-teal-600';
-        textColor = 'text-emerald-200';
-        borderColor = 'border-emerald-500/30';
-        shadowColor = 'emerald-500';
-        lightBg = 'bg-emerald-400/20';
+        fondoAcento = 'bg-sauna-green';
+        textColor = 'text-sauna-green';
+        borderColor = 'border-sauna-green/30';
+        lightBg = 'bg-sauna-green/20';
         title = is1Min ? '¡TIEMPO POR TERMINAR!' : (is5Min ? '¡ATENCIÓN!' : 'AVISO DE TIEMPO');
         message = is1Min ? 'El servicio finalizará en menos de 1 minuto' : (is5Min ? 'Quedan 5 minutos para finalizar' : 'Quedan 10 minutos de servicio');
 
-        // Dark/Transparent Theme overrides
-        mainBg = 'bg-slate-900/95 backdrop-blur-xl border border-emerald-500/30';
-        detailsBg = 'bg-emerald-900/40 border border-emerald-500/20';
-        primaryText = 'text-white';
-        secondaryText = 'text-emerald-200/70';
-        accentText = 'text-white/90';
-        borderStyle = 'border-emerald-500/20';
+        mainBg = 'bg-sauna-elevated border border-sauna-green/30';
+        detailsBg = 'bg-sauna-green-soft border border-sauna-green/20';
+        primaryText = 'text-sauna-ink';
+        secondaryText = 'text-sauna-ink-secondary';
+        accentText = 'text-sauna-ink';
+        borderStyle = 'border-sauna-green/20';
     } else if (is1Min) {
-        gradientFrom = 'from-rose-600';
-        gradientTo = 'to-red-600';
-        textColor = 'text-rose-600';
-        borderColor = 'border-rose-100';
-        shadowColor = 'rose-600';
-        lightBg = 'bg-rose-50';
+        fondoAcento = 'bg-sauna-danger';
+        textColor = 'text-sauna-danger';
+        borderColor = 'border-sauna-danger/20';
+        lightBg = 'bg-sauna-danger-soft';
         title = '¡TIEMPO POR TERMINAR!';
         message = 'El servicio finalizará en menos de 1 minuto';
     } else if (is5Min) {
-        gradientFrom = 'from-orange-500';
-        gradientTo = 'to-amber-500';
-        textColor = 'text-orange-600';
-        borderColor = 'border-orange-100';
-        shadowColor = 'orange-500';
-        lightBg = 'bg-orange-50';
+        fondoAcento = 'bg-sauna-warning';
+        textColor = 'text-sauna-warning';
+        borderColor = 'border-sauna-warning/20';
+        lightBg = 'bg-sauna-warning-soft';
         title = '¡ATENCIÓN!';
         message = 'Quedan 5 minutos para finalizar';
     } else {
-        gradientFrom = 'from-emerald-500';
-        gradientTo = 'to-teal-600';
-        textColor = 'text-emerald-600';
-        borderColor = 'border-emerald-100';
-        shadowColor = 'emerald-600';
-        lightBg = 'bg-emerald-50';
+        fondoAcento = 'bg-sauna-green';
+        textColor = 'text-sauna-green';
+        borderColor = 'border-sauna-green/20';
+        lightBg = 'bg-sauna-green-soft';
         title = 'AVISO DE TIEMPO';
         message = 'Quedan 10 minutos de servicio';
     }
@@ -94,7 +85,7 @@ export function NotificacionReservaModal({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="absolute inset-0 bg-stone-900/60 backdrop-blur-sm"
+                    className="absolute inset-0 bg-[var(--sauna-overlay)]"
                 />
 
                 {/* Modal Principal */}
@@ -103,26 +94,10 @@ export function NotificacionReservaModal({
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.9, opacity: 0, y: 20 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                    className={`relative ${mainBg} rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden ${isCocina ? '' : 'border border-stone-100'}`}
+                    className={`relative ${mainBg} rounded-modal sombra-flotante max-w-lg w-full overflow-hidden ${isCocina ? '' : 'border border-sauna-border'}`}
                 >
-                    {/* Header with Gradient */}
-                    <div className={`
-                        relative p-8 overflow-hidden
-                        bg-gradient-to-br ${gradientFrom} ${gradientTo}
-                    `}>
-                        {/* Animated Mesh Gradients/Globs */}
-                        <motion.div
-                            initial={{ scale: 0.8, opacity: 0.5 }}
-                            animate={{ scale: 1.2, opacity: 0.8 }}
-                            transition={{ duration: 3, repeat: Infinity, repeatType: "reverse" }}
-                            className="absolute -top-10 -right-10 w-40 h-40 bg-white/20 rounded-full blur-3xl z-0"
-                        />
-                        <motion.div
-                            initial={{ scale: 1, opacity: 0.3 }}
-                            animate={{ scale: 1.5, opacity: 0.6 }}
-                            transition={{ duration: 4, repeat: Infinity, repeatType: "reverse", delay: 1 }}
-                            className="absolute -bottom-10 -left-10 w-40 h-40 bg-black/10 rounded-full blur-3xl z-0"
-                        />
+                    {/* Cabecera: el color solido ES la senal de urgencia. */}
+                    <div className={`relative p-8 overflow-hidden ${fondoAcento}`}>
 
                         {/* Content */}
                         <div className="relative z-10 flex flex-col items-center text-center space-y-4">
@@ -130,22 +105,22 @@ export function NotificacionReservaModal({
                             {/* Icon Container with Pulse for high urgency */}
                             <div className="relative">
                                 {(is1Min || is5Min) && (
-                                    <span className="absolute inset-0 rounded-full bg-white/30 animate-ping"></span>
+                                    <span className="absolute inset-0 rounded-full bg-sauna-on-accent/30 animate-ping"></span>
                                 )}
-                                <div className="bg-white/20 p-4 rounded-2xl backdrop-blur-md shadow-lg border border-white/30 relative z-10">
+                                <div className="bg-sauna-on-accent/15 p-4 rounded-2xl border border-sauna-on-accent/25 relative z-10">
                                     {is1Min ? (
-                                        <AlertOctagon className="w-10 h-10 text-white drop-shadow-md" />
+                                        <AlertOctagon className="w-10 h-10 text-sauna-on-accent" />
                                     ) : (
-                                        <Bell className="w-10 h-10 text-white drop-shadow-md" />
+                                        <Bell className="w-10 h-10 text-sauna-on-accent" />
                                     )}
                                 </div>
                             </div>
 
                             <div>
-                                <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight drop-shadow-sm">
+                                <h2 className="text-2xl md:text-3xl font-black text-sauna-on-accent uppercase tracking-tight">
                                     {title}
                                 </h2>
-                                <p className="text-white/90 font-medium text-lg mt-1">
+                                <p className="text-sauna-on-accent/90 font-medium text-lg mt-1">
                                     {message}
                                 </p>
                             </div>
@@ -153,26 +128,23 @@ export function NotificacionReservaModal({
                     </div>
 
                     {/* Contenido */}
-                    <div className={`p-8 space-y-8 ${isCocina ? 'bg-transparent' : 'bg-white'} relative z-20`}>
+                    <div className="p-8 space-y-8 relative z-20">
                         {/* Tiempo Restante - Central Feature */}
                         <div className="flex justify-center -mt-16 relative z-30">
                             <motion.div
                                 initial={{ scale: 0.8 }}
                                 animate={{ scale: 1 }}
                                 transition={{ type: 'spring', bounce: 0.5 }}
-                                className={`${mainBg} p-2 rounded-full shadow-2xl`}
+                                className={`${mainBg} p-2 rounded-full sombra-flotante`}
                             >
                                 <div className={`
                                     flex flex-col items-center justify-center w-36 h-36 rounded-full border-[6px] 
-                                    ${borderColor} ${isCocina ? 'bg-transparent' : 'bg-white'} relative overflow-hidden group
+                                    ${borderColor} bg-sauna-surface relative overflow-hidden group
                                 `}>
-                                    {/* Inner gradient flush */}
-                                    <div className={`absolute inset-0 opacity-10 bg-gradient-to-b ${gradientFrom} ${gradientTo}`} />
-
-                                    <span className={`text-6xl font-black ${isCocina ? 'text-white' : textColor} leading-none tracking-tighter z-10`}>
+                                    <span className={`text-6xl font-black ${textColor} leading-none tracking-tighter z-10 cifras`}>
                                         {minutosRestantes}
                                     </span>
-                                    <span className={`text-sm font-black ${isCocina ? 'text-white/70' : textColor} uppercase tracking-[0.2em] mt-1 z-10`}>
+                                    <span className={`text-sm font-black ${textColor} uppercase tracking-[0.2em] mt-1 z-10`}>
                                         Minutos
                                     </span>
                                 </div>
@@ -180,8 +152,8 @@ export function NotificacionReservaModal({
                         </div>
 
                         {/* Detalles Card */}
-                        <div className={`${detailsBg} rounded-2xl p-5 ${borderStyle} shadow-inner space-y-4`}>
-                            <div className={`flex items-center justify-between ${isCocina ? 'border-emerald-500/20' : 'border-stone-100'} border-b pb-3 last:border-0 last:pb-0`}>
+                        <div className={`${detailsBg} rounded-card p-5 ${borderStyle} space-y-4`}>
+                            <div className={`flex items-center justify-between ${isCocina ? 'border-sauna-green/20' : 'border-sauna-border'} border-b pb-3 last:border-0 last:pb-0`}>
                                 <div className="flex items-center gap-3">
                                     <div className={`p-2 rounded-lg ${lightBg} ${textColor}`}>
                                         <Clock className="w-5 h-5" />
@@ -191,7 +163,7 @@ export function NotificacionReservaModal({
                                 <span className={`font-extrabold ${primaryText} text-xl text-right`}>{productoNombre}</span>
                             </div>
 
-                            <div className={`flex items-center justify-between ${isCocina ? 'border-emerald-500/20' : 'border-stone-100'} border-b pb-3 last:border-0 last:pb-0`}>
+                            <div className={`flex items-center justify-between ${isCocina ? 'border-sauna-green/20' : 'border-sauna-border'} border-b pb-3 last:border-0 last:pb-0`}>
                                 <div className="flex items-center gap-3">
                                     <div className={`p-2 rounded-lg ${lightBg} ${textColor}`}>
                                         <User className="w-5 h-5" />
@@ -220,9 +192,8 @@ export function NotificacionReservaModal({
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             className={`
-                                w-full py-4 rounded-xl font-black text-lg text-white uppercase tracking-wider shadow-lg shadow-${shadowColor}/30
-                                bg-gradient-to-r ${gradientFrom} ${gradientTo}
-                                hover:shadow-xl transition-all flex items-center justify-center gap-2
+                                w-full py-4 rounded-control font-black text-lg text-sauna-on-accent uppercase tracking-wider
+                                ${fondoAcento} hover:opacity-90 transition-opacity flex items-center justify-center gap-2
                             `}
                         >
                             <span>Entendido</span>

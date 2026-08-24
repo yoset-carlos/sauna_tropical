@@ -113,16 +113,16 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
             <form onSubmit={handleSubmit} className="space-y-6">
                 {paso === 'contar' ? (
                     <>
-                        <div className="p-4 sm:p-5 bg-stone-50 rounded-2xl border border-stone-200">
-                            <p className="text-sm font-bold text-stone-800 mb-1">Cuente el efectivo del cajón</p>
-                            <p className="text-xs text-stone-600 leading-relaxed">
+                        <div className="p-4 sm:p-5 bg-sauna-control rounded-2xl border border-sauna-border">
+                            <p className="text-sm font-bold text-sauna-ink mb-1">Cuente el efectivo del cajón</p>
+                            <p className="text-xs text-sauna-ink-secondary leading-relaxed">
                                 Anote solo los billetes y monedas que tiene físicamente. Los cobros por
                                 Yape no se cuentan aquí. Al continuar verá si cuadra.
                             </p>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-stone-700 flex items-center gap-2">
+                            <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
                                 <DollarSign className="w-4 h-4" />
                                 Efectivo contado
                             </label>
@@ -135,7 +135,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                                     const val = e.target.value;
                                     if (/^[0-9.,]*$/.test(val)) setMontoFinal(val);
                                 }}
-                                className="text-2xl font-black py-4 border-2 focus:border-emerald-500"
+                                className="text-2xl font-black py-4 border-2 focus:border-sauna-green"
                                 required
                                 autoFocus
                             />
@@ -144,72 +144,72 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                 ) : (
                     <>
                         {conteo?.ya_registrado && (
-                            <div className="p-4 rounded-2xl border-2 border-amber-200 bg-amber-50">
-                                <p className="text-sm font-bold text-amber-900 mb-1">
+                            <div className="p-4 rounded-2xl border-2 border-sauna-warning/20 bg-sauna-warning-soft">
+                                <p className="text-sm font-bold text-sauna-warning mb-1">
                                     Este conteo ya estaba registrado
                                 </p>
-                                <p className="text-xs text-amber-800 leading-relaxed">
+                                <p className="text-xs text-sauna-warning leading-relaxed">
                                     Se guardó la primera vez que contó y no se puede rehacer. Si se
                                     equivocó al teclear, pida a un administrador que reabra el conteo.
                                 </p>
                             </div>
                         )}
 
-                        <div className="p-4 rounded-2xl border-2 border-stone-200 bg-stone-50 flex items-center justify-between gap-3">
+                        <div className="p-4 rounded-2xl border-2 border-sauna-border bg-sauna-control flex items-center justify-between gap-3">
                             <div className="flex items-center gap-2 min-w-0">
-                                <Lock className="w-4 h-4 text-stone-500 shrink-0" />
-                                <p className="text-xs font-bold text-stone-600 uppercase tracking-wide truncate">
+                                <Lock className="w-4 h-4 text-sauna-ink-secondary shrink-0" />
+                                <p className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wide truncate">
                                     Efectivo contado
                                 </p>
                             </div>
-                            <p className="text-2xl font-black text-stone-900 font-mono shrink-0">
+                            <p className="text-2xl font-black text-sauna-ink font-mono shrink-0">
                                 S/ {contado.toFixed(2)}
                             </p>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                            <div className="p-4 bg-stone-50 rounded-xl border border-stone-100">
-                                <p className="text-xs font-bold text-stone-500 uppercase">Fondo Inicial</p>
-                                <p className="text-lg sm:text-xl font-bold text-stone-800">
+                            <div className="p-4 bg-sauna-control rounded-xl border border-sauna-border">
+                                <p className="text-xs font-bold text-sauna-ink-secondary uppercase">Fondo Inicial</p>
+                                <p className="text-lg sm:text-xl font-bold text-sauna-ink">
                                     S/ {(conteo?.detalle.monto_inicial ?? 0).toFixed(2)}
                                 </p>
                             </div>
-                            <div className="p-4 bg-stone-50 rounded-xl border border-stone-100">
-                                <p className="text-xs font-bold text-stone-500 uppercase">Ventas en efectivo</p>
-                                <p className="text-lg sm:text-xl font-bold text-emerald-600">
+                            <div className="p-4 bg-sauna-control rounded-xl border border-sauna-border">
+                                <p className="text-xs font-bold text-sauna-ink-secondary uppercase">Ventas en efectivo</p>
+                                <p className="text-lg sm:text-xl font-bold text-sauna-green">
                                     S/ {(conteo?.detalle.ventas_efectivo ?? 0).toFixed(2)}
                                 </p>
                             </div>
                         </div>
 
-                        <div className="p-5 bg-emerald-50 rounded-2xl border-2 border-emerald-100">
-                            <p className="text-sm font-bold text-emerald-800 uppercase tracking-wider mb-1 flex items-center gap-2">
+                        <div className="p-5 bg-sauna-green-soft rounded-2xl border-2 border-sauna-green/20">
+                            <p className="text-sm font-bold text-sauna-green uppercase tracking-wider mb-1 flex items-center gap-2">
                                 <Eye className="w-4 h-4" />
                                 Debería haber en el cajón
                             </p>
-                            <p className="text-3xl sm:text-4xl font-black text-emerald-900 font-mono">
+                            <p className="text-3xl sm:text-4xl font-black text-sauna-green font-mono">
                                 S/ {montoEsperado.toFixed(2)}
                             </p>
                         </div>
 
                         <div
                             className={`p-4 rounded-xl flex items-center justify-between gap-3 ${
-                                hasDiferencia ? 'bg-red-50 border border-red-100' : 'bg-emerald-50 border border-emerald-100'
+                                hasDiferencia ? 'bg-sauna-danger-soft border border-sauna-danger/20' : 'bg-sauna-green-soft border border-sauna-green/20'
                             }`}
                         >
                             <div className="flex items-center gap-3 min-w-0">
                                 {hasDiferencia ? (
-                                    <AlertCircle className="w-5 h-5 text-red-500 shrink-0" />
+                                    <AlertCircle className="w-5 h-5 text-sauna-danger shrink-0" />
                                 ) : (
-                                    <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                                    <CheckCircle2 className="w-5 h-5 text-sauna-green shrink-0" />
                                 )}
                                 <div className="min-w-0">
-                                    <p className={`text-sm font-bold ${hasDiferencia ? 'text-red-700' : 'text-emerald-700'}`}>
+                                    <p className={`text-sm font-bold ${hasDiferencia ? 'text-sauna-danger' : 'text-sauna-green'}`}>
                                         {hasDiferencia
                                             ? diferencia < 0 ? 'Falta dinero' : 'Sobra dinero'
                                             : 'Caja Cuadrada'}
                                     </p>
-                                    <p className={`text-xs ${hasDiferencia ? 'text-red-600' : 'text-emerald-600'}`}>
+                                    <p className={`text-xs ${hasDiferencia ? 'text-sauna-danger' : 'text-sauna-green'}`}>
                                         {hasDiferencia ? 'Explique la diferencia abajo' : 'Todo en orden'}
                                     </p>
                                 </div>
@@ -220,12 +220,12 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-stone-700 flex items-center gap-2">
+                            <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
                                 <MessageSquare className="w-4 h-4" />
-                                Notas de Cierre {hasDiferencia && <span className="text-red-500 font-black">*</span>}
+                                Notas de Cierre {hasDiferencia && <span className="text-sauna-danger font-black">*</span>}
                             </label>
                             <textarea
-                                className="w-full p-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-emerald-500 font-medium"
+                                className="w-full p-3 rounded-xl border border-sauna-border focus:ring-2 focus:ring-sauna-green font-medium"
                                 rows={3}
                                 placeholder="Explique cualquier diferencia o detalle de la jornada..."
                                 value={notas}
@@ -250,7 +250,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                     <Button
                         type="submit"
                         variant="primary"
-                        className="flex-1 bg-stone-900 hover:bg-black"
+                        className="flex-1 bg-sauna-ink hover:opacity-90"
                         isLoading={isLoading}
                         disabled={paso === 'contar' && !montoValido}
                     >

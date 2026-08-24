@@ -87,19 +87,19 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
             <form onSubmit={handleSubmit} className="p-6 space-y-6">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="p-3 bg-emerald-100 rounded-2xl">
-                            <UserPlus className="w-6 h-6 text-emerald-600" />
+                        <div className="p-3 bg-sauna-green-soft rounded-2xl">
+                            <UserPlus className="w-6 h-6 text-sauna-green" />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-bold text-stone-900">
+                            <h2 className="text-2xl font-bold text-sauna-ink">
                                 {user ? 'Editar Usuario' : 'Nuevo Usuario'}
                             </h2>
-                            <p className="text-sm text-stone-500">
+                            <p className="text-sm text-sauna-ink-secondary">
                                 {user ? 'Actualizar información del personal' : 'Registrar nuevo miembro del equipo'}
                             </p>
                         </div>
                     </div>
-                    <button type="button" onClick={onClose} className="p-2 hover:bg-stone-100 rounded-lg transition-colors">
+                    <button type="button" onClick={onClose} className="p-2 hover:bg-sauna-control rounded-lg transition-colors">
                         <X className="w-6 h-6" />
                     </button>
                 </div>
@@ -132,7 +132,7 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
                 </div>
 
                 <div>
-                    <label className="block text-sm font-semibold text-stone-700 mb-2">
+                    <label className="block text-sm font-semibold text-sauna-ink-secondary mb-2">
                         <Camera className="w-4 h-4 inline mr-1" />
                         URL de Foto de Perfil
                     </label>
@@ -147,7 +147,7 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
                             <img
                                 src={formData.foto_perfil}
                                 alt="Preview"
-                                className="w-24 h-24 rounded-full object-cover border-2 border-emerald-500"
+                                className="w-24 h-24 rounded-full object-cover border-2 border-sauna-green"
                                 onError={(e) => {
                                     (e.target as HTMLImageElement).style.display = 'none';
                                     toast.error('URL de imagen inválida');
@@ -158,7 +158,7 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
                 </div>
 
                 <div>
-                    <label className="block text-sm font-semibold text-stone-700 mb-3">
+                    <label className="block text-sm font-semibold text-sauna-ink-secondary mb-3">
                         Roles / Permisos
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -166,17 +166,17 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
                             <label
                                 key={role.id}
                                 className={`flex items-center gap-3 p-3 border-2 rounded-xl cursor-pointer transition-all ${formData.roles.includes(role.id)
-                                    ? 'border-emerald-500 bg-emerald-50'
-                                    : 'border-stone-200 hover:border-emerald-300'
+                                    ? 'border-sauna-green bg-sauna-green-soft'
+                                    : 'border-sauna-border hover:border-sauna-green'
                                     }`}
                             >
                                 <input
                                     type="checkbox"
                                     checked={formData.roles.includes(role.id)}
                                     onChange={() => handleRoleToggle(role.id)}
-                                    className="w-5 h-5 text-emerald-500 rounded focus:ring-emerald-500"
+                                    className="w-5 h-5 text-sauna-green rounded focus:ring-sauna-green"
                                 />
-                                <span className={`font-medium ${formData.roles.includes(role.id) ? 'text-emerald-700' : 'text-stone-700'}`}>
+                                <span className={`font-medium ${formData.roles.includes(role.id) ? 'text-sauna-green' : 'text-sauna-ink-secondary'}`}>
                                     {role.nombre}
                                 </span>
                             </label>

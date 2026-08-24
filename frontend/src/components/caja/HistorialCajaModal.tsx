@@ -47,26 +47,26 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                         rows={sesiones}
                         rowKey={(sesion: any) => sesion.id}
                         minWidth="900px"
-                        theadRowClassName="bg-stone-50 text-stone-500 uppercase font-bold text-xs"
-                        tbodyClassName="divide-y divide-stone-100"
-                        rowClassName="hover:bg-stone-50 transition-colors"
+                        theadRowClassName="bg-sauna-control text-sauna-ink-secondary uppercase font-bold text-xs"
+                        tbodyClassName="divide-y divide-sauna-border"
+                        rowClassName="hover:bg-sauna-control transition-colors"
                         headerCellClassName="px-4 py-3"
                         bodyCellClassName="px-4 py-3"
-                        empty={<p className="text-stone-400">No hay registros de sesiones de caja.</p>}
+                        empty={<p className="text-sauna-ink-muted">No hay registros de sesiones de caja.</p>}
                         columns={[
                             {
                                 key: 'id',
                                 header: 'ID',
                                 mobile: 'title',
                                 headerClassName: 'rounded-l-lg',
-                                cellClassName: 'font-black text-emerald-600',
+                                cellClassName: 'font-black text-sauna-green',
                                 cell: (sesion: any) => `#${sesion.id.toString().padStart(5, '0')}`,
                             },
                             {
                                 key: 'fecha',
                                 header: 'Fecha',
                                 mobile: 'meta',
-                                cellClassName: 'font-bold text-stone-700',
+                                cellClassName: 'font-bold text-sauna-ink-secondary',
                                 cell: (sesion: any) => isValidDate(sesion.fecha_apertura) ? format(new Date(sesion.fecha_apertura), "dd/MM/yyyy", { locale: es }) : '--',
                             },
                             {
@@ -74,10 +74,10 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 header: 'Apertura',
                                 cell: (sesion: any) => (
                                     <div className="flex flex-col md:items-start items-end">
-                                        <span className="font-bold text-stone-800 text-xs">
+                                        <span className="font-bold text-sauna-ink text-xs">
                                             {isValidDate(sesion.fecha_apertura) ? format(new Date(sesion.fecha_apertura), "HH:mm", { locale: es }) : '--'}
                                         </span>
-                                        <span className="text-[10px] text-stone-400 uppercase tracking-tighter">
+                                        <span className="text-[10px] text-sauna-ink-muted uppercase tracking-tighter">
                                             {sesion.username_apertura || 'ADMIN'}
                                         </span>
                                     </div>
@@ -88,10 +88,10 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 header: 'Cierre',
                                 cell: (sesion: any) => (
                                     <div className="flex flex-col md:items-start items-end">
-                                        <span className="font-bold text-stone-800 text-xs">
+                                        <span className="font-bold text-sauna-ink text-xs">
                                             {isValidDate(sesion.fecha_cierre) ? format(new Date(sesion.fecha_cierre), "HH:mm", { locale: es }) : '--'}
                                         </span>
-                                        <span className="text-[10px] text-stone-400 uppercase tracking-tighter">
+                                        <span className="text-[10px] text-sauna-ink-muted uppercase tracking-tighter">
                                             {sesion.username_cierre || (sesion.estado === 'CERRADA' ? 'ADMIN' : '--')}
                                         </span>
                                     </div>
@@ -111,7 +111,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 header: 'Ventas',
                                 align: 'center',
                                 cell: (sesion: any) => (
-                                    <span className="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-lg font-black text-xs">
+                                    <span className="bg-sauna-green-soft text-sauna-green px-2 py-0.5 rounded-lg font-black text-xs">
                                         +{sesion.total_ventas_count || 0}
                                     </span>
                                 ),
@@ -121,7 +121,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 header: 'Gastos',
                                 align: 'center',
                                 cell: (sesion: any) => (
-                                    <span className="bg-red-50 text-red-600 px-2 py-0.5 rounded-lg font-black text-xs">
+                                    <span className="bg-sauna-danger-soft text-sauna-danger px-2 py-0.5 rounded-lg font-black text-xs">
                                         -{sesion.total_egresos_count || 0}
                                     </span>
                                 ),
@@ -130,7 +130,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 key: 'saldo',
                                 header: 'Saldo Final',
                                 align: 'right',
-                                cellClassName: 'font-black text-stone-900',
+                                cellClassName: 'font-black text-sauna-ink',
                                 cell: (sesion: any) => `S/ ${sesion.monto_final ? parseFloat(sesion.monto_final).toLocaleString('es-PE', { minimumFractionDigits: 2 }) : '--'}`,
                             },
                             {
@@ -142,7 +142,7 @@ export function HistorialCajaModal({ isOpen, onClose }: HistorialCajaModalProps)
                                 cell: (sesion: any) => (
                                     <button
                                         onClick={() => setSelectedSesionId(sesion.id)}
-                                        className="inline-flex w-full md:w-auto items-center justify-center gap-1.5 px-3 py-1.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-emerald-600 hover:bg-emerald-50 hover:border-emerald-200 transition-all shadow-sm"
+                                        className="inline-flex w-full md:w-auto items-center justify-center gap-1.5 px-3 py-1.5 bg-sauna-surface border border-sauna-border rounded-xl text-xs font-bold text-sauna-green hover:bg-sauna-green-soft hover:border-sauna-green/20 transition-all shadow-sm"
                                     >
                                         <span className="text-sm">🖨️</span> Reporte
                                     </button>

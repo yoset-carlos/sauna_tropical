@@ -218,16 +218,16 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                 {/* FORMULARIO PRINCIPAL DE RESERVA */}
                 <div className="space-y-6">
                     {/* SECCIÓN 1: CLIENTE */}
-                    <div className="bg-stone-50/50 p-4 rounded-2xl border border-stone-100 space-y-4">
+                    <div className="bg-sauna-control/50 p-4 rounded-2xl border border-sauna-border space-y-4">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <UserIcon className="w-4 h-4 text-emerald-600" />
-                                <h3 className="text-[10px] font-black text-stone-400 uppercase tracking-widest leading-none">Datos del Cliente</h3>
+                                <UserIcon className="w-4 h-4 text-sauna-green" />
+                                <h3 className="text-[10px] font-black text-sauna-ink-muted uppercase tracking-widest leading-none">Datos del Cliente</h3>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setIsTemporal(!isTemporal)}
-                                className={`text-[9px] font-black px-2 py-1 rounded-full border transition-all ${isTemporal ? 'bg-amber-100 border-amber-200 text-amber-700' : 'bg-white border-stone-200 text-stone-400'}`}
+                                className={`text-[9px] font-black px-2 py-1 rounded-full border transition-all ${isTemporal ? 'bg-sauna-warning-soft border-sauna-warning/20 text-sauna-warning' : 'bg-sauna-surface border-sauna-border text-sauna-ink-muted'}`}
                             >
                                 {isTemporal ? 'BUSCAR EXISTENTE' : 'REGISTRAR MANUAL'}
                             </button>
@@ -242,14 +242,14 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                         maxLength={8}
                                         value={dniManual}
                                         onChange={(e) => setDniManual(e.target.value.replace(/\D/g, ''))}
-                                        className="font-black rounded-xl h-10 border-stone-200"
+                                        className="font-black rounded-xl h-10 border-sauna-border"
                                     />
                                     <Input
                                         label="Nombre Completo *"
                                         placeholder="Escriba el nombre aquí"
                                         value={nombreTemporal}
                                         onChange={(e) => setNombreTemporal(e.target.value)}
-                                        className="font-black rounded-xl h-10 border-stone-200"
+                                        className="font-black rounded-xl h-10 border-sauna-border"
                                         required
                                     />
                                 </div>
@@ -258,7 +258,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                     placeholder="Número de contacto..."
                                     value={telefonoTemporal}
                                     onChange={(e) => setTelefonoTemporal(e.target.value)}
-                                    className="font-black rounded-xl h-10 border-stone-200"
+                                    className="font-black rounded-xl h-10 border-sauna-border"
                                 />
                             </div>
                         ) : (
@@ -272,10 +272,10 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                     </div>
 
                     {/* SECCIÓN 2: SERVICIO Y FECHA */}
-                    <div className="bg-white p-4 rounded-2xl border border-stone-100 shadow-sm space-y-5">
+                    <div className="bg-sauna-surface p-4 rounded-2xl border border-sauna-border shadow-sm space-y-5">
                         <div className="flex items-center gap-2">
-                            <TargetIcon className="w-4 h-4 text-emerald-600" />
-                            <h3 className="text-[10px] font-black text-stone-400 uppercase tracking-widest leading-none">Servicio y Horario</h3>
+                            <TargetIcon className="w-4 h-4 text-sauna-green" />
+                            <h3 className="text-[10px] font-black text-sauna-ink-muted uppercase tracking-widest leading-none">Servicio y Horario</h3>
                         </div>
 
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -285,31 +285,31 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                     type="button"
                                     onClick={() => setFormData(prev => ({ ...prev, recurso_id: String(r.id) }))}
                                     className={`p-2.5 rounded-xl border-2 transition-all text-left relative ${formData.recurso_id === String(r.id)
-                                        ? 'bg-emerald-600 border-emerald-600 text-white shadow-md'
-                                        : 'bg-white border-stone-50 text-stone-600 hover:border-emerald-200'
+                                        ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-md'
+                                        : 'bg-sauna-surface border-sauna-border text-sauna-ink-secondary hover:border-sauna-green/20'
                                         }`}
                                 >
                                     <p className="text-[10px] font-black uppercase mb-0.5 truncate">{r.nombre}</p>
-                                    <p className={`text-[9px] font-bold ${formData.recurso_id === String(r.id) ? 'text-emerald-100' : 'text-emerald-600'}`}>
+                                    <p className={`text-[9px] font-bold ${formData.recurso_id === String(r.id) ? 'text-sauna-on-accent/80' : 'text-sauna-green'}`}>
                                         S/ {parseFloat(r.precio).toFixed(2)}
                                     </p>
                                     {formData.recurso_id === String(r.id) && (
-                                        <div className="absolute top-1 right-1 w-1.5 h-1.5 bg-white rounded-full" />
+                                        <div className="absolute top-1 right-1 w-1.5 h-1.5 bg-sauna-surface rounded-full" />
                                     )}
                                 </button>
                             ))}
                         </div>
 
                         {formData.recurso_id && recursos.find(r => String(r.id) === formData.recurso_id)?.tipo === 'SILLON' && (
-                            <div className="p-3 bg-emerald-50/50 rounded-xl border border-emerald-100 flex items-center justify-between gap-4">
-                                <p className="text-[9px] font-black text-emerald-700 uppercase tracking-tight">Capacidad:</p>
+                            <div className="p-3 bg-sauna-green-soft/50 rounded-xl border border-sauna-green/20 flex items-center justify-between gap-4">
+                                <p className="text-[9px] font-black text-sauna-green uppercase tracking-tight">Capacidad:</p>
                                 <div className="flex gap-2 flex-1">
                                     {[1, 2].map(pax => (
                                         <button
                                             key={pax}
                                             type="button"
                                             onClick={() => setSillonPax(pax as 1 | 2)}
-                                            className={`flex-1 py-1.5 rounded-lg border-2 transition-all text-[9px] font-black ${sillonPax === pax ? 'bg-white border-emerald-500 text-emerald-700 shadow-sm' : 'bg-transparent border-emerald-100 text-emerald-300'}`}
+                                            className={`flex-1 py-1.5 rounded-lg border-2 transition-all text-[9px] font-black ${sillonPax === pax ? 'bg-sauna-surface border-sauna-green text-sauna-green shadow-sm' : 'bg-transparent border-sauna-green/20 text-sauna-green'}`}
                                         >
                                             {pax} PERS. (S/ {pax === 1 ? '8.00' : '15.00'})
                                         </button>
@@ -318,29 +318,29 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                             </div>
                         )}
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-stone-50">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-sauna-border">
                             <div className="space-y-1">
-                                <label className="text-[9px] font-black text-stone-400 uppercase px-1">Fecha</label>
+                                <label className="text-[9px] font-black text-sauna-ink-muted uppercase px-1">Fecha</label>
                                 <Input
                                     type="date"
                                     value={formData.fecha}
                                     onChange={(e) => setFormData(prev => ({ ...prev, fecha: e.target.value }))}
-                                    className="font-black rounded-xl h-10 border-stone-200 text-xs"
+                                    className="font-black rounded-xl h-10 border-sauna-border text-xs"
                                     required
                                 />
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[9px] font-black text-stone-400 uppercase px-1">Inicio</label>
+                                <label className="text-[9px] font-black text-sauna-ink-muted uppercase px-1">Inicio</label>
                                 <Input
                                     type="time"
                                     value={formData.hora_inicio}
                                     onChange={(e) => setFormData(prev => ({ ...prev, hora_inicio: e.target.value }))}
-                                    className="font-black rounded-xl h-10 border-stone-200 text-xs"
+                                    className="font-black rounded-xl h-10 border-sauna-border text-xs"
                                     required
                                 />
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[9px] font-black text-stone-400 uppercase px-1">Minutos</label>
+                                <label className="text-[9px] font-black text-sauna-ink-muted uppercase px-1">Minutos</label>
                                 <Input
                                     type="text"
                                     inputMode="numeric"
@@ -349,7 +349,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                         const val = e.target.value;
                                         if (/^[0-9]*$/.test(val)) setFormData(prev => ({ ...prev, duracion_minutos: val }));
                                     }}
-                                    className="font-black rounded-xl h-10 border-stone-200 text-xs"
+                                    className="font-black rounded-xl h-10 border-sauna-border text-xs"
                                     required
                                 />
                             </div>
@@ -358,12 +358,12 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                 </div>
 
                 {/* SECCIÓN 3: PAGO Y CONFIRMACIÓN */}
-                <div className="bg-stone-50/50 p-4 rounded-2xl border border-stone-100 space-y-4">
+                <div className="bg-sauna-control/50 p-4 rounded-2xl border border-sauna-border space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                         <div className="space-y-3">
                             <div className="flex items-center gap-2">
-                                <ClockIcon className="w-4 h-4 text-amber-500" />
-                                <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest">Adelanto (Opcional)</label>
+                                <ClockIcon className="w-4 h-4 text-sauna-warning" />
+                                <label className="text-[10px] font-black text-sauna-ink-muted uppercase tracking-widest">Adelanto (Opcional)</label>
                             </div>
                             <div className="flex gap-2">
                                 <Input
@@ -375,10 +375,10 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                         const val = e.target.value;
                                         if (/^[0-9.,]*$/.test(val)) setFormData(prev => ({ ...prev, adelanto: val }));
                                     }}
-                                    className="font-black border-stone-200 h-10 rounded-xl flex-[2] bg-white"
+                                    className="font-black border-sauna-border h-10 rounded-xl flex-[2] bg-sauna-surface"
                                 />
                                 <select
-                                    className="flex-1 p-2 rounded-xl font-black text-[9px] border border-stone-200 bg-white"
+                                    className="flex-1 p-2 rounded-xl font-black text-[9px] border border-sauna-border bg-sauna-surface"
                                     value={formData.adelanto_metodo}
                                     onChange={(e) => setFormData(prev => ({ ...prev, adelanto_metodo: e.target.value }))}
                                 >
@@ -388,7 +388,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                             </div>
                         </div>
 
-                        <div className="p-4 bg-emerald-600 rounded-2xl text-white shadow-lg text-center">
+                        <div className="p-4 bg-sauna-green rounded-2xl text-sauna-on-accent shadow-lg text-center">
                             <p className="text-[9px] font-black uppercase opacity-60">Total Estimado</p>
                             <p className="text-2xl font-black">S/ {formData.precio_total.toFixed(2)}</p>
                         </div>
@@ -401,12 +401,12 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                         type="button"
                         onClick={() => setImmediateCheckIn(!immediateCheckIn)}
                         className={`w-full p-3 rounded-2xl border-2 transition-all flex items-center justify-between ${immediateCheckIn
-                            ? 'bg-emerald-600 border-emerald-600 text-white shadow-md'
-                            : 'bg-stone-50 border-stone-100 text-stone-400 hover:bg-emerald-50 hover:border-emerald-100'
+                            ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-md'
+                            : 'bg-sauna-control border-sauna-border text-sauna-ink-muted hover:bg-sauna-green-soft hover:border-sauna-green/20'
                             }`}
                     >
                         <div className="flex items-center gap-3 text-left">
-                            <div className={`p-1.5 rounded-lg ${immediateCheckIn ? 'bg-white/20' : 'bg-stone-200'}`}>
+                            <div className={`p-1.5 rounded-lg ${immediateCheckIn ? 'bg-sauna-surface' : 'bg-sauna-border'}`}>
                                 <KeyIcon className="w-4 h-4" />
                             </div>
                             <p className="text-[9px] font-black uppercase tracking-tight">Iniciar servicio ahora (Check-in)</p>
@@ -415,18 +415,18 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                     </button>
 
                     {immediateCheckIn && (
-                        <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div className="p-4 bg-sauna-green-soft rounded-2xl border border-sauna-green/20 grid grid-cols-2 sm:grid-cols-3 gap-3">
                             <div className="space-y-1">
-                                <label className="text-[8px] font-black text-emerald-600 uppercase">Llaves</label>
+                                <label className="text-[8px] font-black text-sauna-green uppercase">Llaves</label>
                                 <Input
                                     type="number"
                                     value={llavesEntregadas}
                                     onChange={(e) => setLlavesEntregadas(e.target.value)}
-                                    className="h-9 rounded-lg border-emerald-100 font-black bg-white"
+                                    className="h-9 rounded-lg border-sauna-green/20 font-black bg-sauna-surface"
                                 />
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[8px] font-black text-emerald-600 uppercase">Efectivo</label>
+                                <label className="text-[8px] font-black text-sauna-green uppercase">Efectivo</label>
                                 <Input
                                     type="text"
                                     inputMode="decimal"
@@ -435,11 +435,11 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                         const val = e.target.value;
                                         if (/^[0-9.,]*$/.test(val)) setMontoEfectivo(val);
                                     }}
-                                    className="h-9 rounded-lg border-emerald-100 font-black bg-white"
+                                    className="h-9 rounded-lg border-sauna-green/20 font-black bg-sauna-surface"
                                 />
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[8px] font-black text-emerald-600 uppercase">Yape</label>
+                                <label className="text-[8px] font-black text-sauna-green uppercase">Yape</label>
                                 <Input
                                     type="text"
                                     inputMode="decimal"
@@ -448,14 +448,14 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                         const val = e.target.value;
                                         if (/^[0-9.,]*$/.test(val)) setMontoYape(val);
                                     }}
-                                    className="h-9 rounded-lg border-emerald-100 font-black bg-white"
+                                    className="h-9 rounded-lg border-sauna-green/20 font-black bg-sauna-surface"
                                 />
                             </div>
                         </div>
                     )}
 
                     {error && (
-                        <div className="p-3 bg-red-50 border border-red-100 rounded-xl flex items-center gap-2 text-red-600">
+                        <div className="p-3 bg-sauna-danger-soft border border-sauna-danger/20 rounded-xl flex items-center gap-2 text-sauna-danger">
                             <AlertIcon className="w-3.5 h-3.5" />
                             <p className="text-[9px] font-black uppercase">{error}</p>
                         </div>
@@ -468,7 +468,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                         <Button
                             type="submit"
                             variant="primary"
-                            className={`flex-[2] rounded-xl h-11 text-[10px] font-black uppercase shadow-lg ${immediateCheckIn ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-100' : 'bg-emerald-600'}`}
+                            className={`flex-[2] rounded-xl h-11 text-[10px] font-black uppercase shadow-lg ${immediateCheckIn ? 'bg-sauna-green hover:bg-sauna-green-hover' : 'bg-sauna-green'}`}
                             isLoading={isLoading}
                             disabled={(!selectedCliente && !isTemporal) || (isTemporal && !nombreTemporal) || !formData.recurso_id}
                         >

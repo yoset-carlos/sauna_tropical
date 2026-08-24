@@ -8,6 +8,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { useEsAdmin } from '../../hooks/useEsAdmin';
 import { esCocina, inicioDe } from './navegacion';
+import { SelectorTema } from './SelectorTema';
 
 export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
     const { user, currentRole, logout } = useAuthStore();
@@ -126,14 +127,14 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                         >
                             <Bell className="w-5 h-5" />
                             {lowStockProducts && lowStockProducts.length > 0 && (
-                                <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-sauna-danger text-white text-xs font-semibold rounded-full flex items-center justify-center cifras">
+                                <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-sauna-danger text-sauna-on-accent text-xs font-semibold rounded-full flex items-center justify-center cifras">
                                     {lowStockProducts.length}
                                 </span>
                             )}
                         </button>
 
                         {isNotifOpen && (
-                            <div className="fixed left-4 right-4 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:w-88 mt-2 rounded-card border border-sauna-border bg-sauna-surface shadow-lg overflow-hidden">
+                            <div className="fixed left-4 right-4 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:w-88 mt-2 rounded-card border border-sauna-border bg-sauna-elevated sombra-menu overflow-hidden">
                                 <div className="px-4 py-3 border-b border-sauna-border">
                                     <h2 className="text-sm font-semibold text-sauna-ink">Alertas de stock</h2>
                                 </div>
@@ -177,7 +178,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                         aria-expanded={isProfileOpen}
                         className="flex items-center gap-2 h-9 pl-1.5 pr-2 rounded-control border border-sauna-border transition-colors duration-150 hover:bg-sauna-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                     >
-                        <span className="w-6 h-6 rounded-full flex items-center justify-center bg-sauna-green text-white shrink-0">
+                        <span className="w-6 h-6 rounded-full flex items-center justify-center bg-sauna-green text-sauna-on-accent shrink-0">
                             <User className="w-3.5 h-3.5" />
                         </span>
                         <span className="hidden sm:block text-left">
@@ -192,7 +193,11 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                     </button>
 
                     {isProfileOpen && (
-                        <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-card border border-sauna-border bg-sauna-surface shadow-lg py-1.5 overflow-hidden">
+                        <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-card border border-sauna-border bg-sauna-elevated sombra-menu py-1.5 overflow-hidden">
+                            <SelectorTema />
+
+                            <div className="my-1.5 border-t border-sauna-border" />
+
                             {/* La comprobación anterior era `=== 'ADMIN'`, un nombre de rol
                                 que no existe en la base: el enlace nunca aparecía.
                                 `useEsAdmin()` es la condición que ya usan Caja e Historial. */}

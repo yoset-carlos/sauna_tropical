@@ -126,14 +126,14 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* SECCIÓN 1: INFORMACIÓN BÁSICA */}
                 <div className="space-y-4">
-                    <div className="flex items-center gap-2 pb-2 border-b border-stone-200">
-                        <Package className="w-5 h-5 text-emerald-600" />
-                        <h3 className="font-bold text-stone-900">Información Básica</h3>
+                    <div className="flex items-center gap-2 pb-2 border-b border-sauna-border">
+                        <Package className="w-5 h-5 text-sauna-green" />
+                        <h3 className="font-bold text-sauna-ink">Información Básica</h3>
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-bold text-stone-700 flex items-center gap-2">
-                            <span className="text-red-500">*</span>
+                        <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
+                            <span className="text-sauna-danger">*</span>
                             Nombre del Producto
                         </label>
                         <Input
@@ -153,7 +153,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                             const baseName = formData.nombre.replace(/ (1\/2 Jarra|Jarra Entera|Vaso)$/, '');
                                             setFormData(prev => ({ ...prev, nombre: `${baseName} ${size} `.trim() }));
                                         }}
-                                        className="px-3 py-1 text-xs font-bold bg-orange-50 text-orange-700 rounded-lg border border-orange-100 hover:bg-orange-100 transition-all active:scale-95"
+                                        className="px-3 py-1 text-xs font-bold bg-sauna-warning-soft text-sauna-warning rounded-lg border border-sauna-warning/20 hover:bg-sauna-warning-soft transition-all active:scale-95"
                                     >
                                         + {size}
                                     </button>
@@ -164,13 +164,13 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-stone-700 flex items-center gap-2">
-                                <Layers className="w-4 h-4 text-stone-400" />
-                                <span className="text-red-500">*</span>
+                            <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
+                                <Layers className="w-4 h-4 text-sauna-ink-muted" />
+                                <span className="text-sauna-danger">*</span>
                                 Categoría
                             </label>
                             <select
-                                className="w-full p-2.5 rounded-xl border border-stone-200 focus:ring-2 focus:ring-emerald-500 font-medium bg-white text-base"
+                                className="w-full p-2.5 rounded-xl border border-sauna-border focus:ring-2 focus:ring-sauna-green font-medium bg-sauna-surface text-base"
                                 value={formData.categoria_id}
                                 onChange={(e) => {
                                     const catId = e.target.value;
@@ -214,12 +214,12 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-stone-700 flex items-center gap-2">
-                                <Info className="w-4 h-4 text-stone-400" />
+                            <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
+                                <Info className="w-4 h-4 text-sauna-ink-muted" />
                                 Tipo de Producto
                             </label>
                             <select
-                                className="w-full p-2.5 rounded-xl border border-stone-200 focus:ring-2 focus:ring-emerald-500 font-medium bg-white text-base"
+                                className="w-full p-2.5 rounded-xl border border-sauna-border focus:ring-2 focus:ring-sauna-green font-medium bg-sauna-surface text-base"
                                 value={formData.tipo}
                                 onChange={(e) => setFormData({ ...formData, tipo: e.target.value })}
                                 required
@@ -241,9 +241,9 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
 
                     {formData.ubicacion === 'COCINA' && (
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-stone-700">Unidad de Medida</label>
+                            <label className="text-sm font-bold text-sauna-ink-secondary">Unidad de Medida</label>
                             <select
-                                className="w-full p-2.5 rounded-xl border border-stone-200 focus:ring-2 focus:ring-orange-500 font-medium bg-white text-base"
+                                className="w-full p-2.5 rounded-xl border border-sauna-border focus:ring-2 focus:ring-sauna-warning font-medium bg-sauna-surface text-base"
                                 value={formData.unidad_medida}
                                 onChange={(e) => setFormData({ ...formData, unidad_medida: e.target.value })}
                             >
@@ -263,50 +263,50 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
 
                 {/* SECCIÓN 2: PRECIOS */}
                 <div className="space-y-4">
-                    <div className="flex items-center gap-2 pb-2 border-b border-stone-200">
-                        <DollarSign className="w-5 h-5 text-emerald-600" />
-                        <h3 className="font-bold text-stone-900">Precios</h3>
+                    <div className="flex items-center gap-2 pb-2 border-b border-sauna-border">
+                        <DollarSign className="w-5 h-5 text-sauna-green" />
+                        <h3 className="font-bold text-sauna-ink">Precios</h3>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4">
 
                         {formData.tipo === 'ALQUILER' ? (
                             <div className="space-y-2">
-                                <label className="text-sm font-bold text-sky-700 flex items-center gap-2">
+                                <label className="text-sm font-bold text-sauna-info flex items-center gap-2">
                                     <DollarSign className="w-4 h-4" />
                                     Precio de Alquiler
                                 </label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sky-500 font-bold">S/</span>
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sauna-info font-bold">S/</span>
                                     <Input
                                         type="text"
                                         inputMode="decimal"
                                         value={formData.precio_alquiler}
                                         onChange={(e) => handlePriceInputChange('precio_alquiler', e.target.value)}
                                         placeholder="0.00"
-                                        className="pl-10 text-base font-semibold border-sky-200 focus:border-sky-500"
+                                        className="pl-10 text-base font-semibold border-sauna-info/20 focus:border-sauna-info"
                                     />
                                 </div>
-                                <p className="text-xs text-stone-500">Precio por alquilar este producto</p>
+                                <p className="text-xs text-sauna-ink-secondary">Precio por alquilar este producto</p>
                             </div>
                         ) : (
                             <div className="space-y-2">
-                                <label className="text-sm font-bold text-emerald-700 flex items-center gap-2">
+                                <label className="text-sm font-bold text-sauna-green flex items-center gap-2">
                                     <DollarSign className="w-4 h-4" />
                                     {formData.ubicacion === 'COCINA' ? 'Precio de Venta (Opcional)' : 'Precio de Venta'}
                                 </label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500 font-bold">S/</span>
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sauna-green font-bold">S/</span>
                                     <Input
                                         type="text"
                                         inputMode="decimal"
                                         value={formData.precio_venta}
                                         onChange={(e) => handlePriceInputChange('precio_venta', e.target.value)}
                                         placeholder="0.00"
-                                        className="pl-10 text-base font-semibold border-emerald-200 focus:border-emerald-500"
+                                        className="pl-10 text-base font-semibold border-sauna-green/20 focus:border-sauna-green"
                                     />
                                 </div>
-                                <p className="text-xs text-stone-500">
+                                <p className="text-xs text-sauna-ink-secondary">
                                     {formData.ubicacion === 'COCINA'
                                         ? 'Solo si vendes este insumo directamente'
                                         : 'Precio al que vendes al cliente'}
@@ -319,14 +319,14 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                 {/* SECCIÓN 3: INVENTARIO */}
                 {formData.categoria_id !== '3' && formData.categoria_id !== '13' && formData.categoria_id !== '5' && formData.categoria_id !== '4' && formData.tipo !== 'ALQUILER' && (
                     <div className="space-y-4">
-                        <div className="flex items-center gap-2 pb-2 border-b border-stone-200">
-                            <Layers className="w-5 h-5 text-emerald-600" />
-                            <h3 className="font-bold text-stone-900">Control de Inventario</h3>
+                        <div className="flex items-center gap-2 pb-2 border-b border-sauna-border">
+                            <Layers className="w-5 h-5 text-sauna-green" />
+                            <h3 className="font-bold text-sauna-ink">Control de Inventario</h3>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <label className="text-sm font-bold text-stone-700">
+                                <label className="text-sm font-bold text-sauna-ink-secondary">
                                     Stock Inicial
                                 </label>
                                 <Input
@@ -338,28 +338,28 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-sm font-bold text-red-700">
+                                <label className="text-sm font-bold text-sauna-danger">
                                     Stock Mínimo (Alerta)
                                 </label>
                                 <Input
                                     type="number"
                                     value={formData.stock_minimo}
                                     onChange={(e) => setFormData({ ...formData, stock_minimo: e.target.value })}
-                                    className="text-base font-semibold border-red-200 focus:border-red-500"
+                                    className="text-base font-semibold border-sauna-danger/20 focus:border-sauna-danger"
                                 />
-                                <p className="text-xs text-stone-500">Te alertaremos cuando llegue a este nivel</p>
+                                <p className="text-xs text-sauna-ink-secondary">Te alertaremos cuando llegue a este nivel</p>
                             </div>
                         </div>
                     </div>
                 )}
 
                 {(formData.categoria_id === '3' || formData.categoria_id === '13' || formData.categoria_id === '5' || formData.categoria_id === '4' || formData.tipo === 'ALQUILER') && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <div className="bg-sauna-info-soft border border-sauna-info/20 rounded-xl p-4">
                         <div className="flex items-start gap-3">
-                            <Info className="w-5 h-5 text-blue-600 mt-0.5" />
+                            <Info className="w-5 h-5 text-sauna-info mt-0.5" />
                             <div className="w-full">
-                                <p className="text-sm font-bold text-blue-900">Producto sin control de stock</p>
-                                <p className="text-xs text-blue-700 mt-1 mb-2">
+                                <p className="text-sm font-bold text-sauna-info">Producto sin control de stock</p>
+                                <p className="text-xs text-sauna-info mt-1 mb-2">
                                     {formData.categoria_id === '3'
                                         ? 'Los productos de la categoría "Comidas" se consideran ilimitados y no requieren control de inventario.'
                                         : formData.categoria_id === '13'
@@ -371,8 +371,8 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                 </p>
 
                                 {formData.categoria_id === '5' && (
-                                    <div className="mt-3 pt-3 border-t border-blue-200">
-                                        <label className="text-sm font-bold text-blue-800 flex items-center gap-2 mb-1">
+                                    <div className="mt-3 pt-3 border-t border-sauna-info/20">
+                                        <label className="text-sm font-bold text-sauna-info flex items-center gap-2 mb-1">
                                             <Timer className="w-4 h-4" />
                                             Duración del Servicio (Minutos)
                                         </label>
@@ -381,9 +381,9 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                             placeholder="Ej. 30"
                                             value={formData.duracion_minutos}
                                             onChange={(e) => setFormData({ ...formData, duracion_minutos: e.target.value })}
-                                            className="bg-white border-blue-300 focus:border-blue-500 font-semibold text-blue-900"
+                                            className="bg-sauna-surface border-sauna-info focus:border-sauna-info font-semibold text-sauna-info"
                                         />
-                                        <p className="text-xs text-blue-600 mt-1">
+                                        <p className="text-xs text-sauna-info mt-1">
                                             Tiempo estimado para controlar la ocupación de cabinas/recursos.
                                         </p>
                                     </div>
@@ -394,21 +394,21 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                 )}
 
                 {/* SECCIÓN 4: ESTADO */}
-                <div className="flex items-center gap-3 p-4 bg-stone-50 rounded-xl border border-stone-200">
+                <div className="flex items-center gap-3 p-4 bg-sauna-control rounded-xl border border-sauna-border">
                     <input
                         type="checkbox"
                         id="activo"
                         checked={formData.activo === 1}
                         onChange={(e) => setFormData({ ...formData, activo: e.target.checked ? 1 : 0 })}
-                        className="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 border-stone-300"
+                        className="w-5 h-5 rounded text-sauna-green focus:ring-sauna-green border-sauna-border-strong"
                     />
-                    <label htmlFor="activo" className="text-sm font-bold text-stone-700 flex-1">
+                    <label htmlFor="activo" className="text-sm font-bold text-sauna-ink-secondary flex-1">
                         Producto Activo / Disponible para Venta
                     </label>
                 </div>
 
                 {/* BOTONES */}
-                <div className="flex gap-3 pt-4 border-t border-stone-200">
+                <div className="flex gap-3 pt-4 border-t border-sauna-border">
                     <Button
                         type="button"
                         variant="secondary"
@@ -421,7 +421,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                     <Button
                         type="submit"
                         variant="primary"
-                        className="flex-[2] bg-emerald-600 hover:bg-emerald-700 font-bold"
+                        className="flex-[2] bg-sauna-green hover:bg-sauna-green-hover font-bold"
                         isLoading={isLoading}
                     >
                         {producto ? '💾 Guardar Cambios' : '✨ Crear Producto'}

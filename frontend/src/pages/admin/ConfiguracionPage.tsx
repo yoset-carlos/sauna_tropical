@@ -137,10 +137,10 @@ export default function ConfiguracionPage() {
 
     const getIcon = (cat: string) => {
         switch (cat) {
-            case 'EMPRESA': return <Building2 className="w-5 h-5 text-emerald-600" />;
-            case 'SISTEMA': return <Coins className="w-5 h-5 text-blue-600" />;
-            case 'IMPRESION': return <Printer className="w-5 h-5 text-emerald-600" />;
-            default: return <Settings className="w-5 h-5 text-stone-600" />;
+            case 'EMPRESA': return <Building2 className="w-5 h-5 text-sauna-green" />;
+            case 'SISTEMA': return <Coins className="w-5 h-5 text-sauna-info" />;
+            case 'IMPRESION': return <Printer className="w-5 h-5 text-sauna-green" />;
+            default: return <Settings className="w-5 h-5 text-sauna-ink-secondary" />;
         }
     };
 
@@ -148,8 +148,8 @@ export default function ConfiguracionPage() {
         <div className="space-y-8 animate-in fade-in duration-500 max-w-4xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl md:text-3xl font-extrabold text-stone-900 tracking-tight">Configuración Global</h1>
-                    <p className="text-stone-500 font-medium">Personaliza los parámetros del sistema</p>
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">Configuración Global</h1>
+                    <p className="text-sauna-ink-secondary font-medium">Personaliza los parámetros del sistema</p>
                 </div>
                 <Button
                     icon={<Save className="w-4 h-4" />}
@@ -162,12 +162,12 @@ export default function ConfiguracionPage() {
 
             <div className="grid grid-cols-1 gap-6">
                 <Card className="p-0 overflow-hidden">
-                    <div className="px-6 py-4 bg-stone-50 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3">
+                    <div className="px-6 py-4 bg-sauna-control border-b border-sauna-border flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-white rounded-lg shadow-sm border border-stone-100">
-                                <Coins className="w-5 h-5 text-blue-600" />
+                            <div className="p-2 bg-sauna-surface rounded-lg shadow-sm border border-sauna-border">
+                                <Coins className="w-5 h-5 text-sauna-info" />
                             </div>
-                            <h3 className="font-bold text-stone-700 tracking-wide">GESTIÓN DE TARIFAS</h3>
+                            <h3 className="font-bold text-sauna-ink-secondary tracking-wide">GESTIÓN DE TARIFAS</h3>
                         </div>
                         <Button size="sm" onClick={() => handleOpenTarifaModal()} icon={<Plus className="w-4 h-4" />}>
                             Nueva Tarifa
@@ -179,16 +179,16 @@ export default function ConfiguracionPage() {
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 {tarifas?.map((t: any) => (
-                                    <div key={t.id} className="p-4 rounded-xl border border-stone-200 bg-white shadow-sm flex flex-col justify-between">
+                                    <div key={t.id} className="p-4 rounded-xl border border-sauna-border bg-sauna-surface shadow-sm flex flex-col justify-between">
                                         <div>
-                                            <h4 className="font-bold text-stone-800">{t.categoria}</h4>
-                                            <p className="text-xs text-stone-500 mt-1 line-clamp-2">{t.descripcion || 'Sin descripción'}</p>
+                                            <h4 className="font-bold text-sauna-ink">{t.categoria}</h4>
+                                            <p className="text-xs text-sauna-ink-secondary mt-1 line-clamp-2">{t.descripcion || 'Sin descripción'}</p>
                                         </div>
                                             <div className="mt-4 flex items-center justify-between gap-2">
-                                                <span className="font-extrabold text-emerald-600 text-lg">S/ {Number(t.precio).toFixed(2)}</span>
+                                                <span className="font-extrabold text-sauna-green text-lg">S/ {Number(t.precio).toFixed(2)}</span>
                                                 <div className="flex gap-2">
                                                     <Button size="sm" variant="outline" onClick={() => handleOpenTarifaModal(t)}>Editar</Button>
-                                                    <Button size="sm" variant="outline" onClick={() => handleDeleteTarifa(t.id, t.categoria)} className="border-red-200 text-red-500 hover:bg-red-50">
+                                                    <Button size="sm" variant="outline" onClick={() => handleDeleteTarifa(t.id, t.categoria)} className="border-sauna-danger/20 text-sauna-danger hover:bg-sauna-danger-soft">
                                                         <Trash2 className="w-3.5 h-3.5" />
                                                     </Button>
                                                 </div>
@@ -196,7 +196,7 @@ export default function ConfiguracionPage() {
                                     </div>
                                 ))}
                                 {(!tarifas || tarifas.length === 0) && (
-                                    <p className="text-stone-500 col-span-full">No hay tarifas registradas.</p>
+                                    <p className="text-sauna-ink-secondary col-span-full">No hay tarifas registradas.</p>
                                 )}
                             </div>
                         )}
@@ -205,24 +205,24 @@ export default function ConfiguracionPage() {
 
                 {grouped && Object.keys(grouped).map((categoria: string) => (
                     <Card key={categoria} className="p-0 overflow-hidden">
-                        <div className="px-6 py-4 bg-stone-50 border-b border-stone-100 flex items-center gap-3">
-                            <div className="p-2 bg-white rounded-lg shadow-sm border border-stone-100">
+                        <div className="px-6 py-4 bg-sauna-control border-b border-sauna-border flex items-center gap-3">
+                            <div className="p-2 bg-sauna-surface rounded-lg shadow-sm border border-sauna-border">
                                 {getIcon(categoria)}
                             </div>
-                            <h3 className="font-bold text-stone-700 tracking-wide">{categoria}</h3>
+                            <h3 className="font-bold text-sauna-ink-secondary tracking-wide">{categoria}</h3>
                         </div>
                         <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                             {grouped[categoria].map((conf: any) => (
                                 <div key={conf.codigo} className="space-y-1">
-                                    <label className="text-xs font-bold text-stone-500 uppercase tracking-wider block ml-1">
+                                    <label className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider block ml-1">
                                         {conf.descripcion}
                                     </label>
                                     <Input
                                         value={formValues[conf.codigo] || ''}
                                         onChange={(e) => handleChange(conf.codigo, e.target.value)}
-                                        className="font-medium text-stone-800"
+                                        className="font-medium text-sauna-ink"
                                     />
-                                    <p className="text-[10px] text-stone-400 font-mono ml-1">{conf.codigo}</p>
+                                    <p className="text-[10px] text-sauna-ink-muted font-mono ml-1">{conf.codigo}</p>
                                 </div>
                             ))}
                         </div>
@@ -237,7 +237,7 @@ export default function ConfiguracionPage() {
             >
                 <div className="space-y-4">
                     <div>
-                        <label className="text-xs font-bold text-stone-500 uppercase tracking-wider block mb-1">
+                        <label className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider block mb-1">
                             Categoría *
                         </label>
                         <Input
@@ -247,7 +247,7 @@ export default function ConfiguracionPage() {
                         />
                     </div>
                     <div>
-                        <label className="text-xs font-bold text-stone-500 uppercase tracking-wider block mb-1">
+                        <label className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider block mb-1">
                             Precio (S/) *
                         </label>
                         <Input
@@ -259,7 +259,7 @@ export default function ConfiguracionPage() {
                         />
                     </div>
                     <div>
-                        <label className="text-xs font-bold text-stone-500 uppercase tracking-wider block mb-1">
+                        <label className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider block mb-1">
                             Descripción
                         </label>
                         <Input
@@ -270,7 +270,7 @@ export default function ConfiguracionPage() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="text-xs font-bold text-stone-500 uppercase tracking-wider block mb-1">
+                            <label className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider block mb-1">
                                 Edad Mínima
                             </label>
                             <Input
@@ -281,7 +281,7 @@ export default function ConfiguracionPage() {
                             />
                         </div>
                         <div>
-                            <label className="text-xs font-bold text-stone-500 uppercase tracking-wider block mb-1">
+                            <label className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider block mb-1">
                                 Edad Máxima
                             </label>
                             <Input
@@ -292,7 +292,7 @@ export default function ConfiguracionPage() {
                             />
                         </div>
                     </div>
-                    <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-stone-100">
+                    <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-sauna-border">
                         <Button variant="ghost" onClick={() => setIsTarifaModalOpen(false)}>Cancelar</Button>
                         <Button 
                             onClick={handleSaveTarifa}

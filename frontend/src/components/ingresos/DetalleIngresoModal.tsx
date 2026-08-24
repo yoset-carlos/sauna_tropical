@@ -126,11 +126,11 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
 
                 {/* Sección Servicios - Mostrar primero si hay timers */}
                 {hasTimers && (
-                    <div className="bg-emerald-50/50 p-5 rounded-2xl border border-emerald-100">
-                        <h3 className="text-sm font-bold text-emerald-600 uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <div className="bg-sauna-green-soft/50 p-5 rounded-2xl border border-sauna-green/20">
+                        <h3 className="text-sm font-bold text-sauna-green uppercase tracking-widest mb-4 flex items-center gap-2">
                             <Clock className="w-4 h-4" /> Servicios
                             {pendienteTimers.length > 0 && (
-                                <span className="bg-amber-100 text-amber-700 text-[10px] font-black px-2 py-0.5 rounded-full ml-auto">
+                                <span className="bg-sauna-warning-soft text-sauna-warning text-[10px] font-black px-2 py-0.5 rounded-full ml-auto">
                                     {pendienteTimers.length} POR INICIAR
                                 </span>
                             )}
@@ -139,12 +139,12 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                         <div className="space-y-3">
                             {/* Servicios PENDIENTES - con botón Iniciar grande */}
                             {pendienteTimers.map((timer: any) => (
-                                <div key={timer.consumo_id} className="flex items-center justify-between p-3 bg-white border border-amber-200 rounded-xl shadow-sm">
+                                <div key={timer.consumo_id} className="flex items-center justify-between p-3 bg-sauna-surface border border-sauna-warning/20 rounded-xl shadow-sm">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                                        <div className="w-2 h-2 rounded-full bg-sauna-warning animate-pulse" />
                                         <div>
-                                            <p className="font-bold text-stone-800 text-sm">{timer.producto_nombre}</p>
-                                            <span className="text-[10px] font-bold text-amber-600 uppercase bg-amber-50 px-1.5 py-0.5 rounded">
+                                            <p className="font-bold text-sauna-ink text-sm">{timer.producto_nombre}</p>
+                                            <span className="text-[10px] font-bold text-sauna-warning uppercase bg-sauna-warning-soft px-1.5 py-0.5 rounded">
                                                 No Iniciado • {timer.minutos_restantes} min
                                             </span>
                                         </div>
@@ -152,10 +152,10 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                     <button
                                         onClick={() => handleStartService(timer.consumo_id)}
                                         disabled={startingService === timer.consumo_id}
-                                        className="flex items-center gap-2 h-9 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold uppercase shadow-md shadow-emerald-500/20 transition-all disabled:opacity-50"
+                                        className="flex items-center gap-2 h-9 px-4 rounded-lg bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-xs font-bold uppercase shadow-md transition-all disabled:opacity-50"
                                     >
                                         {startingService === timer.consumo_id ? (
-                                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                            <div className="w-4 h-4 border-2 border-sauna-on-accent border-t-transparent rounded-full animate-spin" />
                                         ) : (
                                             <Play className="w-3.5 h-3.5 fill-current" />
                                         )}
@@ -166,10 +166,10 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
 
                             {/* Servicios EN_CURSO - con timer countdown */}
                             {activeTimers.map((timer: any) => (
-                                <div key={timer.consumo_id} className="flex items-center justify-between p-3 bg-white border border-emerald-200 rounded-xl shadow-sm">
+                                <div key={timer.consumo_id} className="flex items-center justify-between p-3 bg-sauna-surface border border-sauna-green/20 rounded-xl shadow-sm">
                                     <div className="flex items-center gap-3">
-                                        <div className={`w-2 h-2 rounded-full ${timer.vencido ? 'bg-red-500 animate-pulse' : 'bg-emerald-500'}`} />
-                                        <p className="font-bold text-stone-800 text-sm">{timer.producto_nombre}</p>
+                                        <div className={`w-2 h-2 rounded-full ${timer.vencido ? 'bg-sauna-danger animate-pulse' : 'bg-sauna-green'}`} />
+                                        <p className="font-bold text-sauna-ink text-sm">{timer.producto_nombre}</p>
                                     </div>
                                     <ServicioTimer
                                         consumoId={timer.consumo_id}
@@ -184,17 +184,17 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
 
                 {/* Sección Llaves */}
                 {!isCocina && (
-                    <div className="bg-stone-50 p-5 rounded-2xl border border-stone-100">
-                        <h3 className="text-sm font-bold text-stone-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <div className="bg-sauna-control p-5 rounded-2xl border border-sauna-border">
+                        <h3 className="text-sm font-bold text-sauna-ink-secondary uppercase tracking-widest mb-4 flex items-center gap-2">
                             <Key className="w-4 h-4" /> Control de Llaves
                         </h3>
 
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <p className="text-2xl md:text-3xl font-black text-stone-800">
-                                    {llavesPendientes} <span className="text-sm font-medium text-stone-400">/ {ingreso?.llaves_entregadas || 0}</span>
+                                <p className="text-2xl md:text-3xl font-black text-sauna-ink">
+                                    {llavesPendientes} <span className="text-sm font-medium text-sauna-ink-muted">/ {ingreso?.llaves_entregadas || 0}</span>
                                 </p>
-                                <p className="text-xs font-bold text-amber-600 uppercase mt-1">
+                                <p className="text-xs font-bold text-sauna-warning uppercase mt-1">
                                     {llavesPendientes > 0 ? 'Pendientes de devolución' : 'Todas devueltas'}
                                 </p>
                             </div>
@@ -204,7 +204,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                 disabled={llavesPendientes <= 0 || returnKeyMutation.isPending}
                                 onClick={() => returnKeyMutation.mutate()}
                                 isLoading={returnKeyMutation.isPending}
-                                className={llavesPendientes > 0 ? 'bg-amber-100 text-amber-800 hover:bg-amber-200 border-amber-200' : ''}
+                                className={llavesPendientes > 0 ? 'bg-sauna-warning-soft text-sauna-warning hover:bg-sauna-warning border-sauna-warning/20' : ''}
                             >
                                 <RotateCcw className="w-4 h-4 mr-2" />
                                 Devolver 1 Llave
@@ -216,20 +216,20 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                 {/* Sección Alquileres */}
                 {!isCocina && (
                     <div>
-                        <h3 className="text-sm font-bold text-stone-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <h3 className="text-sm font-bold text-sauna-ink-secondary uppercase tracking-widest mb-4 flex items-center gap-2">
                             <Package className="w-4 h-4" /> Prendas en Alquiler
                         </h3>
 
                         {alquileres?.length === 0 ? (
-                            <div className="text-center py-8 bg-stone-50 rounded-xl border border-dashed border-stone-200">
-                                <p className="text-stone-400 font-medium">No hay prendas alquiladas en esta cuenta</p>
+                            <div className="text-center py-8 bg-sauna-control rounded-xl border border-dashed border-sauna-border">
+                                <p className="text-sauna-ink-muted font-medium">No hay prendas alquiladas en esta cuenta</p>
                             </div>
                         ) : (
                             <div className="space-y-3">
                                 {alquileres?.map((item: any) => (
-                                    <div key={item.id} className="flex justify-between items-center p-3 bg-white border border-stone-100 rounded-xl shadow-sm">
+                                    <div key={item.id} className="flex justify-between items-center p-3 bg-sauna-surface border border-sauna-border rounded-xl shadow-sm">
                                         <div>
-                                            <p className="font-bold text-stone-800">{item.producto_nombre}</p>
+                                            <p className="font-bold text-sauna-ink">{item.producto_nombre}</p>
                                             <Badge variant={item.estado_alquiler === 'EN_USO' ? 'warning' : item.estado_alquiler === 'DEVUELTO' ? 'success' : 'error'}>
                                                 {item.estado_alquiler}
                                             </Badge>
@@ -240,7 +240,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                                 <Button
                                                     size="sm"
                                                     variant="secondary"
-                                                    className="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200"
+                                                    className="bg-sauna-green-soft text-sauna-green hover:bg-sauna-green-soft border-sauna-green/20"
                                                     onClick={() => returnItemMutation.mutate({ id: item.id, estado: 'DEVUELTO' })}
                                                     disabled={returnItemMutation.isPending}
                                                 >
@@ -249,7 +249,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                                 <Button
                                                     size="sm"
                                                     variant="secondary"
-                                                    className="bg-red-50 text-red-700 hover:bg-red-100 border-red-200"
+                                                    className="bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger-soft border-sauna-danger/20"
                                                     onClick={() => {
                                                         if (confirm('¿Marcar como PERDIDO? Esto no genera cobro automático aún, pero cambia el estado.')) {
                                                             returnItemMutation.mutate({ id: item.id, estado: 'PERDIDO' });
@@ -270,26 +270,26 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
 
                 {/* Sección Consumos de Productos (Nueva para Cocina y General) */}
                 <div>
-                    <h3 className="text-sm font-bold text-stone-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-sauna-ink-secondary uppercase tracking-widest mb-4 flex items-center gap-2">
                         <ShoppingBag className="w-4 h-4" /> Productos y Bebidas
                     </h3>
 
                     {consumos?.filter((c: any) => c.tipo === 'VENTA').length === 0 ? (
-                        <div className="text-center py-8 bg-stone-50 rounded-xl border border-dashed border-stone-200">
-                            <p className="text-stone-400 font-medium">No hay productos registrados</p>
+                        <div className="text-center py-8 bg-sauna-control rounded-xl border border-dashed border-sauna-border">
+                            <p className="text-sauna-ink-muted font-medium">No hay productos registrados</p>
                         </div>
                     ) : (
                         <div className="space-y-2">
                             {consumos?.filter((c: any) => c.tipo === 'VENTA').map((item: any) => (
-                                <div key={item.id} className="flex justify-between items-center p-3 bg-white border border-stone-100 rounded-xl shadow-sm group">
+                                <div key={item.id} className="flex justify-between items-center p-3 bg-sauna-surface border border-sauna-border rounded-xl shadow-sm group">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-lg bg-stone-50 flex items-center justify-center text-stone-400 font-bold text-xs">
+                                        <div className="w-8 h-8 rounded-lg bg-sauna-control flex items-center justify-center text-sauna-ink-muted font-bold text-xs">
                                             {item.cantidad}x
                                         </div>
                                         <div>
-                                            <p className="font-bold text-stone-800 text-sm">{item.producto_nombre}</p>
+                                            <p className="font-bold text-sauna-ink text-sm">{item.producto_nombre}</p>
                                             {!isCocina && (
-                                                <span className="text-[10px] text-stone-400 font-bold uppercase">
+                                                <span className="text-[10px] text-sauna-ink-muted font-bold uppercase">
                                                     S/ {parseFloat(item.total).toFixed(2)}
                                                 </span>
                                             )}
@@ -307,7 +307,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                         <button
                                             onClick={() => handleDeleteConsumo(item.id)}
                                             disabled={deletingId === item.id}
-                                            className="p-2 text-stone-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50"
+                                            className="p-2 text-sauna-ink-muted hover:text-sauna-danger hover:bg-sauna-danger-soft rounded-lg transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50"
                                             title="Eliminar este consumo"
                                         >
                                             {deletingId === item.id ? <Spinner size="sm" /> : <Trash2 className="w-4 h-4" />}
@@ -319,7 +319,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                     )}
                 </div>
 
-                <div className="flex justify-end pt-4 border-t border-stone-100">
+                <div className="flex justify-end pt-4 border-t border-sauna-border">
                     <Button variant="primary" onClick={onClose}>
                         Cerrar
                     </Button>

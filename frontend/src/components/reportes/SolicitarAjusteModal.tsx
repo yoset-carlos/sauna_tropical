@@ -42,25 +42,25 @@ export function SolicitarAjusteModal({ ingresoId, comprobante, onClose }: Props)
             title="Solicitar Ajuste"
         >
             <form onSubmit={handleSubmit} className="space-y-8">
-                <div className="bg-gradient-to-br from-emerald-50 to-teal-50 p-6 rounded-[2rem] border border-emerald-100/50 flex gap-4 text-emerald-900 group transition-all duration-500 hover:shadow-xl hover:shadow-emerald-500/5">
-                    <div className="bg-white p-3 rounded-2xl shadow-sm h-fit group-hover:scale-110 transition-transform duration-500">
-                        <AlertCircle className="w-6 h-6 text-emerald-600" />
+                <div className="bg-sauna-green-soft p-6 rounded-[2rem] border border-sauna-green/20 flex gap-4 text-sauna-green group transition-all duration-500 hover:shadow-xl">
+                    <div className="bg-sauna-surface p-3 rounded-2xl shadow-sm h-fit group-hover:scale-110 transition-transform duration-500">
+                        <AlertCircle className="w-6 h-6 text-sauna-green" />
                     </div>
                     <div className="space-y-2">
                         <p className="text-sm font-medium leading-relaxed opacity-90">
                             Para garantizar la integridad de la caja, las correcciones sobre ventas cerradas requieren aprobación del administrador.
                         </p>
                         <div className="flex items-center gap-2 pt-1">
-                            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400">Comprobante</span>
-                            <span className="text-sm font-bold text-emerald-700 bg-emerald-100/50 px-2 py-0.5 rounded-lg">{comprobante}</span>
+                            <span className="text-[10px] font-black uppercase tracking-wider text-sauna-green">Comprobante</span>
+                            <span className="text-sm font-bold text-sauna-green bg-sauna-green-soft/50 px-2 py-0.5 rounded-lg">{comprobante}</span>
                         </div>
                     </div>
                 </div>
 
                 <div className="space-y-3">
-                    <label className="text-sm font-black uppercase tracking-widest text-slate-500 ml-1">Motivo de la corrección</label>
+                    <label className="text-sm font-black uppercase tracking-widest text-sauna-ink-secondary ml-1">Motivo de la corrección</label>
                     <textarea
-                        className="w-full p-5 rounded-[2rem] border-2 border-slate-100 bg-slate-50/50 focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/10 min-h-[140px] text-sm font-bold text-slate-700 transition-all duration-300 placeholder:text-slate-300 outline-none"
+                        className="w-full p-5 rounded-[2rem] border-2 border-sauna-border bg-sauna-control/50 focus:bg-sauna-surface focus:border-sauna-green focus:ring-4 focus:ring-sauna-green/10 min-h-[140px] text-sm font-bold text-sauna-ink-secondary transition-all duration-300 placeholder:text-sauna-ink-muted outline-none"
                         placeholder="Describe el motivo del ajuste solicitado..."
                         value={motivo}
                         onChange={(e) => setMotivo(e.target.value)}
@@ -74,7 +74,7 @@ export function SolicitarAjusteModal({ ingresoId, comprobante, onClose }: Props)
                         variant="ghost"
                         onClick={onClose}
                         disabled={isLoading}
-                        className="text-slate-400 hover:text-slate-600"
+                        className="text-sauna-ink-muted hover:text-sauna-ink-secondary"
                     >
                         Cancelar
                     </Button>

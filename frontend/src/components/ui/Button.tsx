@@ -33,9 +33,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         );
 
         const variants = {
-            primary: 'bg-sauna-green text-white hover:bg-sauna-green-hover',
-            secondary: 'bg-sauna-surface text-sauna-ink border border-sauna-border hover:bg-sauna-control',
-            danger: 'bg-sauna-danger text-white hover:brightness-90',
+            primary: 'bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover',
+            secondary: 'bg-sauna-surface text-sauna-ink border border-sauna-border-strong hover:bg-sauna-control',
+            danger: 'bg-sauna-danger text-sauna-on-accent hover:brightness-90',
             ghost: 'text-sauna-ink-secondary hover:bg-sauna-control hover:text-sauna-ink',
             outline: 'border border-sauna-green text-sauna-green hover:bg-sauna-green-soft',
         };

@@ -196,17 +196,17 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
             <div className="p-4 space-y-4">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-emerald-100 rounded-xl">
-                            <UserPlus className="w-6 h-6 text-emerald-600" />
+                        <div className="p-2 bg-sauna-green-soft rounded-xl">
+                            <UserPlus className="w-6 h-6 text-sauna-green" />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-bold text-stone-900">Registrar Cliente</h2>
-                            <p className="text-sm text-stone-500">Complete los datos del nuevo cliente</p>
+                            <h2 className="text-2xl font-bold text-sauna-ink">Registrar Cliente</h2>
+                            <p className="text-sm text-sauna-ink-secondary">Complete los datos del nuevo cliente</p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 hover:bg-stone-100 rounded-lg transition-colors"
+                        className="p-2 hover:bg-sauna-control rounded-lg transition-colors"
                     >
                         <X className="w-5 h-5" />
                     </button>
@@ -215,7 +215,7 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {/* DNI con botón de consulta */}
                     <div className="space-y-2">
-                        <label className="block text-sm font-semibold text-stone-700">
+                        <label className="block text-sm font-semibold text-sauna-ink-secondary">
                             DNI
                         </label>
                         <div className="flex gap-2">
@@ -237,7 +237,7 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
                                 {isSearchingDni ? 'Buscando...' : 'Consultar'}
                             </Button>
                         </div>
-                        <p className="text-xs text-stone-500">
+                        <p className="text-xs text-sauna-ink-secondary">
                             Ingrese el DNI y presione "Consultar" para autocompletar los datos
                         </p>
                     </div>
@@ -280,15 +280,15 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
                     />
 
                     {/* Es Academia */}
-                    <div className="flex items-center gap-2 p-4 bg-blue-50 rounded-xl border border-blue-100">
+                    <div className="flex items-center gap-2 p-4 bg-sauna-info-soft rounded-xl border border-sauna-info/20">
                         <input
                             type="checkbox"
                             id="es_academia"
                             checked={formData.es_academia}
                             onChange={(e) => setFormData({ ...formData, es_academia: e.target.checked })}
-                            className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                            className="w-4 h-4 text-sauna-info rounded focus:ring-2 focus:ring-sauna-info"
                         />
-                        <label htmlFor="es_academia" className="text-sm font-medium text-stone-700 cursor-pointer">
+                        <label htmlFor="es_academia" className="text-sm font-medium text-sauna-ink-secondary cursor-pointer">
                             Cliente de Academia (aplica tarifa especial)
                         </label>
                     </div>

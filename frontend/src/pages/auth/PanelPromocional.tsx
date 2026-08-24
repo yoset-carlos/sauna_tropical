@@ -17,7 +17,7 @@ const FIRMA = 'Desarrollado por MYN Systems';
 function FirmaAnimada({ animar }: { animar: boolean }) {
     return (
         <p
-            className="flex flex-wrap text-[22px] leading-none font-extrabold tracking-[0.14em] text-lime-400 uppercase"
+            className="flex flex-wrap text-[22px] leading-none font-extrabold tracking-[0.14em] text-sauna-green-bright uppercase"
             aria-label={FIRMA}
         >
             {FIRMA.split('').map((caracter, indice) => (
@@ -109,7 +109,7 @@ export function PanelPromocional() {
 
                 <div className="flex flex-col gap-7">
                     <div className="flex flex-col gap-3" aria-live="polite">
-                        <div className="flex items-center gap-1.5 text-lime-400">
+                        <div className="flex items-center gap-1.5 text-sauna-green-bright">
                             <Icono className="w-3.5 h-3.5" aria-hidden />
                             <span className="font-mono text-[0.68rem] font-bold tracking-[0.18em] uppercase">
                                 {slide.eyebrow}
@@ -138,7 +138,7 @@ export function PanelPromocional() {
                                 type="button"
                                 onClick={() => ir(actual - 1)}
                                 aria-label="Ver el panel anterior"
-                                className="flex w-11 h-11 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-white/70 backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none active:scale-90"
+                                className="flex w-11 h-11 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-white/70 backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-sauna-green-bright focus-visible:outline-none active:scale-90"
                             >
                                 <ChevronLeft className="w-[1.125rem] h-[1.125rem]" />
                             </button>
@@ -146,7 +146,7 @@ export function PanelPromocional() {
                                 type="button"
                                 onClick={() => ir(actual + 1)}
                                 aria-label="Ver el panel siguiente"
-                                className="flex w-11 h-11 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-white/70 backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:outline-none active:scale-90"
+                                className="flex w-11 h-11 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-white/70 backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-sauna-green-bright focus-visible:outline-none active:scale-90"
                             >
                                 <ChevronRight className="w-[1.125rem] h-[1.125rem]" />
                             </button>
@@ -161,8 +161,8 @@ export function PanelPromocional() {
                                     aria-label={`Ver el panel ${indice + 1}: ${s.eyebrow}`}
                                     aria-current={indice === actual}
                                     className={clsx(
-                                        'h-1.5 rounded-full transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c141b] focus-visible:outline-none',
-                                        indice === actual ? 'w-8 bg-lime-400' : 'w-1.5 bg-white/25'
+                                        'h-1.5 rounded-full transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-sauna-green-bright focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c141b] focus-visible:outline-none',
+                                        indice === actual ? 'w-8 bg-sauna-green-bright' : 'w-1.5 bg-white/25'
                                     )}
                                 />
                             ))}

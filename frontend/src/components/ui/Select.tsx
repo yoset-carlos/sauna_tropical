@@ -30,7 +30,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                         'transition-colors duration-150 text-sauna-ink cursor-pointer',
                         error
                             ? 'border-sauna-danger focus:ring-2 focus:ring-sauna-danger/30'
-                            : 'border-sauna-border focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30',
+                            : 'border-sauna-border-strong focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30',
                         className
                     )}
                     aria-invalid={error ? true : undefined}

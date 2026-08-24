@@ -138,16 +138,16 @@ export default function ProductosPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl md:text-3xl font-extrabold text-stone-900 tracking-tight">📦 Inventario y Logística</h1>
-                    <p className="text-stone-500 font-medium">Gestión de stock en Recepción y Cocina</p>
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">📦 Inventario y Logística</h1>
+                    <p className="text-sauna-ink-secondary font-medium">Gestión de stock en Recepción y Cocina</p>
                 </div>
 
-                <div className="flex items-center gap-2 bg-stone-100 p-1 rounded-xl">
+                <div className="flex items-center gap-2 bg-sauna-control p-1 rounded-xl">
                     <button
                         onClick={() => setActiveLocation('RECEPCION')}
                         className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeLocation === 'RECEPCION'
-                            ? 'bg-white text-emerald-600 shadow-sm'
-                            : 'text-stone-500 hover:text-stone-700'
+                            ? 'bg-sauna-surface text-sauna-green shadow-sm'
+                            : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'
                             }`}
                     >
                         <Store className="w-4 h-4" />
@@ -156,8 +156,8 @@ export default function ProductosPage() {
                     <button
                         onClick={() => setActiveLocation('COCINA')}
                         className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeLocation === 'COCINA'
-                            ? 'bg-white text-orange-600 shadow-sm'
-                            : 'text-stone-500 hover:text-stone-700'
+                            ? 'bg-sauna-surface text-sauna-warning shadow-sm'
+                            : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'
                             }`}
                     >
                         <ChefHat className="w-4 h-4" />
@@ -167,7 +167,7 @@ export default function ProductosPage() {
 
                 <Button
                     variant="primary"
-                    className={`${activeLocation === 'COCINA' ? 'bg-orange-600 hover:bg-orange-700' : 'bg-emerald-600 hover:bg-emerald-700'} gap-2 px-6`}
+                    className={`${activeLocation === 'COCINA' ? 'bg-sauna-warning hover:bg-sauna-warning' : 'bg-sauna-green hover:bg-sauna-green-hover'} gap-2 px-6`}
                     onClick={handleNew}
                 >
                     <Plus className="w-4 h-4" />
@@ -184,8 +184,8 @@ export default function ProductosPage() {
                         className={`
                             px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all transform hover:scale-105
                             ${filterCategory === 'ALL'
-                                ? (activeLocation === 'COCINA' ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/30 ring-2 ring-orange-200' : 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/30 ring-2 ring-emerald-200')
-                                : 'bg-white text-stone-500 border border-stone-200 hover:border-stone-300 hover:bg-stone-50 shadow-sm'
+                                ? (activeLocation === 'COCINA' ? 'bg-sauna-warning text-sauna-on-accent ring-2 ring-sauna-warning' : 'bg-sauna-green text-sauna-on-accent shadow-lg ring-2 ring-sauna-green')
+                                : 'bg-sauna-surface text-sauna-ink-secondary border border-sauna-border hover:border-sauna-border-strong hover:bg-sauna-control shadow-sm'
                             }
                         `}
                     >
@@ -231,8 +231,8 @@ export default function ProductosPage() {
                                 className={`
                                     px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all transform hover:scale-105
                                     ${filterCategory === String(cat.id)
-                                        ? (activeLocation === 'COCINA' ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/30 ring-2 ring-orange-200' : 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/30 ring-2 ring-emerald-200')
-                                        : 'bg-white text-stone-500 border border-stone-200 hover:border-stone-300 hover:bg-stone-50 shadow-sm'
+                                        ? (activeLocation === 'COCINA' ? 'bg-sauna-warning text-sauna-on-accent ring-2 ring-sauna-warning' : 'bg-sauna-green text-sauna-on-accent shadow-lg ring-2 ring-sauna-green')
+                                        : 'bg-sauna-surface text-sauna-ink-secondary border border-sauna-border hover:border-sauna-border-strong hover:bg-sauna-control shadow-sm'
                                     }
                                 `}
                             >
@@ -246,17 +246,17 @@ export default function ProductosPage() {
                 <BusquedaDiferida onBuscar={setBusquedaAplicada}>
                     {(texto, setTexto) => (
                         <div className="relative group">
-                            <div className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none ${activeLocation === 'COCINA' ? 'text-orange-400' : 'text-emerald-400'}`}>
+                            <div className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none ${activeLocation === 'COCINA' ? 'text-sauna-warning' : 'text-sauna-green'}`}>
                                 <Search className="w-5 h-5" />
                             </div>
                             <input
-                                className="block w-full pl-11 pr-4 py-4 bg-white border-0 ring-1 ring-stone-200 rounded-2xl text-stone-900 placeholder:text-stone-400 focus:ring-2 focus:ring-emerald-500/50 shadow-sm transition-all text-base font-medium"
+                                className="block w-full pl-11 pr-4 py-4 bg-sauna-surface border-0 ring-1 ring-sauna-border rounded-2xl text-sauna-ink placeholder:text-sauna-ink-muted focus:ring-2 focus:ring-sauna-green/50 shadow-sm transition-all text-base font-medium"
                                 placeholder={activeLocation === 'COCINA' ? "Buscar insumo, fruta, verdura..." : "Buscar producto por nombre o código..."}
                                 value={texto}
                                 onChange={(e) => setTexto(e.target.value)}
                             />
                             <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                                <Filter className="w-5 h-5 text-stone-300" />
+                                <Filter className="w-5 h-5 text-sauna-ink-muted" />
                             </div>
                         </div>
                     )}
@@ -265,7 +265,7 @@ export default function ProductosPage() {
 
             {/* Tabla de Productos */}
             <Card
-                className={`overflow-hidden shadow-sm ${activeLocation === 'COCINA' ? 'border-t-4 border-t-orange-500 border-stone-100' : 'border-t-4 border-t-emerald-500 border-stone-100'}`}
+                className={`overflow-hidden shadow-sm ${activeLocation === 'COCINA' ? 'border-t-4 border-t-orange-500 border-sauna-border' : 'border-t-4 border-t-emerald-500 border-sauna-border'}`}
             >
                 <DataTable
                     rows={filteredProductos}
@@ -275,19 +275,19 @@ export default function ProductosPage() {
                     // sobre el catálogo entero, no sobre la página visible.
                     pageSize={50}
                     minWidth="760px"
-                    theadRowClassName="bg-stone-50 border-stone-100 border-b"
-                    tbodyClassName="divide-y divide-stone-50"
-                    rowClassName={`transition-colors group ${activeLocation === 'COCINA' ? 'hover:bg-orange-50/30' : 'hover:bg-emerald-50/30'}`}
-                    headerCellClassName="p-4 text-xs font-bold text-stone-400 uppercase tracking-widest"
+                    theadRowClassName="bg-sauna-control border-sauna-border border-b"
+                    tbodyClassName="divide-y divide-sauna-border"
+                    rowClassName={`transition-colors group ${activeLocation === 'COCINA' ? 'hover:bg-sauna-warning-soft/30' : 'hover:bg-sauna-green-soft/30'}`}
+                    headerCellClassName="p-4 text-xs font-bold text-sauna-ink-muted uppercase tracking-widest"
                     bodyCellClassName="p-4"
                     empty={
                         <div className="py-20 text-center">
                             {activeLocation === 'COCINA' ? (
-                                <ChefHat className="w-16 h-16 text-stone-200 mx-auto mb-4" />
+                                <ChefHat className="w-16 h-16 text-sauna-border mx-auto mb-4" />
                             ) : (
-                                <Package className="w-16 h-16 text-stone-200 mx-auto mb-4" />
+                                <Package className="w-16 h-16 text-sauna-border mx-auto mb-4" />
                             )}
-                            <p className="text-stone-400 font-medium">No hay items en {activeLocation === 'COCINA' ? 'Cocina' : 'Recepción'} con esos filtros</p>
+                            <p className="text-sauna-ink-muted font-medium">No hay items en {activeLocation === 'COCINA' ? 'Cocina' : 'Recepción'} con esos filtros</p>
                         </div>
                     }
                     columns={[
@@ -299,7 +299,7 @@ export default function ProductosPage() {
                             cellClassName: 'pl-6',
                             cell: (p: any) => (
                                         <div className="flex items-center gap-3">
-                                            <div className={`w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden ${activeLocation === 'COCINA' ? 'bg-orange-50 text-orange-400' : 'bg-stone-100 text-stone-400'}`}>
+                                            <div className={`w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden ${activeLocation === 'COCINA' ? 'bg-sauna-warning-soft text-sauna-warning' : 'bg-sauna-control text-sauna-ink-muted'}`}>
                                                 {p.imagen ? (
                                                     <img src={p.imagen} alt={p.nombre} className="w-full h-full object-cover" />
                                                 ) : activeLocation === 'COCINA' ? (
@@ -310,7 +310,7 @@ export default function ProductosPage() {
                                             </div>
                                             <div className="flex-1">
                                                 <div className="flex items-center gap-2">
-                                                    <p className={`font-bold leading-none text-stone-900`}>{p.nombre}</p>
+                                                    <p className={`font-bold leading-none text-sauna-ink`}>{p.nombre}</p>
                                                     {p.solo_fines_semana && (
                                                         <Badge variant="warning" className="text-[10px] px-2 py-0.5">
                                                             🗓️ Fines de Semana
@@ -318,7 +318,7 @@ export default function ProductosPage() {
                                                     )}
                                                 </div>
                                                 {!(activeLocation === 'COCINA' && p.categoria_id === 3) && (
-                                                    <p className={`text-xs font-mono mt-1 uppercase text-stone-400`}>
+                                                    <p className={`text-xs font-mono mt-1 uppercase text-sauna-ink-muted`}>
                                                         {p.codigo || (activeLocation === 'COCINA' ? 'INSUMO' : 'SIN CODIGO')}
                                                     </p>
                                                 )}
@@ -336,7 +336,7 @@ export default function ProductosPage() {
                                         ) : (
                                             <div className="space-y-1">
                                                 <Badge variant="neutral" className="text-[10px] uppercase">{p.tipo}</Badge>
-                                                <p className="text-xs text-stone-500 font-medium">{p.categoria_nombre || 'Sin cat.'}</p>
+                                                <p className="text-xs text-sauna-ink-secondary font-medium">{p.categoria_nombre || 'Sin cat.'}</p>
                                             </div>
                             ),
                         },
@@ -355,11 +355,11 @@ export default function ProductosPage() {
                                             </div>
                                         ) : (
                                             <div className="space-y-1">
-                                                <p className={`font-bold ${p.tipo === 'ALQUILER' ? 'text-sky-600' : 'text-emerald-600'}`}>
+                                                <p className={`font-bold ${p.tipo === 'ALQUILER' ? 'text-sauna-info' : 'text-sauna-green'}`}>
                                                     S/ {parseFloat(p.tipo === 'ALQUILER' ? p.precio_alquiler : p.precio_venta).toFixed(2)}
                                                     {p.tipo === 'ALQUILER' && <span className="text-[10px] ml-1 font-normal opacity-70">(Alq)</span>}
                                                 </p>
-                                                <p className="text-[10px] text-stone-400">Costo: S/ {parseFloat(p.costo).toFixed(2)}</p>
+                                                <p className="text-[10px] text-sauna-ink-muted">Costo: S/ {parseFloat(p.costo).toFixed(2)}</p>
                                             </div>
                             ),
                         },
@@ -371,15 +371,15 @@ export default function ProductosPage() {
                             cell: (p: any) => p.tipo === 'SERVICIO' || p.tipo === 'ALQUILER' || activeLocation === 'COCINA' && (p.categoria_id === 3 || p.categoria_id === 13) ? (
                                             <div className="flex flex-col items-center gap-1">
                                                 <Badge variant="neutral" className="text-xs">♾️ Ilimitado</Badge>
-                                                <p className="text-[10px] text-stone-400">Sin control de stock</p>
+                                                <p className="text-[10px] text-sauna-ink-muted">Sin control de stock</p>
                                             </div>
                                         ) : (
                                             <div className="flex flex-col items-center gap-1">
                                                 <p className={`text-xl font-black ${p.stock <= p.stock_minimo
-                                                    ? 'text-red-500'
-                                                    : 'text-stone-900'
+                                                    ? 'text-sauna-danger'
+                                                    : 'text-sauna-ink'
                                                     }`}>
-                                                    {p.stock} <span className={`text-xs font-normal text-stone-500`}>{activeLocation === 'COCINA' ? (p.unidad_medida || 'UND') : ''}</span>
+                                                    {p.stock} <span className={`text-xs font-normal text-sauna-ink-secondary`}>{activeLocation === 'COCINA' ? (p.unidad_medida || 'UND') : ''}</span>
                                                 </p>
                                             </div>
                             ),
@@ -396,7 +396,7 @@ export default function ProductosPage() {
                                             <Button
                                                 variant="secondary"
                                                 size="sm"
-                                                className={`bg-white hover:bg-emerald-100 text-emerald-600 border-stone-100`}
+                                                className={`bg-sauna-surface hover:bg-sauna-green-soft text-sauna-green border-sauna-border`}
                                                 title="Abastecer / Ajustar Stock"
                                                 onClick={() => handleAjuste(p)}
                                                 disabled={p.tipo === 'SERVICIO' && activeLocation !== 'COCINA' || p.categoria_id === 3 || p.categoria_id === 13}
@@ -409,7 +409,7 @@ export default function ProductosPage() {
                                                 <Button
                                                     variant="secondary"
                                                     size="sm"
-                                                    className="bg-white hover:bg-orange-100 text-orange-600 border-stone-100"
+                                                    className="bg-sauna-surface hover:bg-sauna-warning-soft text-sauna-warning border-sauna-border"
                                                     title="Registrar Salida / Merma"
                                                     onClick={() => {
                                                         // TODO: Implementar Salida de Cocina (Merma/Consumo)
@@ -424,7 +424,7 @@ export default function ProductosPage() {
                                             <Button
                                                 variant="secondary"
                                                 size="sm"
-                                                className="bg-white hover:bg-stone-900 hover:text-white border-stone-100"
+                                                className="bg-sauna-surface hover:bg-sauna-ink hover:text-sauna-canvas border-sauna-border"
                                                 onClick={() => handleEdit(p)}
                                             >
                                                 <Edit className="w-4 h-4" />
@@ -433,7 +433,7 @@ export default function ProductosPage() {
                                             <Button
                                                 variant="secondary"
                                                 size="sm"
-                                                className="bg-white hover:bg-red-500 hover:text-white border-stone-100 text-red-500"
+                                                className="bg-sauna-surface hover:bg-sauna-danger hover:text-sauna-on-accent border-sauna-border text-sauna-danger"
                                                 onClick={() => handleDelete(p)}
                                                 isLoading={deleteMutation.isPending && selectedProducto?.id === p.id}
                                             >

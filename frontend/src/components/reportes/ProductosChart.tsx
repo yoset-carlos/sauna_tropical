@@ -8,18 +8,20 @@ import {
     Tooltip,
     Cell
 } from 'recharts';
+import { useTemaGrafico } from '../../theme/useTemaGrafico';
 
 interface Props {
     data: any[];
     dataKeyName: string;
     dataKeyValue: string;
-    color?: string;
 }
 
-export function ProductosChart({ data, dataKeyName, dataKeyValue, color = "#10b981" }: Props) {
+export function ProductosChart({ data, dataKeyName, dataKeyValue }: Props) {
+    const g = useTemaGrafico();
+
     if (!data || data.length === 0) {
         return (
-            <div className="h-full flex flex-col items-center justify-center text-stone-400">
+            <div className="h-full flex flex-col items-center justify-center text-sauna-ink-muted">
                 <p className="font-bold text-xs uppercase tracking-widest">No hay datos</p>
             </div>
         );
@@ -39,18 +41,21 @@ export function ProductosChart({ data, dataKeyName, dataKeyValue, color = "#10b9
                         dataKey={dataKeyName}
                         type="category"
                         width={100}
-                        tick={{ fontSize: 10, fontWeight: 800, fill: '#57534e' }}
+                        tick={{ fontSize: 10, fontWeight: 800, fill: g.eje }}
                         axisLine={false}
                         tickLine={false}
                     />
                     <Tooltip
-                        cursor={{ fill: '#f5f5f4', opacity: 0.4 }}
+                        cursor={{ fill: g.cursor, opacity: 0.4 }}
                         contentStyle={{
-                            borderRadius: '12px',
-                            border: 'none',
-                            boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-                            fontSize: '10px',
-                            fontWeight: 'bold'
+                            borderRadius: 'var(--radius-card)',
+                            border: `1px solid ${g.tooltipBorde}`,
+                            backgroundColor: g.tooltipFondo,
+                            color: g.tooltipTexto,
+                            boxShadow: 'var(--sauna-sombra-menu)',
+                            fontSize: '11px',
+                            fontWeight: 'bold',
+                            padding: '12px'
                         }}
                         formatter={(val: any) => [`S/ ${Number(val).toFixed(2)}`, 'TOTAL']}
                     />
@@ -58,7 +63,7 @@ export function ProductosChart({ data, dataKeyName, dataKeyValue, color = "#10b9
                         {sortedData.map((_, index) => (
                             <Cell
                                 key={`cell-${index}`}
-                                fill={index === 0 ? '#10b981' : index === 1 ? '#34d399' : '#a7f3d0'}
+                                fill={g.rampaVerde[index] ?? g.rampaVerde[g.rampaVerde.length - 1]}
                             />
                         ))}
                     </Bar>

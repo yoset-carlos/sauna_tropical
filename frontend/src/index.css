@@ -2,6 +2,21 @@
 @import "tailwindcss";
 
 /**
+ * Variante `dark:` por atributo.
+ *
+ * `:where()` mantiene la especificidad en cero, igual que hace Tailwind con su
+ * variante por clase: una utilidad `dark:` no debe ganarle a otra utilidad por
+ * accidente.
+ *
+ * REGLA: `dark:` es el último recurso, no la herramienta principal. Casi todo el
+ * modo oscuro se resuelve redefiniendo tokens en el bloque `[data-tema="oscuro"]`
+ * de más abajo. `dark:` se reserva para lo que no es color de token —la opacidad
+ * de una fotografía, por ejemplo—. Está PROHIBIDA dentro de `[data-ticket]`: las
+ * utilidades `dark:` sí se emiten en impresión y el ticket saldría en negro.
+ */
+@custom-variant dark (&:where([data-tema="oscuro"], [data-tema="oscuro"] *));
+
+/**
  * Sistema visual de Sauna Tropical.
  *
  * Los valores salen de `refactorizar_ui/04_sistema_visual.md`, donde están
@@ -13,6 +28,11 @@
  * El prefijo `--color-` no es decorativo: es lo que hace que Tailwind v4 genere
  * `bg-sauna-surface`, `text-sauna-ink`, `border-sauna-border` y compañía. Sin
  * él, la variable existiría pero no habría utilidades que la usaran.
+ *
+ * Y es `@theme`, NO `@theme inline`, también a propósito: así las utilidades
+ * compilan a `background-color: var(--color-sauna-surface)` en vez de al hex
+ * literal, que es justo lo que permite que el tema oscuro funcione redefiniendo
+ * la variable. `@theme inline` rompería el modo oscuro entero.
  */
 @theme {
   --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
@@ -20,22 +40,34 @@
   /* Superficies */
   --color-sauna-canvas: #F6F8F7;
   --color-sauna-surface: #FFFFFF;
+  --color-sauna-elevated: #FFFFFF;
   --color-sauna-control: #F1F5F2;
   --color-sauna-border: #E3EAE6;
+  --color-sauna-border-strong: #CBD8D1;
 
   /* Texto */
   --color-sauna-ink: #14231B;
   --color-sauna-ink-secondary: #526158;
-  --color-sauna-ink-muted: #819087;
+  --color-sauna-ink-muted: #6B7A71;
 
   /* Acento e identidad */
   --color-sauna-green: #168047;
   --color-sauna-green-hover: #11683A;
   --color-sauna-green-soft: #ECF8F0;
+  --color-sauna-on-accent: #FFFFFF;
+
+  /* El verde que se lee sobre una fotografia. Vale lo mismo en los dos temas y
+     por eso NO aparece en el bloque oscuro: el panel del acceso es una
+     superficie oscura permanente, no sigue al tema. */
+  --color-sauna-green-bright: #35AE68;
 
   /* Estados semánticos */
-  --color-sauna-warning: #B7791F;
+  --color-sauna-warning: #A66A13;
+  --color-sauna-warning-soft: #FFFBEB;
   --color-sauna-danger: #C2414B;
+  --color-sauna-danger-soft: #FEF2F2;
+  --color-sauna-info: #1D4ED8;
+  --color-sauna-info-soft: #EFF6FF;
 
   /**
    * Escala tipográfica del documento: 11, 14, 16, 18, 22 y 28 px.
@@ -60,19 +92,144 @@
 }
 
 /**
- * La altura mínima de interacción del documento: 40 px aceptable, 44 px como
- * objetivo accesible. Se expone como variable para que los primitivos no la
- * repitan en píxeles sueltos.
+ * Lo que no lleva prefijo `--color-` porque no debe generar utilidades de color.
+ *
+ * `--sauna-touch*`: la altura mínima de interacción del documento —40 px
+ * aceptable, 44 px como objetivo accesible—. Se expone como variable para que
+ * los primitivos no la repitan en píxeles sueltos.
+ *
+ * `--sauna-overlay`: el velo de modales y drawer. NO puede ser `sauna-ink/40`,
+ * que es lo que se usaba antes: en el tema oscuro la tinta es casi blanca y el
+ * velo se convertiría en un fogonazo.
+ *
+ * `--sauna-sombra-*`: la elevación. En claro es una sombra; en oscuro una
+ * sombra negra no se ve, así que allí pasa a ser un anillo de luz muy tenue más
+ * una sombra densa que oscurece alrededor. En claro se eleva con sombra; en
+ * oscuro, con luz.
  */
 :root {
+  /* Le dice al navegador de qué color pintar `select`, `input type=date`, las
+     barras de desplazamiento del sistema y el autorrelleno de Chrome. Sin esto,
+     un desplegable nativo sale blanco en medio de un panel oscuro. */
+  color-scheme: light;
+
   --sauna-touch: 2.5rem;      /* 40 */
   --sauna-touch-lg: 2.75rem;  /* 44 */
+
+  --sauna-overlay: rgb(20 35 27 / 0.40);
+
+  --sauna-sombra-menu: 0 4px 6px -1px rgb(20 35 27 / 0.08), 0 2px 4px -2px rgb(20 35 27 / 0.06);
+  --sauna-sombra-flotante: 0 20px 25px -5px rgb(20 35 27 / 0.12), 0 8px 10px -6px rgb(20 35 27 / 0.08);
+}
+
+/**
+ * Tema oscuro.
+ *
+ * Va SIN `@layer`: el CSS sin capa gana a `@layer theme`, que es donde `@theme`
+ * emite sus `:root`. No hace falta `!important` ni subir la especificidad.
+ *
+ * Y va dentro de `@media screen` A PROPÓSITO. En impresión este bloque no
+ * existe, así que los tokens vuelven solos a los valores claros de `@theme`.
+ * Ese es el blindaje de impresión completo, sin repetir un solo hex y sin
+ * posibilidad de que las dos listas se desincronicen.
+ *
+ * Si alguien mueve estas reglas fuera del `@media screen`, el ticket térmico
+ * empieza a salir con fondo negro.
+ *
+ * El estado se guarda como ATRIBUTO y no como clase porque `main.tsx` hace
+ * `documentElement.className += ' notranslate'` —concatenación de cadenas— y un
+ * atributo no comparte ese espacio.
+ *
+ * La preferencia del usuario tiene tres valores (claro / oscuro / automático),
+ * pero aquí solo llegan dos: `theme/tema.ts` resuelve «automático» contra
+ * `prefers-color-scheme` y escribe siempre un valor concreto. Por eso este
+ * archivo tiene un único bloque oscuro en vez de dos copias.
+ */
+@media screen {
+  html[data-tema="oscuro"] {
+    color-scheme: dark;
+
+    /**
+     * Superficies. La jerarquía se invierte respecto al claro: el lienzo es lo
+     * más oscuro y las tarjetas se elevan con luz, no con sombra. La escalera
+     * canvas → surface → elevated → control sube unos 4 L* por peldaño.
+     *
+     * `elevated` existe porque en oscuro un modal no puede ser del mismo color
+     * que la tarjeta que tiene debajo: se perdería el borde del diálogo.
+     *
+     * Nada de negro puro: el más oscuro es #0B120F. Y el matiz se mantiene en
+     * el verde desaturado del tema claro (~155°, croma 2-4 %), que es lo que
+     * separa «producto Sauna Tropical» de «plantilla de dashboard».
+     */
+    --color-sauna-canvas: #0B120F;
+    --color-sauna-surface: #141F1A;
+    --color-sauna-elevated: #1C2823;
+    --color-sauna-control: #232F29;
+    --color-sauna-border: #2C3A34;
+    --color-sauna-border-strong: #46564E;
+
+    /* Texto. Nunca blanco puro: cansa en una jornada de ocho horas. */
+    --color-sauna-ink: #E6EDE9;
+    --color-sauna-ink-secondary: #A9B8B0;
+    --color-sauna-ink-muted: #8A9B91;
+
+    /**
+     * Acento. El verde de marca #168047 sobre #141F1A da 1.9:1: no sirve ni de
+     * texto ni de relleno. Sube de luminosidad hasta #35AE68 (5.97:1) sin ganar
+     * croma, para que no chille.
+     *
+     * Consecuencia directa: sobre ese verde el texto blanco daría 2.84:1 y
+     * fallaría, así que `on-accent` pasa a ser casi negro (6.67:1). Por eso
+     * existe el token: `text-white` sobre un relleno de acento es un bug.
+     *
+     * Y el hover ACLARA en vez de oscurecer, que es lo que el ojo espera cuando
+     * el fondo es oscuro.
+     */
+    --color-sauna-green: #35AE68;
+    --color-sauna-green-hover: #46C077;
+    --color-sauna-green-soft: #14311F;
+    --color-sauna-on-accent: #071310;
+
+    /**
+     * Estados. Los `*-soft` oscuros no son tintes claros sino tintes oscuros
+     * saturados: contra la superficie apenas cambian de luminancia, y está
+     * bien, porque un chip de estado no se identifica por luminancia sino por
+     * matiz. El texto que va encima sí cumple AA.
+     */
+    --color-sauna-warning: #E0A34A;
+    --color-sauna-warning-soft: #33260F;
+    --color-sauna-danger: #F0808C;
+    --color-sauna-danger-soft: #35181B;
+    --color-sauna-info: #7FB4F5;
+    --color-sauna-info-soft: #15263E;
+
+    --sauna-overlay: rgb(0 0 0 / 0.66);
+
+    --sauna-sombra-menu: 0 0 0 1px rgb(255 255 255 / 0.04), 0 4px 12px rgb(0 0 0 / 0.45);
+    --sauna-sombra-flotante: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 48px -12px rgb(0 0 0 / 0.70);
+  }
 }
 
 body {
   background-color: var(--color-sauna-canvas);
   color: var(--color-sauna-ink);
   -webkit-font-smoothing: antialiased;
+}
+
+/**
+ * Elevación de lo que flota de verdad: modal, drawer, menú y popover.
+ *
+ * Existen como clase propia y no como `shadow-*` de Tailwind porque las sombras
+ * de Tailwind v4 llevan el negro incrustado como valor por defecto
+ * (`var(--tw-shadow-color, #0000001a)`) y `--tw-shadow-color` está registrada
+ * con `inherits: false`, así que no hay forma de retintarlas desde `html`.
+ */
+.sombra-menu {
+  box-shadow: var(--sauna-sombra-menu);
+}
+
+.sombra-flotante {
+  box-shadow: var(--sauna-sombra-flotante);
 }
 
 /**
@@ -153,6 +310,36 @@ body {
 }
 
 /**
+ * Flotación del botón de asistencia.
+ *
+ * Va en CSS y no en Motion porque es un bucle infinito: una `@keyframes` sobre
+ * `transform` no cuesta nada, mientras que un `requestAnimationFrame` corriendo
+ * para siempre sí. Y de regalo, el bloque de movimiento reducido de aquí abajo
+ * la anula sola, sin que el componente tenga que enterarse.
+ *
+ * 4 px y 6 s: respirar, no rebotar. El documento visual desaconseja el
+ * movimiento permanente —quien usa esto está de pie una jornada entera— y esta
+ * es una divergencia deliberada, así que la amplitud es la mínima que se nota.
+ * El primer y el último fotograma son iguales para que el bucle no dé tirón.
+ */
+@keyframes flotar {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.flotar {
+  animation: flotar 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/**
  * Quien pide menos movimiento no recibe ninguno.
  *
  * Va al final y con `!important` a propósito: tiene que ganar a cualquier
@@ -167,5 +354,84 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/**
+ * Impresión del ticket de 80 mm.
+ *
+ * El ticket vive dentro de la aplicación —en un diálogo—, así que mandar a
+ * imprimir sin más sacaría en el papel el menú lateral, el velo del fondo y la
+ * pantalla que hubiera detrás. Estas reglas dejan **solo** el elemento marcado
+ * con `data-ticket`, que lo pone `TicketBoleta`.
+ *
+ * Se hace con `visibility` y no con `display:none`, y es a propósito: ocultar
+ * por `display` a los ANTECESORES del ticket lo quitaría también a él, porque
+ * `display` no se puede «des-ocultar» desde un descendiente. `visibility` sí:
+ * se hereda, pero un hijo puede volver a `visible`.
+ *
+ * Después hay que sacar el ticket del flujo con `position: fixed`, o dejaría en
+ * la primera página el hueco en blanco de todo lo que quedó invisible.
+ */
+@media print {
+
+  /* Cinturón y tirantes. El bloque del tema oscuro ya está bajo `@media screen`,
+     así que aquí los tokens valen lo que dice `@theme` y el papel sale claro sin
+     hacer nada más. Esta línea cubre el caso de que alguien añada un `dark:bg-*`
+     suelto, y de paso evita que el navegador pinte los controles nativos en
+     oscuro sobre el papel. */
+  :root {
+    color-scheme: light !important;
+  }
+
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  [data-ticket],
+  [data-ticket] * {
+    visibility: visible !important;
+  }
+
+  [data-ticket] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 !important;
+    padding: 4mm !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+
+  /* Botones y avisos que sí se ven en pantalla pero no van al papel. */
+  .print-hidden,
+  .print-hidden * {
+    display: none !important;
+  }
+
+  /* Las térmicas no imprimen grises: todo a negro real sobre blanco real. */
+  [data-ticket] * {
+    color: #000 !important;
+    background: #fff !important;
+    border-color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

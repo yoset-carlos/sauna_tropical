@@ -40,14 +40,14 @@ export function AperturaCajaModal({ isOpen, onClose, onSuccess }: Props) {
     return (
         <Modal isOpen={isOpen} onClose={onClose} title="🔓 Abrir Sesión de Caja">
             <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 mb-6">
-                    <p className="text-sm text-emerald-800 font-medium">
+                <div className="bg-sauna-green-soft p-4 rounded-xl border border-sauna-green/20 mb-6">
+                    <p className="text-sm text-sauna-green font-medium">
                         Ingrese el monto de efectivo inicial con el que comienza su turno (fondo de caja).
                     </p>
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-bold text-stone-700 flex items-center gap-2">
+                    <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
                         <DollarSign className="w-4 h-4" />
                         Monto Inicial (S/)
                     </label>
@@ -67,12 +67,12 @@ export function AperturaCajaModal({ isOpen, onClose, onSuccess }: Props) {
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-bold text-stone-700 flex items-center gap-2">
+                    <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
                         <MessageSquare className="w-4 h-4" />
                         Notas (Opcional)
                     </label>
                     <textarea
-                        className="w-full p-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-emerald-500 font-medium"
+                        className="w-full p-3 rounded-xl border border-sauna-border focus:ring-2 focus:ring-sauna-green font-medium"
                         rows={3}
                         placeholder="Ej. Cambio de turno, fondo estándar..."
                         value={notas}
@@ -93,7 +93,7 @@ export function AperturaCajaModal({ isOpen, onClose, onSuccess }: Props) {
                     <Button
                         type="submit"
                         variant="primary"
-                        className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+                        className="flex-1 bg-sauna-green hover:bg-sauna-green-hover"
                         isLoading={isLoading}
                         disabled={!monto}
                     >

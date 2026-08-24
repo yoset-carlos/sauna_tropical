@@ -46,22 +46,22 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
     };
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
-            <Card className="max-w-md w-full p-0 overflow-hidden animate-in zoom-in duration-200 bg-white">
-                <div className="p-4 border-b border-stone-100 flex items-center justify-between bg-stone-50">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[var(--sauna-overlay)] p-4">
+            <Card className="max-w-md w-full p-0 overflow-hidden animate-in zoom-in duration-200 bg-sauna-surface">
+                <div className="p-4 border-b border-sauna-border flex items-center justify-between bg-sauna-control">
                     <div className="flex items-center gap-2">
-                        <Clock className="w-5 h-5 text-emerald-600" />
-                        <h2 className="text-lg font-bold text-stone-800">Extender Tiempo</h2>
+                        <Clock className="w-5 h-5 text-sauna-green" />
+                        <h2 className="text-lg font-bold text-sauna-ink">Extender Tiempo</h2>
                     </div>
-                    <button onClick={onClose} className="p-1 hover:bg-stone-200 rounded-full transition-colors">
-                        <X className="w-5 h-5 text-stone-500" />
+                    <button onClick={onClose} className="p-1 hover:bg-sauna-border rounded-full transition-colors">
+                        <X className="w-5 h-5 text-sauna-ink-secondary" />
                     </button>
                 </div>
 
                 <div className="p-6 space-y-6">
                     <div>
-                        <p className="text-xs font-bold text-stone-400 uppercase tracking-widest mb-1">Servicio</p>
-                        <h3 className="text-xl font-black text-stone-900">{servicioNombre}</h3>
+                        <p className="text-xs font-bold text-sauna-ink-muted uppercase tracking-widest mb-1">Servicio</p>
+                        <h3 className="text-xl font-black text-sauna-ink">{servicioNombre}</h3>
                     </div>
 
                     <div className="grid grid-cols-1 gap-3">
@@ -70,27 +70,27 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
                                 key={idx}
                                 onClick={() => setSelectedOpcion(idx)}
                                 className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all ${selectedOpcion === idx
-                                    ? "border-emerald-500 bg-emerald-50 shadow-md transform scale-[1.02]"
-                                    : "border-stone-100 hover:border-emerald-200 hover:bg-stone-50"
+                                    ? "border-sauna-green bg-sauna-green-soft shadow-md transform scale-[1.02]"
+                                    : "border-sauna-border hover:border-sauna-green/20 hover:bg-sauna-control"
                                     }`}
                             >
                                 <div className="flex items-center gap-3">
-                                    <div className={`p-2 rounded-lg ${selectedOpcion === idx ? "bg-emerald-500 text-white" : "bg-stone-100 text-stone-400"}`}>
+                                    <div className={`p-2 rounded-lg ${selectedOpcion === idx ? "bg-sauna-green text-sauna-on-accent" : "bg-sauna-control text-sauna-ink-muted"}`}>
                                         <Hourglass className="w-5 h-5" />
                                     </div>
                                     <div className="text-left">
-                                        <p className={`font-bold ${selectedOpcion === idx ? "text-emerald-900" : "text-stone-700"}`}>{opc.etiqueta}</p>
-                                        <p className="text-xs text-stone-500">Costo adicional previsto</p>
+                                        <p className={`font-bold ${selectedOpcion === idx ? "text-sauna-green" : "text-sauna-ink-secondary"}`}>{opc.etiqueta}</p>
+                                        <p className="text-xs text-sauna-ink-secondary">Costo adicional previsto</p>
                                     </div>
                                 </div>
-                                <span className={`text-lg font-black ${selectedOpcion === idx ? "text-emerald-600" : "text-stone-400"}`}>
+                                <span className={`text-lg font-black ${selectedOpcion === idx ? "text-sauna-green" : "text-sauna-ink-muted"}`}>
                                     S/ {opc.costo.toFixed(2)}
                                 </span>
                             </button>
                         ))}
                     </div>
 
-                    <div className="pt-4 border-t border-stone-100 flex gap-3">
+                    <div className="pt-4 border-t border-sauna-border flex gap-3">
                         <Button variant="secondary" className="flex-1" onClick={onClose}>
                             Cancelar
                         </Button>

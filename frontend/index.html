@@ -10,6 +10,44 @@
   <link rel="icon" type="image/svg+xml" href="/vite.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistema Sauna Tropical</title>
+
+  <!--
+    Tema: fondo antes de que exista React.
+
+    Los dos colores están duplicados de `src/index.css` (--color-sauna-canvas de
+    cada tema) y hay que mantenerlos sincronizados a mano. Es el precio de no
+    tener un destello blanco al arrancar: en `vite dev` la hoja de estilos se
+    inyecta por JavaScript, así que sin esto el navegador pinta blanco durante
+    unos fotogramas aunque el atributo ya esté puesto.
+  -->
+  <style>
+    /* `@media screen` no es opcional: sin él este fondo oscuro y este
+       `color-scheme` viajarían también al papel, y el ticket térmico saldría
+       negro. Es la misma razón por la que el bloque oscuro de `index.css` está
+       envuelto igual. */
+    @media screen {
+      html { background-color: #F6F8F7 }
+      html[data-tema="oscuro"] { background-color: #0B120F; color-scheme: dark }
+    }
+  </style>
+  <script>
+    // Resuelve la preferencia y la escribe en <html> antes del primer pintado.
+    // La clave y sus tres valores son los de `src/theme/tema.ts`; aquí se lee
+    // como cadena plana justamente para que este script quepa en una línea.
+    (function () {
+      try {
+        var pref = localStorage.getItem('sauna:tema');
+        // `pref !== 'claro'` cubre de una vez 'auto' y la ausencia de valor.
+        var oscuro = pref === 'oscuro'
+          || (pref !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+      } catch (e) {
+        // localStorage bloqueado (incógnito con cookies de terceros cerradas).
+        document.documentElement.dataset.tema = 'claro';
+      }
+    })();
+  </script>
+
   <script>
     // Force page reload on chunk load failure (Deployment mismatch)
     window.addEventListener('error', function (e) {

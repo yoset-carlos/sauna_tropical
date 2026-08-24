@@ -42,10 +42,10 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
 
     const isIngreso = tipo === 'INGRESO';
     const categories = isIngreso ? CATEGORIES_INGRESO : CATEGORIES_EGRESO;
-    const colorClass = isIngreso ? 'text-emerald-600' : 'text-red-600';
-    const bgClass = isIngreso ? 'bg-emerald-50' : 'bg-red-50';
-    const ringClass = isIngreso ? 'focus:ring-emerald-500' : 'focus:ring-red-500';
-    const btnClass = isIngreso ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700';
+    const colorClass = isIngreso ? 'text-sauna-green' : 'text-sauna-danger';
+    const bgClass = isIngreso ? 'bg-sauna-green-soft' : 'bg-sauna-danger-soft';
+    const ringClass = isIngreso ? 'focus:ring-sauna-green' : 'focus:ring-sauna-danger';
+    const btnClass = isIngreso ? 'bg-sauna-green hover:bg-sauna-green-hover' : 'bg-sauna-danger hover:bg-sauna-danger';
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -88,9 +88,9 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={`💸 Registrar ${isIngreso ? 'Ingreso' : 'Egreso'} de Efectivo`}>
             <form onSubmit={handleSubmit} className="space-y-6">
-                <div className={`${bgClass} p-4 rounded-xl border ${isIngreso ? 'border-emerald-100' : 'border-red-100'} flex items-start gap-3`}>
+                <div className={`${bgClass} p-4 rounded-xl border ${isIngreso ? 'border-sauna-green/20' : 'border-sauna-danger/20'} flex items-start gap-3`}>
                     {isIngreso ? <PlusCircle className={`w-5 h-5 ${colorClass} mt-0.5`} /> : <MinusCircle className={`w-5 h-5 ${colorClass} mt-0.5`} />}
-                    <p className={`text-sm ${isIngreso ? 'text-emerald-800' : 'text-red-800'} font-medium`}>
+                    <p className={`text-sm ${isIngreso ? 'text-sauna-green' : 'text-sauna-danger'} font-medium`}>
                         {isIngreso
                             ? "Registre ingresos manuales de efectivo (ej. aportes, cambios, dinero encontrado)."
                             : "Registre salidas de efectivo de la caja (pagos a proveedores, gastos menores, etc)."
@@ -100,7 +100,7 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="col-span-2 space-y-2">
-                        <label className="text-sm font-bold text-stone-700">Concepto / Motivo</label>
+                        <label className="text-sm font-bold text-sauna-ink-secondary">Concepto / Motivo</label>
                         <Input
                             placeholder={isIngreso ? "Ej. Aporte de socio, Dinero encontrado..." : "Ej. Pago de luz, Compra de agua..."}
                             value={concepto}
@@ -110,12 +110,12 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-bold text-stone-700 flex items-center gap-2">
+                        <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
                             <Tag className="w-4 h-4" />
                             Categoría
                         </label>
                         <select
-                            className={`w-full p-2.5 rounded-xl border border-stone-200 focus:ring-2 ${ringClass} font-medium bg-white`}
+                            className={`w-full p-2.5 rounded-xl border border-sauna-border focus:ring-2 ${ringClass} font-medium bg-sauna-surface`}
                             value={categoria}
                             onChange={(e) => setCategoria(e.target.value)}
                         >
@@ -126,7 +126,7 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-bold text-stone-700">Monto (S/)</label>
+                        <label className="text-sm font-bold text-sauna-ink-secondary">Monto (S/)</label>
                         <Input
                             type="text"
                             inputMode="decimal"
@@ -143,12 +143,12 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-bold text-stone-700 flex items-center gap-2">
+                    <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
                         <MessageSquare className="w-4 h-4" />
                         Notas adicionales (Opcional)
                     </label>
                     <textarea
-                        className={`w-full p-3 rounded-xl border border-stone-200 focus:ring-2 ${ringClass} font-medium`}
+                        className={`w-full p-3 rounded-xl border border-sauna-border focus:ring-2 ${ringClass} font-medium`}
                         rows={2}
                         placeholder="Detalles adicionales..."
                         value={notas}

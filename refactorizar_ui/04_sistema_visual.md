@@ -58,20 +58,43 @@ Una línea/riel de estado verde que conecta navegación activa, cuenta seleccion
 
 Los valores son punto de partida y deben verificarse visualmente antes de consolidarse:
 
-| Token | Valor inicial | Uso |
-|---|---|---|
-| `--sauna-canvas` | `#F6F8F7` | Fondo general |
-| `--sauna-surface` | `#FFFFFF` | Tarjetas, header y paneles |
-| `--sauna-ink` | `#14231B` | Texto principal |
-| `--sauna-ink-secondary` | `#526158` | Texto secundario |
-| `--sauna-ink-muted` | `#819087` | Metadatos |
-| `--sauna-border` | `#E3EAE6` | Límites suaves |
-| `--sauna-control` | `#F1F5F2` | Fondo de campos |
-| `--sauna-green` | `#168047` | Acción e identidad |
-| `--sauna-green-hover` | `#11683A` | Hover principal |
-| `--sauna-green-soft` | `#ECF8F0` | Selección/activo |
-| `--sauna-warning` | `#B7791F` | Pendientes |
-| `--sauna-danger` | `#C2414B` | Error/pérdida/anulación |
+| Token | Claro | Oscuro | Uso |
+|---|---|---|---|
+| `--sauna-canvas` | `#F6F8F7` | `#0B120F` | Fondo general |
+| `--sauna-surface` | `#FFFFFF` | `#141F1A` | Tarjetas, header y paneles |
+| `--sauna-elevated` | `#FFFFFF` | `#1C2823` | Modal, drawer, menú, tooltip |
+| `--sauna-ink` | `#14231B` | `#E6EDE9` | Texto principal |
+| `--sauna-ink-secondary` | `#526158` | `#A9B8B0` | Texto secundario |
+| `--sauna-ink-muted` | `#6B7A71` | `#8A9B91` | Metadatos |
+| `--sauna-border` | `#E3EAE6` | `#2C3A34` | Límites suaves |
+| `--sauna-border-strong` | `#CBD8D1` | `#46564E` | Borde de campo |
+| `--sauna-control` | `#F1F5F2` | `#232F29` | Fondo de campos |
+| `--sauna-green` | `#168047` | `#35AE68` | Acción e identidad |
+| `--sauna-green-hover` | `#11683A` | `#46C077` | Hover principal |
+| `--sauna-green-soft` | `#ECF8F0` | `#14311F` | Selección/activo |
+| `--sauna-on-accent` | `#FFFFFF` | `#071310` | Texto sobre relleno de acento |
+| `--sauna-warning` | `#A66A13` | `#E0A34A` | Pendientes |
+| `--sauna-warning-soft` | `#FFFBEB` | `#33260F` | Fondo de aviso |
+| `--sauna-danger` | `#C2414B` | `#F0808C` | Error/pérdida/anulación |
+| `--sauna-danger-soft` | `#FEF2F2` | `#35181B` | Fondo de error |
+| `--sauna-info` | `#1D4ED8` | `#7FB4F5` | Información digital |
+| `--sauna-info-soft` | `#EFF6FF` | `#15263E` | Fondo de información digital |
+| `--sauna-green-bright` | `#35AE68` | `#35AE68` | Verde sobre fotografía |
+
+Los valores originales de `ink-muted` (`#819087`) y `warning` (`#B7791F`) daban
+3.35:1 y 3.64:1 sobre blanco, por debajo del 4.5:1 que pide AA para texto normal.
+Se corrigieron al consolidar los dos temas.
+
+## Tema oscuro
+
+El lienzo es lo más oscuro y las superficies suben de luz: la jerarquía se
+invierte respecto al claro, y las tarjetas se elevan con luz en vez de con
+sombra. Por eso existe `elevated`, y por eso `on-accent` deja de ser blanco.
+
+La preferencia (claro / oscuro / automático) se guarda por dispositivo y el
+sistema arranca siguiendo al del equipo. **Lo que se imprime no sigue al tema
+nunca**: el bloque oscuro vive dentro de `@media screen`, así que en el papel los
+tokens vuelven solos a sus valores claros.
 
 ## Distribución de color
 

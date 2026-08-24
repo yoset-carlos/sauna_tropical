@@ -93,8 +93,8 @@ export default function StaffManagementPage() {
         <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl md:text-3xl font-extrabold text-stone-900 tracking-tight">Gestión de Personal</h1>
-                    <p className="text-stone-500 font-medium">Administrar usuarios y roles</p>
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">Gestión de Personal</h1>
+                    <p className="text-sauna-ink-secondary font-medium">Administrar usuarios y roles</p>
                 </div>
                 <div className="flex gap-3">
                     <Input
@@ -121,16 +121,16 @@ export default function StaffManagementPage() {
                                         <img
                                             src={user.foto_perfil}
                                             alt={user.nombre_completo}
-                                            className="w-16 h-16 rounded-full object-cover border-2 border-emerald-500"
+                                            className="w-16 h-16 rounded-full object-cover border-2 border-sauna-green"
                                         />
                                     ) : (
-                                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white font-bold text-2xl">
+                                        <div className="w-16 h-16 rounded-full bg-sauna-green flex items-center justify-center text-sauna-on-accent font-bold text-2xl">
                                             {user.nombre_completo.charAt(0)}
                                         </div>
                                     )}
                                     <div>
-                                        <h3 className="text-lg font-bold text-stone-900">{user.nombre_completo}</h3>
-                                        <p className="text-sm text-stone-500">@{user.username}</p>
+                                        <h3 className="text-lg font-bold text-sauna-ink">{user.nombre_completo}</h3>
+                                        <p className="text-sm text-sauna-ink-secondary">@{user.username}</p>
                                         <div className="flex gap-2 mt-2">
                                             {user.roles?.split(', ').map((role, idx) => (
                                                 <Badge key={idx} variant="info" className="text-xs">
@@ -145,12 +145,12 @@ export default function StaffManagementPage() {
                                 <div className="flex items-center gap-3">
 
                                     <div className="text-right mr-4">
-                                        <p className="text-xs text-stone-500 mb-1">Estado</p>
+                                        <p className="text-xs text-sauna-ink-secondary mb-1">Estado</p>
                                         <button
                                             onClick={() => toggleActivoMutation.mutate(user.id)}
                                             className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${user.activo
-                                                ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                                                : 'bg-red-100 text-red-700 hover:bg-red-200'
+                                                ? 'bg-sauna-green-soft text-sauna-green hover:bg-sauna-green-hover'
+                                                : 'bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger'
                                                 }`}
                                         >
                                             {user.activo ? 'Activo' : 'Inactivo'}
@@ -182,7 +182,7 @@ export default function StaffManagementPage() {
 
                     {filteredUsers?.length === 0 && (
                         <div className="col-span-full py-20 text-center">
-                            <p className="text-stone-400 font-medium">No se encontraron usuarios</p>
+                            <p className="text-sauna-ink-muted font-medium">No se encontraron usuarios</p>
                         </div>
                     )}
                 </div>

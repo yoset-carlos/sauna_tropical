@@ -120,8 +120,8 @@ export default function UsuariosPage() {
         <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl md:text-3xl font-extrabold text-stone-900 tracking-tight">Gestión de Usuarios</h1>
-                    <p className="text-stone-500 font-medium">Administra el acceso del personal al sistema</p>
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">Gestión de Usuarios</h1>
+                    <p className="text-sauna-ink-secondary font-medium">Administra el acceso del personal al sistema</p>
                 </div>
                 <Button icon={<Plus className="w-5 h-5" />} onClick={() => { resetForm(); setShowModal(true); }}>
                     Nuevo Usuario
@@ -134,12 +134,12 @@ export default function UsuariosPage() {
                         <div className="p-6">
                             <div className="flex justify-between items-start mb-4">
                                 <div className="flex items-center gap-3">
-                                    <div className={`p-3 rounded-full ${user.activo ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`}>
+                                    <div className={`p-3 rounded-full ${user.activo ? 'bg-sauna-green-soft text-sauna-green' : 'bg-sauna-danger-soft text-sauna-danger'}`}>
                                         <Users className="w-6 h-6" />
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-lg text-stone-900">{user.nombre_completo}</h3>
-                                        <p className="text-sm font-mono text-stone-500">@{user.username}</p>
+                                        <h3 className="font-bold text-lg text-sauna-ink">{user.nombre_completo}</h3>
+                                        <p className="text-sm font-mono text-sauna-ink-secondary">@{user.username}</p>
                                     </div>
                                 </div>
                                 <Badge variant={user.activo ? 'success' : 'error'}>
@@ -149,14 +149,14 @@ export default function UsuariosPage() {
 
                             <div className="flex flex-wrap gap-2 mb-6">
                                 {user.roles.split(', ').map((rol: string) => (
-                                    <span key={rol} className="px-2 py-1 bg-stone-100 text-stone-600 text-xs font-bold rounded-lg flex items-center gap-1">
+                                    <span key={rol} className="px-2 py-1 bg-sauna-control text-sauna-ink-secondary text-xs font-bold rounded-lg flex items-center gap-1">
                                         <Shield className="w-3 h-3" />
                                         {rol}
                                     </span>
                                 ))}
                             </div>
 
-                            <div className="flex gap-2 pt-4 border-t border-stone-100">
+                            <div className="flex gap-2 pt-4 border-t border-sauna-border">
                                 <Button
                                     variant="secondary"
                                     className="flex-1 text-xs"
@@ -168,7 +168,7 @@ export default function UsuariosPage() {
                                 {user.id !== currentUser?.id && (
                                     <Button
                                         variant={user.activo ? 'secondary' : 'primary'}
-                                        className={`flex-1 text-xs ${user.activo ? 'bg-red-50 text-red-600 border-red-100 hover:bg-red-100' : ''}`}
+                                        className={`flex-1 text-xs ${user.activo ? 'bg-sauna-danger-soft text-sauna-danger border-sauna-danger/20 hover:bg-sauna-danger-soft' : ''}`}
                                         onClick={() => toggleMutation.mutate(user.id)}
                                         disabled={toggleMutation.isPending}
                                     >
@@ -183,22 +183,22 @@ export default function UsuariosPage() {
 
             {/* Modal */}
             {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-                    <Card className="w-full max-w-md p-6 bg-white shadow-2xl relative">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--sauna-overlay)] p-4 animate-in fade-in duration-200">
+                    <Card className="w-full max-w-md p-6 bg-sauna-elevated sombra-flotante relative">
                         <button
                             onClick={() => setShowModal(false)}
-                            className="absolute top-4 right-4 p-1 hover:bg-stone-100 rounded-full text-stone-400"
+                            className="absolute top-4 right-4 p-1 hover:bg-sauna-control rounded-full text-sauna-ink-muted"
                         >
                             <X className="w-5 h-5" />
                         </button>
 
-                        <h2 className="text-2xl font-bold text-stone-900 mb-6">
+                        <h2 className="text-2xl font-bold text-sauna-ink mb-6">
                             {editingUser ? 'Editar Usuario' : 'Nuevo Usuario'}
                         </h2>
 
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-stone-700 mb-1">Nombre Completo</label>
+                                <label className="block text-sm font-medium text-sauna-ink-secondary mb-1">Nombre Completo</label>
                                 <Input
                                     value={formData.nombre_completo}
                                     onChange={e => setFormData({ ...formData, nombre_completo: e.target.value })}
@@ -207,7 +207,7 @@ export default function UsuariosPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-stone-700 mb-1">Usuario (Login)</label>
+                                <label className="block text-sm font-medium text-sauna-ink-secondary mb-1">Usuario (Login)</label>
                                 <Input
                                     value={formData.username}
                                     onChange={e => setFormData({ ...formData, username: e.target.value })}
@@ -217,7 +217,7 @@ export default function UsuariosPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-stone-700 mb-1">
+                                <label className="block text-sm font-medium text-sauna-ink-secondary mb-1">
                                     {editingUser ? 'Nueva Contraseña (Opcional)' : 'Contraseña'}
                                 </label>
                                 <Input
@@ -229,7 +229,7 @@ export default function UsuariosPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-stone-700 mb-2">Roles</label>
+                                <label className="block text-sm font-medium text-sauna-ink-secondary mb-2">Roles</label>
                                 <div className="grid grid-cols-2 gap-2">
                                     {roles?.map((rol: any) => {
                                         const isSelected = formData.roles.includes(rol.id);
@@ -238,11 +238,11 @@ export default function UsuariosPage() {
                                                 key={rol.id}
                                                 onClick={() => handleRoleToggle(rol.id)}
                                                 className={`cursor-pointer p-3 rounded-xl border-2 transition-all flex items-center gap-2
-                                                    ${isSelected ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-stone-200 bg-white text-stone-600 hover:border-emerald-200'}
+                                                    ${isSelected ? 'border-sauna-green bg-sauna-green-soft text-sauna-green' : 'border-sauna-border bg-sauna-surface text-sauna-ink-secondary hover:border-sauna-green/20'}
                                                 `}
                                             >
-                                                <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${isSelected ? 'bg-emerald-500 border-emerald-500' : 'border-stone-300'}`}>
-                                                    {isSelected && <Check className="w-3 h-3 text-white" />}
+                                                <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${isSelected ? 'bg-sauna-green border-sauna-green' : 'border-sauna-border-strong'}`}>
+                                                    {isSelected && <Check className="w-3 h-3 text-sauna-on-accent" />}
                                                 </div>
                                                 <span className="text-sm font-bold">{rol.nombre}</span>
                                             </div>

@@ -1,3 +1,4 @@
+import { MotionConfig } from 'framer-motion';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 import { Router } from './Router';
@@ -42,8 +43,68 @@ function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <Router />
-        <Toaster position="top-right" />
+        {/**
+          * Quien pide menos movimiento tampoco lo recibe de Motion.
+          *
+          * El bloque `prefers-reduced-motion` de `index.css` lleva
+          * `!important`, pero solo alcanza a `transition` y `animation` de
+          * CSS: Motion escribe `transform` por su cuenta, fotograma a
+          * fotograma, y se lo salta entero. Esto es lo único que lo apaga, y
+          * va aquí arriba porque ya había seis pantallas animando sin
+          * respetar la preferencia.
+          */}
+        <MotionConfig reducedMotion="user">
+          <Router />
+        </MotionConfig>
+        {/**
+          * Los avisos se tematizan con `var()` y no con un hook a propósito:
+          * react-hot-toast escribe estos colores en la propiedad `style` del
+          * DOM, donde `var()` sí resuelve, así que el aviso cambia de tema sin
+          * que `App` tenga que suscribirse ni volver a renderizar.
+          *
+          * `secondary` es el color del icono DENTRO del círculo de color, por
+          * eso es `on-accent`: en oscuro tiene que ser oscuro sobre verde claro.
+          *
+          * `print:hidden` porque un aviso abierto durante el `window.print()` de
+          * `BoletaModal` se colaría en el papel del ticket.
+          */}
+        <Toaster
+          position="top-right"
+          gutter={8}
+          containerClassName="print:hidden"
+          toastOptions={{
+            duration: 4000,
+            style: {
+              background: 'var(--color-sauna-elevated)',
+              color: 'var(--color-sauna-ink)',
+              border: '1px solid var(--color-sauna-border)',
+              borderRadius: 'var(--radius-card)',
+              boxShadow: 'var(--sauna-sombra-menu)',
+              fontFamily: 'var(--font-sans)',
+              fontSize: 'var(--text-sm)',
+              fontWeight: 500,
+              maxWidth: '22rem',
+            },
+            success: {
+              iconTheme: {
+                primary: 'var(--color-sauna-green)',
+                secondary: 'var(--color-sauna-on-accent)',
+              },
+            },
+            error: {
+              iconTheme: {
+                primary: 'var(--color-sauna-danger)',
+                secondary: 'var(--color-sauna-on-accent)',
+              },
+            },
+            loading: {
+              iconTheme: {
+                primary: 'var(--color-sauna-ink-muted)',
+                secondary: 'var(--color-sauna-surface)',
+              },
+            },
+          }}
+        />
       </QueryClientProvider>
     </ErrorBoundary>
   );

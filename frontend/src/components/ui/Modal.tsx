@@ -1,6 +1,7 @@
 // frontend/src/components/ui/Modal.tsx
-import { useEffect, useId, useRef } from 'react';
+import { useId, useRef } from 'react';
 import { X } from 'lucide-react';
+import { useDialogoModal } from '../../hooks/useDialogoModal';
 
 interface ModalProps {
     isOpen: boolean;
@@ -18,89 +19,14 @@ const sizeClasses = {
     '2xl': 'max-w-6xl'
 };
 
-/** Todo lo que puede recibir el foco dentro del diálogo, en orden de tabulación. */
-const FOCUSABLES = [
-    'a[href]',
-    'button:not([disabled])',
-    'input:not([disabled])',
-    'select:not([disabled])',
-    'textarea:not([disabled])',
-    '[tabindex]:not([tabindex="-1"])',
-].join(',');
-
 export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalProps) {
     const dialogRef = useRef<HTMLDivElement>(null);
     const titleId = useId();
 
-    useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
-
-        return () => {
-            document.body.style.overflow = 'unset';
-        };
-    }, [isOpen]);
-
-    /**
-     * Foco: se atrapa dentro y se devuelve al salir.
-     *
-     * Sin esto, tabular dentro de un cobro sacaba el foco al menú lateral que
-     * está detrás del diálogo, y quien navega con teclado perdía el hilo de la
-     * operación sin ninguna señal en pantalla.
-     *
-     * `Escape` vive en este mismo efecto porque comparte el listener y el ciclo
-     * de vida: separarlos obligaba a registrar dos veces lo mismo.
-     */
-    useEffect(() => {
-        if (!isOpen) return;
-
-        const anterior = document.activeElement as HTMLElement | null;
-
-        // El primer control del diálogo, o el diálogo mismo si no tiene ninguno.
-        const primero = dialogRef.current?.querySelector<HTMLElement>(FOCUSABLES);
-        (primero ?? dialogRef.current)?.focus();
-
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                onClose();
-                return;
-            }
-
-            if (e.key !== 'Tab' || !dialogRef.current) return;
-
-            const focusables = Array.from(
-                dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLES)
-            ).filter((el) => el.offsetParent !== null);
-
-            if (focusables.length === 0) {
-                e.preventDefault();
-                return;
-            }
-
-            const primerControl = focusables[0];
-            const ultimoControl = focusables[focusables.length - 1];
-            const activo = document.activeElement;
-
-            // Al llegar al extremo, se da la vuelta en lugar de salir del diálogo.
-            if (e.shiftKey && (activo === primerControl || !dialogRef.current.contains(activo))) {
-                e.preventDefault();
-                ultimoControl.focus();
-            } else if (!e.shiftKey && activo === ultimoControl) {
-                e.preventDefault();
-                primerControl.focus();
-            }
-        };
-
-        document.addEventListener('keydown', onKeyDown);
-
-        return () => {
-            document.removeEventListener('keydown', onKeyDown);
-            anterior?.focus?.();
-        };
-    }, [isOpen, onClose]);
+    // Scroll bloqueado, foco atrapado y devuelto, y `Escape` para cerrar. Vivía
+    // aquí dentro; se sacó a un hook cuando el panel de ayuda y la paleta de
+    // comandos necesitaron lo mismo sin poder usar este contenedor.
+    useDialogoModal({ abierto: isOpen, onCerrar: onClose, ref: dialogRef });
 
     if (!isOpen) return null;
 
@@ -109,12 +35,18 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
             {/* Fondo. El difuminado se va: el documento visual reserva la sombra y
                 el desenfoque para lo que flota, y con un velo sólido basta. */}
             <div
-                className="absolute inset-0 bg-sauna-ink/40"
+                className="absolute inset-0 bg-[var(--sauna-overlay)]"
                 onClick={onClose}
                 aria-hidden="true"
             />
 
-            {/* A pantalla completa en móvil, tarjeta flotante desde sm. */}
+            {/* A pantalla completa en móvil, tarjeta flotante desde sm.
+
+                Sin animación de entrada, y no por olvido: las clases
+                `animate-in fade-in zoom-in-95` que había aquí no existen en el
+                CSS compilado —no hay `tailwindcss-animate` en el proyecto y
+                Tailwind v4 no las trae—, así que llevaban tiempo sin hacer nada.
+                Se quitaron en lugar de fingir que animaban. */}
             <div
                 ref={dialogRef}
                 role="dialog"
@@ -126,8 +58,7 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
                     rounded-none sm:rounded-modal
                     h-full sm:h-auto max-h-screen sm:max-h-[85vh]
                     ${sizeClasses[size]}
-                    bg-sauna-surface border border-sauna-border shadow-xl
-                    animate-in fade-in zoom-in-95 duration-200
+                    bg-sauna-elevated border border-sauna-border sombra-flotante
                     overflow-hidden flex flex-col
                 `}
                 onClick={(e) => e.stopPropagation()}

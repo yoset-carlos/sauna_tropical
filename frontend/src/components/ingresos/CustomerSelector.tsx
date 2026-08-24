@@ -99,7 +99,7 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     className="pr-12 text-lg font-bold"
-                    icon={<Search className="w-5 h-5 text-stone-400" />}
+                    icon={<Search className="w-5 h-5 text-sauna-ink-muted" />}
                 />
                 {isLoading && (
                     <div className="absolute right-4 top-10">
@@ -109,7 +109,7 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
             </div>
 
             {showResults && results.length > 0 && (
-                <Card className="absolute z-20 w-full mt-1 p-2 shadow-2xl border-emerald-100 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                <Card className="absolute z-20 w-full mt-1 p-2 bg-sauna-elevated sombra-menu border-sauna-green/20 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                     <div className="max-h-60 overflow-y-auto">
                         {results.map((c) => (
                             <div
@@ -119,14 +119,14 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
                                     setShowResults(false);
                                     setQuery(c.nombre_completo);
                                 }}
-                                className="flex items-center justify-between p-3 hover:bg-emerald-50 rounded-xl cursor-pointer transition-colors"
+                                className="flex items-center justify-between p-3 hover:bg-sauna-green-soft rounded-xl cursor-pointer transition-colors"
                             >
                                 <div>
-                                    <p className="font-bold text-stone-800">{c.nombre_completo}</p>
-                                    <p className="text-xs text-stone-500 font-medium">DNI: {c.dni || 'N/A'}</p>
+                                    <p className="font-bold text-sauna-ink">{c.nombre_completo}</p>
+                                    <p className="text-xs text-sauna-ink-secondary font-medium">DNI: {c.dni || 'N/A'}</p>
                                 </div>
                                 {c.es_academia && <Badge variant="info">Academia</Badge>}
-                                {selectedId === c.id && <CheckCircle2 className="w-5 h-5 text-emerald-500" />}
+                                {selectedId === c.id && <CheckCircle2 className="w-5 h-5 text-sauna-green" />}
                             </div>
                         ))}
                     </div>
@@ -134,26 +134,26 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
             )}
 
             {query.length >= 2 && results.length === 0 && !isLoading && (
-                <Card className="p-4 border-dashed border-2 bg-stone-50/50 border-stone-200 animate-in zoom-in-95 duration-200">
+                <Card className="p-4 border-dashed border-2 bg-sauna-control/50 border-sauna-border animate-in zoom-in-95 duration-200">
                     {isLoadingDni ? (
                         <div className="text-center py-4">
-                            <Spinner size="sm" className="mx-auto mb-2 text-emerald-500" />
-                            <p className="text-xs font-bold text-stone-500 uppercase tracking-widest">Consultando RENIEC...</p>
+                            <Spinner size="sm" className="mx-auto mb-2 text-sauna-green" />
+                            <p className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-widest">Consultando RENIEC...</p>
                         </div>
                     ) : dniData ? (
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
                                 <Badge variant="success" className="px-3 py-1 text-[10px] font-black uppercase tracking-widest">✓ DNI Encontrado</Badge>
                             </div>
-                            <div className="bg-white p-4 rounded-2xl border border-emerald-100 shadow-sm">
-                                <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1">Nombre Completo</p>
-                                <p className="font-black text-lg text-stone-900 leading-tight">{dniData.nombre_completo}</p>
+                            <div className="bg-sauna-surface p-4 rounded-2xl border border-sauna-green/20 shadow-sm">
+                                <p className="text-[10px] font-black text-sauna-green uppercase tracking-widest mb-1">Nombre Completo</p>
+                                <p className="font-black text-lg text-sauna-ink leading-tight">{dniData.nombre_completo}</p>
                             </div>
 
                             <div className="flex gap-2">
                                 <Button
                                     variant="primary"
-                                    className="flex-1 bg-emerald-500 hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 py-3"
+                                    className="flex-1 bg-sauna-green hover:bg-sauna-green-hover shadow-lg py-3"
                                     icon={isRegistering ? <Spinner size="sm" /> : <UserPlus className="w-5 h-5" />}
                                     onClick={handleAutoRegister}
                                     disabled={isRegistering}
@@ -172,7 +172,7 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
                         </div>
                     ) : (
                         <div className="text-center py-2">
-                            <p className="text-sm font-bold text-stone-500 mb-4 tracking-tight">No se encontró al cliente en el sistema</p>
+                            <p className="text-sm font-bold text-sauna-ink-secondary mb-4 tracking-tight">No se encontró al cliente en el sistema</p>
                             <Button
                                 variant="secondary"
                                 size="sm"

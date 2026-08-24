@@ -92,7 +92,7 @@ export function Sidebar({ className, isOpen = false, onClose }: SidebarProps) {
             {/* Velo del drawer (solo móvil/tablet) */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 z-[55] bg-sauna-ink/40 lg:hidden print:hidden"
+                    className="fixed inset-0 z-[55] bg-[var(--sauna-overlay)] lg:hidden print:hidden"
                     onClick={onClose}
                     aria-hidden="true"
                 />

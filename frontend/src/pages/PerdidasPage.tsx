@@ -59,8 +59,8 @@ export default function PerdidasPage() {
         <div className="space-y-8 animate-in fade-in duration-500 max-w-5xl mx-auto">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl md:text-3xl font-extrabold text-stone-900 tracking-tight">Registro de Pérdidas</h1>
-                    <p className="text-stone-500 font-medium">Gestiona mermas, productos dañados o penalidades de inventario</p>
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">Registro de Pérdidas</h1>
+                    <p className="text-sauna-ink-secondary font-medium">Gestiona mermas, productos dañados o penalidades de inventario</p>
                 </div>
                 <Button icon={<Plus className="w-5 h-5" />} onClick={() => setShowForm(!showForm)}>
                     Registrar Pérdida
@@ -68,15 +68,15 @@ export default function PerdidasPage() {
             </div>
 
             {showForm && (
-                <Card className="p-6 bg-red-50 border-red-100 animate-in slide-in-from-top-4">
-                    <h3 className="font-bold text-red-800 mb-4 flex items-center gap-2">
+                <Card className="p-6 bg-sauna-danger-soft border-sauna-danger/20 animate-in slide-in-from-top-4">
+                    <h3 className="font-bold text-sauna-danger mb-4 flex items-center gap-2">
                         <AlertTriangle className="w-5 h-5" /> Nueva Entrada de Pérdida
                     </h3>
                     <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
                         <div className="md:col-span-1">
-                            <label className="block text-sm font-medium text-red-800 mb-1">Producto</label>
+                            <label className="block text-sm font-medium text-sauna-danger mb-1">Producto</label>
                             <select
-                                className="w-full rounded-xl border-stone-200 focus:ring-red-500 focus:border-red-500 text-sm font-medium py-3"
+                                className="w-full rounded-xl border-sauna-border focus:ring-sauna-danger focus:border-sauna-danger text-sm font-medium py-3"
                                 value={formData.producto_id}
                                 onChange={e => setFormData({ ...formData, producto_id: e.target.value })}
                                 required
@@ -88,7 +88,7 @@ export default function PerdidasPage() {
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-red-800 mb-1">Cantidad</label>
+                            <label className="block text-sm font-medium text-sauna-danger mb-1">Cantidad</label>
                             <Input
                                 type="text"
                                 inputMode="numeric"
@@ -102,7 +102,7 @@ export default function PerdidasPage() {
                             />
                         </div>
                         <div className="md:col-span-1">
-                            <label className="block text-sm font-medium text-red-800 mb-1">Motivo</label>
+                            <label className="block text-sm font-medium text-sauna-danger mb-1">Motivo</label>
                             <Input
                                 placeholder="Ej. Vencimiento, Rotura..."
                                 value={formData.motivo}
@@ -113,7 +113,7 @@ export default function PerdidasPage() {
                         <div>
                             <Button
                                 type="submit"
-                                className="w-full bg-red-600 hover:bg-red-700 text-white border-transparent"
+                                className="w-full bg-sauna-danger hover:bg-sauna-danger text-sauna-on-accent border-transparent"
                                 disabled={mutation.isPending}
                             >
                                 {mutation.isPending ? 'Guardando...' : 'Confirmar Baja'}
@@ -123,18 +123,18 @@ export default function PerdidasPage() {
                 </Card>
             )}
 
-            <Card className="overflow-hidden border-stone-200 shadow-sm">
+            <Card className="overflow-hidden border-sauna-border shadow-sm">
                 <DataTable
                     rows={perdidas}
                     rowKey={(item: any) => item.id}
                     minWidth="700px"
-                    theadRowClassName="bg-stone-50 border-b border-stone-200"
-                    tbodyClassName="divide-y divide-stone-100"
-                    rowClassName="hover:bg-stone-50/50 transition-colors"
-                    headerCellClassName="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider"
+                    theadRowClassName="bg-sauna-control border-b border-sauna-border"
+                    tbodyClassName="divide-y divide-sauna-border"
+                    rowClassName="hover:bg-sauna-control/50 transition-colors"
+                    headerCellClassName="px-6 py-4 text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider"
                     bodyCellClassName="px-6 py-4 text-sm"
                     empty={
-                        <div className="px-6 py-12 text-center text-stone-400">
+                        <div className="px-6 py-12 text-center text-sauna-ink-muted">
                             <Archive className="w-12 h-12 mx-auto mb-3 opacity-20" />
                             <p className="font-medium">No hay registros de pérdidas</p>
                         </div>
@@ -143,14 +143,14 @@ export default function PerdidasPage() {
                         {
                             key: 'fecha',
                             header: 'Fecha',
-                            cellClassName: 'text-stone-600 font-mono',
+                            cellClassName: 'text-sauna-ink-secondary font-mono',
                             cell: (item: any) => new Date(item.created_at).toLocaleString(),
                         },
                         {
                             key: 'producto',
                             header: 'Producto',
                             mobile: 'title',
-                            cellClassName: 'font-bold text-stone-800',
+                            cellClassName: 'font-bold text-sauna-ink',
                             cell: (item: any) => item.producto,
                         },
                         {
@@ -158,19 +158,19 @@ export default function PerdidasPage() {
                             header: 'Cantidad',
                             align: 'center',
                             mobile: 'meta',
-                            cellClassName: 'font-bold text-red-600',
-                            cell: (item: any) => <span className="font-bold text-red-600">-{item.cantidad}</span>,
+                            cellClassName: 'font-bold text-sauna-danger',
+                            cell: (item: any) => <span className="font-bold text-sauna-danger">-{item.cantidad}</span>,
                         },
                         {
                             key: 'motivo',
                             header: 'Motivo',
-                            cellClassName: 'text-stone-600',
+                            cellClassName: 'text-sauna-ink-secondary',
                             cell: (item: any) => item.motivo,
                         },
                         {
                             key: 'responsable',
                             header: 'Responsable',
-                            cellClassName: 'text-stone-500',
+                            cellClassName: 'text-sauna-ink-secondary',
                             cell: (item: any) => item.responsable,
                         },
                     ]}

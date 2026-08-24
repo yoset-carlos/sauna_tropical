@@ -34,9 +34,9 @@ export function ServiceTimer({ endTime, label }: Props) {
     return (
         <div className={clsx(
             "flex items-center gap-3 px-4 py-2 rounded-xl border transition-all",
-            isExpired ? "bg-red-50 border-red-200 text-red-600" :
-                isUrgent ? "bg-amber-50 border-amber-200 text-amber-600 animate-pulse" :
-                    "bg-emerald-50 border-emerald-200 text-emerald-600"
+            isExpired ? "bg-sauna-danger-soft border-sauna-danger/20 text-sauna-danger" :
+                isUrgent ? "bg-sauna-warning-soft border-sauna-warning/20 text-sauna-warning animate-pulse" :
+                    "bg-sauna-green-soft border-sauna-green/20 text-sauna-green"
         )}>
             <div className="flex-1">
                 <p className="text-[10px] font-bold uppercase tracking-widest leading-none mb-1 opacity-70">

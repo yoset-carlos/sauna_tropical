@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
+import { iniciarTema } from './theme/tema'
 import './index.css'
 
 // Force Spanish language and prevent translation crashes in React
@@ -23,6 +24,11 @@ if (typeof window !== 'undefined') {
     window.location.reload();
   });
 }
+
+// El script del <head> ya dejo el tema puesto antes del primer pintado; esto
+// engancha los oyentes del sistema operativo y de las otras pestanas, para que
+// «automatico» reaccione tambien en las pantallas sin selector (acceso, boleta).
+iniciarTema();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

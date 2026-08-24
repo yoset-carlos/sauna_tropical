@@ -107,7 +107,7 @@ function BotonPagina({
                 'min-w-9 h-9 px-2.5 rounded-control text-sm font-semibold transition-colors duration-150',
                 'disabled:opacity-30 disabled:cursor-not-allowed',
                 activa
-                    ? 'bg-sauna-green text-white'
+                    ? 'bg-sauna-green text-sauna-on-accent'
                     : 'bg-sauna-surface text-sauna-ink-secondary border border-sauna-border hover:bg-sauna-control disabled:hover:bg-sauna-surface'
             )}
         >

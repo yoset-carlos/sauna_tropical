@@ -24,11 +24,11 @@ export default function RoleSelectionPage() {
     };
 
     return (
-        <div className="min-h-screen bg-stone-50 flex items-center justify-center p-6">
+        <div className="min-h-screen bg-sauna-control flex items-center justify-center p-6">
             <div className="max-w-2xl w-full space-y-8">
                 <div className="text-center space-y-2">
-                    <h1 className="text-2xl md:text-3xl font-extrabold text-stone-900">Selecciona tu Rol</h1>
-                    <p className="text-stone-500">Para esta sesión, ¿qué funciones desempeñarás?</p>
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink">Selecciona tu Rol</h1>
+                    <p className="text-sauna-ink-secondary">Para esta sesión, ¿qué funciones desempeñarás?</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -42,11 +42,11 @@ export default function RoleSelectionPage() {
                                 onClick={() => handleSelect(role)}
                                 className="flex flex-col items-center text-center p-8 space-y-4"
                             >
-                                <div className="w-16 h-16 bg-emerald-100 rounded-3xl flex items-center justify-center text-emerald-600">
+                                <div className="w-16 h-16 bg-sauna-green-soft rounded-3xl flex items-center justify-center text-sauna-green">
                                     <Icon className="w-8 h-8" />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-bold text-stone-800">{role.nombre}</h3>
+                                    <h3 className="text-lg font-bold text-sauna-ink">{role.nombre}</h3>
                                     <Badge variant="success" className="mt-2">Activo</Badge>
                                 </div>
                             </Card>
@@ -57,7 +57,7 @@ export default function RoleSelectionPage() {
                 <div className="text-center">
                     <button
                         onClick={() => navigate('/login')}
-                        className="text-stone-400 hover:text-stone-600 text-sm font-medium transition-colors"
+                        className="text-sauna-ink-muted hover:text-sauna-ink-secondary text-sm font-medium transition-colors"
                     >
                         ← Volver al login
                     </button>

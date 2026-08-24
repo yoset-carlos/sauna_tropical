@@ -13,12 +13,15 @@ import {
 } from 'recharts';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { useTemaGrafico } from '../../theme/useTemaGrafico';
 
 interface Props {
     data: any[];
 }
 
 export function VentasChart({ data }: Props) {
+    const g = useTemaGrafico();
+
     const chartData = useMemo(() => {
         if (!data) return [];
         return data.map(item => ({
@@ -31,7 +34,7 @@ export function VentasChart({ data }: Props) {
 
     if (!chartData || chartData.length === 0) {
         return (
-            <div className="h-full flex flex-col items-center justify-center text-stone-400">
+            <div className="h-full flex flex-col items-center justify-center text-sauna-ink-muted">
                 <p className="font-bold text-xs uppercase tracking-widest">No hay datos disponibles</p>
             </div>
         );
@@ -43,11 +46,11 @@ export function VentasChart({ data }: Props) {
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                     <defs>
                         <linearGradient id="colorVentas" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#10b981" stopOpacity={0.15} />
-                            <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                            <stop offset="5%" stopColor={g.serie} stopOpacity={0.15} />
+                            <stop offset="95%" stopColor={g.serie} stopOpacity={0} />
                         </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#f1f1f1" />
+                    <CartesianGrid strokeDasharray="4 4" vertical={false} stroke={g.rejilla} />
                     <XAxis
                         dataKey="fecha"
                         axisLine={false}
@@ -59,7 +62,7 @@ export function VentasChart({ data }: Props) {
                                 return val;
                             }
                         }}
-                        stroke="#a8a29e"
+                        stroke={g.eje}
                         tickMargin={15}
                         tick={{ fontSize: 10, fontWeight: 700 }}
                         minTickGap={30}
@@ -67,16 +70,18 @@ export function VentasChart({ data }: Props) {
                     <YAxis
                         axisLine={false}
                         tickLine={false}
-                        stroke="#a8a29e"
+                        stroke={g.eje}
                         tickFormatter={(val) => `S/ ${val}`}
                         tick={{ fontSize: 10, fontWeight: 700 }}
                     />
                     <Tooltip
-                        cursor={{ stroke: '#10b981', strokeWidth: 1, strokeDasharray: '4 4' }}
+                        cursor={{ stroke: g.serie, strokeWidth: 1, strokeDasharray: '4 4' }}
                         contentStyle={{
-                            borderRadius: '16px',
-                            border: '1px solid #f1f1f1',
-                            boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)',
+                            borderRadius: 'var(--radius-card)',
+                            border: `1px solid ${g.tooltipBorde}`,
+                            backgroundColor: g.tooltipFondo,
+                            color: g.tooltipTexto,
+                            boxShadow: 'var(--sauna-sombra-menu)',
                             fontSize: '11px',
                             fontWeight: 'bold',
                             padding: '12px'
@@ -93,11 +98,11 @@ export function VentasChart({ data }: Props) {
                     <Area
                         type="monotone"
                         dataKey="total_ventas"
-                        stroke="#10b981"
+                        stroke={g.serie}
                         strokeWidth={4}
                         fillOpacity={1}
                         fill="url(#colorVentas)"
-                        animationDuration={2000}
+                        animationDuration={250}
                     />
                 </AreaChart>
             </ResponsiveContainer>

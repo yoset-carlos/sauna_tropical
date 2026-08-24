@@ -34,12 +34,12 @@ export function CalendarioReservas({ fecha, onReservaClick, onSlotClick }: Props
     if (isLoading) return <div className="h-96 flex items-center justify-center"><Spinner size="lg" /></div>;
 
     return (
-        <div className="bg-white rounded-3xl border border-stone-100 shadow-sm overflow-hidden flex">
+        <div className="bg-sauna-surface rounded-3xl border border-sauna-border shadow-sm overflow-hidden flex">
             {/* Timeline */}
-            <div className="w-20 border-r border-stone-100 bg-stone-50/50 pt-14">
+            <div className="w-20 border-r border-sauna-border bg-sauna-control/50 pt-14">
                 {HOURS.map((hour) => (
-                    <div key={hour} className="h-16 border-b border-stone-100/50 flex items-start justify-center pt-2">
-                        <span className="text-[10px] font-bold text-stone-400">{hour}</span>
+                    <div key={hour} className="h-16 border-b border-sauna-border/50 flex items-start justify-center pt-2">
+                        <span className="text-[10px] font-bold text-sauna-ink-muted">{hour}</span>
                     </div>
                 ))}
             </div>
@@ -47,10 +47,10 @@ export function CalendarioReservas({ fecha, onReservaClick, onSlotClick }: Props
             {/* Resources Columns */}
             <div className="flex-1 flex overflow-x-auto">
                 {!Array.isArray(recursos) ? null : recursos.map((recurso: any) => (
-                    <div key={recurso.id} className="min-w-[200px] flex-1 border-r border-stone-100 last:border-r-0">
+                    <div key={recurso.id} className="min-w-[200px] flex-1 border-r border-sauna-border last:border-r-0">
                         {/* Resource Header */}
-                        <div className="h-14 bg-stone-50 border-b border-stone-100 flex flex-col items-center justify-center p-2 sticky top-0 z-10">
-                            <span className="text-xs font-black text-stone-800 uppercase tracking-tight">{recurso.nombre}</span>
+                        <div className="h-14 bg-sauna-control border-b border-sauna-border flex flex-col items-center justify-center p-2 sticky top-0 z-10">
+                            <span className="text-xs font-black text-sauna-ink uppercase tracking-tight">{recurso.nombre}</span>
                             <Badge variant="neutral" className="text-[8px] py-0 px-1 mt-1">{recurso.tipo}</Badge>
                         </div>
 
@@ -59,7 +59,7 @@ export function CalendarioReservas({ fecha, onReservaClick, onSlotClick }: Props
                             {HOURS.map((hour) => (
                                 <div
                                     key={hour}
-                                    className="h-16 border-b border-stone-50 hover:bg-emerald-50/20 cursor-pointer transition-colors"
+                                    className="h-16 border-b border-sauna-border hover:bg-sauna-green-soft/20 cursor-pointer transition-colors"
                                     onClick={() => onSlotClick(recurso.id, hour)}
                                 />
                             ))}
@@ -84,10 +84,10 @@ export function CalendarioReservas({ fecha, onReservaClick, onSlotClick }: Props
                                             onReservaClick(reserva);
                                         }}
                                         className={`absolute left-1 right-1 rounded-xl p-2 border shadow-sm transition-all hover:scale-[1.02] cursor-pointer z-20 flex flex-col justify-between overflow-hidden
-                                            ${reserva.estado === 'PENDIENTE' ? 'bg-amber-50 border-amber-200 text-amber-800' :
-                                                reserva.estado === 'CONFIRMADA' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
-                                                    reserva.estado === 'EN_USO' ? 'bg-teal-50 border-teal-200 text-teal-800' :
-                                                        'bg-stone-50 border-stone-200 text-stone-600'}`}
+                                            ${reserva.estado === 'PENDIENTE' ? 'bg-sauna-warning-soft border-sauna-warning/20 text-sauna-warning' :
+                                                reserva.estado === 'CONFIRMADA' ? 'bg-sauna-green-soft border-sauna-green/20 text-sauna-green' :
+                                                    reserva.estado === 'EN_USO' ? 'bg-sauna-green-soft border-sauna-green/20 text-sauna-green' :
+                                                        'bg-sauna-control border-sauna-border text-sauna-ink-secondary'}`}
                                         style={{ top: `${top}px`, height: `${height}px` }}
                                     >
                                         <div className="space-y-0.5">
@@ -107,7 +107,7 @@ export function CalendarioReservas({ fecha, onReservaClick, onSlotClick }: Props
                                                     {reserva.estado}
                                                 </Badge>
                                                 {(parseFloat(reserva.adelanto) > 0) && (
-                                                    <span className="text-[9px] font-black text-emerald-600">S/ {parseFloat(reserva.adelanto).toFixed(0)}</span>
+                                                    <span className="text-[9px] font-black text-sauna-green">S/ {parseFloat(reserva.adelanto).toFixed(0)}</span>
                                                 )}
                                             </div>
                                         )}

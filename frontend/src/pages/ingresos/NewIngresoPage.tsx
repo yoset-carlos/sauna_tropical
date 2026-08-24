@@ -514,6 +514,11 @@ export default function NewIngresoPage() {
      *
      * F5 quedó fuera a propósito aunque estaba en el boceto: recargar la página
      * es un reflejo demasiado arraigado como para robarle la tecla al navegador.
+     *
+     * **Estos atajos están escritos también en
+     * `components/ayuda/contenidoAyuda.ts`**, que es de donde los lee el panel de
+     * ayuda. Si tocas uno aquí, tócalo allí: una ayuda que miente hace que se
+     * deje de confiar en el resto.
      */
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -944,9 +949,13 @@ export default function NewIngresoPage() {
              * la navegación inferior (z-50). Ahora es `sticky` dentro del <main>:
              * hereda el ancho de la columna de contenido y nunca invade el
              * sidebar. En móvil se levanta para no chocar con MobileNav.
+             *
+             * El relleno derecho extra reserva la esquina donde flota el botón
+             * de ayuda (`components/ayuda`, z-40): sin él se posaba encima de
+             * «Abrir cuenta», que es la acción principal de la pantalla.
              */}
             <div className="sticky bottom-24 lg:bottom-4 z-30 pt-2">
-                <div className="rounded-2xl border border-sauna-border bg-sauna-elevated sombra-flotante px-4 py-3 flex flex-wrap items-center gap-3">
+                <div className="rounded-2xl border border-sauna-border bg-sauna-elevated sombra-flotante pl-4 pr-18 lg:pr-20 py-3 flex flex-wrap items-center gap-3">
                     <div className="mr-auto">
                         <p className="text-xs font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">
                             {pagaAhora ? 'Adelanta ahora' : 'Cuenta'}
