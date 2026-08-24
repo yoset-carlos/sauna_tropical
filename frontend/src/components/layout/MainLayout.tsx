@@ -5,6 +5,7 @@ import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { MobileNav } from './MobileNav';
 import { TimerProvider } from '../../context/TimerContext';
+import { AsistenteMYN } from '../ayuda/AsistenteMYN';
 
 export function MainLayout() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -21,6 +22,11 @@ export function MainLayout() {
                     </main>
                 </div>
                 <MobileNav />
+
+                {/* El botón de ayuda vive aquí y no en `App`: colgando del
+                    layout protegido queda fuera del acceso, de la elección
+                    de rol y de la boleta que se imprime, sin condiciones. */}
+                <AsistenteMYN />
             </div>
         </TimerProvider>
     );
