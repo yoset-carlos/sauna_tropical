@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Modal, BusquedaDiferida } from '../ui';
+import { Modal, BusquedaDiferida, Button } from '../ui';
 import api from '../../api/axios.config';
 import { BoletaModal } from '../boletas/BoletaModal';
 import toast from 'react-hot-toast';
@@ -489,19 +489,24 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                             </div>
                                             <div className="pt-4">
                                                 <div className="flex gap-3">
-                                                    <button
+                                                    <Button
+                                                        variant="secondary"
+                                                        size="lg"
+                                                        className="flex-1"
                                                         onClick={() => setAccion(null)}
-                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-xs rounded-modal hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-colors"
                                                     >
                                                         Regresar
-                                                    </button>
-                                                    <button
+                                                    </Button>
+                                                    <Button
+                                                        variant="primary"
+                                                        size="lg"
+                                                        className="flex-[2]"
                                                         onClick={handleAjuste}
+                                                        isLoading={loading}
                                                         disabled={loading}
-                                                        className="flex-[2] py-4 bg-sauna-green text-sauna-on-accent font-black text-xs rounded-modal hover:bg-sauna-green-hover shadow-xl uppercase tracking-[0.2em] transition-[color,background-color,border-color,transform,opacity] active:scale-95 disabled:opacity-50"
                                                     >
                                                         {loading ? 'Procesando...' : 'Confirmar Cambio'}
-                                                    </button>
+                                                    </Button>
                                                 </div>
                                             </div>
                                         </div>
@@ -573,19 +578,24 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                             </div>
                                             <div className="pt-2 border-t border-sauna-border w-full">
                                                 <div className="flex gap-3">
-                                                    <button
+                                                    <Button
+                                                        variant="secondary"
+                                                        size="lg"
+                                                        className="flex-1"
                                                         onClick={() => setAccion(null)}
-                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-xs rounded-modal hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-colors"
                                                     >
                                                         Regresar
-                                                    </button>
-                                                    <button
+                                                    </Button>
+                                                    <Button
+                                                        variant="primary"
+                                                        size="lg"
+                                                        className="flex-[2]"
                                                         onClick={handleAjuste}
+                                                        isLoading={loading}
                                                         disabled={loading}
-                                                        className="flex-[2] py-4 bg-sauna-green text-sauna-on-accent font-black text-xs rounded-modal hover:bg-sauna-green-hover shadow-xl uppercase tracking-[0.2em] transition-[color,background-color,border-color,transform,opacity] active:scale-95 disabled:opacity-50"
                                                     >
                                                         {loading ? 'Procesando...' : 'Confirmar Monto'}
-                                                    </button>
+                                                    </Button>
                                                 </div>
                                             </div>
                                         </div>
@@ -626,19 +636,24 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                             </div>
                                             <div className="pt-2 border-t border-sauna-border">
                                                 <div className="flex gap-3">
-                                                    <button
+                                                    <Button
+                                                        variant="secondary"
+                                                        size="lg"
+                                                        className="flex-1"
                                                         onClick={() => setAccion(null)}
-                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-xs rounded-modal hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-colors"
                                                     >
                                                         Regresar
-                                                    </button>
-                                                    <button
+                                                    </Button>
+                                                    <Button
+                                                        variant="danger"
+                                                        size="lg"
+                                                        className="flex-[2]"
                                                         onClick={handleAjuste}
+                                                        isLoading={loading}
                                                         disabled={loading || !motivoAnulacion.trim()}
-                                                        className="flex-[2] py-4 bg-sauna-danger text-sauna-on-accent font-black text-xs rounded-modal hover:bg-sauna-danger shadow-xl uppercase tracking-[0.2em] transition-[color,background-color,border-color,transform,opacity] active:scale-95 disabled:opacity-50 disabled:bg-sauna-border disabled:text-sauna-ink-muted"
                                                     >
                                                         {loading ? 'Procesando...' : 'Confirmar Anulación'}
-                                                    </button>
+                                                    </Button>
                                                 </div>
                                             </div>
                                         </div>
@@ -813,19 +828,24 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                             {/* Final Action Buttons */}
                                             <div className="pt-2 border-t border-sauna-border">
                                                 <div className="flex gap-3">
-                                                    <button
+                                                    <Button
+                                                        variant="secondary"
+                                                        size="lg"
+                                                        className="flex-1"
                                                         onClick={() => { setAccion(null); setCounts({}); setConsumosEdit([]); }}
-                                                        className="flex-1 py-4 bg-sauna-surface border border-sauna-border text-sauna-ink-muted font-black text-xs rounded-modal hover:bg-sauna-control hover:text-sauna-ink-secondary uppercase tracking-[0.2em] transition-colors"
                                                     >
                                                         Regresar
-                                                    </button>
-                                                    <button
+                                                    </Button>
+                                                    <Button
+                                                        variant="primary"
+                                                        size="lg"
+                                                        className="flex-[2]"
                                                         onClick={handleAjuste}
+                                                        isLoading={loading}
                                                         disabled={loading}
-                                                        className="flex-[2] py-4 bg-sauna-green text-sauna-on-accent font-black text-xs rounded-modal hover:bg-sauna-green-hover shadow-xl uppercase tracking-[0.2em] transition-[color,background-color,border-color,transform,opacity] active:scale-95 disabled:opacity-50"
                                                     >
                                                         {loading ? 'Procesando...' : 'Confirmar Cambios'}
-                                                    </button>
+                                                    </Button>
                                                 </div>
                                             </div>
                                         </div>

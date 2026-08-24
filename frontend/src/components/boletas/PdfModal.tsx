@@ -84,12 +84,9 @@ export function PdfModal({ url, titulo, nombreArchivo, onClose }: Props) {
                             <Download className="w-4 h-4" />
                             Descargar
                         </a>
-                        <button
-                            onClick={onClose}
-                            className="h-10 px-4 rounded-xl bg-sauna-green text-sauna-on-accent text-sm font-semibold hover:opacity-95 transition-opacity"
-                        >
+                        <Button onClick={onClose}>
                             Cerrar
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>

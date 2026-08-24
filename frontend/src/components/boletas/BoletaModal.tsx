@@ -2,7 +2,7 @@
 import { useCallback, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Printer, X, AlertTriangle } from 'lucide-react';
-import { Spinner } from '../ui';
+import { Button, Spinner } from '../ui';
 import { TicketBoleta } from './TicketBoleta';
 import { ComprobanteSunat } from './ComprobanteSunat';
 import api from '../../api/axios.config';
@@ -139,21 +139,23 @@ export function BoletaModal({ boletaId, onClose, reciénCobrada = false }: Props
 
                 {/* Pie con la acción principal */}
                 <div className="print-hidden shrink-0 px-4 py-3 bg-sauna-surface border-t border-sauna-border flex gap-2">
-                    <button
+                    <Button
+                        variant="secondary"
+                        size="lg"
                         onClick={onClose}
-                        className="h-11 px-4 rounded-xl border border-sauna-border text-sm font-semibold text-sauna-ink-secondary hover:bg-sauna-control transition-colors"
                     >
                         Cerrar
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        size="lg"
+                        className="flex-1"
+                        icon={<Printer className="w-4 h-4" />}
                         onClick={imprimir}
                         disabled={!data}
                         autoFocus
-                        className="flex-1 h-11 rounded-xl bg-sauna-green text-sauna-on-accent text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-[transform,opacity] disabled:opacity-40"
                     >
-                        <Printer className="w-4 h-4" />
                         Imprimir ticket
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>
