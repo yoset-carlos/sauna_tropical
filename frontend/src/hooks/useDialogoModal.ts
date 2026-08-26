@@ -1,5 +1,5 @@
 // frontend/src/hooks/useDialogoModal.ts
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 /** Todo lo que puede recibir el foco dentro del diálogo, en orden de tabulación. */
 const FOCUSABLES = [
@@ -27,8 +27,6 @@ interface Opciones {
  * necesitan exactamente esto y no pueden usar `Modal` como contenedor: una entra
  * desde el borde derecho y la otra va anclada arriba. Copiar setenta líneas de
  * accesibilidad para eso habría sido la peor de las opciones.
- *
- * El código es el de `Modal` movido tal cual, no una reescritura.
  */
 export function useDialogoModal({ abierto, onCerrar, ref }: Opciones): void {
     useEffect(() => {
@@ -43,6 +41,20 @@ export function useDialogoModal({ abierto, onCerrar, ref }: Opciones): void {
         };
     }, [abierto]);
 
+    /*
+     * `onCerrar` casi nunca es estable: los diálogos lo declaran en línea o lo
+     * reconstruyen en cada render (`cerrarYLimpiar` del cierre de caja, sin ir
+     * más lejos). Mientras el efecto del foco dependía de él, CADA PULSACIÓN DE
+     * TECLA lo desmontaba y lo volvía a montar, y al volver a montarse el foco
+     * saltaba fuera del campo. En el cierre de caja eso se veía así: se teclea
+     * un dígito, el foco se va al aspa de cerrar y no hay manera de escribir el
+     * segundo. La referencia deja el efecto atado solo a `abierto`.
+     */
+    const onCerrarRef = useRef(onCerrar);
+    useEffect(() => {
+        onCerrarRef.current = onCerrar;
+    });
+
     /**
      * Foco: se atrapa dentro y se devuelve al salir.
      *
@@ -56,22 +68,33 @@ export function useDialogoModal({ abierto, onCerrar, ref }: Opciones): void {
     useEffect(() => {
         if (!abierto) return;
 
+        const dialogo = ref.current;
         const anterior = document.activeElement as HTMLElement | null;
+        const dentro = !!anterior && !!dialogo?.contains(anterior);
 
-        // Manda `autofocus` si el diálogo lo declara; si no, el primer control;
-        // y si no tiene ninguno, el diálogo mismo.
+        // Manda lo que React ya haya enfocado dentro del diálogo; si no hay
+        // nada, el primer control; y si no tiene ninguno, el diálogo mismo.
         //
-        // Lo de `autofocus` no es cortesía con el atributo: el diálogo de la
-        // boleta lo pone en «Imprimir» porque es lo que se hace el 99 % de las
-        // veces nada más cobrar, y sin esta línea el foco caería en la aspa de
-        // cerrar y un Enter de inercia tiraría el ticket a la basura.
-        const preferido = ref.current?.querySelector<HTMLElement>('[autofocus]');
-        const primero = preferido ?? ref.current?.querySelector<HTMLElement>(FOCUSABLES);
-        (primero ?? ref.current)?.focus();
+        // Respetar ese foco previo no es un capricho: es lo que hace valer el
+        // `autoFocus` de cada diálogo —el de «Imprimir» en la boleta, el del
+        // campo de efectivo en el cierre de caja—. React NO escribe el atributo
+        // `autofocus` en el DOM: lo trata como caso especial y llama a `focus()`
+        // al montar, durante el commit, o sea antes de que corra este efecto.
+        // Aquí había un `querySelector('[autofocus]')` que por eso no encontraba
+        // nunca nada, y el foco acababa invariablemente en el aspa de cerrar:
+        // justo el accidente que ese código decía estar evitando.
+        if (!dentro) {
+            (dialogo?.querySelector<HTMLElement>(FOCUSABLES) ?? dialogo)?.focus();
+        }
+
+        // Solo se devuelve el foco a algo de FUERA del diálogo. Si ya estaba
+        // dentro, al cerrar ese nodo habrá desaparecido y devolvérselo no
+        // haría nada.
+        const aDevolver = dentro ? null : anterior;
 
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
-                onCerrar();
+                onCerrarRef.current();
                 return;
             }
 
@@ -104,7 +127,7 @@ export function useDialogoModal({ abierto, onCerrar, ref }: Opciones): void {
 
         return () => {
             document.removeEventListener('keydown', onKeyDown);
-            anterior?.focus?.();
+            aDevolver?.focus?.();
         };
-    }, [abierto, onCerrar, ref]);
+    }, [abierto, ref]);
 }
