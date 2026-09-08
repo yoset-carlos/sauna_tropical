@@ -185,11 +185,15 @@ esperado = monto_inicial + Σ boletas.monto_efectivo + ingresos manuales − egr
 El cierre es **en dos pasos y a ciegas**:
 
 1. `POST /caja/contar` — el cajero teclea lo que ha contado, sin ver ninguna
-   cifra. Se **graba** en `sesiones_caja.monto_final` y ya no se puede cambiar.
+   cifra. Se **graba** en `sesiones_caja.monto_final` junto con una foto de los
+   ingresos y egresos que existían en ese momento. No se puede cambiar mientras
+   el libro de caja siga igual.
 2. Se le revela el esperado y la diferencia.
-3. `POST /caja/cerrar` — usa el recuento grabado e **ignora** lo que le manden en
-   el cuerpo. Congela el desglose en `total_ingresos_efectivo`,
-   `total_ingresos_yape` y `total_egresos`.
+3. Si entra una venta o movimiento antes de confirmar, el conteo queda obsoleto
+   y se exige uno nuevo; nunca se calcula un faltante con una cifra anterior.
+4. `POST /caja/cerrar` — usa el recuento grabado e **ignora** lo que le manden en
+   el cuerpo. Solo cierra si la foto sigue vigente y congela el desglose en
+   `total_ingresos_efectivo`, `total_ingresos_yape` y `total_egresos`.
 
 `POST /caja/reabrir-conteo` libera el recuento si hubo un dedazo. **Solo
 ADMINISTRADOR.**

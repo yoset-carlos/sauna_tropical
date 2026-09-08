@@ -121,9 +121,9 @@ lo que no se escribe conserva su valor viejo y `total_personas` lo sigue sumando
   sesión `ABIERTA` es el recuento grabado por `/caja/contar`; con la sesión
   `CERRADA` es el efectivo contado del arqueo.
 - **`sesiones_caja.total_ingresos_efectivo` / `_yape` / `_egresos`** estuvieron a
-  0,00 en las 50 sesiones históricas porque ningún código las escribía. Desde el
-  arreglo del arqueo se rellenan al cerrar, y sirven para saber si un arqueo está
-  congelado.
+  0,00 en las 50 sesiones históricas porque ningún código las escribía. Ahora se
+  rellenan al contar para identificar la versión del libro que se arqueó, se
+  renuevan si el libro cambia y se congelan definitivamente al cerrar.
 - **`solicitudes_ajustes.usuario_id`** es `NOT NULL DEFAULT 1` y el código nunca la
   rellena: toda solicitud queda atribuida al usuario 1 en esa columna. El
   solicitante real está en `solicitante_id`.

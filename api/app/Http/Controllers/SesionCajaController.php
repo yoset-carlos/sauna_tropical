@@ -35,7 +35,7 @@ use Throwable;
  *
  * ── Lo que sostiene que el arqueo sirva para algo ───────────────────────────
  *
- *   `contar()`              el recuento se graba UNA vez y ya no se puede revisar
+ *   `contar()`              el recuento se ancla a una versión del libro de caja
  *   `reabrirConteo()`       válvula de escape, solo ADMINISTRADOR
  *   `cerrar()`              congela el desglose para que nadie reescriba el pasado
  *   `getDetalleSesion()`    distingue cifras firmadas de recalculadas
@@ -137,9 +137,10 @@ final class SesionCajaController extends Controller
      *
      * ── El arqueo queda CONGELADO ───────────────────────────────────────────
      *
-     * Se rellenan tres columnas que existían desde siempre y que ningún código
-     * escribía —estaban a 0.00 en las 50 sesiones—, de modo que el esperado
-     * queda derivable sin recalcular nada:
+     * Tres columnas que existían desde siempre y que ningún código escribía
+     * —estaban a 0.00 en las 50 sesiones— guardan primero la foto del libro al
+     * contar y quedan congeladas al cerrar. Así el esperado queda derivable sin
+     * recalcular nada:
      *
      *     esperado = monto_inicial + total_ingresos_efectivo − total_egresos
      *
@@ -161,12 +162,14 @@ final class SesionCajaController extends Controller
         }
 
         /*
-         * Si ya hay un recuento registrado, MANDA ESE y se ignora lo que venga en
-         * el cuerpo. Es lo que impide revisar la cifra después de ver el esperado
-         * (ver `contar()`). Sin recuento previo se usa el cuerpo, que mantiene el
-         * contrato de siempre para quien llame a la API directamente.
+         * Si hay un recuento vigente, MANDA ESE y se ignora lo que venga en el
+         * cuerpo. Es lo que impide revisar la cifra después de ver el esperado
+         * (ver `contar()`). Un conteo obsoleto se rechaza unas líneas abajo. Sin
+         * recuento previo se usa el cuerpo, que mantiene el contrato de siempre
+         * para quien llame a la API directamente.
          */
-        $montoFinal = $sesion['monto_final'] !== null
+        $habiaConteo = $sesion['monto_final'] !== null;
+        $montoFinal = $habiaConteo
             ? (float) $sesion['monto_final']
             : ($data['monto_final'] ?? null);
 
@@ -175,6 +178,21 @@ final class SesionCajaController extends Controller
         }
 
         [$montoEsperado, $ingresosEfectivo, $egresosManuales, $ventas] = $this->calcularEfectivoEsperado($sesion);
+
+        /*
+         * El importe contado solo es válido para el libro de caja que existía
+         * al registrarlo. Si otra terminal cobró, anuló o registró un movimiento
+         * después, cerrar con el número viejo fabricaría un faltante/sobrante.
+         * `contar()` guarda ese desglose junto al recuento y lo renueva cuando
+         * detecta un cambio; aquí se impide cerrar durante esa ventana.
+         */
+        if ($habiaConteo && !$this->conteoCorrespondeAlLibro($sesion, $ingresosEfectivo, $egresosManuales, $ventas)) {
+            throw ApiException::make(
+                'La caja cambió después del conteo. Vuelva a contar el efectivo antes de cerrar.',
+                409
+            );
+        }
+
         $diferencia = $montoFinal - $montoEsperado;
         $data['monto_final'] = $montoFinal;
 
@@ -246,8 +264,20 @@ final class SesionCajaController extends Controller
         return [$esperado, $ingresosEfectivo, $egresosManuales, $ventas];
     }
 
+    /** El recuento y el libro siguen describiendo exactamente la misma caja. */
+    private function conteoCorrespondeAlLibro(
+        array $sesion,
+        float $ingresosEfectivo,
+        float $egresos,
+        array $ventas
+    ): bool {
+        return abs((float) $sesion['total_ingresos_efectivo'] - $ingresosEfectivo) < 0.005
+            && abs((float) $sesion['total_ingresos_yape'] - (float) $ventas['yape']) < 0.005
+            && abs((float) $sesion['total_egresos'] - $egresos) < 0.005;
+    }
+
     /**
-     * POST /caja/contar — registra el recuento del cajón, UNA sola vez.
+     * POST /caja/contar — registra el recuento del cajón para el libro actual.
      *
      * ── Por qué existe este endpoint ────────────────────────────────────────
      *
@@ -256,9 +286,11 @@ final class SesionCajaController extends Controller
      * segundo paso, ya sabiendo la cifra, y volver a empezar con otra.
      *
      * Aquí se cierra. El primer recuento se graba en `sesiones_caja.monto_final`
-     * —columna que existe y que en una sesión abierta siempre estaba a NULL— y a
-     * partir de ahí es inmutable: llamar otra vez devuelve el mismo número sin
-     * cambiarlo. `cerrar()` usa ese valor e ignora lo que le manden.
+     * junto con una foto del libro en las tres columnas `total_*`. Mientras el
+     * libro no cambie, llamar otra vez devuelve el mismo número sin cambiarlo.
+     * Si después entra una venta o movimiento, esa foto deja de coincidir y el
+     * siguiente recuento reemplaza al obsoleto. `cerrar()` solo acepta un conteo
+     * cuya foto siga vigente.
      *
      * Si hubo un error genuino de conteo, un administrador lo libera con
      * `POST /caja/reabrir-conteo`.
@@ -278,20 +310,53 @@ final class SesionCajaController extends Controller
             throw ApiException::make('No hay una sesión de caja abierta', 400);
         }
 
-        $yaRegistrado = $sesion['monto_final'] !== null;
+        $habiaConteo = $sesion['monto_final'] !== null;
+        [$esperado, $ingresosEfectivo, $egresos, $ventas] = $this->calcularEfectivoEsperado($sesion);
+        $conteoVigente = $habiaConteo
+            && $this->conteoCorrespondeAlLibro($sesion, $ingresosEfectivo, $egresos, $ventas);
 
-        if (!$yaRegistrado) {
+        if (!$conteoVigente) {
             if (!isset($data['monto_contado']) || !is_numeric($data['monto_contado']) || $data['monto_contado'] < 0) {
                 throw ApiException::make('Monto contado inválido', 400);
             }
 
-            Db::run('UPDATE sesiones_caja SET monto_final = ? WHERE id = ? AND monto_final IS NULL',
-                [(float) $data['monto_contado'], $sesion['id']]);
+            $valoresNuevos = [
+                (float) $data['monto_contado'],
+                $ingresosEfectivo,
+                (float) $ventas['yape'],
+                $egresos,
+            ];
 
-            // Se relee en vez de fiarse: si dos pestañas envían a la vez, el
-            // WHERE de arriba deja pasar solo a una y esta lectura devuelve la
-            // que ganó, no la que este proceso intentó escribir.
+            if ($habiaConteo) {
+                // Compare-and-swap: si dos pestañas recontaran a la vez, solo
+                // puede sustituir la foto obsoleta la primera que llegue.
+                $actualizadas = Db::run('
+                    UPDATE sesiones_caja
+                    SET monto_final = ?, total_ingresos_efectivo = ?, total_ingresos_yape = ?, total_egresos = ?
+                    WHERE id = ? AND monto_final = ?
+                      AND total_ingresos_efectivo = ? AND total_ingresos_yape = ? AND total_egresos = ?
+                ', [
+                    ...$valoresNuevos,
+                    $sesion['id'],
+                    $sesion['monto_final'],
+                    $sesion['total_ingresos_efectivo'],
+                    $sesion['total_ingresos_yape'],
+                    $sesion['total_egresos'],
+                ]);
+            } else {
+                $actualizadas = Db::run('
+                    UPDATE sesiones_caja
+                    SET monto_final = ?, total_ingresos_efectivo = ?, total_ingresos_yape = ?, total_egresos = ?
+                    WHERE id = ? AND monto_final IS NULL
+                ', [...$valoresNuevos, $sesion['id']]);
+            }
+
+            // Se relee en vez de fiarse: devuelve el conteo que ganó incluso si
+            // otra pestaña actualizó primero.
             $sesion = Db::one('SELECT * FROM sesiones_caja WHERE id = ?', [$sesion['id']]);
+            $yaRegistrado = $actualizadas === 0;
+        } else {
+            $yaRegistrado = true;
         }
 
         $contado = (float) $sesion['monto_final'];

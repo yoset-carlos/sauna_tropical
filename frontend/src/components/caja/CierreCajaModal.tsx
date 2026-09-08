@@ -3,14 +3,28 @@ import { useState } from 'react';
 import { Modal, Button, Input, Badge } from '../ui';
 import { DollarSign, MessageSquare, AlertCircle, CheckCircle2, Eye, Lock } from 'lucide-react';
 import api from '../../api/axios.config';
+import axios from 'axios';
 import toast from 'react-hot-toast';
 
 interface Props {
     isOpen: boolean;
     onClose: () => void;
     onSuccess: () => void;
-    sesionActual: any;
+    sesionActual: unknown;
 }
+
+interface ApiErrorEnvelope {
+    error?: {
+        message?: string;
+    };
+}
+
+const mensajeApi = (error: unknown, fallback: string) =>
+    axios.isAxiosError<ApiErrorEnvelope>(error)
+        ? error.response?.data?.error?.message || error.message || fallback
+        : error instanceof Error
+          ? error.message
+          : fallback;
 
 interface Conteo {
     monto_contado: number;
@@ -43,9 +57,10 @@ interface Conteo {
  *   Paso 2 · RESULTADO el servidor devuelve el desglose y la diferencia.
  *
  * La clave está en que el recuento se graba en el paso 1. Cancelar aquí y volver
- * a empezar ya no sirve de nada: `contar` devuelve el mismo número que se guardó
- * la primera vez y `cerrar` usa ese, ignorando lo que se le mande. Si hubo un
- * error real de conteo, un administrador lo libera con `/caja/reabrir-conteo`.
+ * a empezar ya no sirve de nada mientras el libro de caja sea el mismo. Si luego
+ * entra una venta o movimiento, el servidor invalida esa foto y exige un nuevo
+ * conteo. Si el libro no cambió y hubo un error al contar, un administrador lo
+ * libera con `/caja/reabrir-conteo`.
  */
 export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Props) {
     const [montoFinal, setMontoFinal] = useState('');
@@ -86,9 +101,9 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                 const { data } = await api.post('/caja/contar', { monto_contado: tecleado });
                 setConteo(data.data);
                 setPaso('resultado');
-            } catch (error) {
+            } catch (error: unknown) {
                 console.error('Error al registrar el conteo:', error);
-                toast.error('No se pudo registrar el conteo. Vuelve a intentarlo.');
+                toast.error(mensajeApi(error, 'No se pudo registrar el conteo. Vuelve a intentarlo.'));
             } finally {
                 setIsLoading(false);
             }
@@ -101,9 +116,9 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
             await api.post('/caja/cerrar', { notas_cierre: notas });
             onSuccess();
             cerrarYLimpiar();
-        } catch (error) {
+        } catch (error: unknown) {
             console.error('Error al cerrar caja:', error);
-            toast.error('No se pudo cerrar la caja. El conteo registrado se conserva.');
+            toast.error(mensajeApi(error, 'No se pudo cerrar la caja. El conteo registrado se conserva.'));
         } finally {
             setIsLoading(false);
         }

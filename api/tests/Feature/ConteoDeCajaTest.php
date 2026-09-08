@@ -12,12 +12,14 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * El recuento de caja se graba una sola vez y no se puede revisar.
+ * El recuento de caja se ancla al libro de caja y no se puede revisar mientras
+ * ese libro no cambie.
  *
  * Es la pieza que sostiene el cierre a ciegas. Sin ella, el cajero podía
  * cancelar tras ver el esperado y volver a empezar con otra cifra; con ella, el
  * primer recuento queda anclado en el servidor y `cerrar()` usa ese, ignore lo
- * que le manden en el cuerpo.
+ * que le manden en el cuerpo. Una venta posterior invalida el ancla porque el
+ * conteo anterior ya no corresponde al dinero que debe haber en el cajón.
  *
  * Se prueba la SECUENCIA completa —contar, recontar, cerrar—, que es justo lo
  * que el harness A/B no puede cubrir: restaura la base entre casos, así que cada
@@ -111,6 +113,43 @@ final class ConteoDeCajaTest extends TestCase
         $this->assertSame(130.0, (float) $segundo['monto_contado'], 'el recuento no debe poder revisarse');
         $this->assertSame(-20.0, (float) $segundo['diferencia']);
         $this->assertTrue($segundo['ya_registrado']);
+    }
+
+    /**
+     * El caso real que destapó el hueco: se contaron 97 soles y, antes de
+     * confirmar el cierre, entró otra venta en efectivo. El conteo anterior ya
+     * no describe el cajón y tiene que poder reemplazarse sin liberar a mano un
+     * recuento que era correcto cuando se hizo.
+     */
+    public function test_una_venta_posterior_invalida_el_conteo_y_permite_recontar(): void
+    {
+        $this->contar(150);
+        DB::insert('INSERT INTO boletas (sesion_caja_id, monto_efectivo, monto_yape, anulada) VALUES (1, 10.0, 0.0, 0)');
+
+        $segundo = $this->contar(160);
+
+        $this->assertSame(160.0, (float) $segundo['monto_contado']);
+        $this->assertSame(160.0, (float) $segundo['monto_esperado']);
+        $this->assertSame(0.0, (float) $segundo['diferencia']);
+        $this->assertFalse($segundo['ya_registrado'], 'el arqueo anterior quedó obsoleto al cambiar la caja');
+        $this->assertSame(160.0, (float) DB::selectOne('SELECT monto_final FROM sesiones_caja WHERE id = 1')->monto_final);
+    }
+
+    public function test_no_se_puede_cerrar_si_la_caja_cambio_despues_del_conteo(): void
+    {
+        $this->contar(150);
+        DB::insert('INSERT INTO boletas (sesion_caja_id, monto_efectivo, monto_yape, anulada) VALUES (1, 10.0, 0.0, 0)');
+
+        try {
+            $this->controlador->cerrar(Request::create('/caja/cerrar', 'POST', [], [], [], [], json_encode([])));
+            $this->fail('no se debe cerrar con un conteo anterior a la última venta');
+        } catch (ApiException $e) {
+            $this->assertSame(409, $e->status);
+        }
+
+        $s = DB::selectOne('SELECT monto_final, estado FROM sesiones_caja WHERE id = 1');
+        $this->assertSame(150.0, (float) $s->monto_final);
+        $this->assertSame('ABIERTA', $s->estado);
     }
 
     public function test_cerrar_ignora_el_monto_del_cuerpo(): void
