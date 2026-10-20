@@ -292,13 +292,12 @@ ancho de un ticket, lo de abajo queda fuera de pantalla, y saber si la boleta
 llegó a SUNAT no puede exigir desplazarse.
 
 **Imprimir solo el ticket** es lo delicado: el papel no puede llevar el menú
-lateral ni el velo del diálogo. El bloque `@media print` de `index.css` esconde
-todo con `visibility: hidden` y devuelve a `visible` únicamente lo que cuelga de
-`[data-ticket]`. Se hace con `visibility` y no con `display` a propósito:
-ocultar por `display` a los ANTECESORES del ticket lo quitaría también a él,
-porque un descendiente no puede «des-ocultarse». Después el ticket sale del
-flujo con `position: fixed`, o dejaría en la primera página el hueco en blanco
-de todo lo invisible.
+lateral ni el velo del diálogo. Al recibir `beforeprint`, `TicketBoleta` clona
+`[data-ticket]` en un contenedor temporal que cuelga directamente de `body`; el
+bloque `@media print` de `index.css` quita entonces la aplicación del flujo con
+`display: none` y deja únicamente esa copia. Al terminar, `afterprint` la borra.
+Esto también funciona con Ctrl+P y evita que el espacio de elementos invisibles
+genere hojas adicionales o que un ticket con `position: fixed` se repita.
 
 ---
 

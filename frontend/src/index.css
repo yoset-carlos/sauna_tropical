@@ -440,14 +440,18 @@ body {
  * pantalla que hubiera detrás. Estas reglas dejan **solo** el elemento marcado
  * con `data-ticket`, que lo pone `TicketBoleta`.
  *
- * Se hace con `visibility` y no con `display:none`, y es a propósito: ocultar
- * por `display` a los ANTECESORES del ticket lo quitaría también a él, porque
- * `display` no se puede «des-ocultar» desde un descendiente. `visibility` sí:
- * se hereda, pero un hijo puede volver a `visible`.
- *
- * Después hay que sacar el ticket del flujo con `position: fixed`, o dejaría en
- * la primera página el hueco en blanco de todo lo que quedó invisible.
+ * `TicketBoleta` crea en `beforeprint` una copia directa bajo `<body>`. Así la
+ * aplicación sí puede salir del flujo con `display:none`: esconderla solo con
+ * `visibility` conservaba toda su altura y producía páginas adicionales en la
+ * impresora. La copia también evita `position:fixed`, que algunos motores de
+ * impresión repiten en cada página.
  */
+
+/* Evita un destello si el navegador tarda en cambiar al medio `print`. */
+[data-ticket-print-root] {
+  display: none;
+}
+
 @media print {
 
   /* Cinturón y tirantes. El bloque del tema oscuro ya está bajo `@media screen`,
@@ -473,19 +477,27 @@ body {
     background: #fff !important;
   }
 
-  body * {
-    visibility: hidden !important;
+  body[data-printing-ticket] {
+    width: 80mm !important;
+    overflow: visible !important;
   }
 
-  [data-ticket],
-  [data-ticket] * {
-    visibility: visible !important;
+  body[data-printing-ticket] > :not([data-ticket-print-root]) {
+    display: none !important;
   }
 
-  [data-ticket] {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
+  [data-ticket-print-root] {
+    display: block !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  [data-ticket-print-root] [data-ticket] {
+    position: static !important;
+    box-sizing: border-box !important;
     width: 80mm !important;
     max-width: 80mm !important;
     margin: 0 !important;
@@ -502,7 +514,7 @@ body {
   }
 
   /* Las térmicas no imprimen grises: todo a negro real sobre blanco real. */
-  [data-ticket] * {
+  [data-ticket-print-root] [data-ticket] * {
     color: #000 !important;
     background: #fff !important;
     border-color: #000 !important;

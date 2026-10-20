@@ -1,4 +1,5 @@
 // frontend/src/components/boletas/TicketBoleta.tsx
+import { useEffect, useRef } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useEmpresa } from '../../hooks/useEmpresa';
@@ -55,6 +56,41 @@ interface Props {
  * `useEmpresa()`.
  */
 export function TicketBoleta({ cabecera, items }: Props) {
+    const ticketRef = useRef<HTMLDivElement>(null);
+
+    /*
+     * Antes de imprimir se copia el ticket a un contenedor directo de <body>.
+     * Ocultar el resto con `visibility` no basta: aunque no se vea, conserva su
+     * altura y el navegador genera hojas en blanco para ese espacio. Una copia
+     * aislada permite quitar la aplicación del flujo de impresión sin perder el
+     * ticket por estar dentro de ella. También cubre Ctrl+P, no solo el botón.
+     */
+    useEffect(() => {
+        const prepararImpresion = () => {
+            if (!ticketRef.current || document.querySelector('[data-ticket-print-root]')) return;
+
+            const printRoot = document.createElement('div');
+            printRoot.setAttribute('data-ticket-print-root', '');
+            printRoot.appendChild(ticketRef.current.cloneNode(true));
+            document.body.appendChild(printRoot);
+            document.body.setAttribute('data-printing-ticket', '');
+        };
+
+        const limpiarImpresion = () => {
+            document.querySelector('[data-ticket-print-root]')?.remove();
+            document.body.removeAttribute('data-printing-ticket');
+        };
+
+        window.addEventListener('beforeprint', prepararImpresion);
+        window.addEventListener('afterprint', limpiarImpresion);
+
+        return () => {
+            window.removeEventListener('beforeprint', prepararImpresion);
+            window.removeEventListener('afterprint', limpiarImpresion);
+            limpiarImpresion();
+        };
+    }, []);
+
     /*
      * El RUC sale de `configuracion`, no de aquí.
      *
@@ -83,6 +119,7 @@ export function TicketBoleta({ cabecera, items }: Props) {
 
     return (
         <div
+            ref={ticketRef}
             data-ticket
             className="receipt-container bg-white w-full max-w-[80mm] p-4 text-xs leading-normal font-mono text-black"
         >
