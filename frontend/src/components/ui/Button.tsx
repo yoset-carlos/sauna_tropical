@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import { Spinner } from './Spinner';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline';
+    variant?: 'primary' | 'secondary' | 'danger' | 'danger-outline' | 'ghost' | 'outline' | 'accent' | 'money';
     size?: 'sm' | 'md' | 'lg';
     isLoading?: boolean;
     icon?: React.ReactNode;
@@ -31,17 +31,23 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             'disabled:opacity-50 disabled:cursor-not-allowed'
         );
 
+        // Jerarquia (docs/propuesta-colores-botones.md): `primary` verde, uno por
+        // vista; `money` dorado, solo para cobrar; `accent` petroleo para apoyo;
+        // `secondary` blanco con borde; `danger` rojo para lo destructivo.
         const variants = {
             primary: 'bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover',
-            secondary: 'bg-sauna-control text-sauna-ink border border-transparent hover:bg-sauna-border',
-            danger: 'bg-sauna-danger text-sauna-on-accent hover:brightness-90',
+            money: 'bg-sauna-gold text-sauna-gold-on border border-sauna-gold-ink hover:bg-sauna-gold-hover',
+            secondary: 'bg-sauna-surface text-sauna-ink border border-sauna-border-strong hover:bg-sauna-green-soft',
+            accent: 'bg-sauna-surface text-sauna-accent border border-sauna-accent hover:bg-sauna-accent-soft',
+            danger: 'bg-sauna-danger-strong text-sauna-on-accent hover:bg-sauna-danger-strong/85',
+            'danger-outline': 'bg-sauna-surface text-sauna-danger border border-sauna-danger/50 hover:bg-sauna-danger-soft',
             ghost: 'text-sauna-ink-secondary hover:bg-sauna-control hover:text-sauna-ink',
             outline: 'border border-sauna-green text-sauna-green hover:bg-sauna-green-soft',
         };
 
         const sizes = {
             sm: 'min-h-8 px-3 py-1.5 text-xs gap-1.5',
-            md: 'min-h-9 px-3 py-2 text-sm gap-2',
+            md: 'min-h-10 px-3 py-2 text-sm gap-2',
             lg: 'min-h-11 px-4 py-2.5 text-sm gap-2',
         };
 

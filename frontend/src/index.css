@@ -82,7 +82,7 @@
   --color-sauna-elevated: #FFFFFF;
   --color-sauna-control: #ECFDF5;
   --color-sauna-border: #D1FAE5;
-  --color-sauna-border-strong: #A7F3D0;
+  --color-sauna-border-strong: #34A07A;
   --color-sauna-sidebar: #FFFFFF;
   --color-sauna-sidebar-border: #D1FAE5;
 
@@ -92,12 +92,22 @@
   --color-sauna-ink-muted: #047857;
 
   /* Acento e identidad */
-  --color-sauna-green: #059669;
-  --color-sauna-green-hover: #047857;
+  --color-sauna-green: #047857;
+  --color-sauna-green-hover: #065F46;
   --color-sauna-green-soft: #ECFDF5;
   --color-sauna-brand-strong: #064E3B;
   --color-sauna-on-accent: #FFFFFF;
   --sauna-on-accent: #FFFFFF;
+
+  /* Acentos de apoyo (docs/propuesta-colores-botones.md) */
+  --color-sauna-accent: #155E75;
+  --color-sauna-accent-hover: #164E63;
+  --color-sauna-accent-soft: #ECFEFF;
+  --color-sauna-gold: #F5B82E;
+  --color-sauna-gold-hover: #E8A50F;
+  --color-sauna-gold-on: #022C22;
+  --color-sauna-gold-ink: #92400E;
+  --color-sauna-danger-strong: #B42318;
 
   /* El verde que se lee sobre una fotografia. Vale lo mismo en los dos temas y
      por eso NO aparece en el bloque oscuro: el panel del acceso es una
@@ -105,7 +115,7 @@
   --color-sauna-green-bright: #10B981;
 
   /* Estados semánticos */
-  --color-sauna-warning: #A66A13;
+  --color-sauna-warning: #8F5A0E;
   --color-sauna-warning-soft: #FFFBEB;
   --color-sauna-danger: #C2414B;
   --color-sauna-danger-soft: #FEF2F2;
@@ -263,8 +273,18 @@
     --color-sauna-green-soft: #064E3B;
     --color-sauna-green-bright: #34D399;
     --color-sauna-brand-strong: #34D399;
-    --color-sauna-on-accent: #FFFFFF;
-    --sauna-on-accent: #FFFFFF;
+    --color-sauna-on-accent: #04130E;
+    --sauna-on-accent: #04130E;
+
+    /* Acentos de apoyo (docs/propuesta-colores-botones.md) */
+    --color-sauna-accent: #67C7DB;
+    --color-sauna-accent-hover: #A5E1EE;
+    --color-sauna-accent-soft: #0F2A33;
+    --color-sauna-gold: #F5B82E;
+    --color-sauna-gold-hover: #FFC94D;
+    --color-sauna-gold-on: #04130E;
+    --color-sauna-gold-ink: #F5B82E;
+    --color-sauna-danger-strong: #FF7D8E;
 
     /* Barra lateral */
     --color-sauna-sidebar: #04080D;
@@ -305,19 +325,29 @@ body {
   --color-sauna-elevated: #FFFFFF;
   --color-sauna-control: #ECFDF5;
   --color-sauna-border: #D1FAE5;
-  --color-sauna-border-strong: #A7F3D0;
+  --color-sauna-border-strong: #34A07A;
 
   --color-sauna-ink: #022C22;
   --color-sauna-ink-secondary: #065F46;
   --color-sauna-ink-muted: #047857;
 
-  --color-sauna-green: #059669;
-  --color-sauna-green-hover: #047857;
+  --color-sauna-green: #047857;
+  --color-sauna-green-hover: #065F46;
   --color-sauna-green-soft: #ECFDF5;
   --color-sauna-brand-strong: #064E3B;
   --color-sauna-green-bright: #10B981;
   --color-sauna-on-accent: #FFFFFF;
   --sauna-on-accent: #FFFFFF;
+
+  /* Acentos de apoyo (docs/propuesta-colores-botones.md) */
+  --color-sauna-accent: #155E75;
+  --color-sauna-accent-hover: #164E63;
+  --color-sauna-accent-soft: #ECFEFF;
+  --color-sauna-gold: #F5B82E;
+  --color-sauna-gold-hover: #E8A50F;
+  --color-sauna-gold-on: #022C22;
+  --color-sauna-gold-ink: #92400E;
+  --color-sauna-danger-strong: #B42318;
 
   --sauna-overlay: rgb(2 44 34 / 0.40);
   --sauna-sombra-menu: 0 1px 2px -1px rgb(2 44 34 / 0.07), 0 4px 12px -6px rgb(2 44 34 / 0.10);
@@ -350,8 +380,18 @@ html.dark .app-pos,
   --color-sauna-green-soft: #064E3B;
   --color-sauna-green-bright: #34D399;
   --color-sauna-brand-strong: #34D399;
-  --color-sauna-on-accent: #FFFFFF;
-  --sauna-on-accent: #FFFFFF;
+  --color-sauna-on-accent: #04130E;
+  --sauna-on-accent: #04130E;
+
+  /* Acentos de apoyo (docs/propuesta-colores-botones.md) */
+  --color-sauna-accent: #67C7DB;
+  --color-sauna-accent-hover: #A5E1EE;
+  --color-sauna-accent-soft: #0F2A33;
+  --color-sauna-gold: #F5B82E;
+  --color-sauna-gold-hover: #FFC94D;
+  --color-sauna-gold-on: #04130E;
+  --color-sauna-gold-ink: #F5B82E;
+  --color-sauna-danger-strong: #FF7D8E;
 
   --color-sauna-sidebar: #04080D;
   --color-sauna-sidebar-border: #161D25;
