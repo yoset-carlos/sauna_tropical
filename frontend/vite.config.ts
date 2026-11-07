@@ -33,7 +33,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-ui': ['framer-motion', 'lucide-react', 'react-hot-toast'],
-          'vendor-utils': ['date-fns', 'clsx', 'tailwind-merge', 'axios', 'zustand'],
+          'vendor-utils': ['date-fns', 'clsx', 'axios', 'zustand'],
           'vendor-heavy': ['jspdf', 'jspdf-autotable', 'xlsx'],
           'vendor-charts': ['recharts']
         }
