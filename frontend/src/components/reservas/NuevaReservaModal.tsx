@@ -285,7 +285,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                     type="button"
                                     onClick={() => setFormData(prev => ({ ...prev, recurso_id: String(r.id) }))}
                                     className={`p-2.5 rounded-xl border-2 transition-colors text-left relative ${formData.recurso_id === String(r.id)
- ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-md'
+ ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong shadow-md'
  : 'bg-sauna-surface border-sauna-border text-sauna-ink-secondary hover:border-sauna-green/20'
  }`}
                                 >
@@ -401,7 +401,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                         type="button"
                         onClick={() => setImmediateCheckIn(!immediateCheckIn)}
                         className={`w-full p-3 rounded-card border-2 transition-colors flex items-center justify-between ${immediateCheckIn
- ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-md'
+ ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong shadow-md'
  : 'bg-sauna-control border-sauna-border text-sauna-ink-muted hover:bg-sauna-green-soft hover:border-sauna-green/20'
  }`}
                     >

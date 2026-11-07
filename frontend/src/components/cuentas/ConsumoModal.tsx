@@ -235,7 +235,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                     <button
                         onClick={() => setSelectedCategory('ALL')}
                         className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors border ${selectedCategory === 'ALL'
- ? (isCocina ? 'bg-sauna-warning border-sauna-warning' : 'bg-sauna-green border-sauna-green') + ' text-sauna-on-accent shadow-md'
+ ? (isCocina ? 'bg-sauna-warning-soft border-sauna-warning text-sauna-warning' : 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong') + ' shadow-md'
  : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
  }`}
                     >
@@ -275,7 +275,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                 key={cat.id}
                                 onClick={() => setSelectedCategory(cat.id)}
                                 className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors border ${selectedCategory === cat.id
- ? (isCocina ? 'bg-sauna-warning border-sauna-warning' : 'bg-sauna-green border-sauna-green') + ' text-sauna-on-accent shadow-md'
+ ? (isCocina ? 'bg-sauna-warning-soft border-sauna-warning text-sauna-warning' : 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong') + ' shadow-md'
  : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
  }`}
                             >

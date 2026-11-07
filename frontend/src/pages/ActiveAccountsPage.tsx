@@ -523,7 +523,7 @@ export default function ActiveAccountsPage() {
                                 onClick={() => elegirColumnas(n)}
                                 className={`h-8 w-8 rounded-control text-sm font-bold transition-colors cifras ${
                                     columnas === n
-                                        ? 'bg-sauna-green text-sauna-on-accent'
+                                        ? 'bg-sauna-green-soft text-sauna-brand-strong'
                                         : 'text-sauna-ink-secondary hover:bg-sauna-surface'
                                 }`}
                             >

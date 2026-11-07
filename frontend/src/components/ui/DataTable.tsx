@@ -120,7 +120,7 @@ function BotonPagina({
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green',
                 'disabled:opacity-30 disabled:cursor-not-allowed',
                 activa
-                    ? 'bg-sauna-green text-sauna-on-accent'
+                    ? 'bg-sauna-green-soft text-sauna-brand-strong'
                     : 'bg-sauna-surface text-sauna-ink-secondary border border-sauna-border hover:bg-sauna-control disabled:hover:bg-sauna-surface'
             )}
         >

@@ -330,7 +330,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                 <button
                                     type="button"
                                     onClick={() => setSelectedCategory('ALL')}
-                                    className={`px-2 py-1 rounded-control text-3xs font-black whitespace-nowrap border ${selectedCategory === 'ALL' ? 'bg-sauna-green border-sauna-green text-sauna-on-accent' : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border'}`}
+                                    className={`px-2 py-1 rounded-control text-3xs font-black whitespace-nowrap border ${selectedCategory === 'ALL' ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong' : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border'}`}
                                 >
                                     TODO
                                 </button>
@@ -339,7 +339,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                         key={cat.id}
                                         type="button"
                                         onClick={() => setSelectedCategory(cat.id)}
-                                        className={`px-2 py-1 rounded-control text-3xs font-black whitespace-nowrap border ${selectedCategory === cat.id ? 'bg-sauna-green border-sauna-green text-sauna-on-accent' : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border'}`}
+                                        className={`px-2 py-1 rounded-control text-3xs font-black whitespace-nowrap border ${selectedCategory === cat.id ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong' : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border'}`}
                                     >
                                         {cat.nombre.toUpperCase()}
                                     </button>
@@ -423,7 +423,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                     type="button"
                                     onClick={() => setPagarSaldo(!pagarSaldo)}
                                     className={`w-full py-3.5 rounded-xl text-xs font-black transition-colors border-2 ${pagarSaldo
- ? 'bg-sauna-green border-sauna-green text-sauna-on-accent shadow-lg'
+ ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong shadow-lg'
  : 'bg-sauna-surface border-sauna-warning/20 text-sauna-warning hover:border-sauna-warning'}`}
                                 >
                                     {pagarSaldo ? 'ESTÁ PAGANDO TODO' : `PAGAR SALDO (S/ ${saldoPendiente.toFixed(2)})`}
