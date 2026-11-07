@@ -39,7 +39,7 @@ export function CalendarioReservas({ fecha, onReservaClick, onSlotClick }: Props
             <div className="w-20 border-r border-sauna-border bg-sauna-control/50 pt-14">
                 {HOURS.map((hour) => (
                     <div key={hour} className="h-16 border-b border-sauna-border/50 flex items-start justify-center pt-2">
-                        <span className="text-2xs font-bold text-sauna-ink-muted">{hour}</span>
+                        <span className="text-xs font-bold text-sauna-ink-muted">{hour}</span>
                     </div>
                 ))}
             </div>
@@ -50,8 +50,8 @@ export function CalendarioReservas({ fecha, onReservaClick, onSlotClick }: Props
                     <div key={recurso.id} className="min-w-[200px] flex-1 border-r border-sauna-border last:border-r-0">
                         {/* Resource Header */}
                         <div className="h-14 bg-sauna-control border-b border-sauna-border flex flex-col items-center justify-center p-2 sticky top-0 z-10">
-                            <span className="text-xs font-black text-sauna-ink uppercase tracking-tight">{recurso.nombre}</span>
-                            <Badge variant="neutral" className="text-3xs py-0 px-1 mt-1">{recurso.tipo}</Badge>
+                            <span className="text-sm font-black text-sauna-ink uppercase tracking-tight">{recurso.nombre}</span>
+                            <Badge variant="neutral" className="text-xs py-0 px-1 mt-1">{recurso.tipo}</Badge>
                         </div>
 
                         {/* Slots */}
@@ -93,21 +93,21 @@ export function CalendarioReservas({ fecha, onReservaClick, onSlotClick }: Props
                                         <div className="space-y-0.5">
                                             <div className="flex items-center gap-1">
                                                 <User className="w-3 h-3 opacity-50" />
-                                                <span className="text-2xs font-black uppercase truncate">{reserva.cliente_nombre || 'Cliente'}</span>
+                                                <span className="text-xs font-black uppercase truncate">{reserva.cliente_nombre || 'Cliente'}</span>
                                             </div>
                                             <div className="flex items-center gap-1">
                                                 <Clock className="w-3 h-3 opacity-50" />
-                                                <span className="text-2xs font-bold">{reserva.hora_inicio?.substring(0, 5) || '--:--'} - {reserva.hora_fin?.substring(0, 5) || '--:--'}</span>
+                                                <span className="text-xs font-bold">{reserva.hora_inicio?.substring(0, 5) || '--:--'} - {reserva.hora_fin?.substring(0, 5) || '--:--'}</span>
                                             </div>
                                         </div>
 
                                         {height > 50 && (
                                             <div className="flex items-center justify-between mt-1">
-                                                <Badge variant="neutral" className="text-3xs py-0 px-1 border-current">
+                                                <Badge variant="neutral" className="text-xs py-0 px-1 border-current">
                                                     {reserva.estado}
                                                 </Badge>
                                                 {(parseFloat(reserva.adelanto) > 0) && (
-                                                    <span className="text-3xs font-black text-sauna-green">S/ {parseFloat(reserva.adelanto).toFixed(0)}</span>
+                                                    <span className="text-xs font-black text-sauna-green">S/ {parseFloat(reserva.adelanto).toFixed(0)}</span>
                                                 )}
                                             </div>
                                         )}

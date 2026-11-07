@@ -47,7 +47,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                     />
                 </div>
                 {(error || helperText) && (
-                    <p className={clsx('text-xs', error ? 'text-sauna-danger' : 'text-sauna-ink-muted')}>
+                    <p className={clsx(error ? 'text-sm' : 'text-xs', error ? 'text-sauna-danger' : 'text-sauna-ink-muted')}>
                         {error || helperText}
                     </p>
                 )}

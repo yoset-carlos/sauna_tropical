@@ -124,7 +124,7 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                             <div key={cat.key} className="flex items-center justify-between gap-3 border-b border-sauna-border py-3 last:border-0">
                                 <div className="flex-1">
                                     <p className="font-bold text-sauna-ink">{cat.label}</p>
-                                    <p className="text-2xs text-sauna-ink-muted font-medium mt-1">{cat.sub}</p>
+                                    <p className="text-xs text-sauna-ink-muted font-medium mt-1">{cat.sub}</p>
                                 </div>
 
                                 <div className="flex items-center gap-3 rounded-control bg-sauna-control p-1 ring-1 ring-sauna-border/60">

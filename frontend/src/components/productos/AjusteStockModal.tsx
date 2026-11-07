@@ -129,7 +129,7 @@ export function AjusteStockModal({ isOpen, onClose, producto, onSuccess }: Props
                 </div>
 
                 {stockResultante < 0 && (
-                    <div role="alert" className="flex items-center gap-2 rounded-[10px] bg-sauna-danger-soft p-3 text-xs font-semibold text-sauna-danger ring-1 ring-sauna-danger/20">
+                    <div role="alert" className="flex items-center gap-2 rounded-[10px] bg-sauna-danger-soft p-3 text-sm font-semibold text-sauna-danger ring-1 ring-sauna-danger/20">
                         <AlertCircle className="w-4 h-4" />
                         No se puede tener stock negativo
                     </div>

@@ -37,7 +37,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
                     className={clsx(
                         'w-full px-3 py-2 bg-sauna-control border rounded-control outline-none',
                         'transition-colors duration-150',
-                        'placeholder:text-sauna-ink-muted text-sauna-ink text-sm',
+                        'placeholder:text-sauna-ink-muted text-sauna-ink text-base',
                         error
                             ? 'border-sauna-danger focus:ring-2 focus:ring-sauna-danger/30'
                             : 'border-sauna-border-strong focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30',
@@ -47,7 +47,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
                     {...props}
                 />
                 {(error || helperText) && (
-                    <p className={clsx('text-xs', error ? 'text-sauna-danger' : 'text-sauna-ink-muted')}>
+                    <p className={clsx(error ? 'text-sm' : 'text-xs', error ? 'text-sauna-danger' : 'text-sauna-ink-muted')}>
                         {error || helperText}
                     </p>
                 )}

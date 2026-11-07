@@ -62,7 +62,7 @@ export function PanelTimersActivos() {
                     <Clock className={`w-5 h-5 text-sauna-green`} />
                     <h3 className="text-base font-bold text-sauna-ink">Servicios activos</h3>
                 </div>
-                <span className={`bg-sauna-green-soft text-sauna-green text-xs font-black px-2 py-0.5 rounded-full`}>
+                <span className={`bg-sauna-green-soft text-sauna-green text-sm font-black px-2 py-0.5 rounded-full`}>
                     {timers.length} en curso
                 </span>
             </div>
@@ -90,7 +90,7 @@ export function PanelTimersActivos() {
                                 <div>
                                     <p className={`text-sm font-black leading-none mb-1 text-sauna-ink`}>
                                         {timer.producto_nombre}
-                                        {isPendiente && <span className="text-2xs ml-2 text-sauna-ink-secondary font-normal uppercase bg-sauna-border px-1 rounded">No Iniciado</span>}
+                                        {isPendiente && <span className="text-xs ml-2 text-sauna-ink-secondary font-normal uppercase bg-sauna-border px-1 rounded">No Iniciado</span>}
                                     </p>
                                     <p className={`text-xs font-black uppercase mb-0.5 text-sauna-green`}>{timer.cliente_nombre}</p>
                                     {!isPendiente && (
@@ -103,7 +103,7 @@ export function PanelTimersActivos() {
                                 {isPendiente ? (
                                     <button
                                         onClick={() => handleIniciar(timer)}
-                                        className="flex h-8 items-center gap-1 rounded-control bg-sauna-green px-3 text-xs font-bold text-sauna-on-accent hover:bg-sauna-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauna-green"
+                                        className="flex h-8 items-center gap-1 rounded-control bg-sauna-green px-3 text-sm font-bold text-sauna-on-accent hover:bg-sauna-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauna-green"
                                     >
                                         <Clock className="w-3 h-3" /> Iniciar
                                     </button>
@@ -111,7 +111,7 @@ export function PanelTimersActivos() {
                                     <ServicioTimer
                                         consumoId={timer.consumo_id}
                                         showLabel={false}
-                                        className={`text-xs font-black`}
+                                        className={`text-sm font-black`}
                                         onClick={() => handleExtender(timer)}
                                     />
                                 )}

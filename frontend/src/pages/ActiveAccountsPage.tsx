@@ -213,16 +213,16 @@ function CuentaCard({
                     >
                         {item.cliente_nombre || 'Cliente General'}
                     </h4>
-                    <div className="flex items-center gap-2 mt-1 text-[10px]">
+                    <div className="flex items-center gap-2 mt-1 text-xs">
                         <span className="text-emerald-600 dark:text-emerald-400 font-black uppercase tracking-widest">
                             {item.estado || 'Activo'}
                         </span>
                         <span className="text-gray-300 dark:text-neutral-600">•</span>
-                        <span className="text-gray-500 dark:text-neutral-400 font-bold tabular-nums">
+                        <span className="text-gray-500 dark:text-neutral-400 text-sm font-bold tabular-nums">
                             {format(new Date(item.fecha_ingreso), 'HH:mm', { locale: es })}
                         </span>
                         <span className="text-gray-300 dark:text-neutral-600">•</span>
-                        <span className="text-gray-400 font-mono text-[9px] truncate">
+                        <span className="text-gray-400 font-mono text-xs truncate">
                             {item.codigo}
                         </span>
                     </div>
@@ -268,12 +268,12 @@ function CuentaCard({
             <div className="grid grid-cols-2 gap-3 bg-gray-50/90 dark:bg-neutral-800/60 p-4 rounded-2xl border border-gray-100 dark:border-neutral-800/80">
                 {/* Tiempo con semáforo */}
                 <div className="space-y-1">
-                    <p className="text-[8px] font-black uppercase tracking-widest text-gray-500 dark:text-neutral-400">
+                    <p className="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-neutral-400">
                         Tiempo
                     </p>
                     <div className="flex items-center gap-1.5" title={estadia.tooltip}>
                         <Clock className={`w-3.5 h-3.5 ${estadia.iconoColor}`} />
-                        <span className={`text-sm font-black tracking-tight tabular-nums ${estadia.textoColor}`}>
+                        <span className={`text-base font-black tracking-tight tabular-nums ${estadia.textoColor}`}>
                             {estadia.tiempo}
                         </span>
                         {estadia.alerta && (
@@ -284,7 +284,7 @@ function CuentaCard({
 
                 {/* Balance / Saldo */}
                 <div className="space-y-1">
-                    <p className="text-[8px] font-black uppercase tracking-widest text-gray-500 dark:text-neutral-400">
+                    <p className="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-neutral-400">
                         Balance
                     </p>
                     <div className="flex items-center gap-1.5">
@@ -293,29 +293,29 @@ function CuentaCard({
                         ) : (
                             <CreditCard className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                         )}
-                        <span className={`text-sm font-black tracking-tight tabular-nums ${saldado ? 'text-emerald-900 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                        <span className={`text-base font-black tracking-tight tabular-nums ${saldado ? 'text-emerald-900 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                             {saldado ? 'S/ 0.00' : `S/ ${saldo.toFixed(2)}`}
                         </span>
                     </div>
                 </div>
 
                 {/* Total Personas y Desglose de adelanto si existe */}
-                <div className="col-span-2 pt-2 border-t border-gray-200/80 dark:border-neutral-700/60 flex items-center justify-between text-xs">
+                <div className="col-span-2 pt-2 border-t border-gray-200/80 dark:border-neutral-700/60 flex flex-wrap items-center justify-between gap-y-1 text-xs">
                     <div className="flex items-center gap-1.5 text-gray-500 dark:text-neutral-400">
                         <Users className="w-3.5 h-3.5" />
-                        <span className="text-[8px] font-black uppercase tracking-widest">Total Personas</span>
+                        <span className="text-xs font-black uppercase tracking-wider">Total Personas</span>
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-black text-gray-700 dark:text-neutral-200 tabular-nums">
+                        <span className="text-sm font-black text-gray-700 dark:text-neutral-200 tabular-nums">
                             {item.total_personas} {Number(item.total_personas) === 1 ? 'persona' : 'personas'}
                         </span>
                         {pagado > 0 && !saldado && (
-                            <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-200/70">
+                            <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-200/70">
                                 Adelanto: S/ {pagado.toFixed(2)}
                             </span>
                         )}
                         {saldado && (
-                            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950/70 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
+                            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950/70 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
                                 Saldado
                             </span>
                         )}
@@ -336,7 +336,7 @@ function CuentaCard({
                         e.stopPropagation();
                         onConsumo();
                     }}
-                    className="flex-1 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 active:scale-95 text-emerald-700 dark:text-emerald-300 h-11 rounded-xl font-black uppercase text-[10px] tracking-widest border border-emerald-200 dark:border-emerald-800/60 transition-all flex items-center justify-center gap-2 shadow-2xs"
+                    className="flex-1 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 active:scale-95 text-emerald-700 dark:text-emerald-300 h-11 whitespace-nowrap rounded-xl font-black uppercase text-sm tracking-wide border border-emerald-200 dark:border-emerald-800/60 transition-all flex items-center justify-center gap-2 shadow-2xs"
                 >
                     <Plus className="w-4 h-4 stroke-[2.5]" />
                     <span>Consumo</span>
@@ -349,7 +349,7 @@ function CuentaCard({
                             e.stopPropagation();
                             onCobrar();
                         }}
-                        className={`flex-[1.5] h-11 active:scale-95 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 font-black text-[10px] uppercase tracking-widest ${
+                        className={`flex-[1.5] h-11 whitespace-nowrap active:scale-95 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 font-black text-sm uppercase tracking-wide ${
                             saldado
                                 ? 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white'
                                 : 'bg-sauna-gold hover:bg-sauna-gold-hover text-sauna-gold-on border border-sauna-gold-ink'
@@ -513,7 +513,7 @@ export default function ActiveAccountsPage() {
                         aria-label="Columnas de cuentas"
                         className="hidden items-center gap-1 rounded-control border border-sauna-border bg-sauna-control p-1 lg:flex"
                     >
-                        <span className="px-2 text-xs font-semibold text-sauna-ink-muted">Columnas</span>
+                        <span className="px-2 text-sm font-semibold text-sauna-ink-muted">Columnas</span>
                         {OPCIONES_COLUMNAS.map((n) => (
                             <button
                                 key={n}

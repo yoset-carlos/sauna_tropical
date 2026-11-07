@@ -55,6 +55,21 @@
   </script>
 
   <script>
+    // Tamaño de letra: se escribe en <html> antes del primer pintado para que
+    // no haya salto de tamaño. Clave y valores son los de `src/theme/letra.ts`.
+    (function () {
+      try {
+        var letra = localStorage.getItem('sauna:letra');
+        if (letra === 'grande' || letra === 'muygrande') {
+          document.documentElement.dataset.letra = letra;
+        }
+      } catch (e) {
+        // localStorage bloqueado: se queda el tamaño normal.
+      }
+    })();
+  </script>
+
+  <script>
     // Force page reload on chunk load failure (Deployment mismatch)
     window.addEventListener('error', function (e) {
       if (e.target.tagName === 'SCRIPT' && (e.target.src.includes('assets/') || e.target.src.includes('index'))) {

@@ -152,7 +152,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                             const baseName = formData.nombre.replace(/ (1\/2 Jarra|Jarra Entera|Vaso)$/, '');
                                             setFormData(prev => ({ ...prev, nombre: `${baseName} ${size} `.trim() }));
                                         }}
-                                        className="min-h-8 rounded-[8px] bg-sauna-control px-3 py-1.5 text-xs font-semibold text-sauna-ink-secondary hover:bg-sauna-border focus-visible:outline-2 focus-visible:outline-sauna-green"
+                                        className="min-h-8 rounded-[8px] bg-sauna-control px-3 py-1.5 text-sm font-semibold text-sauna-ink-secondary hover:bg-sauna-border focus-visible:outline-2 focus-visible:outline-sauna-green"
                                     >
                                         + {size}
                                     </button>
@@ -285,7 +285,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                         className="pl-10 text-base font-semibold border-sauna-info/20 focus:border-sauna-info"
                                     />
                                 </div>
-                                <p className="text-xs text-sauna-ink-secondary">Precio por alquilar este producto</p>
+                                <p className="text-sm text-sauna-ink-secondary">Precio por alquilar este producto</p>
                             </div>
                         ) : (
                             <div className="space-y-2">
@@ -304,7 +304,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                         className="pl-10 text-base font-semibold border-sauna-green/20 focus:border-sauna-green"
                                     />
                                 </div>
-                                <p className="text-xs text-sauna-ink-secondary">
+                                <p className="text-sm text-sauna-ink-secondary">
                                     {formData.ubicacion === 'COCINA'
                                         ? 'Solo si vendes este insumo directamente'
                                         : 'Precio al que vendes al cliente'}
@@ -344,7 +344,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                     onChange={(e) => setFormData({ ...formData, stock_minimo: e.target.value })}
                                     className="text-base font-semibold border-sauna-danger/20 focus:border-sauna-danger"
                                 />
-                                <p className="text-xs text-sauna-ink-secondary">Te alertaremos cuando llegue a este nivel</p>
+                                <p className="text-sm text-sauna-ink-secondary">Te alertaremos cuando llegue a este nivel</p>
                             </div>
                         </div>
                     </div>
@@ -356,7 +356,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                             <Info className="w-5 h-5 text-sauna-info mt-0.5" />
                             <div className="w-full">
                                 <p className="text-sm font-bold text-sauna-info">Producto sin control de stock</p>
-                                <p className="text-xs text-sauna-info mt-1 mb-2">
+                                <p className="text-sm text-sauna-info mt-1 mb-2">
                                     {formData.categoria_id === '3'
                                         ? 'Los productos de la categoría "Comidas" se consideran ilimitados y no requieren control de inventario.'
                                         : formData.categoria_id === '13'
@@ -380,7 +380,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                             onChange={(e) => setFormData({ ...formData, duracion_minutos: e.target.value })}
                                             className="bg-sauna-surface border-sauna-info focus:border-sauna-info font-semibold text-sauna-info"
                                         />
-                                        <p className="text-xs text-sauna-info mt-1">
+                                        <p className="text-sm text-sauna-info mt-1">
                                             Tiempo estimado para controlar la ocupación de cabinas/recursos.
                                         </p>
                                     </div>

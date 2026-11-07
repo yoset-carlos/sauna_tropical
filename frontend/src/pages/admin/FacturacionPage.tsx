@@ -279,7 +279,7 @@ export default function FacturacionPage() {
                                 </Button>
                             </div>
                         )}
-                        <p className="mt-1 flex gap-1.5 text-xs text-sauna-ink-muted">
+                        <p className="mt-1 flex gap-1.5 text-sm text-sauna-ink-muted">
                             <KeyRound className="size-4 shrink-0 stroke-sauna-ink-muted" />
                             <span>
                                 La API solo enseña el secreto <strong>una vez</strong>, al crear o regenerar las
@@ -519,7 +519,7 @@ export default function FacturacionPage() {
                                     {!diagnostico.plan.ilimitado
                                         && diagnostico.plan.limite_mensual !== null
                                         && diagnostico.plan.documentos_usados >= diagnostico.plan.limite_mensual * 0.9 && (
-                                        <p className="flex gap-1.5 rounded-control bg-sauna-warning-soft p-2.5 text-xs text-sauna-warning">
+                                        <p className="flex gap-1.5 rounded-control bg-sauna-warning-soft p-2.5 text-sm text-sauna-warning">
                                             <AlertTriangle className="size-4 shrink-0 stroke-sauna-warning" />
                                             <span>Queda poco cupo. Agotado, la API deja de aceptar comprobantes.</span>
                                         </p>
@@ -596,7 +596,7 @@ function Campo({ id, etiqueta, origen, children }: { id: string; etiqueta: strin
                     {etiqueta}
                 </label>
                 {origen === 'env' && (
-                    <span className="text-2xs font-semibold uppercase text-sauna-ink-muted" title="Viene del .env del servidor, no de aquí">
+                    <span className="text-xs font-semibold uppercase text-sauna-ink-muted" title="Viene del .env del servidor, no de aquí">
                         del .env
                     </span>
                 )}

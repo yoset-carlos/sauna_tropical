@@ -155,7 +155,7 @@ export default function StaffManagementPage() {
                                         <button
                                             type="button"
                                             onClick={() => toggleActivoMutation.mutate(user.id)}
-                                            className={`min-h-8 rounded-full px-3 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauna-green ${user.activo
+                                            className={`min-h-8 rounded-full px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauna-green ${user.activo
                                                 ? 'bg-sauna-green-soft text-sauna-green'
                                                 : 'bg-sauna-danger-soft text-sauna-danger'
                                                 }`}

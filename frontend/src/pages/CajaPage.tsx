@@ -203,7 +203,7 @@ export default function CajaPage() {
                     <p className="cifras relative mt-3 text-2xl font-bold text-sauna-ink">
                         S/ {isCajaAbierta ? parseFloat(sesionActual.monto_inicial).toFixed(2) : '0.00'}
                     </p>
-                    <p className="relative mt-1 text-xs text-sauna-ink-muted flex items-center gap-1">
+                    <p className="relative mt-1 text-sm text-sauna-ink-muted flex items-center gap-1">
                         <Calendar className="size-3 shrink-0" />
                         <span>
                             {isCajaAbierta && (sesionActual.fecha_apertura || sesionActual.created_at) ? (() => {
@@ -237,7 +237,7 @@ export default function CajaPage() {
                         <Button
                             variant="secondary"
                             size="sm"
-                            className="h-7 px-2.5 text-xs font-semibold text-sauna-green hover:bg-sauna-green hover:text-white transition-colors"
+                            className="h-7 px-2.5 text-sm font-semibold text-sauna-green hover:bg-sauna-green hover:text-white transition-colors"
                             onClick={() => setMovimientoType('INGRESO')}
                             disabled={!isCajaAbierta}
                         >
@@ -248,7 +248,7 @@ export default function CajaPage() {
                     <p className="cifras relative mt-3 text-2xl font-bold text-sauna-green">
                         S/ {totalIngresos.toFixed(2)}
                     </p>
-                    <p className="relative mt-1 text-xs text-sauna-ink-muted">
+                    <p className="relative mt-1 text-sm text-sauna-ink-muted">
                         Ventas e ingresos manuales
                     </p>
                 </div>
@@ -272,7 +272,7 @@ export default function CajaPage() {
                         <Button
                             variant="secondary"
                             size="sm"
-                            className="h-7 px-2.5 text-xs font-semibold text-sauna-danger hover:bg-sauna-danger hover:text-white transition-colors"
+                            className="h-7 px-2.5 text-sm font-semibold text-sauna-danger hover:bg-sauna-danger hover:text-white transition-colors"
                             onClick={() => setMovimientoType('EGRESO')}
                             disabled={!isCajaAbierta}
                         >
@@ -283,7 +283,7 @@ export default function CajaPage() {
                     <p className="cifras relative mt-3 text-2xl font-bold text-sauna-danger">
                         − S/ {totalEgresos.toFixed(2)}
                     </p>
-                    <p className="relative mt-1 text-xs text-sauna-ink-muted">
+                    <p className="relative mt-1 text-sm text-sauna-ink-muted">
                         Pagos y salidas autorizadas
                     </p>
                 </div>
@@ -316,7 +316,7 @@ export default function CajaPage() {
                     <p className={`cifras relative mt-3 text-2xl font-bold ${isCajaAbierta ? 'text-white' : 'text-sauna-ink'}`}>
                         S/ {isCajaAbierta ? netoEfectivo.toFixed(2) : '0.00'}
                     </p>
-                    <p className={`relative mt-1 text-xs ${isCajaAbierta ? 'text-white/90' : 'text-sauna-ink-muted'}`}>
+                    <p className={`relative mt-1 text-sm ${isCajaAbierta ? 'text-white/90' : 'text-sauna-ink-muted'}`}>
                         Saldo físico calculado en cajón
                     </p>
                 </div>
@@ -347,7 +347,7 @@ export default function CajaPage() {
                                             <Badge variant={mov.tipo_flujo === 'EGRESO' ? 'error' : 'neutral'} className="font-mono bg-sauna-surface">
                                                 {mov.codigo || `EGR-${mov.id}`}
                                             </Badge>
-                                            <span className="text-xs font-medium text-sauna-ink-muted">
+                                            <span className="text-sm font-medium text-sauna-ink-muted">
                                                 {(() => {
                                                     try {
                                                         return format(new Date(mov.fecha_hora || mov.created_at), "HH:mm", { locale: es });
@@ -357,7 +357,7 @@ export default function CajaPage() {
                                                 })()}
                                             </span>
                                             {mov.tipo_movimiento && mov.tipo_movimiento !== 'VENTA' && (
-                                                <Badge variant={mov.tipo_movimiento === 'INGRESO' ? 'success' : 'error'} className="text-2xs">
+                                                <Badge variant={mov.tipo_movimiento === 'INGRESO' ? 'success' : 'error'} className="text-xs">
                                                     {mov.tipo_movimiento}
                                                 </Badge>
                                             )}
@@ -365,7 +365,7 @@ export default function CajaPage() {
                                         <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1">
                                             <p className="truncate text-sm font-semibold text-sauna-ink">{mov.descripcion || mov.cliente_nombre || mov.concepto || 'Movimiento'}</p>
                                             {mov.atendido_por && (
-                                                <span className="text-2xs bg-sauna-border text-sauna-ink-secondary px-1.5 py-0.5 rounded-control font-bold ml-2">
+                                                <span className="text-xs bg-sauna-border text-sauna-ink-secondary px-1.5 py-0.5 rounded-control font-bold ml-2">
                                                     {mov.atendido_por}
                                                 </span>
                                             )}
@@ -377,7 +377,7 @@ export default function CajaPage() {
                                             <p className={`cifras text-base font-bold ${mov.tipo_flujo === 'EGRESO' ? 'text-sauna-danger' : 'text-sauna-green'}`}>
                                                 {mov.tipo_flujo === 'EGRESO' ? '-' : '+'} S/ {parseFloat(mov.monto || mov.total).toFixed(2)}
                                             </p>
-                                            <span className="text-2xs font-bold text-sauna-ink-muted uppercase tracking-wider">
+                                            <span className="text-xs font-bold text-sauna-ink-muted uppercase tracking-wider">
                                                 {parseFloat(mov.monto_efectivo || '0') > 0 ? 'Efectivo' : parseFloat(mov.monto_yape || '0') > 0 ? 'Yape' : 'Movimiento'}
                                             </span>
                                         </div>
@@ -439,7 +439,7 @@ export default function CajaPage() {
                             </div>
                             <div className="h-px bg-sauna-border" />
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold text-sauna-ink">Total recaudado</span>
+                                <span className="text-sm font-semibold text-sauna-ink">Total recaudado</span>
                                 <span className="cifras text-base font-bold text-sauna-green">S/ {totalIngresos.toFixed(2)}</span>
                             </div>
                         </div>

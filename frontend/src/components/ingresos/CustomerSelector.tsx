@@ -123,7 +123,7 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
                             >
                                 <div>
                                     <p className="font-bold text-sauna-ink">{c.nombre_completo}</p>
-                                    <p className="text-xs text-sauna-ink-secondary font-medium">DNI: {c.dni || 'N/A'}</p>
+                                    <p className="text-sm text-sauna-ink-secondary font-medium">DNI: {c.dni || 'N/A'}</p>
                                 </div>
                                 {c.es_academia && <Badge variant="info">Academia</Badge>}
                                 {selectedId === c.id && <CheckCircle2 className="w-5 h-5 text-sauna-green" />}
@@ -138,15 +138,15 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
                     {isLoadingDni ? (
                         <div className="text-center py-4">
                             <Spinner size="sm" className="mx-auto mb-2 text-sauna-green" />
-                            <p className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-widest">Consultando RENIEC...</p>
+                            <p className="text-sm font-bold text-sauna-ink-secondary uppercase tracking-widest">Consultando RENIEC...</p>
                         </div>
                     ) : dniData ? (
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <Badge variant="success" className="px-3 py-1 text-2xs font-black uppercase tracking-widest">✓ DNI Encontrado</Badge>
+                                <Badge variant="success" className="px-3 py-1 text-xs font-black uppercase tracking-widest">✓ DNI Encontrado</Badge>
                             </div>
                             <div className="rounded-control bg-sauna-surface p-3 ring-1 ring-sauna-green/20">
-                                <p className="mb-1 text-xs font-semibold text-sauna-green">Nombre completo</p>
+                                <p className="mb-1 text-sm font-semibold text-sauna-green">Nombre completo</p>
                                 <p className="text-base font-bold text-sauna-ink">{dniData.nombre_completo}</p>
                             </div>
 

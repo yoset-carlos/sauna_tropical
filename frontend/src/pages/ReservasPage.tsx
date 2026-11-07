@@ -89,14 +89,14 @@ export default function ReservasPage() {
                             className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-colors ${viewMode === 'CALENDAR' ? 'bg-sauna-surface shadow-sm text-sauna-green font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
                         >
                             <LayoutGrid className="w-4 h-4" />
-                            <span className="text-xs uppercase tracking-widest font-black">Calendario</span>
+                            <span className="text-sm uppercase tracking-widest font-black">Calendario</span>
                         </button>
                         <button
                             onClick={() => setViewMode('LIST')}
                             className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-colors ${viewMode === 'LIST' ? 'bg-sauna-surface shadow-sm text-sauna-green font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
                         >
                             <List className="w-4 h-4" />
-                            <span className="text-xs uppercase tracking-widest font-black">Lista</span>
+                            <span className="text-sm uppercase tracking-widest font-black">Lista</span>
                         </button>
                     </div>
                     <Button
@@ -182,7 +182,7 @@ export default function ReservasPage() {
                                 cell: (r: any) => (
                                     <div className="flex flex-col">
                                         <span className="font-black text-sauna-ink">{r?.hora_inicio?.substring(0, 5) || '--:--'}</span>
-                                        <span className="text-2xs text-sauna-ink-muted uppercase font-bold">{r?.duracion_minutos || 0} min</span>
+                                        <span className="text-xs text-sauna-ink-muted uppercase font-bold">{r?.duracion_minutos || 0} min</span>
                                     </div>
                                 ),
                             },
@@ -193,7 +193,7 @@ export default function ReservasPage() {
                                 cell: (r: any) => (
                                     <div>
                                         <p className="font-bold text-sauna-ink leading-none">{r?.cliente_nombre || 'N/A'}</p>
-                                        <p className="text-xs text-sauna-ink-muted mt-1">{r?.codigo || '-'}</p>
+                                        <p className="text-sm text-sauna-ink-muted mt-1">{r?.codigo || '-'}</p>
                                     </div>
                                 ),
                             },
@@ -233,7 +233,7 @@ export default function ReservasPage() {
                                 cell: (r: any) => parseFloat(r?.adelanto || '0') > 0 ? (
                                     <div className="flex flex-col items-end">
                                         <span className="font-bold text-sauna-green">S/ {parseFloat(r?.adelanto || '0').toFixed(2)}</span>
-                                        <span className="text-2xs text-sauna-ink-muted font-bold">{r?.adelanto_metodo || 'EFECTIVO'}</span>
+                                        <span className="text-xs text-sauna-ink-muted font-bold">{r?.adelanto_metodo || 'EFECTIVO'}</span>
                                     </div>
                                 ) : (
                                     <span className="text-sauna-ink-muted">S/ 0.00</span>

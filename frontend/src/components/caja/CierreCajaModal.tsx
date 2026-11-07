@@ -131,7 +131,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                     <>
                         <div className="p-4 sm:p-5 bg-sauna-control rounded-card border border-sauna-border">
                             <p className="text-sm font-bold text-sauna-ink mb-1">Cuente el efectivo del cajón</p>
-                            <p className="text-xs text-sauna-ink-secondary leading-relaxed">
+                            <p className="text-sm text-sauna-ink-secondary leading-relaxed">
                                 Anote solo los billetes y monedas que tiene físicamente. Los cobros por
                                 Yape no se cuentan aquí. Al continuar verá si cuadra.
                             </p>
@@ -164,7 +164,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                                 <p className="text-sm font-bold text-sauna-warning mb-1">
                                     Este conteo ya estaba registrado
                                 </p>
-                                <p className="text-xs text-sauna-warning leading-relaxed">
+                                <p className="text-sm text-sauna-warning leading-relaxed">
                                     Se guardó la primera vez que contó y no se puede rehacer. Si se
                                     equivocó al teclear, pida a un administrador que reabra el conteo.
                                 </p>
@@ -174,7 +174,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                         <div className="p-4 rounded-card border-2 border-sauna-border bg-sauna-control flex items-center justify-between gap-3">
                             <div className="flex items-center gap-2 min-w-0">
                                 <Lock className="w-4 h-4 text-sauna-ink-secondary shrink-0" />
-                                <p className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wide truncate">
+                                <p className="text-sm font-bold text-sauna-ink-secondary uppercase tracking-wide truncate">
                                     Efectivo contado
                                 </p>
                             </div>
@@ -185,13 +185,13 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="rounded-card bg-sauna-control p-3 ring-1 ring-sauna-border">
-                                <p className="text-xs font-bold text-sauna-ink-secondary uppercase">Fondo Inicial</p>
+                                <p className="text-sm font-bold text-sauna-ink-secondary uppercase">Fondo Inicial</p>
                                 <p className="text-lg sm:text-xl font-bold text-sauna-ink">
                                     S/ {(conteo?.detalle.monto_inicial ?? 0).toFixed(2)}
                                 </p>
                             </div>
                             <div className="rounded-card bg-sauna-control p-3 ring-1 ring-sauna-border">
-                                <p className="text-xs font-bold text-sauna-ink-secondary uppercase">Ventas en efectivo</p>
+                                <p className="text-sm font-bold text-sauna-ink-secondary uppercase">Ventas en efectivo</p>
                                 <p className="text-lg sm:text-xl font-bold text-sauna-green">
                                     S/ {(conteo?.detalle.ventas_efectivo ?? 0).toFixed(2)}
                                 </p>
@@ -225,7 +225,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                                             ? diferencia < 0 ? 'Falta dinero' : 'Sobra dinero'
                                             : 'Caja Cuadrada'}
                                     </p>
-                                    <p className={`text-xs ${hasDiferencia ? 'text-sauna-danger' : 'text-sauna-green'}`}>
+                                    <p className={`text-sm ${hasDiferencia ? 'text-sauna-danger' : 'text-sauna-green'}`}>
                                         {hasDiferencia ? 'Explique la diferencia abajo' : 'Todo en orden'}
                                     </p>
                                 </div>

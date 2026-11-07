@@ -203,16 +203,16 @@ export default function DashboardPage() {
                                     <div key={sol.id} className="p-3 bg-sauna-control rounded-xl border border-sauna-border text-sm">
                                         <div className="flex justify-between items-start mb-1">
                                             <span className="font-bold text-sauna-ink-secondary">{sol.cliente_nombre}</span>
-                                            <span className="text-xs font-black text-sauna-green">S/ {parseFloat(sol.monto).toFixed(2)}</span>
+                                            <span className="text-sm font-black text-sauna-green">S/ {parseFloat(sol.monto).toFixed(2)}</span>
                                         </div>
-                                        <p className="text-xs text-sauna-ink-secondary mb-2 line-clamp-1 italic">"{sol.motivo}"</p>
+                                        <p className="text-sm text-sauna-ink-secondary mb-2 line-clamp-1 italic">"{sol.motivo}"</p>
                                         <div className="flex justify-between items-center mt-3">
-                                            <span className="text-2xs font-bold text-sauna-ink-muted uppercase tracking-tighter">De: {sol.solicitante_nombre}</span>
+                                            <span className="text-xs font-bold text-sauna-ink-muted uppercase tracking-tighter">De: {sol.solicitante_nombre}</span>
                                             <div className="flex gap-1.5">
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
-                                                    className="h-8 px-2 text-2xs font-black uppercase text-sauna-danger hover:bg-sauna-danger-soft border-sauna-danger/20"
+                                                    className="h-8 px-2 text-xs font-black uppercase text-sauna-danger hover:bg-sauna-danger-soft border-sauna-danger/20"
                                                     onClick={() => handleRechazarSolicitud(sol.id)}
                                                 >
                                                     <XCircle className="w-3 h-3 mr-1" />
@@ -220,7 +220,7 @@ export default function DashboardPage() {
                                                 </Button>
                                                 <Button
                                                     size="sm"
-                                                    className="h-8 px-3 text-2xs font-black uppercase bg-sauna-green hover:bg-sauna-green-hover shadow-md"
+                                                    className="h-8 px-3 text-xs font-black uppercase bg-sauna-green hover:bg-sauna-green-hover shadow-md"
                                                     onClick={() => handleAprobarSolicitud(sol)}
                                                 >
                                                     <CheckCircle2 className="w-3 h-3 mr-1" />
@@ -247,7 +247,7 @@ export default function DashboardPage() {
                                 {misNotificaciones.map((notif: any) => (
                                     <div key={notif.id} className="p-3 bg-sauna-control rounded-xl border border-sauna-border text-sm relative group">
                                         <div className="flex justify-between items-start mb-1">
-                                            <span className="font-bold text-sauna-ink-secondary italic text-xs truncate max-w-[120px] leading-none">
+                                            <span className="font-bold text-sauna-ink-secondary italic text-sm truncate max-w-[120px] leading-none">
                                                 {notif.motivo}
                                             </span>
                                             <div className="flex gap-2 items-center">
@@ -255,7 +255,7 @@ export default function DashboardPage() {
                                                     <Button
                                                         size="sm"
                                                         variant="ghost"
-                                                        className="h-6 px-2 text-3xs font-black uppercase bg-sauna-green-soft text-sauna-green hover:bg-sauna-green-hover border-none"
+                                                        className="h-6 px-2 text-xs font-black uppercase bg-sauna-green-soft text-sauna-green hover:bg-sauna-green-hover border-none"
                                                         onClick={() => setAjusteAdminData({
                                                             id: notif.ingreso_id,
                                                             boleta_id: notif.boleta_id,
@@ -267,7 +267,7 @@ export default function DashboardPage() {
                                                         Editar
                                                     </Button>
                                                 )}
-                                                <Badge variant={notif.estado === 'APROBADA' ? 'success' : 'error'} className="text-3xs py-0">
+                                                <Badge variant={notif.estado === 'APROBADA' ? 'success' : 'error'} className="text-xs py-0">
                                                     {notif.estado}
                                                 </Badge>
                                             </div>
@@ -278,7 +278,7 @@ export default function DashboardPage() {
                                         >
                                             <XCircle className="w-3 h-3" />
                                         </button>
-                                        <p className="text-2xs text-sauna-ink-muted mt-2 font-medium">Resolución: {format(new Date(notif.resuelto_at), "HH:mm")}</p>
+                                        <p className="text-xs text-sauna-ink-muted mt-2 font-medium">Resolución: {format(new Date(notif.resuelto_at), "HH:mm")}</p>
                                     </div>
                                 ))}
                             </div>

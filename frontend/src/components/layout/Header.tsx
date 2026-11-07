@@ -9,6 +9,7 @@ import { clsx } from 'clsx';
 import { useEsAdmin } from '../../hooks/useEsAdmin';
 import { DESTINOS, esCocina } from './navegacion';
 import { SelectorTema } from './SelectorTema';
+import { SelectorLetra } from './SelectorLetra';
 
 export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
     const { user, currentRole, logout } = useAuthStore();
@@ -151,7 +152,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                                                 </span>
                                                 <span className="min-w-0">
                                                     <span className="block font-medium text-sauna-ink text-sm truncate">{p.nombre}</span>
-                                                    <span className="block text-xs text-sauna-ink-secondary cifras">
+                                                    <span className="block text-sm text-sauna-ink-secondary cifras">
                                                         {p.stock} unidad(es) restante(s)
                                                     </span>
                                                 </span>
@@ -186,7 +187,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                             <span className="block text-sm font-medium leading-tight text-sauna-ink">
                                 {user?.nombre_completo?.split(' ')[0] || 'Usuario'}
                             </span>
-                            <span className="block text-xs leading-tight text-sauna-ink-muted">
+                            <span className="block text-sm leading-tight text-sauna-ink-muted">
                                 {currentRole?.nombre || 'Sin rol'}
                             </span>
                         </span>
@@ -196,6 +197,10 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                     {isProfileOpen && (
                         <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-card border border-sauna-border bg-sauna-elevated sombra-menu py-1.5 overflow-hidden">
                             <SelectorTema />
+
+                            <div className="my-1.5 border-t border-sauna-border" />
+
+                            <SelectorLetra />
 
                             <div className="my-1.5 border-t border-sauna-border" />
 

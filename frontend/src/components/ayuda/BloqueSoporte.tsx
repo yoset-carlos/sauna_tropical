@@ -54,7 +54,7 @@ export function BloqueSoporte({ mensaje }: { mensaje: string }) {
             {textoALaVista && (
                 <pre className="max-h-40 overflow-auto custom-scrollbar select-all whitespace-pre-wrap
                                 rounded-control border border-sauna-border bg-sauna-control
-                                p-2 text-xs text-sauna-ink-secondary">
+                                p-2 text-sm text-sauna-ink-secondary">
                     {mensaje}
                 </pre>
             )}

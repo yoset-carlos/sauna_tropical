@@ -153,7 +153,7 @@ export default function UsuariosPage() {
                             <div className="mt-4 flex gap-2 border-t border-sauna-border pt-3">
                                 <Button
                                     variant="secondary"
-                                    className="flex-1 text-xs"
+                                    className="flex-1 text-sm"
                                     icon={<Edit2 className="size-4" />}
                                     onClick={() => handleEdit(user)}
                                 >
@@ -162,7 +162,7 @@ export default function UsuariosPage() {
                                 {user.id !== currentUser?.id && (
                                     <Button
                                         variant={user.activo ? 'secondary' : 'primary'}
-                                        className={`flex-1 text-xs ${user.activo ? 'bg-sauna-danger-soft text-sauna-danger border-sauna-danger/20 hover:bg-sauna-danger-soft' : ''}`}
+                                        className={`flex-1 text-sm ${user.activo ? 'bg-sauna-danger-soft text-sauna-danger border-sauna-danger/20 hover:bg-sauna-danger-soft' : ''}`}
                                         onClick={() => toggleMutation.mutate(user.id)}
                                         disabled={toggleMutation.isPending}
                                     >

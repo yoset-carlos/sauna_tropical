@@ -85,11 +85,11 @@ export function PanelPromocional() {
                 fondo, y otro en el canto derecho para fundir con el formulario. */}
             <div
                 aria-hidden
-                className="absolute inset-0 bg-gradient-to-t from-[#0c141b]/95 via-[#0c141b]/45 to-[#0c141b]/10"
+                className="absolute inset-0 bg-gradient-to-t from-[#022C22]/95 via-[#022C22]/45 to-[#022C22]/10"
             />
             <div
                 aria-hidden
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#0c141b]/40"
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#022C22]/40"
             />
 
             <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-14">
@@ -161,7 +161,7 @@ export function PanelPromocional() {
                                     aria-label={`Ver el panel ${indice + 1}: ${s.eyebrow}`}
                                     aria-current={indice === actual}
                                     className={clsx(
-                                        'h-1.5 rounded-full transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-sauna-green-bright focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c141b] focus-visible:outline-none',
+                                        'h-1.5 rounded-full transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-sauna-green-bright focus-visible:ring-offset-2 focus-visible:ring-offset-[#022C22] focus-visible:outline-none',
                                         indice === actual ? 'w-8 bg-sauna-green-bright' : 'w-1.5 bg-white/25'
                                     )}
                                 />

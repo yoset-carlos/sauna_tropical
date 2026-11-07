@@ -251,7 +251,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                     <div className="p-4 bg-sauna-control rounded-modal border border-sauna-border space-y-1">
                         <div className="flex items-center gap-2 text-sauna-ink-muted">
                             <Calendar className="w-4 h-4" />
-                            <span className="text-2xs font-bold uppercase">Fecha y Horario</span>
+                            <span className="text-xs font-bold uppercase">Fecha y Horario</span>
                         </div>
                         <p className="font-black text-sauna-ink capitalize">
                             {reserva?.fecha ? (
@@ -274,7 +274,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                     <div className="p-4 bg-sauna-control rounded-modal border border-sauna-border space-y-1">
                         <div className="flex items-center gap-2 text-sauna-ink-muted">
                             <Navigation2 className="w-4 h-4" />
-                            <span className="text-2xs font-bold uppercase">Recurso</span>
+                            <span className="text-xs font-bold uppercase">Recurso</span>
                         </div>
                         <p className="font-black text-sauna-ink">{reserva?.recurso_nombre || 'N/A'}</p>
                         <Badge variant="neutral" className="bg-sauna-surface border-sauna-border">{reserva?.recurso_tipo || 'Servicio'}</Badge>
@@ -287,13 +287,13 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                         <div className="flex items-center gap-2 text-sauna-green">
                             <CreditCard className="w-5 h-5" />
                             <div>
-                                <p className="text-2xs font-bold uppercase leading-none">Adelanto / Pago</p>
+                                <p className="text-xs font-bold uppercase leading-none">Adelanto / Pago</p>
                                 <p className="text-sm font-black">{reserva?.adelanto_metodo || 'EFECTIVO'}</p>
                             </div>
                         </div>
                         <div className="text-right">
                             <p className="text-2xl font-black text-sauna-green">S/ {parseFloat(reserva?.adelanto || '0').toFixed(2)}</p>
-                            <p className="text-3xs font-bold text-sauna-green uppercase">A cuenta de S/ {totalGeneral.toFixed(2)} {totalConsumos > 0 && `(Total con consumos)`}</p>
+                            <p className="text-xs font-bold text-sauna-green uppercase">A cuenta de S/ {totalGeneral.toFixed(2)} {totalConsumos > 0 && `(Total con consumos)`}</p>
                         </div>
                     </div>
 
@@ -301,7 +301,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                         <div className="p-4 bg-sauna-control rounded-modal border border-sauna-border space-y-1">
                             <div className="flex items-center gap-2 text-sauna-ink-muted">
                                 <MessageSquare className="w-4 h-4" />
-                                <span className="text-2xs font-bold uppercase">Notas</span>
+                                <span className="text-xs font-bold uppercase">Notas</span>
                             </div>
                             <p className="text-sm font-medium text-sauna-ink-secondary italic">"{reserva.notas}"</p>
                         </div>
@@ -313,12 +313,12 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                     <div className="flex items-center justify-between px-1">
                         <div className="flex items-center gap-2 text-sauna-ink-muted">
                             <ShoppingBag className="w-4 h-4" />
-                            <span className="text-2xs font-black uppercase tracking-widest">Consumos en Reserva</span>
+                            <span className="text-xs font-black uppercase tracking-widest">Consumos en Reserva</span>
                         </div>
                         <button
                             type="button"
                             onClick={() => setIsAdding(!isAdding)}
-                            className={`text-2xs font-black px-3 py-1 rounded-control border transition-colors ${isAdding ? 'bg-sauna-ink border-sauna-ink text-sauna-canvas' : 'bg-sauna-surface border-sauna-border text-sauna-ink-secondary hover:border-sauna-green'}`}
+                            className={`text-sm font-black px-3 py-1 rounded-control border transition-colors ${isAdding ? 'bg-sauna-ink border-sauna-ink text-sauna-canvas' : 'bg-sauna-surface border-sauna-border text-sauna-ink-secondary hover:border-sauna-green'}`}
                         >
                             {isAdding ? 'CANCELAR' : '+ AÑADIR'}
                         </button>
@@ -330,7 +330,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                 <button
                                     type="button"
                                     onClick={() => setSelectedCategory('ALL')}
-                                    className={`px-2 py-1 rounded-control text-3xs font-black whitespace-nowrap border ${selectedCategory === 'ALL' ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong' : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border'}`}
+                                    className={`px-2 py-1 rounded-control text-sm font-black whitespace-nowrap border ${selectedCategory === 'ALL' ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong' : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border'}`}
                                 >
                                     TODO
                                 </button>
@@ -339,7 +339,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                         key={cat.id}
                                         type="button"
                                         onClick={() => setSelectedCategory(cat.id)}
-                                        className={`px-2 py-1 rounded-control text-3xs font-black whitespace-nowrap border ${selectedCategory === cat.id ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong' : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border'}`}
+                                        className={`px-2 py-1 rounded-control text-sm font-black whitespace-nowrap border ${selectedCategory === cat.id ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong' : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border'}`}
                                     >
                                         {cat.nombre.toUpperCase()}
                                     </button>
@@ -352,7 +352,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                             placeholder="Buscar..."
                                             value={texto}
                                             onChange={(e) => setTexto(e.target.value)}
-                                            className="h-8 text-xs rounded-xl pl-8"
+                                            className="h-8 text-base rounded-xl pl-8"
                                         />
                                     )}
                                 </BusquedaDiferida>
@@ -368,8 +368,8 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                         className="text-left p-2 rounded-xl border border-sauna-border bg-sauna-surface hover:border-sauna-green transition-colors shadow-sm group relative"
                                     >
                                         <div className="pr-4">
-                                            <p className="text-2xs font-bold text-sauna-ink-secondary truncate">{p.nombre}</p>
-                                            <p className="text-3xs text-sauna-green font-black">S/ {p.tipo === 'ALQUILER' ? parseFloat(p.precio_alquiler).toFixed(2) : parseFloat(p.precio_venta).toFixed(2)}</p>
+                                            <p className="text-sm font-bold text-sauna-ink-secondary truncate">{p.nombre}</p>
+                                            <p className="text-sm text-sauna-green font-black">S/ {p.tipo === 'ALQUILER' ? parseFloat(p.precio_alquiler).toFixed(2) : parseFloat(p.precio_venta).toFixed(2)}</p>
                                         </div>
                                         <Plus className="w-3 h-3 text-sauna-green absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity" />
                                     </button>
@@ -384,7 +384,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                 <div key={c.id} className="flex items-center justify-between p-3 bg-sauna-surface rounded-card border border-sauna-border shadow-sm">
                                     <div>
                                         <p className="text-sm font-bold text-sauna-ink">{c.producto_nombre}</p>
-                                        <p className="text-2xs text-sauna-ink-muted font-bold uppercase">{c.cantidad} unidades • S/ {parseFloat(c.precio_unitario).toFixed(2)}</p>
+                                        <p className="text-sm text-sauna-ink-muted font-bold uppercase">{c.cantidad} unidades • S/ {parseFloat(c.precio_unitario).toFixed(2)}</p>
                                     </div>
                                     <span className="font-black text-sauna-ink-secondary">S/ {(c.cantidad * parseFloat(c.precio_unitario)).toFixed(2)}</span>
                                 </div>
@@ -392,7 +392,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                         </div>
                     ) : (
                         <div className="p-4 bg-sauna-control rounded-card border-2 border-dashed border-sauna-border text-center">
-                            <p className="text-2xs font-bold text-sauna-ink-muted uppercase">Sin consumos extra</p>
+                            <p className="text-xs font-bold text-sauna-ink-muted uppercase">Sin consumos extra</p>
                         </div>
                     )}
                 </div>
@@ -407,7 +407,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <label className="text-2xs font-black text-sauna-ink-muted uppercase tracking-widest px-1">Número de llaves</label>
+                                <label className="text-xs font-black text-sauna-ink-muted uppercase tracking-widest px-1">Número de llaves</label>
                                 <Input
                                     type="number"
                                     value={llaves}
@@ -418,11 +418,11 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-2xs font-black text-sauna-ink-muted uppercase tracking-widest px-1">Cobro de Saldo</label>
+                                <label className="text-xs font-black text-sauna-ink-muted uppercase tracking-widest px-1">Cobro de Saldo</label>
                                 <button
                                     type="button"
                                     onClick={() => setPagarSaldo(!pagarSaldo)}
-                                    className={`w-full py-3.5 rounded-xl text-xs font-black transition-colors border-2 ${pagarSaldo
+                                    className={`w-full py-3.5 rounded-xl text-sm font-black transition-colors border-2 ${pagarSaldo
  ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong shadow-lg'
  : 'bg-sauna-surface border-sauna-warning/20 text-sauna-warning hover:border-sauna-warning'}`}
                                 >
@@ -434,7 +434,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                         {pagarSaldo && (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-sauna-surface rounded-modal border border-sauna-green/20">
                                 <div className="space-y-1">
-                                    <label className="text-3xs font-black text-sauna-ink-muted uppercase tracking-widest px-1">Efectivo</label>
+                                    <label className="text-xs font-black text-sauna-ink-muted uppercase tracking-widest px-1">Efectivo</label>
                                     <Input
                                         type="text"
                                         inputMode="decimal"
@@ -448,7 +448,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-3xs font-black text-sauna-ink-muted uppercase tracking-widest px-1">Yape</label>
+                                    <label className="text-xs font-black text-sauna-ink-muted uppercase tracking-widest px-1">Yape</label>
                                     <Input
                                         type="text"
                                         inputMode="decimal"

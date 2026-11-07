@@ -140,9 +140,9 @@
    * 60 px) y reaparecen las dos escalas que este bloque existe para evitar.
    * Nada en un sistema de mostrador necesita 36 px.
    */
-  --text-3xs: 0.5625rem;  /*  9 — etiqueta mínima dentro de badge o pastilla */
-  --text-2xs: 0.625rem;   /* 10 — metadato denso en tarjetas y tablas */
-  --text-xs: 0.6875rem;   /* 11 */
+  --text-3xs: 0.6875rem;  /* 11 — etiqueta mínima dentro de badge o pastilla (antes 9) */
+  --text-2xs: 0.75rem;    /* 12 — metadato denso en tarjetas y tablas (antes 10) */
+  --text-xs: 0.75rem;     /* 12 (antes 11) */
   --text-sm: 0.875rem;    /* 14 */
   --text-base: 1rem;      /* 16 */
   --text-lg: 1.125rem;    /* 18 */
@@ -704,4 +704,56 @@ html.dark .app-pos,
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/**
+ * Ticket de venta: tamaños CONGELADOS.
+ *
+ * Los tokens `--text-*` de arriba se subieron (docs/propuesta-tamano-letra.md) y
+ * el usuario puede elegir «Tamaño de letra» grande o muy grande. Nada de eso
+ * debe tocar el ticket térmico, que se imprime en 80 mm y se calibró con estos
+ * valores. Como las variables se heredan, fijarlas aquí cubre el ticket en
+ * pantalla, la vista previa y el clon de impresión (`data-ticket-print-root`)
+ * sin tocar el componente. Va fuera de `@media` a propósito: si solo valiera en
+ * pantalla, el papel y la vista previa dejarían de coincidir.
+ */
+[data-ticket],
+[data-ticket-print-root] {
+  --text-3xs: 0.5625rem;
+  --text-2xs: 0.625rem;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.125rem;
+}
+
+/**
+ * Preferencia «Tamaño de letra» (src/theme/letra.ts). `normal` no escribe nada:
+ * vale la escala de `@theme`. Cada paso reescala los tokens, no `font-size` de
+ * html, para no mover paddings ni alturas táctiles (que están en rem).
+ */
+html[data-letra="grande"] {
+  --text-3xs: 0.75rem;
+  --text-2xs: 0.8125rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.4375rem;
+  --text-2xl: 1.8125rem;
+  --text-3xl: 2.1875rem;
+}
+html[data-letra="muygrande"] {
+  --text-3xs: 0.8125rem;
+  --text-2xs: 0.875rem;
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.25rem;
 }

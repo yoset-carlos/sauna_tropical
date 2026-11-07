@@ -75,7 +75,7 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
 
                 <div className="space-y-5 p-4 sm:p-5">
                     <div>
-                        <p className="text-xs font-bold text-sauna-ink-muted uppercase tracking-widest mb-1">Servicio</p>
+                        <p className="text-sm font-bold text-sauna-ink-muted uppercase tracking-widest mb-1">Servicio</p>
                         <h3 className="text-xl font-black text-sauna-ink">{servicioNombre}</h3>
                     </div>
 
@@ -93,7 +93,7 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
                                 <div className="flex items-center gap-3">
                                     <div className="text-left">
                                         <p className={`font-bold ${selectedOpcion === idx ? "text-sauna-green" : "text-sauna-ink-secondary"}`}>{opc.etiqueta}</p>
-                                        <p className="text-xs text-sauna-ink-secondary">Costo adicional previsto</p>
+                                        <p className="text-sm text-sauna-ink-secondary">Costo adicional previsto</p>
                                     </div>
                                 </div>
                                 <span className={`cifras text-lg font-bold ${selectedOpcion === idx ? "text-sauna-green" : "text-sauna-ink-muted"}`}>

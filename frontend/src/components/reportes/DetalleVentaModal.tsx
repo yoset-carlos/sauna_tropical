@@ -57,11 +57,11 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                 <div className="space-y-5">
                     <dl className="grid grid-cols-1 gap-x-5 gap-y-3 rounded-card bg-sauna-control p-4 text-sm sm:grid-cols-2">
                         <div>
-                            <dt className="text-xs font-semibold text-sauna-ink-muted">Comprobante</dt>
+                            <dt className="text-sm font-semibold text-sauna-ink-muted">Comprobante</dt>
                             <dd className="font-mono font-semibold text-sauna-ink">{data.cabecera.serie}-{data.cabecera.numero_boleta}</dd>
                         </div>
                         <div>
-                            <dt className="text-xs font-semibold text-sauna-ink-muted">Fecha</dt>
+                            <dt className="text-sm font-semibold text-sauna-ink-muted">Fecha</dt>
                             <dd className="font-semibold text-sauna-ink">
                                 {(() => {
                                     if (!data.cabecera.creado_at) return '-';
@@ -71,11 +71,11 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                             </dd>
                         </div>
                         <div>
-                            <dt className="text-xs font-semibold text-sauna-ink-muted">Cliente</dt>
+                            <dt className="text-sm font-semibold text-sauna-ink-muted">Cliente</dt>
                             <dd className="font-semibold text-sauna-ink">{data.cabecera.cliente_nombre || 'VARIOS'}</dd>
                         </div>
                         <div>
-                            <dt className="text-xs font-semibold text-sauna-ink-muted">Método de pago</dt>
+                            <dt className="text-sm font-semibold text-sauna-ink-muted">Método de pago</dt>
                             <dd className="font-semibold text-sauna-ink">{data.cabecera.metodo_pago}</dd>
                         </div>
                     </dl>
@@ -97,7 +97,7 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                                 ),
                                 card: (
                                     <div className="flex items-center justify-between py-3 px-4">
-                                        <span className="text-xs font-semibold text-sauna-ink-secondary">Total</span>
+                                        <span className="text-sm font-semibold text-sauna-ink-secondary">Total</span>
                                         <span className="cifras text-lg font-bold text-sauna-green">S/ {(parseFloat(data.cabecera.total || '0') || 0).toFixed(2)}</span>
                                     </div>
                                 ),

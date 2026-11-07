@@ -380,7 +380,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                     {ingreso.cliente_nombre || 'Cliente general'}
                                 </h1>
                                 <div className="flex items-center gap-2 mt-0.5">
-                                    <span className="px-1.5 py-0.5 rounded bg-sauna-control text-2xs font-medium text-sauna-ink-secondary">
+                                    <span className="px-1.5 py-0.5 rounded bg-sauna-control text-xs font-medium text-sauna-ink-secondary">
                                         Locker #{ingreso.codigo.split('-')[1]}
                                     </span>
                                     <span className="text-xs text-sauna-ink-muted flex items-center gap-1">
@@ -408,7 +408,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                     <Key className="w-3.5 h-3.5" /> Devoluciones
                                 </h3>
                                 {hasPendingItems && (
-                                    <span className="px-2 py-0.5 rounded-control bg-sauna-warning-soft text-sauna-warning text-2xs font-semibold uppercase tracking-wide">
+                                    <span className="px-2 py-0.5 rounded-control bg-sauna-warning-soft text-sauna-warning text-xs font-semibold uppercase tracking-wide">
                                         Revisión requerida
                                     </span>
                                 )}
@@ -517,7 +517,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-sauna-ink-secondary mb-1.5">Plantilla de cobro</label>
+                                    <label className="block text-sm font-medium text-sauna-ink-secondary mb-1.5">Plantilla de cobro</label>
                                     <div className="relative">
                                         <select
                                             className="w-full h-10 pl-3 pr-9 text-sm text-sauna-ink-secondary bg-sauna-surface border border-sauna-border rounded-xl outline-none appearance-none cursor-pointer hover:border-sauna-border-strong focus:border-sauna-green transition-colors"
@@ -563,14 +563,14 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-medium text-sauna-ink-secondary mb-1.5">Monto de la multa</label>
+                                    <label className="block text-sm font-medium text-sauna-ink-secondary mb-1.5">Monto de la multa</label>
                                     <div className="flex items-center gap-2">
                                         <div className="flex-1 h-10 flex items-center bg-sauna-surface border border-sauna-border rounded-xl overflow-hidden focus-within:border-sauna-green transition-colors">
-                                            <span className="pl-3 pr-1 text-sm text-sauna-ink-muted">S/</span>
+                                            <span className="pl-3 pr-1 text-base text-sauna-ink-muted">S/</span>
                                             <input
                                                 type="text"
                                                 inputMode="decimal"
-                                                className="w-full pr-3 bg-transparent text-sm font-semibold text-sauna-ink tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
+                                                className="w-full pr-3 bg-transparent text-base font-semibold text-sauna-ink tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
                                                 value={pendingIncidence.precio === '0' ? '' : pendingIncidence.precio}
                                                 onChange={(e) => {
                                                     const val = e.target.value;
@@ -603,10 +603,10 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                             </div>
 
                             <div>
-                                <label className="block text-xs font-medium text-sauna-ink-secondary mb-1.5">Descripción del motivo</label>
+                                <label className="block text-sm font-medium text-sauna-ink-secondary mb-1.5">Descripción del motivo</label>
                                 <input
                                     type="text"
-                                    className="w-full h-10 px-3 text-sm text-sauna-ink bg-sauna-surface border border-sauna-border rounded-xl outline-none focus:border-sauna-green transition-colors placeholder:text-sauna-ink-muted"
+                                    className="w-full h-10 px-3 text-base text-sauna-ink bg-sauna-surface border border-sauna-border rounded-xl outline-none focus:border-sauna-green transition-colors placeholder:text-sauna-ink-muted"
                                     value={pendingIncidence.nombre}
                                     onChange={(e) => setPendingIncidence({ ...pendingIncidence, nombre: e.target.value })}
                                     placeholder="Ej: plato roto, llave extraviada…"
@@ -712,7 +712,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                 {consumos?.filter((c: any) => ['VENTA', 'ALQUILER', 'SERVICIO'].includes(c.tipo)).map((c: any) => (
                                     <div key={c.id} className="px-2 py-2 flex justify-between items-center gap-3 rounded-control hover:bg-sauna-control transition-colors">
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <span className="text-xs font-semibold text-sauna-ink-secondary bg-sauna-control px-1.5 py-0.5 rounded tabular-nums shrink-0">
+                                            <span className="text-sm font-semibold text-sauna-ink-secondary bg-sauna-control px-1.5 py-0.5 rounded tabular-nums shrink-0">
                                                 x{c.cantidad}
                                             </span>
                                             <span className="text-sm text-sauna-ink-secondary truncate">{c.producto_nombre}</span>
@@ -781,12 +781,12 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                 </h2>
                                 <div className="flex gap-1.5">
                                     {parseVal(descuento) > 0 && (
-                                        <span className="px-2 py-0.5 rounded-control bg-sauna-danger-soft border border-sauna-danger/20 text-xs font-medium text-sauna-danger tabular-nums">
+                                        <span className="px-2 py-0.5 rounded-control bg-sauna-danger-soft border border-sauna-danger/20 text-sm font-medium text-sauna-danger tabular-nums">
                                             Desc. −S/ {parseVal(descuento).toFixed(2)}
                                         </span>
                                     )}
                                     {pagadoPreviamente > 0 && (
-                                        <span className="px-2 py-0.5 rounded-control bg-sauna-green-soft border border-sauna-green/20 text-xs font-medium text-sauna-green tabular-nums">
+                                        <span className="px-2 py-0.5 rounded-control bg-sauna-green-soft border border-sauna-green/20 text-sm font-medium text-sauna-green tabular-nums">
                                             Abono S/ {pagadoPreviamente.toFixed(2)}
                                         </span>
                                     )}
@@ -827,9 +827,9 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                 <Wallet className="w-4 h-4" />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <label className="block text-xs font-medium text-sauna-ink-secondary mb-0.5">Efectivo recibido</label>
+                                                <label className="block text-sm font-medium text-sauna-ink-secondary mb-0.5">Efectivo recibido</label>
                                                 <div className="flex items-center gap-1.5">
-                                                    <span className="text-sm text-sauna-ink-muted">S/</span>
+                                                    <span className="text-base text-sauna-ink-muted">S/</span>
                                                     <input
                                                         type="text"
                                                         inputMode="decimal"
@@ -881,9 +881,9 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                 <Smartphone className="w-4 h-4" />
                                             </div>
                                             <div className="min-w-0">
-                                                <label className="block text-xs font-medium text-sauna-info/70 mb-0.5">Yape / Plin / transf.</label>
+                                                <label className="block text-sm font-medium text-sauna-info/70 mb-0.5">Yape / Plin / transf.</label>
                                                 <div className="flex items-center gap-1.5">
-                                                    <span className="text-sm text-sauna-info">S/</span>
+                                                    <span className="text-base text-sauna-info">S/</span>
                                                     <input
                                                         type="text"
                                                         inputMode="decimal"
@@ -911,9 +911,9 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                     {/* Ajustes */}
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <label className="block text-xs font-medium text-sauna-ink-secondary mb-1.5">Descuento</label>
+                                            <label className="block text-sm font-medium text-sauna-ink-secondary mb-1.5">Descuento</label>
                                             <div className="h-10 flex items-center px-3 rounded-xl border border-sauna-border focus-within:border-sauna-green transition-colors">
-                                                <span className="text-sm text-sauna-ink-muted mr-1.5">S/</span>
+                                                <span className="text-base text-sauna-ink-muted mr-1.5">S/</span>
                                                 <input
                                                     type="text"
                                                     inputMode="decimal"
@@ -922,15 +922,15 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                         const val = e.target.value;
                                                         if (/^[0-9.,]*$/.test(val)) setDescuento(val);
                                                     }}
-                                                    className="w-full bg-transparent text-sm font-semibold text-sauna-ink tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
+                                                    className="w-full bg-transparent text-base font-semibold text-sauna-ink tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
                                                     placeholder="0.00"
                                                 />
                                             </div>
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-sauna-ink-secondary mb-1.5">Recargo / extra</label>
+                                            <label className="block text-sm font-medium text-sauna-ink-secondary mb-1.5">Recargo / extra</label>
                                             <div className="h-10 flex items-center px-3 rounded-xl border border-sauna-border focus-within:border-sauna-danger transition-colors">
-                                                <span className="text-sm text-sauna-ink-muted mr-1.5">S/</span>
+                                                <span className="text-base text-sauna-ink-muted mr-1.5">S/</span>
                                                 <input
                                                     type="text"
                                                     inputMode="decimal"
@@ -939,7 +939,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                         const val = e.target.value;
                                                         if (/^[0-9.,]*$/.test(val)) setPenalidad(val);
                                                     }}
-                                                    className="w-full bg-transparent text-sm font-semibold text-sauna-danger tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
+                                                    className="w-full bg-transparent text-base font-semibold text-sauna-danger tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
                                                     placeholder="0.00"
                                                 />
                                             </div>
@@ -968,12 +968,12 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                         <div className="flex items-baseline justify-between">
                             {faltante > 0 ? (
                                 <>
-                                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-sauna-ink-muted">Falta</span>
+                                    <span className="text-sm font-semibold uppercase tracking-[0.14em] text-sauna-ink-muted">Falta</span>
                                     <span className="text-lg font-bold text-sauna-danger tabular-nums">S/ {faltante.toFixed(2)}</span>
                                 </>
                             ) : (
                                 <>
-                                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-sauna-ink-muted">Vuelto</span>
+                                    <span className="text-sm font-semibold uppercase tracking-[0.14em] text-sauna-ink-muted">Vuelto</span>
                                     <span className="text-lg font-bold text-sauna-green tabular-nums">
                                         S/ {Math.abs(totalPagar - totalInput).toFixed(2)}
                                     </span>
@@ -1023,7 +1023,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                         onClick={() => setEmitirBoleta(v => !v)}
                                         className="flex items-center gap-2 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-sauna-info focus-visible:ring-offset-2"
                                     >
-                                        <span className={`text-xs font-bold tabular-nums ${emitirBoleta ? 'text-sauna-info' : 'text-sauna-warning'}`}>
+                                        <span className={`text-sm font-bold tabular-nums ${emitirBoleta ? 'text-sauna-info' : 'text-sauna-warning'}`}>
                                             {emitirBoleta ? 'SÍ' : 'NO'}
                                         </span>
                                         <span
@@ -1048,7 +1048,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                 </div>
 
                                 {!emitirBoleta && (
-                                    <p className="flex gap-1.5 mt-2 pt-2 border-t border-sauna-border text-xs text-sauna-warning leading-snug">
+                                    <p className="flex gap-1.5 mt-2 pt-2 border-t border-sauna-border text-sm text-sauna-warning leading-snug">
                                         <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" />
                                         <span>Este cobro quedará <strong>sin comprobante ante SUNAT</strong>. Queda registrado como omitido y un administrador puede emitirlo después.</span>
                                     </p>

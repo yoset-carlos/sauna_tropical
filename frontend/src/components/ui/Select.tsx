@@ -42,7 +42,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                         </option>
                     ))}
                 </select>
-                {error && <p className="text-xs text-sauna-danger">{error}</p>}
+                {error && <p className="text-sm text-sauna-danger">{error}</p>}
             </div>
         );
     }

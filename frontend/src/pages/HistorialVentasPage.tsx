@@ -410,7 +410,7 @@ export default function HistorialVentasPage() {
                             key={valor}
                             onClick={() => setFiltroSunat(valor)}
                             aria-pressed={filtroSunat === valor}
-                            className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
+                            className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${
  filtroSunat === valor
  ? 'bg-sauna-green-soft text-sauna-green'
  : 'bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border'

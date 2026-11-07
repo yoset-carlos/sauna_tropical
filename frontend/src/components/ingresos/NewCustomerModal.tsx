@@ -236,7 +236,7 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
                                 {isSearchingDni ? 'Buscando...' : 'Consultar'}
                             </Button>
                         </div>
-                        <p className="text-xs text-sauna-ink-secondary">
+                        <p className="text-sm text-sauna-ink-secondary">
                             Ingrese el DNI y presione "Consultar" para autocompletar los datos
                         </p>
                     </div>

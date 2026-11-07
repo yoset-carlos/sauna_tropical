@@ -49,7 +49,7 @@ export function SolicitarAjusteModal({ ingresoId, comprobante, onClose }: Props)
                             Para garantizar la integridad de la caja, las correcciones sobre ventas cerradas requieren aprobación del administrador.
                         </p>
                         <div className="flex items-center gap-2 pt-1">
-                            <span className="text-xs font-semibold text-sauna-green">Comprobante</span>
+                            <span className="text-sm font-semibold text-sauna-green">Comprobante</span>
                             <span className="font-mono text-sm font-semibold text-sauna-green">{comprobante}</span>
                         </div>
                     </div>

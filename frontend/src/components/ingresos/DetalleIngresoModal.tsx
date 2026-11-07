@@ -139,7 +139,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                         <h3 className="text-sm font-bold text-sauna-green uppercase tracking-widest mb-4 flex items-center gap-2">
                             <Clock className="w-4 h-4" /> Servicios
                             {pendienteTimers.length > 0 && (
-                                <span className="bg-sauna-warning-soft text-sauna-warning text-2xs font-black px-2 py-0.5 rounded-full ml-auto">
+                                <span className="bg-sauna-warning-soft text-sauna-warning text-xs font-black px-2 py-0.5 rounded-full ml-auto">
                                     {pendienteTimers.length} POR INICIAR
                                 </span>
                             )}
@@ -153,7 +153,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                         <div className="w-2 h-2 rounded-full bg-sauna-warning animate-pulse" />
                                         <div>
                                             <p className="font-bold text-sauna-ink text-sm">{timer.producto_nombre}</p>
-                                            <span className="text-2xs font-bold text-sauna-warning uppercase bg-sauna-warning-soft px-1.5 py-0.5 rounded">
+                                            <span className="text-xs font-bold text-sauna-warning uppercase bg-sauna-warning-soft px-1.5 py-0.5 rounded">
                                                 No Iniciado • {timer.minutos_restantes} min
                                             </span>
                                         </div>
@@ -161,7 +161,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                     <button
                                         onClick={() => handleStartService(timer.consumo_id)}
                                         disabled={startingService === timer.consumo_id}
-                                        className="flex items-center gap-2 h-9 px-4 rounded-control bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-xs font-bold uppercase shadow-md transition-[color,background-color,border-color,opacity] disabled:opacity-50"
+                                        className="flex items-center gap-2 h-9 px-4 rounded-control bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-sm font-bold uppercase shadow-md transition-[color,background-color,border-color,opacity] disabled:opacity-50"
                                     >
                                         {startingService === timer.consumo_id ? (
                                             <div className="w-4 h-4 border-2 border-sauna-on-accent border-t-transparent rounded-full animate-spin" />
@@ -183,7 +183,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                     <ServicioTimer
                                         consumoId={timer.consumo_id}
                                         showLabel={false}
-                                        className="text-xs font-black"
+                                        className="text-sm font-black"
                                     />
                                 </div>
                             ))}
@@ -203,7 +203,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                 <p className="text-2xl md:text-3xl font-black text-sauna-ink">
                                     {llavesPendientes} <span className="text-sm font-medium text-sauna-ink-muted">/ {ingreso?.llaves_entregadas || 0}</span>
                                 </p>
-                                <p className="text-xs font-bold text-sauna-warning uppercase mt-1">
+                                <p className="text-sm font-bold text-sauna-warning uppercase mt-1">
                                     {llavesPendientes > 0 ? 'Pendientes de devolución' : 'Todas devueltas'}
                                 </p>
                             </div>
@@ -306,7 +306,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                         <div>
                                             <p className="font-bold text-sauna-ink text-sm">{item.producto_nombre}</p>
                                             {!isCocina && (
-                                                <span className="text-2xs text-sauna-ink-muted font-bold uppercase">
+                                                <span className="text-xs text-sauna-ink-muted font-bold uppercase">
                                                     S/ {parseFloat(item.total).toFixed(2)}
                                                 </span>
                                             )}

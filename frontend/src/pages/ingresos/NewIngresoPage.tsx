@@ -112,14 +112,14 @@ function Encabezado({
         <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-sm font-bold text-sauna-ink">
                 <span
-                    className={`flex size-6 items-center justify-center rounded-lg text-xs font-bold transition-transform duration-200 group-hover:scale-105 ${acento ? 'bg-sauna-green text-sauna-on-accent' : 'bg-sauna-green-soft text-sauna-green'}`}
+                    className={`flex size-6 items-center justify-center rounded-lg text-sm font-bold transition-transform duration-200 group-hover:scale-105 ${acento ? 'bg-sauna-green text-sauna-on-accent' : 'bg-sauna-green-soft text-sauna-green'}`}
                 >
                     {paso}
                 </span>
                 {icono}
                 {titulo}
             </h2>
-            {pista && <span className="text-xs text-sauna-ink-secondary max-sm:hidden">{pista}</span>}
+            {pista && <span className="text-sm text-sauna-ink-secondary max-sm:hidden">{pista}</span>}
         </div>
     );
 }
@@ -144,7 +144,7 @@ function ContadorTarifa({
         >
             <div className="px-3 pt-3 pb-1 text-center">
                 <div className="flex items-center justify-center gap-1.5 min-w-0">
-                    <span className="text-xs font-bold text-sauna-ink-secondary bg-sauna-control rounded-md px-1.5 py-0.5 shrink-0 transition-transform duration-200 group-hover:scale-105">
+                    <span className="text-sm font-bold text-sauna-ink-secondary bg-sauna-control rounded-md px-1.5 py-0.5 shrink-0 transition-transform duration-200 group-hover:scale-105">
                         {indice + 1}
                     </span>
                     <span className="text-sm font-bold text-sauna-ink uppercase tracking-wide truncate">
@@ -728,7 +728,7 @@ export default function NewIngresoPage() {
                                         className={`w-full text-left px-4 py-2.5 flex justify-between items-center gap-3 border-b border-sauna-border last:border-0 ${i === resaltado ? 'bg-sauna-green-soft' : 'hover:bg-sauna-control'}`}
                                     >
                                         <span className="text-base font-medium text-sauna-ink truncate">{p.nombre}</span>
-                                        <span className="text-xs text-sauna-ink-secondary uppercase shrink-0">
+                                        <span className="text-sm text-sauna-ink-secondary uppercase shrink-0">
                                             {p.tipo} · stock {p.stock ?? '∞'}
                                         </span>
                                         <span className="text-base font-semibold text-sauna-green tabular-nums shrink-0">
@@ -815,14 +815,14 @@ export default function NewIngresoPage() {
                         
                         {/* Recuadro de cuenta estilo Inicio */}
                         <div className="rounded-control border border-sauna-green/25 bg-sauna-green-soft/70 p-3 mt-2 flex justify-between items-baseline">
-                            <span className="text-xs font-bold uppercase tracking-[0.14em] text-sauna-green">Total cuenta</span>
+                            <span className="text-sm font-bold uppercase tracking-[0.14em] text-sauna-green">Total cuenta</span>
                             <span className="text-2xl font-black text-sauna-green tabular-nums">
                                 S/ {totalCuenta.toFixed(2)}
                             </span>
                         </div>
 
                         {reserva && (
-                            <p className="text-xs text-sauna-warning bg-sauna-warning-soft rounded-control px-2.5 py-1.5 border border-sauna-warning/20">
+                            <p className="text-sm text-sauna-warning bg-sauna-warning-soft rounded-control px-2.5 py-1.5 border border-sauna-warning/20">
                                 El servicio reservado se suma a la cuenta al vincularla.
                             </p>
                         )}
