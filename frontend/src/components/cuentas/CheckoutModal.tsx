@@ -1063,7 +1063,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
  ? 'bg-sauna-control text-sauna-ink-muted cursor-not-allowed'
  : bloqueadoPorPendientes
  ? 'bg-sauna-warning-soft text-sauna-warning border border-sauna-warning/20 cursor-not-allowed'
- : 'bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover shadow-lg'}`}
+ : 'bg-sauna-gold text-sauna-gold-on border border-sauna-gold-ink hover:bg-sauna-gold-hover shadow-lg'}`}
                         >
                             {checkoutMutation.isPending ? (
                                 <span className="w-5 h-5 border-2 border-sauna-on-accent/30 border-t-sauna-on-accent rounded-full animate-spin" />

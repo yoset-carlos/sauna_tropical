@@ -120,7 +120,7 @@ export default function PerdidasPage() {
                         <div>
                             <Button
                                 type="submit"
-                                className="w-full border-transparent bg-sauna-danger text-sauna-on-accent hover:bg-sauna-danger md:w-auto"
+                                className="w-full border-transparent bg-sauna-danger-strong text-sauna-on-accent hover:bg-sauna-danger-strong/85 md:w-auto"
                                 disabled={mutation.isPending}
                             >
                                 {mutation.isPending ? 'Guardando…' : 'Confirmar baja'}

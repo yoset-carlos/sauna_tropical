@@ -334,7 +334,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                                 e.stopPropagation(); // Prevent Adding
                                                 handleRemoveConsumo(prod);
                                             }}
-                                            className="absolute -top-2 -left-2 w-7 h-7 bg-sauna-danger text-sauna-on-accent rounded-full flex items-center justify-center shadow-lg hover:bg-sauna-danger transition-colors z-20"
+                                            className="absolute -top-2 -left-2 w-7 h-7 bg-sauna-danger-strong text-sauna-on-accent rounded-full flex items-center justify-center shadow-lg hover:bg-sauna-danger-strong/85 transition-colors z-20"
                                             title="Deshacer último agregado"
                                         >
                                             <Minus className="w-4 h-4" />

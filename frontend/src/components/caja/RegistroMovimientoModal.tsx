@@ -45,7 +45,7 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
     const colorClass = isIngreso ? 'text-sauna-green' : 'text-sauna-danger';
     const bgClass = isIngreso ? 'bg-sauna-green-soft' : 'bg-sauna-danger-soft';
     const ringClass = isIngreso ? 'focus:ring-sauna-green' : 'focus:ring-sauna-danger';
-    const btnClass = isIngreso ? 'bg-sauna-green hover:bg-sauna-green-hover' : 'bg-sauna-danger hover:bg-sauna-danger';
+    const btnClass = isIngreso ? 'bg-sauna-green hover:bg-sauna-green-hover' : 'bg-sauna-danger-strong hover:bg-sauna-danger-strong/85';
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

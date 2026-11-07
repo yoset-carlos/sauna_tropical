@@ -136,7 +136,7 @@ export default function CajaPage() {
 
                 <div className="flex flex-wrap items-center gap-2">
                     <Button
-                        variant="secondary"
+                        variant="accent"
                         className="gap-2"
                         onClick={() => setIsHistoryOpen(true)}
                     >
@@ -155,7 +155,7 @@ export default function CajaPage() {
                         </Button>
                     ) : (
                         <Button
-                            variant="primary"
+                            variant="money"
                             className="gap-2"
                             onClick={() => setIsAperturaOpen(true)}
                         >
