@@ -95,7 +95,7 @@ function Panel({ className = '', style, children }: { className?: string; style?
     return (
         <section
             style={style}
-            className={`animar-subir rounded-card bg-sauna-surface border border-sauna-border shadow-[var(--sauna-sombra-menu)] transition-all duration-200 ease-out hover:border-sauna-green/30 ${className}`}
+            className={`animar-subir rounded-card bg-sauna-surface border border-sauna-border shadow-[var(--sauna-sombra-menu)] transition-all duration-200 ease-out hover:border-sauna-border-strong ${className}`}
         >
             {children}
         </section>
@@ -112,7 +112,7 @@ function Encabezado({
         <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-sm font-bold text-sauna-ink">
                 <span
-                    className={`flex size-6 items-center justify-center rounded-lg text-sm font-bold transition-transform duration-200 group-hover:scale-105 ${acento ? 'bg-sauna-green text-sauna-on-accent' : 'bg-sauna-green-soft text-sauna-green'}`}
+                    className={`flex size-6 items-center justify-center rounded-lg text-sm font-bold transition-transform duration-200 group-hover:scale-105 ${acento ? 'bg-sauna-green text-sauna-on-accent' : 'bg-sauna-accent-soft text-sauna-accent'}`}
                 >
                     {paso}
                 </span>
@@ -169,7 +169,7 @@ function ContadorTarifa({
                     type="button"
                     aria-label={`Agregar ${categoria}`}
                     onClick={e => { e.stopPropagation(); onCambiar(1); }}
-                    className="relative flex size-8 items-center justify-center rounded-lg bg-sauna-green-soft text-sauna-green hover:bg-sauna-green hover:text-sauna-on-accent active:scale-90 transition-all shadow-xs"
+                    className="relative flex size-8 items-center justify-center rounded-lg bg-sauna-accent-soft text-sauna-accent hover:bg-sauna-accent hover:text-sauna-on-accent active:scale-90 transition-all shadow-xs"
                 >
                     <Plus className="w-4 h-4" />
                 </button>
@@ -567,7 +567,7 @@ export default function NewIngresoPage() {
 
             {/* Encabezado */}
             <div className="flex items-center gap-3 border-b border-sauna-border pb-4">
-                <span className="rounded-lg p-2 bg-sauna-green-soft text-sauna-green">
+                <span className="rounded-lg p-2 bg-sauna-accent-soft text-sauna-accent">
                     <Ticket className="size-5 shrink-0" />
                 </span>
                 <div className="flex-1 min-w-0">
@@ -731,7 +731,7 @@ export default function NewIngresoPage() {
                                         <span className="text-sm text-sauna-ink-secondary uppercase shrink-0">
                                             {p.tipo} · stock {p.stock ?? '∞'}
                                         </span>
-                                        <span className="text-base font-semibold text-sauna-green tabular-nums shrink-0">
+                                        <span className="text-base font-semibold text-sauna-accent tabular-nums shrink-0">
                                             S/ {precioDe(p).toFixed(2)}
                                         </span>
                                     </button>
@@ -762,7 +762,7 @@ export default function NewIngresoPage() {
                                             type="button"
                                             aria-label={`Agregar uno de ${c.nombre}`}
                                             onClick={() => cambiarCantidadItem(c.producto_id, 1)}
-                                            className="w-7 h-7 rounded-control bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center"
+                                            className="w-7 h-7 rounded-control bg-sauna-accent-soft hover:bg-sauna-accent-hover hover:text-sauna-on-accent text-sauna-accent flex items-center justify-center"
                                         >
                                             <Plus className="w-3.5 h-3.5" />
                                         </button>
@@ -787,10 +787,10 @@ export default function NewIngresoPage() {
                                     key={p.id}
                                     type="button"
                                     onClick={() => agregarProducto(p)}
-                                    className="px-3.5 py-2 rounded-card border border-sauna-border bg-sauna-surface hover:border-sauna-green hover:bg-sauna-green-soft/70 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs active:scale-95"
+                                    className="px-3.5 py-2 rounded-card border border-sauna-border bg-sauna-surface hover:border-sauna-accent hover:bg-sauna-accent-soft text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs active:scale-95"
                                 >
                                     <span className="block text-sm font-medium text-sauna-ink-secondary truncate max-w-[170px]">{p.nombre}</span>
-                                    <span className="block text-sm font-bold text-sauna-green tabular-nums">S/ {precioDe(p).toFixed(2)}</span>
+                                    <span className="block text-sm font-bold text-sauna-accent tabular-nums">S/ {precioDe(p).toFixed(2)}</span>
                                 </button>
                             ))}
                         </div>
@@ -853,7 +853,7 @@ export default function NewIngresoPage() {
                                 type="button"
                                 aria-label="Más llaves"
                                 onClick={() => setLlaves(v => v + 1)}
-                                className="w-8 h-8 rounded-control bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center"
+                                className="w-8 h-8 rounded-control bg-sauna-accent-soft hover:bg-sauna-accent-hover hover:text-sauna-on-accent text-sauna-accent flex items-center justify-center"
                             >
                                 <Plus className="w-4 h-4" />
                             </button>
@@ -864,7 +864,7 @@ export default function NewIngresoPage() {
 
             {/* 5 · Adelanto opcional */}
             {adelantoAbierto && (
-                <Panel className="p-4 sm:p-5 space-y-3 border-sauna-green/20">
+                <Panel className="p-4 sm:p-5 space-y-3 border-sauna-border">
                     <Encabezado
                         paso={5}
                         acento
@@ -900,14 +900,14 @@ export default function NewIngresoPage() {
                         <button
                             type="button"
                             onClick={() => setMontoAdelanto(totalCuenta.toFixed(2))}
-                            className="h-10 px-3.5 rounded-control border border-sauna-border bg-sauna-surface hover:border-sauna-green text-base font-medium text-sauna-ink-secondary tabular-nums"
+                            className="h-10 px-3.5 rounded-control border border-sauna-border bg-sauna-surface hover:border-sauna-accent text-base font-medium text-sauna-ink-secondary tabular-nums"
                         >
                             Todo · S/ {totalCuenta.toFixed(2)}
                         </button>
                         <button
                             type="button"
                             onClick={() => setMontoAdelanto(totalPersonas.toFixed(2))}
-                            className="h-10 px-3.5 rounded-control border border-sauna-border bg-sauna-surface hover:border-sauna-green text-base font-medium text-sauna-ink-secondary tabular-nums"
+                            className="h-10 px-3.5 rounded-control border border-sauna-border bg-sauna-surface hover:border-sauna-accent text-base font-medium text-sauna-ink-secondary tabular-nums"
                         >
                             Solo entradas · S/ {totalPersonas.toFixed(2)}
                         </button>
