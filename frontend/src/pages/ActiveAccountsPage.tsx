@@ -73,9 +73,9 @@ const getEstadiaSemaforo = (fechaIngreso: string) => {
     if (!Number.isFinite(ms) || ms < 0) {
         return {
             tiempo: '0m',
-            estilo: 'bg-sauna-green-soft text-sauna-brand-strong border-sauna-border',
-            iconoColor: 'text-sauna-green',
-            textoColor: 'text-sauna-ink',
+            estilo: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            iconoColor: 'text-emerald-600',
+            textoColor: 'text-gray-900 dark:text-white',
             alerta: false,
             tooltip: 'Tiempo transcurrido: 0m',
         };
@@ -87,9 +87,9 @@ const getEstadiaSemaforo = (fechaIngreso: string) => {
     if (h >= 3) {
         return {
             tiempo,
-            estilo: 'bg-sauna-danger-soft text-sauna-danger border-sauna-danger/30 font-bold',
-            iconoColor: 'text-sauna-danger',
-            textoColor: 'text-sauna-danger font-black',
+            estilo: 'bg-rose-50 text-rose-600 border-rose-200 font-bold',
+            iconoColor: 'text-rose-500',
+            textoColor: 'text-rose-600 dark:text-rose-400 font-black',
             alerta: true,
             tooltip: 'Estadía prolongada (+3h)',
         };
@@ -97,18 +97,18 @@ const getEstadiaSemaforo = (fechaIngreso: string) => {
     if (h >= 2) {
         return {
             tiempo,
-            estilo: 'bg-sauna-warning-soft text-sauna-warning border-sauna-warning/30 font-bold',
-            iconoColor: 'text-sauna-warning',
-            textoColor: 'text-sauna-warning font-black',
+            estilo: 'bg-amber-50 text-amber-700 border-amber-200 font-bold',
+            iconoColor: 'text-amber-500',
+            textoColor: 'text-amber-700 dark:text-amber-400 font-black',
             alerta: false,
             tooltip: 'Estadía mayor a 2h',
         };
     }
     return {
         tiempo,
-        estilo: 'bg-sauna-green-soft text-sauna-brand-strong border-sauna-border',
-        iconoColor: 'text-sauna-green',
-        textoColor: 'text-sauna-ink',
+        estilo: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        iconoColor: 'text-emerald-600',
+        textoColor: 'text-gray-900 dark:text-white',
         alerta: false,
         tooltip: 'Tiempo transcurrido (< 2h)',
     };
@@ -181,17 +181,17 @@ function CuentaCard({
     return (
         <article
             style={{ animationDelay: `${Math.min(index * 60, 480)}ms` }}
-            className="animar-subir group relative flex flex-col gap-4 bg-sauna-surface p-5 rounded-card border border-sauna-border hover:border-sauna-border-strong transition-colors overflow-hidden"
+            className="animar-subir group relative flex flex-col gap-4 bg-white dark:bg-neutral-900 p-6 rounded-[2.5rem] border-2 border-emerald-200 hover:border-emerald-400 dark:border-emerald-900/50 dark:hover:border-emerald-600 shadow-xl shadow-emerald-900/5 hover:shadow-2xl hover:shadow-emerald-900/10 transition-all duration-300 hover:-translate-y-1 overflow-hidden"
         >
             {/* Cabecera: Llave con animación ping, Nombre, Metadatos y Botones de Gestión */}
             <div className="flex items-center gap-3.5 relative z-10">
                 {/* Squircle verde con número de llave y círculo activo con animate-ping */}
                 <div className="relative shrink-0">
                     <div
-                        className={`w-14 h-14 rounded-2xl flex items-center justify-center border transition-colors p-2 ${
+                        className={`w-14 h-14 rounded-2xl flex items-center justify-center border shadow-xs transition-colors duration-300 p-2 ${
                             llave
-                                ? 'bg-sauna-green text-sauna-on-accent border-sauna-green'
-                                : 'bg-sauna-control text-sauna-ink-muted border-sauna-border'
+                                ? 'bg-emerald-600 text-white border-emerald-500'
+                                : 'bg-gray-100 text-gray-400 border-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:border-neutral-700'
                         }`}
                         title={llave ? `Llave: ${llave}` : 'Sin llave asignada'}
                     >
@@ -200,29 +200,29 @@ function CuentaCard({
                         </span>
                     </div>
                     {/* Indicador con micro-animación ping viva */}
-                    <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-sauna-green rounded-full border-2 border-sauna-surface flex items-center justify-center">
-                        <div className="w-1.5 h-1.5 bg-sauna-on-accent rounded-full animate-ping" />
+                    <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full border-2 border-white dark:border-neutral-900 flex items-center justify-center">
+                        <div className="w-1.5 h-1.5 bg-white rounded-full animate-ping" />
                     </div>
                 </div>
 
                 {/* Nombre del cliente y metadatos */}
                 <div className="flex-1 min-w-0">
                     <h4
-                        className="text-base font-black text-sauna-ink tracking-tight truncate leading-tight"
+                        className="text-base font-black text-gray-900 dark:text-white tracking-tight truncate leading-tight"
                         title={item.cliente_nombre || 'Cliente General'}
                     >
                         {item.cliente_nombre || 'Cliente General'}
                     </h4>
-                    <div className="flex items-center gap-2 mt-1 text-xs">
-                        <span className="text-sauna-green font-black uppercase tracking-widest">
+                    <div className="flex items-center gap-2 mt-1 text-[10px]">
+                        <span className="text-emerald-600 dark:text-emerald-400 font-black uppercase tracking-widest">
                             {item.estado || 'Activo'}
                         </span>
-                        <span className="text-sauna-border-strong">•</span>
-                        <span className="text-sauna-ink-secondary font-bold tabular-nums">
+                        <span className="text-gray-300 dark:text-neutral-600">•</span>
+                        <span className="text-gray-500 dark:text-neutral-400 font-bold tabular-nums">
                             {format(new Date(item.fecha_ingreso), 'HH:mm', { locale: es })}
                         </span>
-                        <span className="text-sauna-border-strong">•</span>
-                        <span className="text-sauna-ink-muted font-mono text-xs truncate">
+                        <span className="text-gray-300 dark:text-neutral-600">•</span>
+                        <span className="text-gray-400 font-mono text-[9px] truncate">
                             {item.codigo}
                         </span>
                     </div>
@@ -233,7 +233,7 @@ function CuentaCard({
                     <button
                         type="button"
                         onClick={onDetalle}
-                        className="size-10 bg-sauna-surface hover:bg-sauna-green-soft text-sauna-green rounded-control border border-sauna-border-strong transition-colors flex items-center justify-center"
+                        className="w-8 h-8 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 rounded-xl border border-emerald-200 dark:border-emerald-800/60 transition-all flex items-center justify-center active:scale-90 shadow-2xs"
                         title="Ver detalle del ingreso"
                     >
                         <FileText className="w-4 h-4" />
@@ -243,7 +243,7 @@ function CuentaCard({
                         <button
                             type="button"
                             onClick={onPersonas}
-                            className="size-10 bg-sauna-surface hover:bg-sauna-green-soft text-sauna-green rounded-control border border-sauna-border-strong transition-colors flex items-center justify-center"
+                            className="w-8 h-8 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 rounded-xl border border-emerald-200 dark:border-emerald-800/60 transition-all flex items-center justify-center active:scale-90 shadow-2xs"
                             title={`Gestionar personas (${item.total_personas})`}
                         >
                             <Users className="w-4 h-4" />
@@ -255,7 +255,7 @@ function CuentaCard({
                             type="button"
                             onClick={onAnular}
                             disabled={isAnulando}
-                            className="size-10 bg-sauna-surface hover:bg-sauna-danger-soft text-sauna-danger rounded-control border border-sauna-danger/50 transition-colors flex items-center justify-center disabled:opacity-40"
+                            className="w-8 h-8 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-500 rounded-xl border border-rose-200 dark:border-rose-900/50 transition-all flex items-center justify-center disabled:opacity-40 active:scale-90 shadow-2xs"
                             title="Anular ingreso registrado por error"
                         >
                             {isAnulando ? <Spinner size="sm" /> : <Trash2 className="w-4 h-4" />}
@@ -265,10 +265,10 @@ function CuentaCard({
             </div>
 
             {/* Panel de Métricas: Tiempo, Balance y Total Personas */}
-            <div className="grid grid-cols-2 gap-3 bg-sauna-control p-4 rounded-control border border-sauna-border">
+            <div className="grid grid-cols-2 gap-3 bg-gray-50/90 dark:bg-neutral-800/60 p-4 rounded-2xl border border-gray-100 dark:border-neutral-800/80">
                 {/* Tiempo con semáforo */}
                 <div className="space-y-1">
-                    <p className="text-xs font-black uppercase tracking-wide text-sauna-ink-secondary">
+                    <p className="text-[8px] font-black uppercase tracking-widest text-gray-500 dark:text-neutral-400">
                         Tiempo
                     </p>
                     <div className="flex items-center gap-1.5" title={estadia.tooltip}>
@@ -277,45 +277,45 @@ function CuentaCard({
                             {estadia.tiempo}
                         </span>
                         {estadia.alerta && (
-                            <span className="w-2 h-2 rounded-full bg-sauna-danger animate-ping" title="Estadía prolongada (+3h)" />
+                            <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" title="Estadía prolongada (+3h)" />
                         )}
                     </div>
                 </div>
 
                 {/* Balance / Saldo */}
                 <div className="space-y-1">
-                    <p className="text-xs font-black uppercase tracking-wide text-sauna-ink-secondary">
+                    <p className="text-[8px] font-black uppercase tracking-widest text-gray-500 dark:text-neutral-400">
                         Balance
                     </p>
                     <div className="flex items-center gap-1.5">
                         {saldado ? (
-                            <CheckCircle className="w-3.5 h-3.5 text-sauna-green shrink-0" />
+                            <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                         ) : (
-                            <CreditCard className="w-3.5 h-3.5 text-sauna-danger shrink-0" />
+                            <CreditCard className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                         )}
-                        <span className={`text-sm font-black tracking-tight tabular-nums ${saldado ? 'text-sauna-brand-strong' : 'text-sauna-danger'}`}>
+                        <span className={`text-sm font-black tracking-tight tabular-nums ${saldado ? 'text-emerald-900 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                             {saldado ? 'S/ 0.00' : `S/ ${saldo.toFixed(2)}`}
                         </span>
                     </div>
                 </div>
 
                 {/* Total Personas y Desglose de adelanto si existe */}
-                <div className="col-span-2 pt-2 border-t border-sauna-border flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 text-sauna-ink-secondary">
+                <div className="col-span-2 pt-2 border-t border-gray-200/80 dark:border-neutral-700/60 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-1.5 text-gray-500 dark:text-neutral-400">
                         <Users className="w-3.5 h-3.5" />
-                        <span className="text-xs font-black uppercase tracking-wide">Total Personas</span>
+                        <span className="text-[8px] font-black uppercase tracking-widest">Total Personas</span>
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-sauna-ink tabular-nums">
+                        <span className="text-[11px] font-black text-gray-700 dark:text-neutral-200 tabular-nums">
                             {item.total_personas} {Number(item.total_personas) === 1 ? 'persona' : 'personas'}
                         </span>
                         {pagado > 0 && !saldado && (
-                            <span className="text-xs font-bold text-sauna-brand-strong bg-sauna-green-soft px-1.5 py-0.5 rounded border border-sauna-border">
+                            <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-200/70">
                                 Adelanto: S/ {pagado.toFixed(2)}
                             </span>
                         )}
                         {saldado && (
-                            <span className="text-xs font-bold text-sauna-brand-strong bg-sauna-green-soft px-2 py-0.5 rounded-full border border-sauna-border">
+                            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950/70 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
                                 Saldado
                             </span>
                         )}
@@ -336,7 +336,7 @@ function CuentaCard({
                         e.stopPropagation();
                         onConsumo();
                     }}
-                    className="flex-1 bg-sauna-surface hover:bg-sauna-green-soft text-sauna-green h-11 rounded-control font-black uppercase text-xs tracking-wide border border-sauna-border-strong transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 active:scale-95 text-emerald-700 dark:text-emerald-300 h-11 rounded-xl font-black uppercase text-[10px] tracking-widest border border-emerald-200 dark:border-emerald-800/60 transition-all flex items-center justify-center gap-2 shadow-2xs"
                 >
                     <Plus className="w-4 h-4 stroke-[2.5]" />
                     <span>Consumo</span>
@@ -349,10 +349,10 @@ function CuentaCard({
                             e.stopPropagation();
                             onCobrar();
                         }}
-                        className={`flex-[1.5] h-11 rounded-control border transition-colors flex items-center justify-center gap-2 font-black text-xs uppercase tracking-wide ${
+                        className={`flex-[1.5] h-11 active:scale-95 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 font-black text-[10px] uppercase tracking-widest ${
                             saldado
-                                ? 'bg-sauna-green text-sauna-on-accent border-sauna-green hover:bg-sauna-green-hover'
-                                : 'bg-sauna-gold text-sauna-gold-on border-sauna-gold-ink hover:bg-sauna-gold-hover'
+                                ? 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white'
+                                : 'bg-sauna-gold hover:bg-sauna-gold-hover text-sauna-gold-on border border-sauna-gold-ink'
                         }`}
                     >
                         {saldado ? (
