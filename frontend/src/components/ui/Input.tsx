@@ -21,7 +21,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         return (
             <div className="w-full space-y-1.5">
                 {label && (
-                    <label className="block text-sm font-semibold text-sauna-ink-secondary">
+                    <label htmlFor={props.id} className="block text-sm font-semibold text-sauna-ink-secondary">
                         {label}
                     </label>
                 )}
@@ -34,8 +34,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                     <input
                         ref={ref}
                         className={clsx(
-                            'w-full min-h-10 py-2 bg-sauna-control border rounded-control outline-none',
-                            'transition-colors duration-150',
+                            'w-full min-h-10 py-2 bg-sauna-control border rounded-[10px] outline-none max-sm:text-base',
                             'placeholder:text-sauna-ink-muted text-sauna-ink',
                             icon ? 'pl-10 pr-3' : 'px-3',
                             error

@@ -106,15 +106,13 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} size="md">
-            <div className="p-6 space-y-6">
+            <div className="space-y-5 p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-sauna-green-soft rounded-card border border-sauna-green/20 shadow-sm">
-                            <Users className="w-6 h-6 text-sauna-green" />
-                        </div>
+                        <Users className="size-5 shrink-0 text-sauna-green" />
                         <div>
-                            <h2 className="text-xl font-black text-sauna-ink tracking-tight">Ajustar Capacidad</h2>
-                            <p className="text-2xs text-sauna-ink-muted font-bold uppercase tracking-wider">Modifica el total de personas o ítems</p>
+                            <h2 className="text-xl font-bold text-sauna-ink">Ajustar capacidad</h2>
+                            <p className="text-sm text-sauna-ink-secondary">Modifica el total de personas o ítems</p>
                         </div>
                     </div>
                 </div>
@@ -123,20 +121,20 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                     {allCategories.map((cat) => {
                         const val = counts[cat.key] || 0;
                         return (
-                            <div key={cat.key} className="flex items-center justify-between p-4 bg-sauna-surface rounded-card border border-sauna-border shadow-sm hover:border-sauna-green/20 transition-colors group">
+                            <div key={cat.key} className="flex items-center justify-between gap-3 border-b border-sauna-border py-3 last:border-0">
                                 <div className="flex-1">
-                                    <p className="font-bold text-sauna-ink leading-none group-hover:text-sauna-green transition-colors">{cat.label}</p>
+                                    <p className="font-bold text-sauna-ink">{cat.label}</p>
                                     <p className="text-2xs text-sauna-ink-muted font-medium mt-1">{cat.sub}</p>
                                 </div>
 
-                                <div className="flex items-center gap-4 bg-sauna-control p-1.5 rounded-card border border-sauna-border/60 shadow-inner">
+                                <div className="flex items-center gap-3 rounded-control bg-sauna-control p-1 ring-1 ring-sauna-border/60">
                                     <button
                                         onClick={() => handleDecrement(cat.key)}
                                         disabled={val <= 0}
-                                        className={`w-9 h-9 flex items-center justify-center rounded-xl font-bold transition-colors
+                                        className={`flex size-9 items-center justify-center rounded-control font-bold
  ${val <= 0
  ? 'bg-transparent text-sauna-ink-muted cursor-not-allowed'
- : 'bg-sauna-surface border border-sauna-border text-sauna-ink-secondary hover:bg-sauna-control hover:border-sauna-border-strong shadow-sm'}`}
+ : 'bg-sauna-surface text-sauna-ink-secondary ring-1 ring-sauna-border hover:bg-sauna-control'}`}
                                     >
                                         -
                                     </button>
@@ -149,7 +147,7 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
 
                                     <button
                                         onClick={() => handleIncrement(cat.key)}
-                                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover hover:shadow-lg font-bold transition-[color,background-color,border-color,transform] active:scale-95"
+                                        className="flex size-9 items-center justify-center rounded-control bg-sauna-green font-bold text-sauna-on-accent hover:bg-sauna-green-hover active:scale-95"
                                     >
                                         +
                                     </button>
@@ -159,14 +157,14 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                     })}
                 </div>
 
-                <div className="flex gap-3 pt-2">
-                    <Button variant="secondary" onClick={onClose} className="flex-1 border-sauna-border text-sauna-ink-secondary font-bold uppercase tracking-widest text-2xs" disabled={isLoading}>
+                <div className="flex flex-col-reverse gap-2 border-t border-sauna-border pt-4 sm:flex-row sm:justify-end">
+                    <Button variant="secondary" onClick={onClose} className="sm:min-w-28" disabled={isLoading}>
                         Cancelar
                     </Button>
                     <Button
                         variant="primary"
                         onClick={handleSubmit}
-                        className="flex-1 bg-sauna-green hover:bg-sauna-green-hover font-bold uppercase tracking-widest text-2xs shadow-lg"
+                        className="sm:min-w-40"
                         isLoading={isLoading}
                         icon={<UserPlus className="w-3.5 h-3.5" />}
                     >

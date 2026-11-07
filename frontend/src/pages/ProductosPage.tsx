@@ -15,7 +15,7 @@ import {
     MinusCircle,
     Trash2
 } from 'lucide-react';
-import { Card, Spinner, Badge, Button, DataTable, BusquedaDiferida } from '../components/ui';
+import { Spinner, Badge, Button, DataTable, BusquedaDiferida } from '../components/ui';
 import api from '../api/axios.config';
 import toast from 'react-hot-toast';
 import { useMutation } from '@tanstack/react-query';
@@ -142,20 +142,21 @@ export default function ProductosPage() {
     }
 
     return (
-        <div className="space-y-8 pb-20">
+        <div className="space-y-5 pb-16">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">📦 Inventario y Logística</h1>
-                    <p className="text-sauna-ink-secondary font-medium">Gestión de stock en Recepción y Cocina</p>
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div className="min-w-0">
+                    <h1 className="text-2xl font-semibold tracking-tight text-sauna-ink">Inventario</h1>
+                    <p className="mt-1 text-base text-sauna-ink-secondary sm:text-sm">Stock, precios y disponibilidad en Recepción y Cocina.</p>
                 </div>
 
-                <div className="flex items-center gap-2 bg-sauna-control p-1 rounded-xl">
+                <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 items-center gap-1 rounded-[10px] bg-sauna-control p-1">
                     <button
                         onClick={() => setActiveLocation('RECEPCION')}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-bold transition-colors ${activeLocation === 'RECEPCION'
- ? 'bg-sauna-surface text-sauna-green shadow-sm'
- : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'
+                        className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-[8px] px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-sauna-green ${activeLocation === 'RECEPCION'
+ ? 'bg-sauna-surface text-sauna-green shadow-[var(--sauna-sombra-menu)]'
+ : 'text-sauna-ink-secondary hover:bg-sauna-surface/60 hover:text-sauna-ink'
  }`}
                     >
                         <Store className="w-4 h-4" />
@@ -163,9 +164,9 @@ export default function ProductosPage() {
                     </button>
                     <button
                         onClick={() => setActiveLocation('COCINA')}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-bold transition-colors ${activeLocation === 'COCINA'
- ? 'bg-sauna-surface text-sauna-warning shadow-sm'
- : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'
+                        className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-[8px] px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-sauna-green ${activeLocation === 'COCINA'
+ ? 'bg-sauna-surface text-sauna-green shadow-[var(--sauna-sombra-menu)]'
+ : 'text-sauna-ink-secondary hover:bg-sauna-surface/60 hover:text-sauna-ink'
  }`}
                     >
                         <ChefHat className="w-4 h-4" />
@@ -175,25 +176,26 @@ export default function ProductosPage() {
 
                 <Button
                     variant="primary"
-                    className={`${activeLocation === 'COCINA' ? 'bg-sauna-warning hover:bg-sauna-warning' : 'bg-sauna-green hover:bg-sauna-green-hover'} gap-2 px-6`}
+                    className="w-full sm:w-auto"
                     onClick={handleNew}
                 >
                     <Plus className="w-4 h-4" />
                     Nuevo {activeLocation === 'COCINA' ? 'Insumo' : 'Producto'}
                 </Button>
+                </div>
             </div>
 
             {/* Filtros Modernos */}
-            <div className="space-y-4">
+            <div className="space-y-3">
                 {/* Tabs de Categorías */}
-                <div className="flex gap-3 overflow-x-auto pb-4 pt-2 no-scrollbar">
+                <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Categorías de inventario">
                     <button
                         onClick={() => setFilterCategory('ALL')}
                         className={`
- px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-colors transform 
+ min-h-9 whitespace-nowrap rounded-[10px] px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-sauna-green
  ${filterCategory === 'ALL'
- ? (activeLocation === 'COCINA' ? 'bg-sauna-warning text-sauna-on-accent ring-2 ring-sauna-warning' : 'bg-sauna-green text-sauna-on-accent shadow-lg ring-2 ring-sauna-green')
- : 'bg-sauna-surface text-sauna-ink-secondary border border-sauna-border hover:border-sauna-border-strong hover:bg-sauna-control shadow-sm'
+ ? 'bg-sauna-green-soft text-sauna-green ring-1 ring-sauna-green/20'
+ : 'bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border hover:text-sauna-ink'
  }
  `}
                     >
@@ -237,10 +239,10 @@ export default function ProductosPage() {
                                 key={cat.id}
                                 onClick={() => setFilterCategory(String(cat.id))}
                                 className={`
- px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-colors transform 
+ min-h-9 whitespace-nowrap rounded-[10px] px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-sauna-green
  ${filterCategory === String(cat.id)
- ? (activeLocation === 'COCINA' ? 'bg-sauna-warning text-sauna-on-accent ring-2 ring-sauna-warning' : 'bg-sauna-green text-sauna-on-accent shadow-lg ring-2 ring-sauna-green')
- : 'bg-sauna-surface text-sauna-ink-secondary border border-sauna-border hover:border-sauna-border-strong hover:bg-sauna-control shadow-sm'
+ ? 'bg-sauna-green-soft text-sauna-green ring-1 ring-sauna-green/20'
+ : 'bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border hover:text-sauna-ink'
  }
  `}
                             >
@@ -253,18 +255,19 @@ export default function ProductosPage() {
                 {/* Barra de Búsqueda */}
                 <BusquedaDiferida onBuscar={setBusquedaAplicada}>
                     {(texto, setTexto) => (
-                        <div className="relative group">
-                            <div className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none ${activeLocation === 'COCINA' ? 'text-sauna-warning' : 'text-sauna-green'}`}>
-                                <Search className="w-5 h-5" />
+                        <div className="relative max-w-2xl">
+                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sauna-ink-muted">
+                                <Search className="size-4" />
                             </div>
                             <input
-                                className="block w-full pl-11 pr-4 py-4 bg-sauna-surface border-0 ring-1 ring-sauna-border rounded-card text-sauna-ink placeholder:text-sauna-ink-muted focus:ring-2 focus:ring-sauna-green/50 shadow-sm transition-colors text-base font-medium"
+                                aria-label="Buscar en el inventario"
+                                className="min-h-10 w-full rounded-[10px] border border-sauna-border-strong bg-sauna-control py-2 pr-10 pl-9 text-base text-sauna-ink outline-none placeholder:text-sauna-ink-muted focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30 sm:text-sm"
                                 placeholder={activeLocation === 'COCINA' ? "Buscar insumo, fruta, verdura..." : "Buscar producto por nombre o código..."}
                                 value={texto}
                                 onChange={(e) => setTexto(e.target.value)}
                             />
                             <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                                <Filter className="w-5 h-5 text-sauna-ink-muted" />
+                                <Filter className="size-4 text-sauna-ink-muted" />
                             </div>
                         </div>
                     )}
@@ -272,9 +275,7 @@ export default function ProductosPage() {
             </div>
 
             {/* Tabla de Productos */}
-            <Card
-                className={`overflow-hidden shadow-sm ${activeLocation === 'COCINA' ? 'border-t-4 border-t-orange-500 border-sauna-border' : 'border-t-4 border-t-emerald-500 border-sauna-border'}`}
-            >
+            <section aria-label="Productos del inventario" className="min-w-0">
                 <DataTable
                     rows={filteredProductos}
                     rowKey={(p: any) => p.id}
@@ -285,13 +286,13 @@ export default function ProductosPage() {
                     minWidth="760px"
                     tbodyClassName="divide-y divide-sauna-border"
                     empty={
-                        <div className="py-20 text-center">
+                        <div className="py-14 text-center">
                             {activeLocation === 'COCINA' ? (
-                                <ChefHat className="w-16 h-16 text-sauna-border mx-auto mb-4" />
+                                <ChefHat className="mx-auto size-8 text-sauna-ink-muted" />
                             ) : (
-                                <Package className="w-16 h-16 text-sauna-border mx-auto mb-4" />
+                                <Package className="mx-auto size-8 text-sauna-ink-muted" />
                             )}
-                            <p className="text-sauna-ink-muted font-medium">No hay items en {activeLocation === 'COCINA' ? 'Cocina' : 'Recepción'} con esos filtros</p>
+                            <p className="mt-3 text-base text-sauna-ink-muted sm:text-sm">No hay productos en {activeLocation === 'COCINA' ? 'Cocina' : 'Recepción'} con esos filtros.</p>
                         </div>
                     }
                     columns={[
@@ -352,11 +353,11 @@ export default function ProductosPage() {
                             cell: (p: any) => activeLocation === 'COCINA' ? (
                                             <div className="flex items-center gap-2">
                                                 {p.stock <= p.stock_minimo ? (
-                                                    <Badge variant="error" className="animate-pulse">🔴 Crítico</Badge>
+                                                    <Badge variant="error" dots>Crítico</Badge>
                                                 ) : p.stock <= p.stock_minimo * 1.5 ? (
-                                                    <Badge variant="warning">🟡 Bajo</Badge>
+                                                    <Badge variant="warning" dots>Bajo</Badge>
                                                 ) : (
-                                                    <Badge variant="success">🟢 Full</Badge>
+                                                    <Badge variant="success" dots>Disponible</Badge>
                                                 )}
                                             </div>
                                         ) : (
@@ -379,7 +380,7 @@ export default function ProductosPage() {
                             mobile: 'meta',
                             cell: (p: any) => p.tipo === 'SERVICIO' || p.tipo === 'ALQUILER' || activeLocation === 'COCINA' && (p.categoria_id === 3 || p.categoria_id === 13) ? (
                                             <div className="flex flex-col items-center gap-1">
-                                                <Badge variant="neutral" className="text-xs">♾️ Ilimitado</Badge>
+                                                    <Badge variant="neutral" className="text-xs">Ilimitado</Badge>
                                                 <p className="text-2xs text-sauna-ink-muted">Sin control de stock</p>
                                             </div>
                                         ) : (
@@ -454,7 +455,7 @@ export default function ProductosPage() {
                     ]}
                 />
 
-            </Card>
+            </section>
 
             {/* Modales */}
             {isFormOpen && (

@@ -86,10 +86,10 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title={`💸 Registrar ${isIngreso ? 'Ingreso' : 'Egreso'} de Efectivo`}>
-            <form onSubmit={handleSubmit} className="space-y-6">
-                <div className={`${bgClass} p-4 rounded-xl border ${isIngreso ? 'border-sauna-green/20' : 'border-sauna-danger/20'} flex items-start gap-3`}>
-                    {isIngreso ? <PlusCircle className={`w-5 h-5 ${colorClass} mt-0.5`} /> : <MinusCircle className={`w-5 h-5 ${colorClass} mt-0.5`} />}
+        <Modal isOpen={isOpen} onClose={onClose} title={`Registrar ${isIngreso ? 'ingreso' : 'egreso'} de efectivo`}>
+            <form onSubmit={handleSubmit} className="space-y-5">
+                <div className={`${bgClass} flex items-start gap-3 rounded-card p-3 ring-1 ${isIngreso ? 'ring-sauna-green/15' : 'ring-sauna-danger/15'}`}>
+                    {isIngreso ? <PlusCircle className={`size-4 shrink-0 ${colorClass}`} /> : <MinusCircle className={`size-4 shrink-0 ${colorClass}`} />}
                     <p className={`text-sm ${isIngreso ? 'text-sauna-green' : 'text-sauna-danger'} font-medium`}>
                         {isIngreso
                             ? "Registre ingresos manuales de efectivo (ej. aportes, cambios, dinero encontrado)."
@@ -99,7 +99,7 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="col-span-2 space-y-2">
+                    <div className="space-y-2 sm:col-span-2">
                         <label className="text-sm font-bold text-sauna-ink-secondary">Concepto / Motivo</label>
                         <Input
                             placeholder={isIngreso ? "Ej. Aporte de socio, Dinero encontrado..." : "Ej. Pago de luz, Compra de agua..."}
@@ -115,7 +115,7 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
                             Categoría
                         </label>
                         <select
-                            className={`w-full p-2.5 rounded-xl border border-sauna-border focus:ring-2 ${ringClass} font-medium bg-sauna-surface`}
+                            className={`h-10 w-full rounded-control bg-sauna-control px-3 text-base font-medium text-sauna-ink ring-1 ring-sauna-border-strong outline-none focus:ring-2 ${ringClass} sm:text-sm`}
                             value={categoria}
                             onChange={(e) => setCategoria(e.target.value)}
                         >
@@ -148,7 +148,7 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
                         Notas adicionales (Opcional)
                     </label>
                     <textarea
-                        className={`w-full p-3 rounded-xl border border-sauna-border focus:ring-2 ${ringClass} font-medium`}
+                        className={`w-full rounded-control bg-sauna-control p-3 text-base font-medium text-sauna-ink ring-1 ring-sauna-border-strong outline-none focus:ring-2 ${ringClass} sm:text-sm`}
                         rows={2}
                         placeholder="Detalles adicionales..."
                         value={notas}
@@ -156,11 +156,11 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
                     />
                 </div>
 
-                <div className="flex gap-3 pt-4">
+                <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                     <Button
                         type="button"
                         variant="secondary"
-                        className="flex-1"
+                        className="sm:min-w-28"
                         onClick={onClose}
                         disabled={isLoading}
                     >
@@ -169,7 +169,7 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
                     <Button
                         type="submit"
                         variant="primary"
-                        className={`flex-1 ${btnClass}`}
+                        className={`sm:min-w-36 ${btnClass}`}
                         isLoading={isLoading}
                     >
                         Registrar {isIngreso ? 'Ingreso' : 'Gasto'}

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Card, Button, Badge, Spinner, DataTable, BusquedaDiferida } from '../components/ui';
+import { Button, Badge, Spinner, DataTable, BusquedaDiferida } from '../components/ui';
 import type { DataTableColumn } from '../components/ui';
 import api from '../api/axios.config';
 import { formatCurrency } from '../utils/exportUtils';
@@ -298,23 +298,23 @@ export default function HistorialVentasPage() {
                         comprobante, el PDF oficial de SUNAT y —si es
                         administrador— el reintento de emisión. */}
                     <button
-                        className="h-10 w-10 shrink-0 flex items-center justify-center rounded-control transition-colors duration-150 bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border hover:text-sauna-ink border border-sauna-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                        className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border hover:text-sauna-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                         title="Imprimir / ver comprobante"
                         aria-label="Imprimir o ver el comprobante"
                         onClick={() => setVerTicketId(mov.id)}
                     >
-                        <Printer className="w-5 h-5" />
+                        <Printer className="size-4 shrink-0" />
                     </button>
                     <button
-                        className="h-10 w-10 shrink-0 flex items-center justify-center rounded-control transition-colors duration-150 bg-sauna-green-soft text-sauna-green hover:bg-sauna-green hover:text-sauna-on-accent border border-sauna-green/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                        className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-green-soft text-sauna-green hover:bg-sauna-green hover:text-sauna-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                         title="Ver detalle"
                         aria-label="Ver el detalle de la venta"
                         onClick={() => setVerDetalleId(mov.id)}
                     >
-                        <Eye className="w-5 h-5" />
+                        <Eye className="size-4 shrink-0" />
                     </button>
                     <button
-                        className="h-10 w-10 shrink-0 flex items-center justify-center rounded-control transition-colors duration-150 bg-sauna-warning-soft text-sauna-warning hover:bg-sauna-warning hover:text-sauna-on-accent border border-sauna-warning/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                        className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-warning-soft text-sauna-warning hover:bg-sauna-warning hover:text-sauna-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                         title={isAdmin ? 'Corregir venta' : 'Solicitar ajuste'}
                         aria-label={isAdmin ? 'Corregir esta venta' : 'Solicitar un ajuste de esta venta'}
                         onClick={() => isAdmin
@@ -322,17 +322,17 @@ export default function HistorialVentasPage() {
                             : setAjusteData({ id: mov.ingreso_id, comprobante: mov.comprobante })
                         }
                     >
-                        {isAdmin ? <Pencil className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
+                        {isAdmin ? <Pencil className="size-4 shrink-0" /> : <AlertTriangle className="size-4 shrink-0" />}
                     </button>
                     {isAdmin && (
                         <button
-                            className="h-10 w-10 shrink-0 flex items-center justify-center rounded-control transition-colors duration-150 bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger hover:text-sauna-on-accent border border-sauna-danger/20 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                            className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger hover:text-sauna-on-accent disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                             title="Anular venta"
                             aria-label="Anular esta venta"
                             onClick={() => handleAnular(mov.ingreso_id)}
                             disabled={isAnulando === mov.ingreso_id}
                         >
-                            {isAnulando === mov.ingreso_id ? <Spinner size="sm" /> : <Trash2 className="w-5 h-5" />}
+                            {isAnulando === mov.ingreso_id ? <Spinner size="sm" /> : <Trash2 className="size-4 shrink-0" />}
                         </button>
                     )}
                 </div>
@@ -341,29 +341,29 @@ export default function HistorialVentasPage() {
     ];
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-5">
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                        <Button variant="ghost" className="p-0 h-auto hover:bg-transparent" onClick={() => navigate(-1)}>
-                            <ArrowLeft className="w-6 h-6 text-sauna-ink-muted hover:text-sauna-ink transition-colors" />
+                        <Button variant="ghost" size="sm" className="size-9 p-0" onClick={() => navigate(-1)} aria-label="Volver">
+                            <ArrowLeft className="size-4 shrink-0" />
                         </Button>
-                        <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink leading-tight">Historial de Boletas</h1>
+                        <h1 className="text-xl font-bold tracking-tight text-sauna-ink">Ventas y comprobantes</h1>
                     </div>
-                    <p className="text-sauna-ink-secondary font-medium pl-8">Auditoría detallada de tickets y solicitudes de ajuste</p>
+                    <p className="pl-11 text-sm text-sauna-ink-secondary">Consulta tickets, estados SUNAT y solicitudes de ajuste.</p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
                     <BusquedaDiferida onBuscar={setBusqueda}>
                         {(texto, setTexto) => (
-                            <div className="relative w-full sm:w-auto">
-                                <Search className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-sauna-ink-muted`} />
+                            <div className="relative w-full sm:w-64">
+                                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-sauna-ink-muted" />
                                 <input
                                     type="text"
                                     placeholder="Buscar cliente, boleta..."
                                     value={texto}
                                     onChange={(e) => setTexto(e.target.value)}
-                                    className={`pl-9 pr-4 py-2 rounded-xl text-sm focus:ring-2 w-full sm:w-64 bg-sauna-surface border border-sauna-border text-sauna-ink-secondary focus:ring-sauna-green focus:border-sauna-green`}
+                                    className="h-9 w-full rounded-control bg-sauna-control pr-3 pl-9 text-base text-sauna-ink ring-1 ring-sauna-border outline-none focus:ring-2 focus:ring-sauna-green sm:text-sm"
                                 />
                             </div>
                         )}
@@ -372,34 +372,37 @@ export default function HistorialVentasPage() {
                     <Button
                         variant="secondary"
                         onClick={handleRefresh}
-                        className={`h-10 px-4 shrink-0 bg-sauna-surface hover:bg-sauna-control border-sauna-border text-sauna-ink-secondary`}
+                        size="sm"
+                        className="shrink-0"
                         title="Actualizar datos"
                     >
-                        <RefreshCcw className="w-4 h-4 mr-2" />
+                        <RefreshCcw className="size-4 shrink-0" />
                         Actualizar
                     </Button>
 
-                    <div className={`flex flex-1 sm:flex-none min-w-0 items-center gap-2 sm:gap-3 p-2 rounded-card border shadow-sm bg-sauna-surface border-sauna-border`}>
-                        <Calendar className={`w-5 h-5 ml-1 sm:ml-2 shrink-0 text-sauna-green`} />
+                    <div className="flex min-w-0 flex-1 items-center gap-2 rounded-control bg-sauna-control px-2 ring-1 ring-sauna-border sm:flex-none">
+                        <Calendar className="size-4 shrink-0 text-sauna-green" />
                         <input
                             type="date"
                             value={dateRange.inicio}
                             onChange={(e) => setDateRange(prev => ({ ...prev, inicio: e.target.value }))}
-                            className="bg-transparent border-none text-sm font-bold text-sauna-ink-secondary focus:ring-0 min-w-0 flex-1 sm:flex-none sm:w-32 p-1"
+                            aria-label="Fecha inicial"
+                            className="h-9 min-w-0 flex-1 bg-transparent p-1 text-base font-semibold text-sauna-ink outline-none sm:w-32 sm:flex-none sm:text-sm"
                         />
                         <span className="text-sauna-ink-muted font-bold shrink-0">→</span>
                         <input
                             type="date"
                             value={dateRange.fin}
                             onChange={(e) => setDateRange(prev => ({ ...prev, fin: e.target.value }))}
-                            className="bg-transparent border-none text-sm font-bold text-sauna-ink-secondary focus:ring-0 min-w-0 flex-1 sm:flex-none sm:w-32 p-1"
+                            aria-label="Fecha final"
+                            className="h-9 min-w-0 flex-1 bg-transparent p-1 text-base font-semibold text-sauna-ink outline-none sm:w-32 sm:flex-none sm:text-sm"
                         />
                     </div>
                 </div>
             </div>
 
             {sunatDisponible && (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Filtrar por estado SUNAT">
                     {[{ valor: 'todas' as const, etiqueta: 'Todas', total: movimientos?.length ?? 0 },
                       ...FILTROS_SUNAT.map((f) => ({ ...f, total: conteosSunat[f.valor] }))
                     ].map(({ valor, etiqueta, total }) => (
@@ -407,10 +410,10 @@ export default function HistorialVentasPage() {
                             key={valor}
                             onClick={() => setFiltroSunat(valor)}
                             aria-pressed={filtroSunat === valor}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                            className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
  filtroSunat === valor
- ? 'bg-sauna-green text-sauna-on-accent border-sauna-green shadow-sm'
- : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
+ ? 'bg-sauna-green-soft text-sauna-green'
+ : 'bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border'
  }`}
                         >
                             {etiqueta}
@@ -422,8 +425,7 @@ export default function HistorialVentasPage() {
                 </div>
             )}
 
-            <Card
-                className={`overflow-hidden p-0 transition-colors border-none shadow-xl bg-sauna-surface`}>
+            <div>
                 {isLoading ? (
                     <div className="p-12 flex justify-center">
                         <Spinner size="lg" />
@@ -446,7 +448,7 @@ export default function HistorialVentasPage() {
                         columns={columnasHistorial}
                     />
                 )}
-            </Card>
+            </div>
 
             {/* Modales */}
             <DetalleVentaModal

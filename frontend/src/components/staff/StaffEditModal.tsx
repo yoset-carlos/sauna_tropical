@@ -1,7 +1,7 @@
 // frontend/src/components/staff/StaffEditModal.tsx
 import { useState, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { X, UserPlus, Camera, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { Button, Input, Modal } from '../ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
@@ -83,35 +83,24 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
     };
 
     return (
-        <Modal isOpen={true} onClose={onClose} size="lg">
-            <form onSubmit={handleSubmit} className="p-6 space-y-6">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="p-3 bg-sauna-green-soft rounded-card">
-                            <UserPlus className="w-6 h-6 text-sauna-green" />
-                        </div>
-                        <div>
-                            <h2 className="text-2xl font-bold text-sauna-ink">
-                                {user ? 'Editar Usuario' : 'Nuevo Usuario'}
-                            </h2>
-                            <p className="text-sm text-sauna-ink-secondary">
-                                {user ? 'Actualizar información del personal' : 'Registrar nuevo miembro del equipo'}
-                            </p>
-                        </div>
-                    </div>
-                    <button type="button" onClick={onClose} className="p-2 hover:bg-sauna-control rounded-control transition-colors">
-                        <X className="w-6 h-6" />
-                    </button>
-                </div>
+        <Modal isOpen={true} onClose={onClose} size="lg" title={user ? 'Editar usuario' : 'Nuevo usuario'}>
+            <form onSubmit={handleSubmit} className="space-y-5">
+                <p className="text-sm text-sauna-ink-secondary">
+                    {user ? 'Actualiza la información y permisos del personal.' : 'Registra un nuevo miembro del equipo.'}
+                </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Input
+                        id="staff-nombre"
+                        name="nombre_completo"
                         label="Nombre Completo *"
                         value={formData.nombre_completo}
                         onChange={(e) => setFormData({ ...formData, nombre_completo: e.target.value })}
                         required
                     />
                     <Input
+                        id="staff-usuario"
+                        name="username"
                         label="Nombre de Usuario *"
                         value={formData.username}
                         onChange={(e) => setFormData({ ...formData, username: e.target.value })}
@@ -122,6 +111,8 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
 
                 <div className="grid grid-cols-1 gap-4">
                     <Input
+                        id="staff-password"
+                        name="password"
                         label={user ? 'Nueva Contraseña (opcional)' : 'Contraseña *'}
                         type="password"
                         value={formData.password}
@@ -131,23 +122,22 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
                     />
                 </div>
 
-                <div>
-                    <label className="block text-sm font-semibold text-sauna-ink-secondary mb-2">
-                        <Camera className="w-4 h-4 inline mr-1" />
-                        URL de Foto de Perfil
-                    </label>
+                <div className="space-y-2">
                     <Input
+                        id="staff-foto"
+                        name="foto_perfil"
+                        label="URL de foto de perfil"
                         type="url"
                         value={formData.foto_perfil}
                         onChange={(e) => setFormData({ ...formData, foto_perfil: e.target.value })}
                         placeholder="https://ejemplo.com/foto.jpg"
                     />
                     {formData.foto_perfil && (
-                        <div className="mt-3 flex justify-center">
+                        <div className="flex justify-center">
                             <img
                                 src={formData.foto_perfil}
                                 alt="Preview"
-                                className="w-24 h-24 rounded-full object-cover border-2 border-sauna-green"
+                                className="size-20 rounded-[10px] object-cover outline outline-1 -outline-offset-1 outline-sauna-border"
                                 onError={(e) => {
                                     (e.target as HTMLImageElement).style.display = 'none';
                                     toast.error('URL de imagen inválida');
@@ -158,23 +148,23 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
                 </div>
 
                 <div>
-                    <label className="block text-sm font-semibold text-sauna-ink-secondary mb-3">
+                    <p className="mb-2 text-sm font-semibold text-sauna-ink-secondary">
                         Roles / Permisos
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    </p>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         {roles.map((role) => (
                             <label
                                 key={role.id}
-                                className={`flex items-center gap-3 p-3 border-2 rounded-xl cursor-pointer transition-colors ${formData.roles.includes(role.id)
+                                className={`flex cursor-pointer items-center gap-3 rounded-[10px] border p-3 ${formData.roles.includes(role.id)
  ? 'border-sauna-green bg-sauna-green-soft'
- : 'border-sauna-border hover:border-sauna-green'
+ : 'border-sauna-border bg-sauna-control'
  }`}
                             >
                                 <input
                                     type="checkbox"
                                     checked={formData.roles.includes(role.id)}
                                     onChange={() => handleRoleToggle(role.id)}
-                                    className="w-5 h-5 text-sauna-green rounded focus:ring-sauna-green"
+                                    className="size-5 rounded text-sauna-green focus:ring-sauna-green sm:size-4"
                                 />
                                 <span className={`font-medium ${formData.roles.includes(role.id) ? 'text-sauna-green' : 'text-sauna-ink-secondary'}`}>
                                     {role.nombre}
@@ -184,20 +174,20 @@ export function StaffEditModal({ user, roles, onClose }: Props) {
                     </div>
                 </div>
 
-                <div className="flex gap-3 pt-4 border-t">
+                <div className="flex flex-col-reverse gap-2 border-t border-sauna-border pt-4 sm:flex-row sm:justify-end">
                     <Button
                         type="button"
                         variant="secondary"
                         onClick={onClose}
-                        className="flex-1"
+                        className="sm:min-w-28"
                     >
                         Cancelar
                     </Button>
                     <Button
                         type="submit"
                         isLoading={saveMutation.isPending}
-                        icon={<Save className="w-4 h-4" />}
-                        className="flex-1"
+                        icon={<Save className="size-4" />}
+                        className="sm:min-w-36"
                     >
                         {user ? 'Actualizar' : 'Crear Usuario'}
                     </Button>

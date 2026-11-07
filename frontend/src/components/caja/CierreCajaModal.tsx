@@ -125,8 +125,8 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={cerrarYLimpiar} title="🔒 Cerrar Sesión de Caja">
-            <form onSubmit={handleSubmit} className="space-y-6">
+        <Modal isOpen={isOpen} onClose={cerrarYLimpiar} title="Cerrar sesión de caja">
+            <form onSubmit={handleSubmit} className="space-y-5">
                 {paso === 'contar' ? (
                     <>
                         <div className="p-4 sm:p-5 bg-sauna-control rounded-card border border-sauna-border">
@@ -151,7 +151,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                                     const val = e.target.value;
                                     if (/^[0-9.,]*$/.test(val)) setMontoFinal(val);
                                 }}
-                                className="text-2xl font-black py-4 border-2 focus:border-sauna-green"
+                                className="cifras text-xl font-bold"
                                 required
                                 autoFocus
                             />
@@ -178,19 +178,19 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                                     Efectivo contado
                                 </p>
                             </div>
-                            <p className="text-2xl font-black text-sauna-ink font-mono shrink-0">
+                            <p className="cifras shrink-0 font-mono text-xl font-bold text-sauna-ink">
                                 S/ {contado.toFixed(2)}
                             </p>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                            <div className="p-4 bg-sauna-control rounded-xl border border-sauna-border">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="rounded-card bg-sauna-control p-3 ring-1 ring-sauna-border">
                                 <p className="text-xs font-bold text-sauna-ink-secondary uppercase">Fondo Inicial</p>
                                 <p className="text-lg sm:text-xl font-bold text-sauna-ink">
                                     S/ {(conteo?.detalle.monto_inicial ?? 0).toFixed(2)}
                                 </p>
                             </div>
-                            <div className="p-4 bg-sauna-control rounded-xl border border-sauna-border">
+                            <div className="rounded-card bg-sauna-control p-3 ring-1 ring-sauna-border">
                                 <p className="text-xs font-bold text-sauna-ink-secondary uppercase">Ventas en efectivo</p>
                                 <p className="text-lg sm:text-xl font-bold text-sauna-green">
                                     S/ {(conteo?.detalle.ventas_efectivo ?? 0).toFixed(2)}
@@ -198,12 +198,12 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                             </div>
                         </div>
 
-                        <div className="p-5 bg-sauna-green-soft rounded-card border-2 border-sauna-green/20">
-                            <p className="text-sm font-bold text-sauna-green uppercase tracking-wider mb-1 flex items-center gap-2">
+                        <div className="rounded-card bg-sauna-green-soft p-4 ring-1 ring-sauna-green/20">
+                            <p className="mb-1 flex items-center gap-2 text-sm font-bold text-sauna-green">
                                 <Eye className="w-4 h-4" />
                                 Debería haber en el cajón
                             </p>
-                            <p className="text-3xl font-black text-sauna-green font-mono">
+                            <p className="cifras font-mono text-2xl font-bold text-sauna-green">
                                 S/ {montoEsperado.toFixed(2)}
                             </p>
                         </div>
@@ -241,7 +241,7 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                                 Notas de Cierre {hasDiferencia && <span className="text-sauna-danger font-black">*</span>}
                             </label>
                             <textarea
-                                className="w-full p-3 rounded-xl border border-sauna-border focus:ring-2 focus:ring-sauna-green font-medium"
+                                className="w-full rounded-control bg-sauna-control p-3 text-base font-medium text-sauna-ink ring-1 ring-sauna-border-strong outline-none focus:ring-2 focus:ring-sauna-green sm:text-sm"
                                 rows={3}
                                 placeholder="Explique cualquier diferencia o detalle de la jornada..."
                                 value={notas}
@@ -253,11 +253,11 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                     </>
                 )}
 
-                <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+                <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                     <Button
                         type="button"
                         variant="secondary"
-                        className="flex-1"
+                        className="sm:min-w-28"
                         onClick={cerrarYLimpiar}
                         disabled={isLoading}
                     >
@@ -266,11 +266,11 @@ export function CierreCajaModal({ isOpen, onClose, onSuccess, sesionActual }: Pr
                     <Button
                         type="submit"
                         variant="primary"
-                        className="flex-1 bg-sauna-ink hover:opacity-90"
+                        className="sm:min-w-36"
                         isLoading={isLoading}
                         disabled={paso === 'contar' && !montoValido}
                     >
-                        {paso === 'contar' ? 'Continuar' : 'Confirmar Cierre'}
+                        {paso === 'contar' ? 'Continuar' : 'Confirmar cierre'}
                     </Button>
                 </div>
             </form>

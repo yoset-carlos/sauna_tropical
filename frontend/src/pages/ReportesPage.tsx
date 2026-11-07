@@ -3,15 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import {
-    Calendar,
     Download,
     FileText
 } from 'lucide-react';
-import { Button, Card, Spinner, DataTable } from '../components/ui';
+import { Button, Card, Spinner, DataTable, CabeceraPagina } from '../components/ui';
 import api from '../api/axios.config';
 import { format, startOfMonth, endOfMonth, parseISO, startOfToday, startOfYesterday, subDays, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { motion } from 'framer-motion';
 import { VentasChart } from '../components/reportes/VentasChart';
 import { ProductosChart } from '../components/reportes/ProductosChart';
 import { MetodosPagoChart } from '../components/reportes/MetodosPagoChart';
@@ -199,299 +197,97 @@ export default function ReportesPage() {
         }
     };
 
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.1
-            }
-        }
-    };
-
-    const itemVariants = {
-        hidden: { y: 20, opacity: 0 },
-        visible: {
-            y: 0,
-            opacity: 1,
-            transition: {
-                type: 'spring' as const,
-                stiffness: 100
-            }
-        }
-    };
-
     return (
-        <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={containerVariants}
-            className="space-y-8 pb-12 print:space-y-4 print:p-0"
-        >
-            {/* Header Glassmorphism */}
-            {/* Los márgenes negativos deben coincidir con el padding de <main> (p-4 sm:p-6 lg:p-8),
-                o el header sobresale y genera scroll horizontal de página. */}
-            <div className="sticky top-0 z-10 -mx-4 px-4 py-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 bg-sauna-control/80 border-b border-sauna-border/50 print:hidden transition-colors duration-300">
-                <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-                    <div className="flex items-center gap-5">
-                        <motion.div
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="relative group"
+        <div className="space-y-6 pb-8 print:space-y-4 print:p-0">
+            <CabeceraPagina
+                titulo="Reportes"
+                descripcion="Rendimiento financiero y operativo del periodo seleccionado."
+                acciones={(
+                    <div className="flex w-full gap-2 sm:w-auto">
+                        <Button onClick={() => handleExport('pdf')} className="flex-1 sm:flex-none">
+                            <Download className="size-4 shrink-0" />
+                            Exportar PDF
+                        </Button>
+                        <Button variant="secondary" onClick={() => navigate('/ingresos/historial')} className="flex-1 sm:flex-none">
+                            <FileText className="size-4 shrink-0" />
+                            Ventas
+                        </Button>
+                    </div>
+                )}
+            />
+
+            <section className="space-y-3 print:hidden" aria-label="Periodo del reporte">
+                <div className="flex gap-1 overflow-x-auto rounded-control bg-sauna-control p-1 scrollbar-hide">
+                    {[
+                        { id: 'hoy', label: 'Hoy' },
+                        { id: '7dias', label: '7 días' },
+                        { id: 'semana', label: 'Semana' },
+                        { id: 'mes', label: 'Mes' }
+                    ].map((btn) => (
+                        <button
+                            type="button"
+                            key={btn.id}
+                            onClick={() => setQuickRange(btn.id as 'hoy' | '7dias' | 'semana' | 'mes')}
+                            className={`h-10 shrink-0 rounded-control px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-sauna-green sm:h-8 ${dateRange.label === btn.id ? 'bg-sauna-surface text-sauna-green sombra-menu' : 'text-sauna-ink-secondary hover:bg-sauna-surface'}`}
                         >
-                            <div className="relative bg-sauna-surface p-3 rounded-card border border-sauna-border">
-                                <img
-                                    src="/logo-tropical.png?v=1"
-                                    alt="Logo"
-                                    className="w-12 h-12 object-contain"
-                                />
-                            </div>
-                        </motion.div>
-                        <div>
-                            <h1 className="text-2xl md:text-3xl font-black text-sauna-ink tracking-tight">
-                                Inteligencia <span className="text-sauna-green">Comercial</span>
-                            </h1>
-                            <p className="text-sauna-ink-secondary text-sm font-medium flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-sauna-green animate-pulse"></span>
-                                Monitoreo de rendimiento en tiempo real
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 items-center w-full lg:w-auto">
-                        {/* Filtros Premium */}
-                        <div className="flex bg-sauna-border/50 p-1.5 rounded-card border border-sauna-border-strong/30 w-full sm:w-auto overflow-x-auto scrollbar-hide shrink-0">
-                            {[
-                                { id: 'hoy', label: 'Hoy' },
-                                { id: '7dias', label: '7 Días' },
-                                { id: 'semana', label: 'Semana' },
-                                { id: 'mes', label: 'Mes' }
-                            ].map((btn) => (
-                                <button
-                                    key={btn.id}
-                                    onClick={() => setQuickRange(btn.id as any)}
-                                    className={`px-5 py-2 rounded-xl text-xs font-bold transition-colors duration-300 whitespace-nowrap ${(dateRange as any).label === btn.id
- ? 'bg-sauna-surface text-sauna-green shadow-md transform scale-105'
- : 'text-sauna-ink-secondary hover:text-sauna-ink hover:bg-sauna-surface'
- }`}
-                                >
-                                    {btn.label}
-                                </button>
-                            ))}
-                        </div>
-
-                        <div className="flex items-center gap-3 bg-sauna-surface px-4 py-2.5 rounded-card border border-sauna-border shadow-sm w-full sm:w-auto">
-                            <Calendar className="w-4 h-4 text-sauna-green" />
-                            <div className="flex items-center gap-2">
-                                <input
-                                    type="date"
-                                    name="inicio"
-                                    value={dateRange.inicio}
-                                    onChange={handleDateChange}
-                                    className="bg-transparent border-none text-sm font-bold text-sauna-ink-secondary focus:ring-0 p-0 w-28 cursor-pointer"
-                                />
-                                <span className="text-sauna-ink-muted font-bold">→</span>
-                                <input
-                                    type="date"
-                                    name="fin"
-                                    value={dateRange.fin}
-                                    onChange={handleDateChange}
-                                    className="bg-transparent border-none text-sm font-bold text-sauna-ink-secondary focus:ring-0 p-0 w-28 cursor-pointer"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="flex gap-2 w-full sm:w-auto">
-                            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-                                <Button
-                                    className="bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent rounded-card px-5 h-11 border-none shadow-lg transition-colors font-bold text-sm"
-                                    onClick={() => handleExport('pdf')}
-                                >
-                                    <Download className="w-4 h-4 mr-2" />
-                                    PDF
-                                </Button>
-                            </motion.div>
-                            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-                                <Button
-                                    className="bg-sauna-surface border border-sauna-border hover:bg-sauna-control text-sauna-ink-secondary rounded-card px-5 h-11 shadow-sm font-bold text-sm"
-                                    onClick={() => navigate('/ingresos/historial')}
-                                >
-                                    <FileText className="w-4 h-4 mr-2 text-sauna-green" />
-                                    Ventas
-                                </Button>
-                            </motion.div>
-                        </div>
-                    </div>
+                            {btn.label}
+                        </button>
+                    ))}
                 </div>
-            </div>
+                <div className="grid gap-3 sm:grid-cols-2 sm:max-w-md">
+                    <label className="space-y-1 text-sm font-semibold text-sauna-ink-secondary">
+                        <span>Desde</span>
+                        <input type="date" name="inicio" value={dateRange.inicio} onChange={handleDateChange} className="h-12 w-full rounded-control bg-sauna-control px-3 text-base text-sauna-ink ring-1 ring-sauna-border-strong outline-none focus:ring-2 focus:ring-sauna-green sm:h-10 sm:text-sm" />
+                    </label>
+                    <label className="space-y-1 text-sm font-semibold text-sauna-ink-secondary">
+                        <span>Hasta</span>
+                        <input type="date" name="fin" value={dateRange.fin} onChange={handleDateChange} className="h-12 w-full rounded-control bg-sauna-control px-3 text-base text-sauna-ink ring-1 ring-sauna-border-strong outline-none focus:ring-2 focus:ring-sauna-green sm:h-10 sm:text-sm" />
+                    </label>
+                </div>
+            </section>
 
-            {/* LAYER 1: UNIFIED FINANCIAL SUMMARY (Mini-Cards) */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                <motion.div variants={itemVariants}>
-                    <Card className="p-4 border-none shadow-lg bg-sauna-green text-sauna-on-accent relative overflow-hidden group h-full flex flex-col justify-between">
-                        <div className="absolute top-0 right-0 w-16 h-16 bg-sauna-on-accent/10 rounded-full -mr-8 -mt-8 group-hover:scale-150 transition-transform"></div>
-                        <p className="text-sauna-on-accent/80 font-bold text-2xs uppercase tracking-wider">Consolidado</p>
-                        <h3 className="text-xl font-black mt-2 leading-tight">
-                            {formatCurrency(stats?.totalVentas || 0)}
-                        </h3>
-                    </Card>
-                </motion.div>
-
-                <motion.div variants={itemVariants}>
-                    <Card className="p-4 border-none shadow-md bg-sauna-surface h-full flex flex-col justify-between">
-                        <p className="text-sauna-ink-muted font-bold text-2xs uppercase tracking-wider">Efectivo</p>
-                        <h3 className="text-lg font-black text-sauna-ink mt-2">
-                            {formatCurrency(gerencial?.dinero?.efectivo || 0)}
-                        </h3>
-                    </Card>
-                </motion.div>
-
-                <motion.div variants={itemVariants}>
-                    <Card className="p-4 border-none shadow-md bg-sauna-surface h-full flex flex-col justify-between">
-                        <p className="text-sauna-ink-muted font-bold text-2xs uppercase tracking-wider">Digital</p>
-                        <h3 className="text-lg font-black text-sauna-info mt-2">
-                            {formatCurrency(gerencial?.dinero?.digital || 0)}
-                        </h3>
-                    </Card>
-                </motion.div>
-
-                <motion.div variants={itemVariants}>
-                    <Card className="p-4 border-none shadow-md bg-sauna-surface h-full flex flex-col justify-between">
-                        <p className="text-sauna-ink-muted font-bold text-2xs uppercase tracking-wider">Egresos</p>
-                        <h3 className="text-lg font-black text-sauna-danger mt-2">
-                            {formatCurrency(gerencial?.dinero?.gastos || 0)}
-                        </h3>
-                    </Card>
-                </motion.div>
-
-                <motion.div variants={itemVariants} className="col-span-2 md:col-span-1">
-                    <Card className="p-4 h-full flex flex-col justify-between relative overflow-hidden">
-                        <p className="text-sauna-ink-muted font-bold text-2xs uppercase tracking-wider">Balance Neto</p>
-                        <h3 className={`text-xl font-black mt-2 ${stats?.balanceNeto && stats.balanceNeto >= 0 ? 'text-sauna-green' : 'text-sauna-danger'}`}>
-                            {formatCurrency(stats?.balanceNeto || 0)}
-                        </h3>
-                    </Card>
-                </motion.div>
-            </div>
-
-            {/* LAYER 2: TREND ANALYSIS (Featured Chart) */}
-            <motion.div variants={itemVariants}>
-                <Card className="p-6 border-none shadow-xl bg-sauna-surface relative">
-                    <div className="flex items-center justify-between mb-8">
-                        <div>
-                            <h3 className="text-xl font-black text-sauna-ink tracking-tight">Evolución de Ingresos</h3>
-                            <p className="text-xs font-bold text-sauna-ink-muted uppercase tracking-widest">Flujo de recaudación consolidada por periodo</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <div className="flex items-center gap-1.5 px-3 py-1 bg-sauna-green-soft text-sauna-green rounded-full text-2xs font-black">
-                                <span className="w-1.5 h-1.5 rounded-full bg-sauna-green animate-pulse"></span>
-                                ANÁLISIS DE TENDENCIA
-                            </div>
-                        </div>
+            <section className="grid grid-cols-2 divide-x divide-y divide-sauna-border overflow-hidden rounded-card bg-sauna-surface ring-1 ring-sauna-border md:grid-cols-5 md:divide-y-0" aria-label="Resumen financiero">
+                {[
+                    ['Ventas', formatCurrency(stats?.totalVentas || 0), 'text-sauna-ink'],
+                    ['Efectivo', formatCurrency(gerencial?.dinero?.efectivo || 0), 'text-sauna-ink'],
+                    ['Digital', formatCurrency(gerencial?.dinero?.digital || 0), 'text-sauna-info'],
+                    ['Egresos', formatCurrency(gerencial?.dinero?.gastos || 0), 'text-sauna-danger'],
+                    ['Balance neto', formatCurrency(stats?.balanceNeto || 0), stats?.balanceNeto && stats.balanceNeto < 0 ? 'text-sauna-danger' : 'text-sauna-green']
+                ].map(([label, value, color], index) => (
+                    <div key={label} className={`min-w-0 p-4 ${index === 4 ? 'col-span-2 md:col-span-1' : ''}`}>
+                        <p className="truncate text-sm font-semibold text-sauna-ink-muted">{label}</p>
+                        <p className={`mt-1 truncate text-lg font-bold tabular-nums ${color}`}>{value}</p>
                     </div>
-                    <div className="h-[240px] md:h-[350px]">
-                        <VentasChart data={ventas} />
-                    </div>
+                ))}
+            </section>
+
+            <Card className="space-y-4">
+                <div>
+                    <h2 className="text-lg font-bold text-sauna-ink">Evolución de ingresos</h2>
+                    <p className="text-sm text-sauna-ink-secondary">Recaudación consolidada por día.</p>
+                </div>
+                <div className="h-72 sm:h-80"><VentasChart data={ventas} /></div>
+            </Card>
+
+            <section className="grid gap-4 lg:grid-cols-3">
+                <Card className="space-y-4">
+                    <h2 className="text-base font-bold text-sauna-ink">Indicadores operativos</h2>
+                    <dl className="divide-y divide-sauna-border">
+                        <div className="flex items-center justify-between gap-4 py-3"><dt className="text-sm text-sauna-ink-secondary">Hora pico</dt><dd className="font-semibold tabular-nums text-sauna-ink">{gerencial?.clientes?.hora_pico || 'S/D'}</dd></div>
+                        <div className="flex items-center justify-between gap-4 py-3"><dt className="text-sm text-sauna-ink-secondary">Producto principal</dt><dd className="max-w-40 truncate text-right font-semibold text-sauna-ink">{gerencial?.producto_estrella?.nombre || 'S/D'}</dd></div>
+                        <div className="flex items-center justify-between gap-4 py-3"><dt className="text-sm text-sauna-ink-secondary">Retención</dt><dd className="font-semibold tabular-nums text-sauna-ink">{100 - (gerencial?.clientes?.porcentaje_nuevos || 0)}%</dd></div>
+                    </dl>
                 </Card>
-            </motion.div>
+                <Card className="space-y-4"><h2 className="text-base font-bold text-sauna-ink">Productos con mayores ventas</h2><div className="h-56"><ProductosChart data={productos} dataKeyName="nombre" dataKeyValue="total_generado" /></div></Card>
+                <Card className="space-y-4"><h2 className="text-base font-bold text-sauna-ink">Métodos de pago</h2><div className="h-56"><MetodosPagoChart data={metodos} /></div></Card>
+            </section>
 
-            {/* LAYER 3: INSIGHTS & BREAKDOWNS (3-Column Grid) */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Column 1: Speed Insights */}
-                <motion.div variants={itemVariants}>
-                    <Card className="p-6 border-none shadow-lg bg-sauna-surface h-full flex flex-col">
-                        <h4 className="font-black text-sauna-ink text-sm flex items-center gap-2 mb-6">
-                            <span className="w-1.5 h-1.5 bg-sauna-green rounded-full"></span>
-                            INSIGHTS RÁPIDOS
-                        </h4>
-                        <div className="space-y-6 flex-grow">
-                            <div className="flex items-start gap-4 p-3 rounded-card hover:bg-sauna-control transition-colors">
-                                <div className="p-2.5 rounded-xl bg-sauna-warning-soft text-sauna-warning">
-                                    <Calendar className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <p className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-tighter">Hora Pico</p>
-                                    <p className="text-lg font-black text-sauna-ink leading-none">{gerencial?.clientes?.hora_pico || 'S/D'}</p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-start gap-4 p-3 rounded-card hover:bg-sauna-control transition-colors">
-                                <div className="p-2.5 rounded-xl bg-sauna-green-soft text-sauna-green">
-                                    <FileText className="w-5 h-5" />
-                                </div>
-                                <div className="overflow-hidden">
-                                    <p className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-tighter">Producto Estrella</p>
-                                    <p className="text-sm font-black text-sauna-ink leading-tight uppercase truncate">
-                                        {gerencial?.producto_estrella?.nombre || 'S/D'}
-                                    </p>
-                                    <p className="text-xs text-sauna-green font-bold">+{formatCurrency(gerencial?.producto_estrella?.ganancia || 0)}</p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-start gap-4 p-3 rounded-card hover:bg-sauna-control transition-colors">
-                                <div className="p-2.5 rounded-xl bg-sauna-info-soft text-sauna-info">
-                                    <div className="w-5 h-5 flex items-center justify-center font-black">%</div>
-                                </div>
-                                <div>
-                                    <p className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-tighter">Retención</p>
-                                    <p className="text-lg font-black text-sauna-ink leading-none">
-                                        {100 - (gerencial?.clientes?.porcentaje_nuevos || 0)}%
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </Card>
-                </motion.div>
-
-                {/* Column 2: Best Sellers */}
-                <motion.div variants={itemVariants}>
-                    <Card className="p-6 border-none shadow-lg bg-sauna-surface h-full">
-                        <h4 className="font-black text-sauna-ink text-sm flex items-center gap-2 mb-6">
-                            <span className="w-1.5 h-1.5 bg-sauna-info rounded-full"></span>
-                            TOP PRODUCTOS
-                        </h4>
-                        <div className="h-[220px]">
-                            <ProductosChart
-                                data={productos}
-                                dataKeyName="nombre"
-                                dataKeyValue="total_generado"
-                            />
-                        </div>
-                    </Card>
-                </motion.div>
-
-                {/* Column 3: Payment Methods */}
-                <motion.div variants={itemVariants}>
-                    <Card className="p-6 h-full relative overflow-hidden">
-                        <h4 className="font-black text-sauna-ink-muted text-sm flex items-center gap-2 mb-6 uppercase tracking-widest">
-                            MÉTODOS DE PAGO
-                        </h4>
-                        <div className="h-[220px]">
-                            <MetodosPagoChart data={metodos} />
-                        </div>
-                    </Card>
-                </motion.div>
-            </div>
-
-            {/* LAYER 4: OPERATIONAL DETAILS (Chronology Table) */}
-            <motion.div variants={itemVariants}>
-                <Card className="p-0 border-none shadow-2xl bg-sauna-surface overflow-hidden rounded-modal">
-                    <div className="px-8 py-6 border-b border-sauna-border flex items-center justify-between bg-sauna-control/50">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-sauna-surface rounded-xl shadow-sm border border-sauna-border">
-                                <Calendar className="w-5 h-5 text-sauna-green" />
-                            </div>
-                            <div>
-                                <h2 className="text-lg font-black text-sauna-ink">Cronología Operativa</h2>
-                                <p className="text-2xs font-bold text-sauna-ink-muted uppercase tracking-widest">Libro auxiliar de movimientos diarios</p>
-                            </div>
-                        </div>
-                        <div className="bg-sauna-surface px-4 py-1.5 rounded-full border border-sauna-border text-2xs font-black text-sauna-ink-secondary uppercase">
-                            Auditoría de Caja
-                        </div>
-                    </div>
-
-                    <DataTable
+            <section className="space-y-3">
+                <div>
+                    <h2 className="text-lg font-bold text-sauna-ink">Movimientos diarios</h2>
+                    <p className="text-sm text-sauna-ink-secondary">Detalle de recaudación, gastos y saldo neto.</p>
+                </div>
+                <DataTable
                         rows={ventas}
                         rowKey={(v: any, idx: number) => v.fecha || idx}
                         minWidth="760px"
@@ -502,39 +298,37 @@ export default function ReportesPage() {
                             </div>
                         }
                         footer={{
-                            className: 'bg-sauna-control text-sauna-ink border-t-2 border-sauna-border',
+                            className: 'bg-sauna-control text-sauna-ink border-t border-sauna-border',
                             tableRow: (
                                 <tr>
-                                    <td className="px-4 py-6 lg:px-8 lg:py-8">
-                                        <div className="flex flex-col">
-                                            <span className="text-2xs font-black text-sauna-ink-secondary uppercase tracking-[0.2em] mb-1">AUDITORÍA FINAL</span>
-                                            <span className="text-xl font-black">RESUMEN DEL PERIODO</span>
+                                    <td className="px-4 py-4">
+                                        <div>
+                                            <p className="text-sm font-semibold text-sauna-ink-secondary">Resumen del periodo</p>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-6 lg:px-8 lg:py-8 text-right align-bottom">
-                                        <div className="flex flex-col">
-                                            <span className="text-2xs font-black text-sauna-ink-secondary uppercase mb-1">INGRESO BRUTO</span>
-                                            <span className="text-lg font-black">{formatCurrency((stats?.totalVentas || 0) + (stats?.otrosIngresos || 0))}</span>
+                                    <td className="px-4 py-4 text-right align-bottom">
+                                        <div>
+                                            <p className="text-xs font-semibold text-sauna-ink-secondary">Ingreso bruto</p>
+                                            <p className="font-bold tabular-nums">{formatCurrency((stats?.totalVentas || 0) + (stats?.otrosIngresos || 0))}</p>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-6 lg:px-8 lg:py-8 text-right align-bottom">
-                                        <div className="flex flex-col">
-                                            <span className="text-2xs font-black text-sauna-danger/80 uppercase mb-1">EGRESOS TOTALES</span>
-                                            <span className="text-lg font-black text-sauna-danger/80">-{formatCurrency(stats?.totalEgresos || 0)}</span>
+                                    <td className="px-4 py-4 text-right align-bottom">
+                                        <div>
+                                            <p className="text-xs font-semibold text-sauna-ink-secondary">Egresos</p>
+                                            <p className="font-bold tabular-nums text-sauna-danger">-{formatCurrency(stats?.totalEgresos || 0)}</p>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-6 lg:px-8 lg:py-8 text-right align-bottom">
-                                        <div className="p-5 bg-sauna-green text-sauna-on-accent rounded-card flex flex-col items-end">
-                                            <span className="text-2xs font-bold uppercase mb-1 opacity-70">BALANCE NETO FINAL</span>
-                                            <span className="text-3xl font-black tracking-tighter">{formatCurrency(stats?.balanceNeto || 0)}</span>
+                                    <td className="px-4 py-4 text-right align-bottom">
+                                        <div>
+                                            <p className="text-xs font-semibold text-sauna-ink-secondary">Balance neto</p>
+                                            <p className="text-lg font-bold tabular-nums text-sauna-green">{formatCurrency(stats?.balanceNeto || 0)}</p>
                                         </div>
                                     </td>
                                 </tr>
                             ),
                             card: (
-                                <div className="p-4 space-y-3">
-                                    <span className="text-2xs font-black text-sauna-ink-secondary uppercase tracking-[0.2em]">AUDITORÍA FINAL</span>
-                                    <p className="text-lg font-black">RESUMEN DEL PERIODO</p>
+                                <div className="space-y-3 p-4">
+                                    <p className="font-bold">Resumen del periodo</p>
                                     <div className="flex items-center justify-between">
                                         <span className="text-2xs font-black text-sauna-ink-secondary uppercase">INGRESO BRUTO</span>
                                         <span className="text-base font-black">{formatCurrency((stats?.totalVentas || 0) + (stats?.otrosIngresos || 0))}</span>
@@ -543,9 +337,9 @@ export default function ReportesPage() {
                                         <span className="text-2xs font-black text-sauna-danger/80 uppercase">EGRESOS TOTALES</span>
                                         <span className="text-base font-black text-sauna-danger/80">-{formatCurrency(stats?.totalEgresos || 0)}</span>
                                     </div>
-                                    <div className="p-4 bg-sauna-green text-sauna-on-accent rounded-card flex items-center justify-between">
-                                        <span className="text-2xs font-bold uppercase opacity-70">BALANCE NETO</span>
-                                        <span className="text-2xl font-black tracking-tighter">{formatCurrency(stats?.balanceNeto || 0)}</span>
+                                    <div className="flex items-center justify-between border-t border-sauna-border pt-3">
+                                        <span className="text-sm font-semibold text-sauna-ink-secondary">Balance neto</span>
+                                        <span className="text-lg font-bold tabular-nums text-sauna-green">{formatCurrency(stats?.balanceNeto || 0)}</span>
                                     </div>
                                 </div>
                             ),
@@ -594,8 +388,7 @@ export default function ReportesPage() {
                             },
                         ]}
                     />
-                </Card>
-            </motion.div>
+            </section>
 
             {/* .scrollbar-hide ahora se define en index.css, junto a sus alias */}
             <style>{`
@@ -613,6 +406,6 @@ export default function ReportesPage() {
                     th, td { border-bottom: 1px solid #eee !important; padding: 10px !important; }
                 }
             `}</style>
-        </motion.div>
+        </div>
     );
 }

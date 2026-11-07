@@ -1,6 +1,45 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..800;1,6..12,400&display=swap');
 @import "tailwindcss";
 
+/*
+ * IBM Plex pertenece a la interfaz operativa. Se sirve localmente para que el
+ * mostrador no dependa de una conexión externa. El acceso conserva Nunito Sans:
+ * la familia se aplica únicamente dentro de `.app-pos`.
+ */
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("/fonts/ibm-plex/ibm-plex-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("/fonts/ibm-plex/ibm-plex-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/ibm-plex/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/ibm-plex/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+}
+
 /**
  * Variante `dark:` por atributo.
  *
@@ -14,7 +53,7 @@
  * de una fotografía, por ejemplo—. Está PROHIBIDA dentro de `[data-ticket]`: las
  * utilidades `dark:` sí se emiten en impresión y el ticket saldría en negro.
  */
-@custom-variant dark (&:where([data-tema="oscuro"], [data-tema="oscuro"] *));
+@custom-variant dark (&:where([data-tema="oscuro"], [data-tema="oscuro"] *, .dark, .dark *));
 
 /**
  * Sistema visual de Sauna Tropical.
@@ -38,28 +77,32 @@
   --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
 
   /* Superficies */
-  --color-sauna-canvas: #F6F8F7;
+  --color-sauna-canvas: #F0FDF4;
   --color-sauna-surface: #FFFFFF;
   --color-sauna-elevated: #FFFFFF;
-  --color-sauna-control: #F1F5F2;
-  --color-sauna-border: #E3EAE6;
-  --color-sauna-border-strong: #CBD8D1;
+  --color-sauna-control: #ECFDF5;
+  --color-sauna-border: #D1FAE5;
+  --color-sauna-border-strong: #A7F3D0;
+  --color-sauna-sidebar: #FFFFFF;
+  --color-sauna-sidebar-border: #D1FAE5;
 
   /* Texto */
-  --color-sauna-ink: #14231B;
-  --color-sauna-ink-secondary: #526158;
-  --color-sauna-ink-muted: #6B7A71;
+  --color-sauna-ink: #022C22;
+  --color-sauna-ink-secondary: #065F46;
+  --color-sauna-ink-muted: #047857;
 
   /* Acento e identidad */
-  --color-sauna-green: #168047;
-  --color-sauna-green-hover: #11683A;
-  --color-sauna-green-soft: #ECF8F0;
+  --color-sauna-green: #059669;
+  --color-sauna-green-hover: #047857;
+  --color-sauna-green-soft: #ECFDF5;
+  --color-sauna-brand-strong: #064E3B;
   --color-sauna-on-accent: #FFFFFF;
+  --sauna-on-accent: #FFFFFF;
 
   /* El verde que se lee sobre una fotografia. Vale lo mismo en los dos temas y
      por eso NO aparece en el bloque oscuro: el panel del acceso es una
      superficie oscura permanente, no sigue al tema. */
-  --color-sauna-green-bright: #35AE68;
+  --color-sauna-green-bright: #10B981;
 
   /* Estados semánticos */
   --color-sauna-warning: #A66A13;
@@ -187,67 +230,58 @@
  * archivo tiene un único bloque oscuro en vez de dos copias.
  */
 @media screen {
-  html[data-tema="oscuro"] {
+  html[data-tema="oscuro"],
+  html.dark,
+  .dark {
     color-scheme: dark;
 
     /**
-     * Superficies. La jerarquía se invierte respecto al claro: el lienzo es lo
-     * más oscuro y las tarjetas se elevan con luz, no con sombra. La escalera
-     * canvas → surface → elevated → control sube unos 4 L* por peldaño.
-     *
-     * `elevated` existe porque en oscuro un modal no puede ser del mismo color
-     * que la tarjeta que tiene debajo: se perdería el borde del diálogo.
-     *
-     * Nada de negro puro: el más oscuro es #0B120F. Y el matiz se mantiene en
-     * el verde desaturado del tema claro (~155°, croma 2-4 %), que es lo que
-     * separa «producto Sauna Tropical» de «plantilla de dashboard».
+     * Paleta exacta del sistema veterinaria (CPE Service / Kodevo):
+     * Fondo lienzo (#060B11), tarjetas limpias (#0C1219),
+     * modales/popovers elevados (#131A22), controles/campos (#161E26).
      */
-    --color-sauna-canvas: #0B120F;
-    --color-sauna-surface: #141F1A;
-    --color-sauna-elevated: #1C2823;
-    --color-sauna-control: #232F29;
-    --color-sauna-border: #2C3A34;
-    --color-sauna-border-strong: #46564E;
+    --color-sauna-canvas: #060B11;
+    --color-sauna-surface: #0C1219;
+    --color-sauna-elevated: #131A22;
+    --color-sauna-control: #161E26;
+    --color-sauna-border: #181F26;
+    --color-sauna-border-strong: #2C3640;
 
-    /* Texto. Nunca blanco puro: cansa en una jornada de ocho horas. */
-    --color-sauna-ink: #E6EDE9;
-    --color-sauna-ink-secondary: #A9B8B0;
-    --color-sauna-ink-muted: #8A9B91;
+    /* Texto: descansado y accesible */
+    --color-sauna-ink: #F1F5FA;
+    --color-sauna-ink-secondary: #D6DCE3;
+    --color-sauna-ink-muted: #98A4B1;
 
     /**
-     * Acento. El verde de marca #168047 sobre #141F1A da 1.9:1: no sirve ni de
-     * texto ni de relleno. Sube de luminosidad hasta #35AE68 (5.97:1) sin ganar
-     * croma, para que no chille.
-     *
-     * Consecuencia directa: sobre ese verde el texto blanco daría 2.84:1 y
-     * fallaría, así que `on-accent` pasa a ser casi negro (6.67:1). Por eso
-     * existe el token: `text-white` sobre un relleno de acento es un bug.
-     *
-     * Y el hover ACLARA en vez de oscurecer, que es lo que el ojo espera cuando
-     * el fondo es oscuro.
+     * Acento e identidad:
+     * Verde primario #13806A (hover #1A9279).
+     * Brand strong #7FD4BE para texto e iconos legibles sobre superficies oscuras.
+     * Brand soft #0F2A24 para chips y badges.
      */
-    --color-sauna-green: #35AE68;
-    --color-sauna-green-hover: #46C077;
-    --color-sauna-green-soft: #14311F;
-    --color-sauna-on-accent: #071310;
+    --color-sauna-green: #10B981;
+    --color-sauna-green-hover: #34D399;
+    --color-sauna-green-soft: #064E3B;
+    --color-sauna-green-bright: #34D399;
+    --color-sauna-brand-strong: #34D399;
+    --color-sauna-on-accent: #FFFFFF;
+    --sauna-on-accent: #FFFFFF;
 
-    /**
-     * Estados. Los `*-soft` oscuros no son tintes claros sino tintes oscuros
-     * saturados: contra la superficie apenas cambian de luminancia, y está
-     * bien, porque un chip de estado no se identifica por luminancia sino por
-     * matiz. El texto que va encima sí cumple AA.
-     */
-    --color-sauna-warning: #E0A34A;
+    /* Barra lateral */
+    --color-sauna-sidebar: #04080D;
+    --color-sauna-sidebar-border: #161D25;
+
+    /* Estados semánticos */
+    --color-sauna-warning: #FDB502;
     --color-sauna-warning-soft: #33260F;
-    --color-sauna-danger: #F0808C;
+    --color-sauna-danger: #FF7D8E;
     --color-sauna-danger-soft: #35181B;
-    --color-sauna-info: #7FB4F5;
+    --color-sauna-info: #8FC6F5;
     --color-sauna-info-soft: #15263E;
 
-    --sauna-overlay: rgb(0 0 0 / 0.66);
+    --sauna-overlay: rgba(0, 0, 0, 0.55);
 
-    --sauna-sombra-menu: 0 0 0 1px rgb(255 255 255 / 0.04), 0 4px 12px rgb(0 0 0 / 0.45);
-    --sauna-sombra-flotante: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 48px -12px rgb(0 0 0 / 0.70);
+    --sauna-sombra-menu: 0 0 0 1px #181F26, 0 8px 24px -12px rgba(0, 0, 0, 0.58);
+    --sauna-sombra-flotante: 0 2px 4px -2px rgba(0, 0, 0, 0.40), 0 16px 32px -16px rgba(0, 0, 0, 0.55), 0 40px 80px -40px rgba(0, 0, 0, 0.65);
   }
 }
 
@@ -255,6 +289,88 @@ body {
   background-color: var(--color-sauna-canvas);
   color: var(--color-sauna-ink);
   -webkit-font-smoothing: antialiased;
+}
+
+/**
+ * Tema POS de la zona autenticada.
+ *
+ * Las variables viven en este contenedor, no en `:root`: el login queda con su
+ * composición, tipografía y paleta actuales. Las utilidades `bg-sauna-*` de
+ * Tailwind resuelven las variables en tiempo de ejecución y heredan estos
+ * valores sin duplicar clases en cada pantalla.
+ */
+.app-pos {
+  --color-sauna-canvas: #F0FDF4;
+  --color-sauna-surface: #FFFFFF;
+  --color-sauna-elevated: #FFFFFF;
+  --color-sauna-control: #ECFDF5;
+  --color-sauna-border: #D1FAE5;
+  --color-sauna-border-strong: #A7F3D0;
+
+  --color-sauna-ink: #022C22;
+  --color-sauna-ink-secondary: #065F46;
+  --color-sauna-ink-muted: #047857;
+
+  --color-sauna-green: #059669;
+  --color-sauna-green-hover: #047857;
+  --color-sauna-green-soft: #ECFDF5;
+  --color-sauna-brand-strong: #064E3B;
+  --color-sauna-green-bright: #10B981;
+  --color-sauna-on-accent: #FFFFFF;
+  --sauna-on-accent: #FFFFFF;
+
+  --sauna-overlay: rgb(2 44 34 / 0.40);
+  --sauna-sombra-menu: 0 1px 2px -1px rgb(2 44 34 / 0.07), 0 4px 12px -6px rgb(2 44 34 / 0.10);
+  --sauna-sombra-flotante: 0 2px 4px -2px rgb(2 44 34 / 0.08), 0 12px 24px -12px rgb(2 44 34 / 0.14), 0 32px 64px -32px rgb(2 44 34 / 0.18);
+
+  min-height: 100dvh;
+  background: var(--color-sauna-canvas);
+  color: var(--color-sauna-ink);
+  font-family: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+}
+
+html[data-tema="oscuro"] .app-pos,
+html.dark .app-pos,
+.dark .app-pos {
+  --color-sauna-canvas: #060B11;
+  --color-sauna-surface: #0C1219;
+  --color-sauna-elevated: #131A22;
+  --color-sauna-control: #161E26;
+  --color-sauna-border: #181F26;
+  --color-sauna-border-strong: #2C3640;
+
+  --color-sauna-ink: #F1F5FA;
+  --color-sauna-ink-secondary: #D6DCE3;
+  --color-sauna-ink-muted: #98A4B1;
+
+  --color-sauna-green: #10B981;
+  --color-sauna-green-hover: #34D399;
+  --color-sauna-green-soft: #064E3B;
+  --color-sauna-green-bright: #34D399;
+  --color-sauna-brand-strong: #34D399;
+  --color-sauna-on-accent: #FFFFFF;
+  --sauna-on-accent: #FFFFFF;
+
+  --color-sauna-sidebar: #04080D;
+  --color-sauna-sidebar-border: #161D25;
+
+  --color-sauna-warning: #FDB502;
+  --color-sauna-warning-soft: #33260F;
+  --color-sauna-danger: #FF7D8E;
+  --color-sauna-danger-soft: #35181B;
+  --color-sauna-info: #8FC6F5;
+  --color-sauna-info-soft: #15263E;
+
+  --sauna-overlay: rgba(0, 0, 0, 0.55);
+  --sauna-sombra-menu: 0 0 0 1px #181F26, 0 8px 24px -12px rgba(0, 0, 0, 0.58);
+  --sauna-sombra-flotante: 0 2px 4px -2px rgba(0, 0, 0, 0.40), 0 16px 32px -16px rgba(0, 0, 0, 0.55), 0 40px 80px -40px rgba(0, 0, 0, 0.65);
+}
+
+.app-pos .cifras,
+.app-pos .mono {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 /**
@@ -308,7 +424,7 @@ body {
 /* Barra fina para contenedores con scroll interno (modales, paneles). */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-sauna-border) transparent;
+  scrollbar-color: rgba(16, 185, 129, 0.25) transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -321,13 +437,13 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: var(--color-sauna-border);
-  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.25);
+  border-radius: 10px;
   border: none;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-sauna-ink-muted);
+  background: rgba(16, 185, 129, 0.45);
 }
 
 /* Oculta la barra conservando el desplazamiento.
@@ -382,6 +498,33 @@ body {
 
 .anima-entrada {
   animation: aparecer 200ms ease-out;
+}
+
+@keyframes aparecerSubir {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* Gráfico de tendencia blanco en tarjeta destacada de Inicio */
+[data-destacado="true"] svg.recharts-surface,
+[data-destacado="true"] svg.recharts-surface path {
+  stroke: #ffffff !important;
+}
+
+[data-destacado="true"] svg.recharts-surface .recharts-area-area {
+  fill: #ffffff !important;
+  fill-opacity: 0.25 !important;
+}
+
+.animar-subir {
+  animation: aparecerSubir 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /**

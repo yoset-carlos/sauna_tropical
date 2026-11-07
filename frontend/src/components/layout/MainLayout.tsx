@@ -12,15 +12,18 @@ export function MainLayout() {
 
     return (
         <TimerProvider>
-            <div className="min-h-screen flex flex-col pb-20 lg:pb-0 bg-sauna-canvas">
-                <Header onMenuClick={() => setIsDrawerOpen(true)} />
-                <div className="flex flex-1">
-                    <Sidebar isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
-                    {/* min-w-0 evita que una tabla ancha estire el layout y genere scroll horizontal de página */}
-                    <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+            <div className="app-pos isolate flex min-h-dvh bg-sauna-canvas pb-20 antialiased lg:pb-0">
+                <Sidebar isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
+
+                {/* El área principal conserva min-w-0 para que una tabla ancha
+                    haga scroll dentro de sí misma y nunca ensanche la página. */}
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <Header onMenuClick={() => setIsDrawerOpen(true)} />
+                    <main className="mx-auto w-full min-w-0 max-w-[1640px] flex-1 p-4 sm:p-6 lg:px-8 lg:py-7">
                         <Outlet />
                     </main>
                 </div>
+
                 <MobileNav />
 
                 {/* El botón de ayuda vive aquí y no en `App`: colgando del

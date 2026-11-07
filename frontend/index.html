@@ -27,7 +27,7 @@
        envuelto igual. */
     @media screen {
       html { background-color: #F6F8F7 }
-      html[data-tema="oscuro"] { background-color: #0B120F; color-scheme: dark }
+      html[data-tema="oscuro"], html.dark { background-color: #060B11; color-scheme: dark }
     }
   </style>
   <script>
@@ -41,9 +41,15 @@
         var oscuro = pref === 'oscuro'
           || (pref !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+        if (oscuro) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
       } catch (e) {
         // localStorage bloqueado (incógnito con cookies de terceros cerradas).
         document.documentElement.dataset.tema = 'claro';
+        document.documentElement.classList.remove('dark');
       }
     })();
   </script>

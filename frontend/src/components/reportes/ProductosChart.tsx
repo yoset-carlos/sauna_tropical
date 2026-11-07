@@ -21,8 +21,8 @@ export function ProductosChart({ data, dataKeyName, dataKeyValue }: Props) {
 
     if (!data || data.length === 0) {
         return (
-            <div className="h-full flex flex-col items-center justify-center text-sauna-ink-muted">
-                <p className="font-bold text-xs uppercase tracking-widest">No hay datos</p>
+            <div className="flex h-full items-center justify-center text-sauna-ink-muted">
+                <p className="text-sm font-medium">No hay datos</p>
             </div>
         );
     }
@@ -33,7 +33,7 @@ export function ProductosChart({ data, dataKeyName, dataKeyValue }: Props) {
         .slice(0, 5); // Solo top 5 para que se vea limpio
 
     return (
-        <div className="w-full h-full min-h-[150px]">
+        <div className="h-full min-h-40 w-full">
             <ResponsiveContainer width="100%" height="100%">
                 <BarChart layout="vertical" data={sortedData} margin={{ left: -20, right: 30, top: 0, bottom: 0 }}>
                     <XAxis type="number" hide />
@@ -41,7 +41,7 @@ export function ProductosChart({ data, dataKeyName, dataKeyValue }: Props) {
                         dataKey={dataKeyName}
                         type="category"
                         width={100}
-                        tick={{ fontSize: 10, fontWeight: 800, fill: g.eje }}
+                        tick={{ fontSize: 11, fontWeight: 600, fill: g.eje }}
                         axisLine={false}
                         tickLine={false}
                     />
@@ -53,13 +53,13 @@ export function ProductosChart({ data, dataKeyName, dataKeyValue }: Props) {
                             backgroundColor: g.tooltipFondo,
                             color: g.tooltipTexto,
                             boxShadow: 'var(--sauna-sombra-menu)',
-                            fontSize: '11px',
-                            fontWeight: 'bold',
-                            padding: '12px'
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            padding: '10px'
                         }}
-                        formatter={(val: any) => [`S/ ${Number(val).toFixed(2)}`, 'TOTAL']}
+                        formatter={(val: any) => [`S/ ${Number(val).toFixed(2)}`, 'Total']}
                     />
-                    <Bar dataKey={dataKeyValue} radius={[0, 10, 10, 0]} barSize={12}>
+                    <Bar dataKey={dataKeyValue} radius={[0, 4, 4, 0]} barSize={10}>
                         {sortedData.map((_, index) => (
                             <Cell
                                 key={`cell-${index}`}

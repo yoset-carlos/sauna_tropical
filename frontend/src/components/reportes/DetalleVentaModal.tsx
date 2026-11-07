@@ -54,33 +54,33 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                     <Button variant="secondary" onClick={onClose} className="mt-4">Cerrar</Button>
                 </div>
             ) : (
-                <div className="space-y-6">
-                    <div className="grid grid-cols-2 gap-4 text-sm bg-sauna-control p-4 rounded-xl border border-sauna-border">
+                <div className="space-y-5">
+                    <dl className="grid grid-cols-1 gap-x-5 gap-y-3 rounded-card bg-sauna-control p-4 text-sm sm:grid-cols-2">
                         <div>
-                            <span className="text-sauna-ink-muted font-bold text-xs uppercase block">Comprobante</span>
-                            <span className="font-mono font-bold text-sauna-ink">{data.cabecera.serie}-{data.cabecera.numero_boleta}</span>
+                            <dt className="text-xs font-semibold text-sauna-ink-muted">Comprobante</dt>
+                            <dd className="font-mono font-semibold text-sauna-ink">{data.cabecera.serie}-{data.cabecera.numero_boleta}</dd>
                         </div>
                         <div>
-                            <span className="text-sauna-ink-muted font-bold text-xs uppercase block">Fecha</span>
-                            <span className="font-bold text-sauna-ink">
+                            <dt className="text-xs font-semibold text-sauna-ink-muted">Fecha</dt>
+                            <dd className="font-semibold text-sauna-ink">
                                 {(() => {
                                     if (!data.cabecera.creado_at) return '-';
                                     const d = new Date(data.cabecera.creado_at);
                                     return isNaN(d.getTime()) ? '-' : format(d, "dd/MM/yyyy HH:mm", { locale: es });
                                 })()}
-                            </span>
+                            </dd>
                         </div>
                         <div>
-                            <span className="text-sauna-ink-muted font-bold text-xs uppercase block">Cliente</span>
-                            <span className="font-bold text-sauna-ink">{data.cabecera.cliente_nombre || 'VARIOS'}</span>
+                            <dt className="text-xs font-semibold text-sauna-ink-muted">Cliente</dt>
+                            <dd className="font-semibold text-sauna-ink">{data.cabecera.cliente_nombre || 'VARIOS'}</dd>
                         </div>
                         <div>
-                            <span className="text-sauna-ink-muted font-bold text-xs uppercase block">Método Pago</span>
-                            <span className="font-bold text-sauna-ink">{data.cabecera.metodo_pago}</span>
+                            <dt className="text-xs font-semibold text-sauna-ink-muted">Método de pago</dt>
+                            <dd className="font-semibold text-sauna-ink">{data.cabecera.metodo_pago}</dd>
                         </div>
-                    </div>
+                    </dl>
 
-                    <div className="border rounded-xl overflow-hidden">
+                    <div>
                         <DataTable
                             rows={data.items}
                             rowKey={(_item: any, idx: number) => idx}
@@ -91,14 +91,14 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                                 className: 'bg-sauna-control',
                                 tableRow: (
                                     <tr>
-                                        <td colSpan={2} className="py-3 px-4 text-right font-black text-sauna-ink-secondary uppercase">Total</td>
-                                        <td className="py-3 px-4 text-right font-black text-sauna-green text-lg">S/ {(parseFloat(data.cabecera.total || '0') || 0).toFixed(2)}</td>
+                                        <td colSpan={2} className="px-4 py-3 text-right font-semibold text-sauna-ink-secondary">Total</td>
+                                        <td className="cifras px-4 py-3 text-right text-lg font-bold text-sauna-green">S/ {(parseFloat(data.cabecera.total || '0') || 0).toFixed(2)}</td>
                                     </tr>
                                 ),
                                 card: (
                                     <div className="flex items-center justify-between py-3 px-4">
-                                        <span className="font-black text-sauna-ink-secondary uppercase text-xs">Total</span>
-                                        <span className="font-black text-sauna-green text-lg">S/ {(parseFloat(data.cabecera.total || '0') || 0).toFixed(2)}</span>
+                                        <span className="text-xs font-semibold text-sauna-ink-secondary">Total</span>
+                                        <span className="cifras text-lg font-bold text-sauna-green">S/ {(parseFloat(data.cabecera.total || '0') || 0).toFixed(2)}</span>
                                     </div>
                                 ),
                             }}
@@ -123,13 +123,13 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                                     align: 'right',
                                     mobile: 'meta',
                                     cellClassName: 'text-sauna-ink font-bold',
-                                    cell: (item: any) => <span className="font-bold text-sauna-ink">S/ {(item.cantidad * item.precio).toFixed(2)}</span>,
+                                    cell: (item: any) => <span className="cifras font-semibold text-sauna-ink">S/ {(item.cantidad * item.precio).toFixed(2)}</span>,
                                 },
                             ]}
                         />
                     </div>
 
-                    <div className="flex justify-end gap-3 pt-4 border-t border-sauna-border">
+                    <div className="flex flex-col-reverse gap-2 border-t border-sauna-border pt-4 sm:flex-row sm:justify-end">
                         <Button variant="secondary" onClick={onClose} >
                             Cerrar
                         </Button>

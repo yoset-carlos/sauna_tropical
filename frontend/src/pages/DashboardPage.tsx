@@ -1,15 +1,13 @@
 // frontend/src/pages/DashboardPage.tsx
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios.config';
-import { Users, Ticket, Wallet, TrendingUp, AlertTriangle, ShoppingCart } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { Card } from '../components/ui/Card';
-import { useTemaGrafico } from '../theme/useTemaGrafico';
 import { Button } from '../components/ui/Button';
 import AjusteAdminModal from '../components/reportes/AjusteAdminModal';
 import toast from 'react-hot-toast';
 
 import { formatCurrency } from '../utils/exportUtils';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
@@ -18,9 +16,9 @@ import { CheckCircle2, XCircle, Clock, Bell, Pencil } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAuthStore } from '../store/useAuthStore';
 import { useConfirmacion } from '../components/ui';
+import { InicioResumen } from './InicioResumen';
 
 export default function DashboardPage() {
-    const g = useTemaGrafico();
     const confirmar = useConfirmacion();
 
     const navigate = useNavigate();
@@ -103,22 +101,6 @@ export default function DashboardPage() {
 
 
 
-    const stats = [
-        { label: 'Personas Dentro', value: metrics?.metrics?.personas_dentro || 0, icon: Users, color: 'text-sauna-info', bg: 'bg-sauna-info-soft' },
-        { label: 'Ingresos Hoy', value: formatCurrency(metrics?.metrics?.ingresos_hoy?.total || 0), icon: Ticket, color: 'text-sauna-green', bg: 'bg-sauna-green-soft/50' },
-        { label: 'Ventas Productos', value: formatCurrency(metrics?.metrics?.ventas_productos || 0), icon: ShoppingCart, color: 'text-sauna-green', bg: 'bg-sauna-green-soft' },
-        { label: 'Total Caja', value: formatCurrency(metrics?.metrics?.total_caja || 0), icon: Wallet, color: 'text-sauna-green', bg: 'bg-sauna-green-soft/50' },
-    ];
-
-    const chartData = [
-        { name: 'Entradas', monto: metrics?.metrics?.ingresos_entradas || 0 },
-        { name: 'Productos', monto: metrics?.metrics?.ventas_productos || 0 },
-        { name: 'Servicios', monto: metrics?.metrics?.ingresos_servicios || 0 }, // Added Servicios
-    ];
-
-
-
-
     if (isLoading) {
         return (
             <div className="flex items-center justify-center h-96">
@@ -136,107 +118,20 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-6 pb-10">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-sauna-ink">
-                        Panel de Control
-                    </h1>
-                    <p className={`text-sm font-medium text-sauna-ink-secondary`}>
-                        Resumen de la operación del día
-                    </p>
-                </div>
-                {/* Reservas está oculto (módulo 13) y su hueco lo ocupa la acción
-                    que la ficha de Inicio sí pide: registrar una entrada. Era el
-                    último camino que quedaba hacia el módulo oculto. */}
-                <Button onClick={() => navigate('/ingresos/nuevo')}>
-                    Nueva entrada
-                </Button>
-            </div>
-
-            {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                {stats.map((stat, i) => (
-                    <Card
-                        key={i}
-                        hoverable
-                        className="group flex items-center gap-4 md:gap-6 p-5 md:p-8 transition-colors duration-500"
-                    >
-                        <div className={`p-5 rounded-modal ${stat.bg} ${stat.color} transition-transform duration-500 group-hover:rotate-6 relative shadow-inner`}>
-                            <div className={`absolute inset-0 blur-xl opacity-20 ${stat.bg}`}></div>
-                            <stat.icon className="w-8 h-8 relative z-10" strokeWidth={2.5} />
-                        </div>
-                        <div className="space-y-1">
-                            <p className="text-sm font-black text-sauna-ink-muted uppercase tracking-widest">{stat.label}</p>
-                            <p className="text-2xl font-semibold text-sauna-ink tracking-tight cifras">
-                                {stat.value}
-                            </p>
-                        </div>
-                    </Card>
-                ))}
-            </div>
-
+        <div className="space-y-5 pb-8">
+            <InicioResumen metrics={metrics?.metrics ?? {}} nombre={user?.nombre_completo} />
             {/* Main Content Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                 {/* Left Column (2/3) */}
-                <div className="lg:col-span-2 space-y-6">
+                <div className="space-y-5 lg:col-span-2">
                     {/* Active Timers Panel */}
                     <PanelTimersActivos />
 
-                    {/* Charts */}
-                    <Card>
-                        <div className="mb-6 flex items-center gap-2">
-                            <div className={`p-2 rounded-control bg-sauna-green-soft`}>
-                                <TrendingUp className={`w-5 h-5 text-sauna-green`} />
-                            </div>
-                            <h3 className="text-lg font-semibold text-sauna-ink">
-                                Resumen de Ingresos
-                            </h3>
-                        </div>
-                        <div className="h-80 w-full" style={{ minWidth: 0 }}>
-                            <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={chartData}>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={g.rejilla} />
-                                    <XAxis
-                                        dataKey="name"
-                                        axisLine={false}
-                                        tickLine={false}
-                                        tick={{ fill: g.eje, fontSize: 12, fontWeight: 600 }}
-                                        dy={10}
-                                    />
-                                    <YAxis
-                                        axisLine={false}
-                                        tickLine={false}
-                                        tick={{ fill: g.eje, fontSize: 12 }}
-                                        tickFormatter={(value) => `S/ ${value}`}
-                                    />
-                                    <Tooltip
-                                        contentStyle={{
-                                            backgroundColor: g.tooltipFondo,
-                                            borderColor: g.tooltipBorde,
-                                            color: g.tooltipTexto,
-                                            borderRadius: 'var(--radius-card)',
-                                            boxShadow: 'var(--sauna-sombra-menu)',
-                                            fontWeight: 'bold'
-                                        }}
-                                        cursor={{ fill: g.cursor, opacity: 0.5 }}
-                                    />
-                                    <Bar
-                                        dataKey="monto"
-                                        fill={g.serie}
-                                        radius={[8, 8, 0, 0]}
-                                        maxBarSize={50}
-                                        animationDuration={250}
-                                    />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </Card>
+
                 </div>
 
                 {/* Right Column (1/3) */}
-                <div className="space-y-6">
+                <div className="space-y-5">
                     {/* Caja Status */}
                     {canSeeCaja && (
                         <Card>

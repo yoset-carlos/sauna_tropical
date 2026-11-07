@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../store/useAuthStore';
-import { AlertTriangle, Plus, Archive } from 'lucide-react';
-import { Button, Card, Input, Spinner, DataTable } from '../components/ui';
+import { Plus } from 'lucide-react';
+import { Button, Card, Input, Spinner, DataTable, CabeceraPagina } from '../components/ui';
 import api from '../api/axios.config';
 import toast from 'react-hot-toast';
 
@@ -56,40 +56,45 @@ export default function PerdidasPage() {
     if (isLoading) return <div className="flex h-96 items-center justify-center"><Spinner size="lg" /></div>;
 
     return (
-        <div className="space-y-8 max-w-5xl mx-auto">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">Registro de Pérdidas</h1>
-                    <p className="text-sauna-ink-secondary font-medium">Gestiona mermas, productos dañados o penalidades de inventario</p>
-                </div>
-                <Button icon={<Plus className="w-5 h-5" />} onClick={() => setShowForm(!showForm)}>
-                    Registrar Pérdida
-                </Button>
-            </div>
+        <div className="mx-auto max-w-5xl space-y-5">
+            <CabeceraPagina
+                titulo="Registro de pérdidas"
+                descripcion="Gestiona mermas, productos dañados y bajas de inventario."
+                acciones={(
+                    <Button icon={<Plus className="size-4" />} onClick={() => setShowForm(!showForm)}>
+                        Registrar pérdida
+                    </Button>
+                )}
+            />
 
             {showForm && (
-                <Card className="p-6 bg-sauna-danger-soft border-sauna-danger/20">
-                    <h3 className="font-bold text-sauna-danger mb-4 flex items-center gap-2">
-                        <AlertTriangle className="w-5 h-5" /> Nueva Entrada de Pérdida
-                    </h3>
-                    <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                <Card className="border-sauna-danger/20 bg-sauna-danger-soft p-4 sm:p-5">
+                    <div className="mb-4 space-y-1">
+                        <h2 className="text-base font-bold text-sauna-danger">Nueva pérdida</h2>
+                        <p className="text-sm text-sauna-ink-secondary">La cantidad indicada se descontará del inventario.</p>
+                    </div>
+                    <form onSubmit={handleSubmit} className="grid grid-cols-1 items-end gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(8rem,.55fr)_minmax(0,1fr)_auto]">
                         <div className="md:col-span-1">
-                            <label className="block text-sm font-medium text-sauna-danger mb-1">Producto</label>
+                            <label htmlFor="perdida-producto" className="mb-1.5 block text-sm font-semibold text-sauna-ink">Producto</label>
                             <select
-                                className="w-full rounded-xl border-sauna-border focus:ring-sauna-danger focus:border-sauna-danger text-sm font-medium py-3"
+                                id="perdida-producto"
+                                name="producto_id"
+                                className="h-12 w-full rounded-control bg-sauna-control px-3 text-base font-medium text-sauna-ink ring-1 ring-sauna-border-strong outline-none focus:ring-2 focus:ring-sauna-green sm:h-10 sm:text-sm"
                                 value={formData.producto_id}
                                 onChange={e => setFormData({ ...formData, producto_id: e.target.value })}
                                 required
                             >
-                                <option value="">Seleccionar...</option>
+                                <option value="">Seleccionar…</option>
                                 {productos?.map((p: any) => (
                                     <option key={p.id} value={p.id}>{p.nombre} (Stock: {p.stock})</option>
                                 ))}
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-sauna-danger mb-1">Cantidad</label>
+                            <label htmlFor="perdida-cantidad" className="mb-1.5 block text-sm font-semibold text-sauna-ink">Cantidad</label>
                             <Input
+                                id="perdida-cantidad"
+                                name="cantidad"
                                 type="text"
                                 inputMode="numeric"
                                 placeholder="0"
@@ -102,9 +107,11 @@ export default function PerdidasPage() {
                             />
                         </div>
                         <div className="md:col-span-1">
-                            <label className="block text-sm font-medium text-sauna-danger mb-1">Motivo</label>
+                            <label htmlFor="perdida-motivo" className="mb-1.5 block text-sm font-semibold text-sauna-ink">Motivo</label>
                             <Input
-                                placeholder="Ej. Vencimiento, Rotura..."
+                                id="perdida-motivo"
+                                name="motivo"
+                                placeholder="Ej. Vencimiento o rotura"
                                 value={formData.motivo}
                                 onChange={e => setFormData({ ...formData, motivo: e.target.value })}
                                 required
@@ -113,33 +120,37 @@ export default function PerdidasPage() {
                         <div>
                             <Button
                                 type="submit"
-                                className="w-full bg-sauna-danger hover:bg-sauna-danger text-sauna-on-accent border-transparent"
+                                className="w-full border-transparent bg-sauna-danger text-sauna-on-accent hover:bg-sauna-danger md:w-auto"
                                 disabled={mutation.isPending}
                             >
-                                {mutation.isPending ? 'Guardando...' : 'Confirmar Baja'}
+                                {mutation.isPending ? 'Guardando…' : 'Confirmar baja'}
                             </Button>
                         </div>
                     </form>
                 </Card>
             )}
 
-            <Card className="overflow-hidden border-sauna-border shadow-sm">
+            <section aria-labelledby="historial-perdidas" className="space-y-3">
+                <div className="flex items-baseline justify-between gap-3">
+                    <h2 id="historial-perdidas" className="text-base font-bold text-sauna-ink">Historial</h2>
+                    <p className="text-sm text-sauna-ink-muted">{perdidas?.length ?? 0} registros</p>
+                </div>
                 <DataTable
                     rows={perdidas}
                     rowKey={(item: any) => item.id}
                     minWidth="700px"
                     tbodyClassName="divide-y divide-sauna-border"
                     empty={
-                        <div className="px-6 py-12 text-center text-sauna-ink-muted">
-                            <Archive className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                            <p className="font-medium">No hay registros de pérdidas</p>
+                        <div className="px-6 py-12 text-center">
+                            <p className="font-semibold text-sauna-ink">No hay pérdidas registradas</p>
+                            <p className="mt-1 text-sm text-sauna-ink-muted">Las bajas de inventario aparecerán aquí.</p>
                         </div>
                     }
                     columns={[
                         {
                             key: 'fecha',
                             header: 'Fecha',
-                            cellClassName: 'text-sauna-ink-secondary font-mono',
+                            cellClassName: 'text-sauna-ink-secondary font-mono tabular-nums',
                             cell: (item: any) => new Date(item.created_at).toLocaleString(),
                         },
                         {
@@ -154,7 +165,7 @@ export default function PerdidasPage() {
                             header: 'Cantidad',
                             align: 'center',
                             mobile: 'meta',
-                            cellClassName: 'font-bold text-sauna-danger',
+                            cellClassName: 'font-bold text-sauna-danger tabular-nums',
                             cell: (item: any) => <span className="font-bold text-sauna-danger">-{item.cantidad}</span>,
                         },
                         {
@@ -171,7 +182,7 @@ export default function PerdidasPage() {
                         },
                     ]}
                 />
-            </Card>
+            </section>
         </div>
     );
 }

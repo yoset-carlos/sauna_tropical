@@ -1,7 +1,7 @@
 // frontend/src/components/timers/ExtenderTiempoModal.tsx
 import { useState, useRef, useId } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Clock, Hourglass, X, CheckCircle2 } from 'lucide-react';
+import { Clock, X, CheckCircle2 } from 'lucide-react';
 import { Button, Spinner } from '../ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
@@ -59,7 +59,7 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
                 tabIndex={-1}
                 className="max-w-md w-full overflow-hidden rounded-modal bg-sauna-elevated border border-sauna-border sombra-flotante outline-none anima-entrada"
             >
-                <div className="p-4 border-b border-sauna-border flex items-center justify-between bg-sauna-control">
+                <div className="flex items-center justify-between border-b border-sauna-border bg-sauna-control p-4">
                     <div className="flex items-center gap-2">
                         <Clock className="w-5 h-5 text-sauna-green" />
                         <h2 id={tituloId} className="text-lg font-bold text-sauna-ink">Extender Tiempo</h2>
@@ -73,7 +73,7 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
                     </button>
                 </div>
 
-                <div className="p-6 space-y-6">
+                <div className="space-y-5 p-4 sm:p-5">
                     <div>
                         <p className="text-xs font-bold text-sauna-ink-muted uppercase tracking-widest mb-1">Servicio</p>
                         <h3 className="text-xl font-black text-sauna-ink">{servicioNombre}</h3>
@@ -82,23 +82,21 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
                     <div className="grid grid-cols-1 gap-3">
                         {OPCIONES.map((opc, idx) => (
                             <button
+                                type="button"
                                 key={idx}
                                 onClick={() => setSelectedOpcion(idx)}
-                                className={`flex items-center justify-between p-4 rounded-xl border-2 transition-colors ${selectedOpcion === idx
- ? "border-sauna-green bg-sauna-green-soft shadow-md transform scale-[1.02]"
- : "border-sauna-border hover:border-sauna-green/20 hover:bg-sauna-control"
+                                className={`flex min-h-12 items-center justify-between rounded-control p-3 text-left ring-1 ${selectedOpcion === idx
+ ? "bg-sauna-green-soft ring-sauna-green"
+ : "bg-sauna-surface ring-sauna-border hover:bg-sauna-control hover:ring-sauna-border-strong"
  }`}
                             >
                                 <div className="flex items-center gap-3">
-                                    <div className={`p-2 rounded-control ${selectedOpcion === idx ? "bg-sauna-green text-sauna-on-accent" : "bg-sauna-control text-sauna-ink-muted"}`}>
-                                        <Hourglass className="w-5 h-5" />
-                                    </div>
                                     <div className="text-left">
                                         <p className={`font-bold ${selectedOpcion === idx ? "text-sauna-green" : "text-sauna-ink-secondary"}`}>{opc.etiqueta}</p>
                                         <p className="text-xs text-sauna-ink-secondary">Costo adicional previsto</p>
                                     </div>
                                 </div>
-                                <span className={`text-lg font-black ${selectedOpcion === idx ? "text-sauna-green" : "text-sauna-ink-muted"}`}>
+                                <span className={`cifras text-lg font-bold ${selectedOpcion === idx ? "text-sauna-green" : "text-sauna-ink-muted"}`}>
                                     S/ {opc.costo.toFixed(2)}
                                 </span>
                             </button>

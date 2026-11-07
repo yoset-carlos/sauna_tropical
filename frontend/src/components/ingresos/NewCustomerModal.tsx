@@ -193,29 +193,28 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} size="lg">
-            <div className="p-4 space-y-4">
+            <div className="space-y-5 p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-sauna-green-soft rounded-xl">
-                            <UserPlus className="w-6 h-6 text-sauna-green" />
-                        </div>
+                        <UserPlus className="size-5 shrink-0 text-sauna-green" />
                         <div>
-                            <h2 className="text-2xl font-bold text-sauna-ink">Registrar Cliente</h2>
+                            <h2 className="text-xl font-bold text-sauna-ink">Registrar cliente</h2>
                             <p className="text-sm text-sauna-ink-secondary">Complete los datos del nuevo cliente</p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 hover:bg-sauna-control rounded-control transition-colors"
+                        className="relative rounded-control p-2 text-sauna-ink-secondary hover:bg-sauna-control hover:text-sauna-ink"
+                        aria-label="Cerrar"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-3.5">
                     {/* DNI con botón de consulta */}
                     <div className="space-y-2">
-                        <label className="block text-sm font-semibold text-sauna-ink-secondary">
+                        <label className="text-sm font-semibold text-sauna-ink-secondary">
                             DNI
                         </label>
                         <div className="flex gap-2">
@@ -280,13 +279,13 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
                     />
 
                     {/* Es Academia */}
-                    <div className="flex items-center gap-2 p-4 bg-sauna-info-soft rounded-xl border border-sauna-info/20">
+                    <div className="flex items-center gap-3 rounded-control bg-sauna-info-soft p-3 ring-1 ring-sauna-info/20">
                         <input
                             type="checkbox"
                             id="es_academia"
                             checked={formData.es_academia}
                             onChange={(e) => setFormData({ ...formData, es_academia: e.target.checked })}
-                            className="w-4 h-4 text-sauna-info rounded focus:ring-2 focus:ring-sauna-info"
+                            className="size-5 rounded border-sauna-border text-sauna-info focus:ring-2 focus:ring-sauna-info sm:size-4"
                         />
                         <label htmlFor="es_academia" className="text-sm font-medium text-sauna-ink-secondary cursor-pointer">
                             Cliente de Academia (aplica tarifa especial)
@@ -294,19 +293,19 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
                     </div>
 
                     {/* Botones */}
-                    <div className="flex gap-3 pt-4">
+                    <div className="flex flex-col-reverse gap-2 border-t border-sauna-border pt-4 sm:flex-row sm:justify-end">
                         <Button
                             type="button"
                             variant="secondary"
                             onClick={onClose}
-                            className="flex-1"
+                            className="sm:min-w-28"
                             disabled={isLoading}
                         >
                             Cancelar
                         </Button>
                         <Button
                             type="submit"
-                            className="flex-1"
+                            className="sm:min-w-44"
                             isLoading={isLoading}
                             icon={<UserPlus className="w-4 h-4" />}
                         >

@@ -91,15 +91,15 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
     };
 
     return (
-        <div className="relative w-full space-y-4">
+        <div className="relative w-full space-y-3">
             <div className="relative">
                 <Input
                     label="Buscar Cliente"
                     placeholder="DNI, Nombre o Teléfono..."
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    className="pr-12 text-lg font-bold"
-                    icon={<Search className="w-5 h-5 text-sauna-ink-muted" />}
+                    className="pr-12 text-base font-semibold sm:text-sm"
+                    icon={<Search className="size-4 text-sauna-ink-muted" />}
                 />
                 {isLoading && (
                     <div className="absolute right-4 top-10">
@@ -109,7 +109,7 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
             </div>
 
             {showResults && results.length > 0 && (
-                <Card className="absolute z-20 w-full mt-1 p-2 bg-sauna-elevated sombra-menu border-sauna-green/20 overflow-hidden">
+                <Card className="absolute z-20 mt-1 w-full overflow-hidden bg-sauna-elevated p-1 sombra-menu ring-1 ring-sauna-border/70">
                     <div className="max-h-60 overflow-y-auto">
                         {results.map((c) => (
                             <div
@@ -119,7 +119,7 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
                                     setShowResults(false);
                                     setQuery(c.nombre_completo);
                                 }}
-                                className="flex items-center justify-between p-3 hover:bg-sauna-green-soft rounded-xl cursor-pointer transition-colors"
+                                className="flex cursor-pointer items-center justify-between rounded-control p-3 hover:bg-sauna-green-soft"
                             >
                                 <div>
                                     <p className="font-bold text-sauna-ink">{c.nombre_completo}</p>
@@ -134,7 +134,7 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
             )}
 
             {query.length >= 2 && results.length === 0 && !isLoading && (
-                <Card className="p-4 border-dashed border-2 bg-sauna-control/50 border-sauna-border">
+                <Card className="bg-sauna-control/60 p-4 ring-1 ring-sauna-border/70">
                     {isLoadingDni ? (
                         <div className="text-center py-4">
                             <Spinner size="sm" className="mx-auto mb-2 text-sauna-green" />
@@ -145,16 +145,16 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
                             <div className="flex items-center justify-between">
                                 <Badge variant="success" className="px-3 py-1 text-2xs font-black uppercase tracking-widest">✓ DNI Encontrado</Badge>
                             </div>
-                            <div className="bg-sauna-surface p-4 rounded-card border border-sauna-green/20 shadow-sm">
-                                <p className="text-2xs font-black text-sauna-green uppercase tracking-widest mb-1">Nombre Completo</p>
-                                <p className="font-black text-lg text-sauna-ink leading-tight">{dniData.nombre_completo}</p>
+                            <div className="rounded-control bg-sauna-surface p-3 ring-1 ring-sauna-green/20">
+                                <p className="mb-1 text-xs font-semibold text-sauna-green">Nombre completo</p>
+                                <p className="text-base font-bold text-sauna-ink">{dniData.nombre_completo}</p>
                             </div>
 
                             <div className="flex gap-2">
                                 <Button
                                     variant="primary"
-                                    className="flex-1 bg-sauna-green hover:bg-sauna-green-hover shadow-lg py-3"
-                                    icon={isRegistering ? <Spinner size="sm" /> : <UserPlus className="w-5 h-5" />}
+                                    className="flex-1"
+                                    icon={isRegistering ? <Spinner size="sm" /> : <UserPlus className="size-4" />}
                                     onClick={handleAutoRegister}
                                     disabled={isRegistering}
                                 >

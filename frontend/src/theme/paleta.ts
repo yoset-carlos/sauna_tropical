@@ -19,22 +19,22 @@
 /** Ejes, rejilla y superficie del tooltip. */
 export const PALETA_GRAFICO = {
     claro: {
-        rejilla: '#E3EAE6',        // = --color-sauna-border
-        eje: '#6B7A71',            // = --color-sauna-ink-muted
-        serie: '#168047',          // = --color-sauna-green
-        cursor: '#F1F5F2',         // = --color-sauna-control
+        rejilla: '#D1FAE5',        // = --color-sauna-border (emerald-100)
+        eje: '#047857',            // = --color-sauna-ink-muted (emerald-700)
+        serie: '#10B981',          // = --color-sauna-green-bright (emerald-500)
+        cursor: '#ECFDF5',         // = --color-sauna-control (emerald-50)
         tooltipFondo: '#FFFFFF',   // = --color-sauna-elevated
-        tooltipBorde: '#E3EAE6',
-        tooltipTexto: '#14231B',   // = --color-sauna-ink
+        tooltipBorde: '#D1FAE5',
+        tooltipTexto: '#022C22',   // = --color-sauna-ink (emerald-950)
     },
     oscuro: {
-        rejilla: '#2C3A34',
-        eje: '#8A9B91',
-        serie: '#35AE68',
-        cursor: '#232F29',
-        tooltipFondo: '#1C2823',   // el tooltip flota: superficie elevada
-        tooltipBorde: '#2C3A34',
-        tooltipTexto: '#E6EDE9',
+        rejilla: '#181F26',
+        eje: '#98A4B1',
+        serie: '#13806A',
+        cursor: '#161E26',
+        tooltipFondo: '#131A22',   // el tooltip flota: superficie elevada
+        tooltipBorde: '#2C3640',
+        tooltipTexto: '#F1F5FA',
     },
 } as const;
 
@@ -47,8 +47,8 @@ export const PALETA_GRAFICO = {
  * porque su porción sea roja.
  */
 export const PALETA_CATEGORICA = {
-    claro: ['#168047', '#1D4ED8', '#A66A13', '#C2414B', '#6D5BB5'],
-    oscuro: ['#35AE68', '#7FB4F5', '#E0A34A', '#F0808C', '#A99AE8'],
+    claro: ['#0F5C4D', '#1F5F99', '#7A5602', '#D4304A', '#6D5BB5'],
+    oscuro: ['#13806A', '#8FC6F5', '#FDB502', '#FF7D8E', '#A99AE8'],
 } as const;
 
 /**
@@ -56,6 +56,6 @@ export const PALETA_CATEGORICA = {
  * En claro desciende hacia el claro; en oscuro, hacia el oscuro.
  */
 export const RAMPA_VERDE = {
-    claro: ['#168047', '#3FA96B', '#78C296', '#A9D8BF', '#D3ECDF'],
-    oscuro: ['#35AE68', '#2C9155', '#237443', '#1B5A34', '#144427'],
+    claro: ['#047857', '#059669', '#10B981', '#34D399', '#A7F3D0'],
+    oscuro: ['#10B981', '#059669', '#047857', '#065F46', '#064E3B'],
 } as const;

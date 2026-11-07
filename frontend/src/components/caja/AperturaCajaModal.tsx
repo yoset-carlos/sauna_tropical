@@ -39,9 +39,9 @@ export function AperturaCajaModal({ isOpen, onClose, onSuccess }: Props) {
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="🔓 Abrir Sesión de Caja">
-            <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="bg-sauna-green-soft p-4 rounded-xl border border-sauna-green/20 mb-6">
+        <Modal isOpen={isOpen} onClose={onClose} title="Abrir sesión de caja">
+            <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="rounded-card bg-sauna-green-soft p-3 ring-1 ring-sauna-green/15">
                     <p className="text-sm text-sauna-green font-medium">
                         Ingrese el monto de efectivo inicial con el que comienza su turno (fondo de caja).
                     </p>
@@ -61,7 +61,7 @@ export function AperturaCajaModal({ isOpen, onClose, onSuccess }: Props) {
                             const val = e.target.value;
                             if (/^[0-9.,]*$/.test(val)) setMonto(val);
                         }}
-                        className="text-2xl font-black py-4"
+                        className="cifras text-xl font-bold"
                         required
                         autoFocus
                     />
@@ -73,7 +73,7 @@ export function AperturaCajaModal({ isOpen, onClose, onSuccess }: Props) {
                         Notas (Opcional)
                     </label>
                     <textarea
-                        className="w-full p-3 rounded-xl border border-sauna-border focus:ring-2 focus:ring-sauna-green font-medium"
+                        className="w-full rounded-control bg-sauna-control p-3 text-base font-medium text-sauna-ink ring-1 ring-sauna-border-strong outline-none focus:ring-2 focus:ring-sauna-green sm:text-sm"
                         rows={3}
                         placeholder="Ej. Cambio de turno, fondo estándar..."
                         value={notas}
@@ -81,11 +81,11 @@ export function AperturaCajaModal({ isOpen, onClose, onSuccess }: Props) {
                     />
                 </div>
 
-                <div className="flex gap-3 pt-4">
+                <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                     <Button
                         type="button"
                         variant="secondary"
-                        className="flex-1"
+                        className="sm:min-w-28"
                         onClick={onClose}
                         disabled={isLoading}
                     >
@@ -94,11 +94,11 @@ export function AperturaCajaModal({ isOpen, onClose, onSuccess }: Props) {
                     <Button
                         type="submit"
                         variant="primary"
-                        className="flex-1 bg-sauna-green hover:bg-sauna-green-hover"
+                        className="sm:min-w-28"
                         isLoading={isLoading}
                         disabled={!monto}
                     >
-                        Abrir Caja
+                        Abrir caja
                     </Button>
                 </div>
             </form>

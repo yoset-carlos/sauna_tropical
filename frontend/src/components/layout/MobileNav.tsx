@@ -26,7 +26,7 @@ export function MobileNav() {
     if (destinos.length < 2) return null;
 
     return (
-        <nav className="lg:hidden print:hidden fixed bottom-0 left-0 right-0 bg-sauna-surface border-t border-sauna-border pb-safe px-2 py-1 z-40 flex justify-around items-stretch">
+        <nav className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-sauna-border bg-sauna-surface/95 px-2 py-1 pb-safe backdrop-blur-lg print:hidden lg:hidden">
             {destinos.map((item) => (
                 <NavLink
                     key={item.path}
@@ -36,13 +36,13 @@ export function MobileNav() {
                     // icono ya adelanta la petición unos 100-200 ms antes del clic.
                     onTouchStart={() => precargarRuta(queryClient, item.path)}
                     className={({ isActive }) => clsx(
-                        'flex flex-col items-center justify-center gap-0.5 flex-1 min-h-11 px-1 py-1.5 rounded-control transition-colors duration-150',
+                        'flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 py-1.5 transition-all duration-200',
                         isActive
-                            ? 'text-sauna-green bg-sauna-green-soft font-semibold'
-                            : 'text-sauna-ink-muted font-medium'
+                            ? 'text-sauna-green dark:text-sauna-brand-strong bg-sauna-green-soft font-bold ring-1 ring-sauna-green/20'
+                            : 'text-sauna-ink-muted font-medium hover:text-sauna-green dark:hover:text-sauna-brand-strong'
                     )}
                 >
-                    <item.icon className="w-5 h-5 shrink-0" strokeWidth={2} />
+                    <item.icon className="size-4 shrink-0" strokeWidth={2} />
                     <span className="text-xs leading-none text-center truncate max-w-full">{item.labelMovil ?? item.label}</span>
                 </NavLink>
             ))}

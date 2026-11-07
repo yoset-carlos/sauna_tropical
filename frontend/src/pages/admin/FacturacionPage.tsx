@@ -13,7 +13,7 @@ import {
     Save,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Badge, Button, Card, Input, Modal, Select, Spinner } from '../../components/ui';
+import { Badge, Button, CabeceraPagina, Card, Input, Modal, Select, Spinner } from '../../components/ui';
 import api from '../../api/axios.config';
 import { PRESENTACION_SUNAT, grupoSunat } from '../../components/boletas/estadoSunat';
 import type { GrupoSunat } from '../../components/boletas/estadoSunat';
@@ -221,21 +221,21 @@ export default function FacturacionPage() {
     const puedeEncender = prueba?.ok === true;
 
     return (
-        <div className="space-y-8 max-w-4xl mx-auto">
-            <div>
-                <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">Facturación electrónica</h1>
-                <p className="text-sauna-ink-secondary font-medium">
-                    Conexión con la API que firma las boletas y las manda a SUNAT
-                </p>
-            </div>
+        <div className="mx-auto max-w-5xl space-y-5">
+            <CabeceraPagina
+                titulo="Facturación electrónica"
+                descripcion="Conexión, emisión y estado de los comprobantes enviados a SUNAT."
+            />
 
             {/* ── 1. Conexión ─────────────────────────────────────────────── */}
-            <Card className="p-0 overflow-hidden">
-                <Cabecera icono={<Plug className="w-5 h-5 text-sauna-green" />} titulo="Conexión con la API" />
+            <Card className="overflow-hidden p-0">
+                <Cabecera icono={<Plug className="size-4" />} titulo="Conexión con la API" />
 
-                <div className="p-6 space-y-5">
-                    <Campo etiqueta="Base URL" origen={config?.origen.url}>
+                <div className="space-y-4 p-4 sm:p-5">
+                    <Campo id="facturacion-url" etiqueta="Base URL" origen={config?.origen.url}>
                         <Input
+                            id="facturacion-url"
+                            name="facturacion_url"
                             value={urlV}
                             onChange={(e) => { setUrl(e.target.value); setPrueba(null); }}
                             placeholder="https://api.ejemplo.com/api/v1"
@@ -243,21 +243,25 @@ export default function FacturacionPage() {
                         />
                     </Campo>
 
-                    <Campo etiqueta="API Key" origen={config?.origen.api_key}>
+                    <Campo id="facturacion-api-key" etiqueta="API Key" origen={config?.origen.api_key}>
                         <Input
+                            id="facturacion-api-key"
+                            name="facturacion_api_key"
                             value={apiKey}
                             onChange={(e) => { setApiKey(e.target.value); setPrueba(null); }}
                             placeholder={config?.api_key || 'Sin configurar'}
                             className="font-mono text-sm"
                         />
-                        <p className="text-xs text-sauna-ink-muted mt-1">
+                        <p className="mt-1 text-xs text-sauna-ink-muted">
                             Déjalo vacío para conservar la que está en uso.
                         </p>
                     </Campo>
 
-                    <Campo etiqueta="API Secret" origen={config?.origen.api_secret}>
+                    <Campo id="facturacion-api-secret" etiqueta="API Secret" origen={config?.origen.api_secret}>
                         {cambiarSecreto ? (
                             <Input
+                                id="facturacion-api-secret"
+                                name="facturacion_api_secret"
                                 type="password"
                                 value={secreto}
                                 onChange={(e) => { setSecreto(e.target.value); setPrueba(null); }}
@@ -266,8 +270,8 @@ export default function FacturacionPage() {
                                 autoFocus
                             />
                         ) : (
-                            <div className="flex items-center gap-3">
-                                <span className="flex-1 px-3 py-2 rounded-control border border-sauna-border bg-sauna-control text-sauna-ink-secondary text-sm">
+                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                                <span className="flex min-h-10 flex-1 items-center rounded-control bg-sauna-control px-3 text-sm text-sauna-ink-secondary ring-1 ring-sauna-border">
                                     {config?.tiene_secreto ? '•••••••••••••••• guardado' : 'Sin configurar'}
                                 </span>
                                 <Button variant="outline" size="sm" onClick={() => setCambiarSecreto(true)}>
@@ -275,8 +279,8 @@ export default function FacturacionPage() {
                                 </Button>
                             </div>
                         )}
-                        <p className="flex gap-1.5 text-xs text-sauna-ink-muted mt-1 leading-snug">
-                            <KeyRound className="w-3.5 h-3.5 shrink-0 mt-px" />
+                        <p className="mt-1 flex gap-1.5 text-xs text-sauna-ink-muted">
+                            <KeyRound className="size-4 shrink-0 stroke-sauna-ink-muted" />
                             <span>
                                 La API solo enseña el secreto <strong>una vez</strong>, al crear o regenerar las
                                 credenciales. Aquí tampoco se muestra: si lo pierdes, hay que regenerarlo y el
@@ -286,8 +290,8 @@ export default function FacturacionPage() {
                     </Campo>
 
                     {config?.secreto_ilegible && (
-                        <p className="flex gap-2 text-sm text-sauna-danger">
-                            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <p className="flex gap-2 rounded-control bg-sauna-danger-soft p-3 text-sm text-sauna-danger">
+                            <AlertTriangle className="size-4 shrink-0 stroke-sauna-danger" />
                             <span>
                                 Hay un secreto guardado pero no se puede descifrar (la <code>APP_KEY</code> del
                                 servidor ha cambiado). Vuelve a introducirlo.
@@ -295,7 +299,7 @@ export default function FacturacionPage() {
                         </p>
                     )}
 
-                    <div className="pt-2">
+                    <div className="flex justify-start pt-1">
                         <Button
                             variant="secondary"
                             icon={<Plug className="w-4 h-4" />}
@@ -307,8 +311,8 @@ export default function FacturacionPage() {
                     </div>
 
                     {prueba && !prueba.ok && (
-                        <p className="flex gap-2 text-sm text-sauna-danger">
-                            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <p className="flex gap-2 rounded-control bg-sauna-danger-soft p-3 text-sm text-sauna-danger">
+                            <AlertTriangle className="size-4 shrink-0 stroke-sauna-danger" />
                             <span>{prueba.mensaje}</span>
                         </p>
                     )}
@@ -316,10 +320,10 @@ export default function FacturacionPage() {
             </Card>
 
             {/* ── 2. Emisor ───────────────────────────────────────────────── */}
-            <Card className="p-0 overflow-hidden">
-                <Cabecera icono={<Building2 className="w-5 h-5 text-sauna-green" />} titulo="Emisor" />
+            <Card className="overflow-hidden p-0">
+                <Cabecera icono={<Building2 className="size-4" />} titulo="Emisor" />
 
-                <div className="p-6 space-y-3">
+                <div className="space-y-3 p-4 sm:p-5">
                     {!emisor ? (
                         <p className="text-sm text-sauna-ink-secondary">
                             Prueba la conexión para ver a nombre de quién se emiten las boletas.
@@ -327,7 +331,7 @@ export default function FacturacionPage() {
                     ) : (
                         <>
                             <div className="flex flex-wrap items-center gap-3">
-                                <span className="font-mono font-bold text-sauna-ink">{rucEmisor}</span>
+                                <span className="font-mono font-semibold text-sauna-ink tabular-nums">{rucEmisor}</span>
                                 <span className="text-sauna-ink-secondary">{emisor.razon_social}</span>
                                 <Badge variant={entorno === 'production' ? 'success' : 'warning'} dots>
                                     {entorno === 'production' ? 'Producción' : `Entorno ${entorno}`}
@@ -335,8 +339,8 @@ export default function FacturacionPage() {
                             </div>
 
                             {entorno !== 'production' && (
-                                <p className="flex gap-2 text-sm text-sauna-warning">
-                                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                                <p className="flex gap-2 rounded-control bg-sauna-warning-soft p-3 text-sm text-sauna-warning">
+                                    <AlertTriangle className="size-4 shrink-0 stroke-sauna-warning" />
                                     <span>
                                         Los comprobantes que emita este emisor <strong>no tienen validez fiscal</strong>.
                                         Sirven para probar.
@@ -345,8 +349,8 @@ export default function FacturacionPage() {
                             )}
 
                             {rucDistinto && (
-                                <p className="flex gap-2 text-sm text-sauna-danger">
-                                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                                <p className="flex gap-2 rounded-control bg-sauna-danger-soft p-3 text-sm text-sauna-danger">
+                                    <AlertTriangle className="size-4 shrink-0 stroke-sauna-danger" />
                                     <span>
                                         Este RUC no es el de la empresa (<span className="font-mono">{config?.ruc_empresa}</span>),
                                         que es el que imprime el ticket. Las boletas saldrían a nombre de otro.
@@ -355,8 +359,8 @@ export default function FacturacionPage() {
                             )}
 
                             {prueba?.ok && prueba.avisos.length === 0 && (
-                                <p className="flex gap-2 text-sm text-sauna-green">
-                                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                                <p className="flex gap-2 rounded-control bg-sauna-green-soft p-3 text-sm text-sauna-green">
+                                    <CheckCircle2 className="size-4 shrink-0 stroke-sauna-green" />
                                     <span>Todo correcto: es el emisor de la empresa y está en producción.</span>
                                 </p>
                             )}
@@ -372,17 +376,18 @@ export default function FacturacionPage() {
             </Card>
 
             {/* ── 3. Emisión ──────────────────────────────────────────────── */}
-            <Card className="p-0 overflow-hidden">
-                <Cabecera icono={<ReceiptText className="w-5 h-5 text-sauna-green" />} titulo="Emisión" />
+            <Card className="overflow-hidden p-0">
+                <Cabecera icono={<ReceiptText className="size-4" />} titulo="Emisión" />
 
-                <div className="p-6 space-y-5">
-                    <label className="flex items-start gap-3 cursor-pointer">
+                <div className="space-y-4 p-4 sm:p-5">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-control bg-sauna-control p-3 ring-1 ring-sauna-border">
                         <input
+                            name="facturacion_habilitada"
                             type="checkbox"
                             checked={habilitadoV}
                             disabled={!habilitadoV && !puedeEncender}
                             onChange={(e) => setHabilitado(e.target.checked)}
-                            className="mt-1 w-4 h-4 accent-sauna-green disabled:opacity-40"
+                            className="mt-0.5 size-5 shrink-0 accent-sauna-green disabled:opacity-40 sm:size-4"
                         />
                         <span>
                             <span className="font-bold text-sauna-ink block">Emitir boletas electrónicas al cobrar</span>
@@ -394,22 +399,26 @@ export default function FacturacionPage() {
                         </span>
                     </label>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <Campo etiqueta="Serie" origen={config?.origen.serie}>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <Campo id="facturacion-serie" etiqueta="Serie" origen={config?.origen.serie}>
                             <Input
+                                id="facturacion-serie"
+                                name="facturacion_serie"
                                 value={serieV}
                                 onChange={(e) => setSerie(e.target.value.toUpperCase())}
                                 placeholder="B001"
                                 className="font-mono text-sm"
                             />
-                            <p className="text-xs text-sauna-ink-muted mt-1">
+                            <p className="mt-1 text-xs text-sauna-ink-muted">
                                 Una boleta lleva serie «B» y tres dígitos. Es la serie <em>de la API</em>, con su
                                 propio correlativo: no tiene que ver con el número interno del ticket.
                             </p>
                         </Campo>
 
-                        <Campo etiqueta="Formato del PDF" origen={config?.origen.formato_pdf}>
+                        <Campo id="facturacion-formato" etiqueta="Formato del PDF" origen={config?.origen.formato_pdf}>
                             <Select
+                                id="facturacion-formato"
+                                name="facturacion_formato"
                                 value={formatoV}
                                 onChange={(e) => setFormato(e.target.value)}
                                 options={FORMATOS}
@@ -417,7 +426,7 @@ export default function FacturacionPage() {
                         </Campo>
                     </div>
 
-                    <div className="pt-2">
+                    <div className="flex justify-end pt-1">
                         <Button
                             icon={<Save className="w-4 h-4" />}
                             onClick={() => guardar.mutate(false)}
@@ -430,12 +439,12 @@ export default function FacturacionPage() {
             </Card>
 
             {/* ── 4. Cómo va ──────────────────────────────────────────────── */}
-            <Card className="p-0 overflow-hidden">
-                <Cabecera icono={<Activity className="w-5 h-5 text-sauna-green" />} titulo="Cómo va" />
+            <Card className="overflow-hidden p-0">
+                <Cabecera icono={<Activity className="size-4" />} titulo="Estado del servicio" />
 
-                <div className="p-6 space-y-6">
+                <div className="space-y-5 p-4 sm:p-5">
                     <div>
-                        <h4 className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider mb-3">
+                        <h4 className="mb-3 text-sm font-semibold text-sauna-ink">
                             Boletas de este sistema
                         </h4>
                         {!diagnostico || Object.keys(diagnostico.cola).length === 0 ? (
@@ -452,10 +461,10 @@ export default function FacturacionPage() {
                                             <Link
                                                 key={estado}
                                                 to={`/ingresos/historial?sunat=${grupo}`}
-                                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-sauna-border hover:bg-sauna-control transition-colors"
+                                                className="inline-flex min-h-9 items-center gap-2 rounded-control bg-sauna-control px-3 ring-1 ring-sauna-border hover:bg-sauna-green-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauna-green"
                                             >
                                                 <Badge variant={p.variant} dots>{p.texto}</Badge>
-                                                <span className="font-mono font-bold text-sauna-ink">{total}</span>
+                                                <span className="font-mono font-semibold text-sauna-ink tabular-nums">{total}</span>
                                             </Link>
                                         );
                                     })}
@@ -463,9 +472,9 @@ export default function FacturacionPage() {
                         )}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 divide-y divide-sauna-border md:grid-cols-2 md:divide-x md:divide-y-0">
                         <div>
-                            <h4 className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider mb-2">
+                            <h4 className="mb-2 text-sm font-semibold text-sauna-ink">
                                 SUNAT
                             </h4>
                             {!diagnostico?.sunat ? (
@@ -482,15 +491,15 @@ export default function FacturacionPage() {
                             )}
                         </div>
 
-                        <div>
-                            <h4 className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider mb-2">
+                        <div className="pt-4 md:pt-0 md:pl-5">
+                            <h4 className="mb-2 text-sm font-semibold text-sauna-ink">
                                 Plan
                             </h4>
                             {!diagnostico?.plan ? (
                                 <p className="text-sm text-sauna-ink-secondary">Sin datos de la API.</p>
                             ) : (
                                 <div className="space-y-1">
-                                    <p className="font-bold text-sauna-ink">
+                                    <p className="font-mono font-semibold text-sauna-ink tabular-nums">
                                         {diagnostico.plan.documentos_usados}
                                         <span className="text-sauna-ink-secondary font-medium">
                                             {diagnostico.plan.ilimitado || diagnostico.plan.limite_mensual === null
@@ -510,8 +519,8 @@ export default function FacturacionPage() {
                                     {!diagnostico.plan.ilimitado
                                         && diagnostico.plan.limite_mensual !== null
                                         && diagnostico.plan.documentos_usados >= diagnostico.plan.limite_mensual * 0.9 && (
-                                        <p className="flex gap-1.5 text-xs text-sauna-warning leading-snug">
-                                            <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" />
+                                        <p className="flex gap-1.5 rounded-control bg-sauna-warning-soft p-2.5 text-xs text-sauna-warning">
+                                            <AlertTriangle className="size-4 shrink-0 stroke-sauna-warning" />
                                             <span>Queda poco cupo. Agotado, la API deja de aceptar comprobantes.</span>
                                         </p>
                                     )}
@@ -533,10 +542,10 @@ export default function FacturacionPage() {
                         La conexión funciona, pero hay cosas que conviene mirar dos veces antes de empezar a
                         emitir comprobantes:
                     </p>
-                    <ul className="space-y-2">
+                    <ul className="space-y-2" role="list">
                         {(avisosPorConfirmar ?? []).map((aviso) => (
                             <li key={aviso} className="flex gap-2 text-sm text-sauna-danger">
-                                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                                <AlertTriangle className="size-4 shrink-0 stroke-sauna-danger" />
                                 <span>{aviso}</span>
                             </li>
                         ))}
@@ -545,7 +554,7 @@ export default function FacturacionPage() {
                         Un comprobante emitido ante SUNAT no se borra: para revertirlo hace falta una nota de
                         crédito o un resumen de anulación.
                     </p>
-                    <div className="flex justify-end gap-3 pt-2">
+                    <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                         <Button variant="secondary" onClick={() => setAvisosPorConfirmar(null)}>
                             Cancelar
                         </Button>
@@ -565,9 +574,9 @@ export default function FacturacionPage() {
 
 function Cabecera({ icono, titulo }: { icono: React.ReactNode; titulo: string }) {
     return (
-        <div className="px-6 py-4 bg-sauna-control border-b border-sauna-border flex items-center gap-3">
-            <div className="p-2 bg-sauna-surface rounded-control shadow-sm border border-sauna-border">{icono}</div>
-            <h3 className="font-bold text-sauna-ink-secondary tracking-wide">{titulo}</h3>
+        <div className="flex items-center gap-2 border-b border-sauna-border px-4 py-3 text-sauna-ink-secondary sm:px-5">
+            {icono}
+            <h3 className="text-sm font-semibold text-sauna-ink">{titulo}</h3>
         </div>
     );
 }
@@ -579,15 +588,15 @@ function Cabecera({ icono, titulo }: { icono: React.ReactNode; titulo: string })
  * guardó o la que sigue viniendo del `.env` del servidor, y son cosas distintas
  * el día que algo no cuadra.
  */
-function Campo({ etiqueta, origen, children }: { etiqueta: string; origen?: string; children: React.ReactNode }) {
+function Campo({ id, etiqueta, origen, children }: { id: string; etiqueta: string; origen?: string; children: React.ReactNode }) {
     return (
         <div>
-            <div className="flex items-center gap-2 mb-1 ml-1">
-                <label className="text-xs font-bold text-sauna-ink-secondary uppercase tracking-wider">
+            <div className="mb-1 flex items-center gap-2">
+                <label htmlFor={id} className="text-sm font-semibold text-sauna-ink">
                     {etiqueta}
                 </label>
                 {origen === 'env' && (
-                    <span className="text-2xs font-bold text-sauna-ink-muted uppercase" title="Viene del .env del servidor, no de aquí">
+                    <span className="text-2xs font-semibold uppercase text-sauna-ink-muted" title="Viene del .env del servidor, no de aquí">
                         del .env
                     </span>
                 )}

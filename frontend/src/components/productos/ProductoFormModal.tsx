@@ -1,7 +1,7 @@
 // frontend/src/components/productos/ProductoFormModal.tsx
 import { useState, useEffect } from 'react';
 import { Modal, Button, Input } from '../ui';
-import { Package, DollarSign, Layers, Info, Timer } from 'lucide-react';
+import { Info, Timer } from 'lucide-react';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
 
@@ -121,21 +121,19 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title={producto ? '✏️ Editar Producto' : '➕ Nuevo Producto'}
+            title={producto ? 'Editar producto' : 'Nuevo producto'}
             size="lg"
         >
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-5">
                 {/* SECCIÓN 1: INFORMACIÓN BÁSICA */}
                 <div className="space-y-4">
-                    <div className="flex items-center gap-2 pb-2 border-b border-sauna-border">
-                        <Package className="w-5 h-5 text-sauna-green" />
-                        <h3 className="font-bold text-sauna-ink">Información Básica</h3>
+                    <div className="border-b border-sauna-border pb-2">
+                        <h3 className="text-sm font-semibold text-sauna-ink">Información básica</h3>
                     </div>
 
                     <div className="space-y-2">
                         <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
-                            <span className="text-sauna-danger">*</span>
-                            Nombre del Producto
+                            Nombre del producto <span className="text-sauna-danger">*</span>
                         </label>
                         <Input
                             placeholder={formData.ubicacion === 'COCINA' ? "Ej. Papa Amarilla, Aceite Vegetal, Naranjas" : "Ej. Coca Cola 500ml, Toalla de Baño"}
@@ -154,7 +152,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                             const baseName = formData.nombre.replace(/ (1\/2 Jarra|Jarra Entera|Vaso)$/, '');
                                             setFormData(prev => ({ ...prev, nombre: `${baseName} ${size} `.trim() }));
                                         }}
-                                        className="px-3 py-1 text-xs font-bold bg-sauna-warning-soft text-sauna-warning rounded-control border border-sauna-warning/20 hover:bg-sauna-warning-soft transition-[color,background-color,border-color,transform] active:scale-95"
+                                        className="min-h-8 rounded-[8px] bg-sauna-control px-3 py-1.5 text-xs font-semibold text-sauna-ink-secondary hover:bg-sauna-border focus-visible:outline-2 focus-visible:outline-sauna-green"
                                     >
                                         + {size}
                                     </button>
@@ -165,13 +163,12 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
-                                <Layers className="w-4 h-4 text-sauna-ink-muted" />
-                                <span className="text-sauna-danger">*</span>
-                                Categoría
+                            <label className="text-sm font-semibold text-sauna-ink-secondary">
+                                Categoría <span className="text-sauna-danger">*</span>
                             </label>
                             <select
-                                className="w-full p-2.5 rounded-xl border border-sauna-border focus:ring-2 focus:ring-sauna-green font-medium bg-sauna-surface text-base"
+                                aria-label="Categoría"
+                                className="min-h-10 w-full rounded-[10px] border border-sauna-border-strong bg-sauna-control px-3 py-2 text-base text-sauna-ink outline-none focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30 sm:text-sm"
                                 value={formData.categoria_id}
                                 onChange={(e) => {
                                     const catId = e.target.value;
@@ -215,12 +212,12 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-sauna-ink-secondary flex items-center gap-2">
-                                <Info className="w-4 h-4 text-sauna-ink-muted" />
-                                Tipo de Producto
+                            <label className="text-sm font-semibold text-sauna-ink-secondary">
+                                Tipo de producto
                             </label>
                             <select
-                                className="w-full p-2.5 rounded-xl border border-sauna-border focus:ring-2 focus:ring-sauna-green font-medium bg-sauna-surface text-base"
+                                aria-label="Tipo de producto"
+                                className="min-h-10 w-full rounded-[10px] border border-sauna-border-strong bg-sauna-control px-3 py-2 text-base text-sauna-ink outline-none focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30 sm:text-sm"
                                 value={formData.tipo}
                                 onChange={(e) => setFormData({ ...formData, tipo: e.target.value })}
                                 required
@@ -244,7 +241,8 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                         <div className="space-y-2">
                             <label className="text-sm font-bold text-sauna-ink-secondary">Unidad de Medida</label>
                             <select
-                                className="w-full p-2.5 rounded-xl border border-sauna-border focus:ring-2 focus:ring-sauna-warning font-medium bg-sauna-surface text-base"
+                                aria-label="Unidad de medida"
+                                className="min-h-10 w-full rounded-[10px] border border-sauna-border-strong bg-sauna-control px-3 py-2 text-base text-sauna-ink outline-none focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30 sm:text-sm"
                                 value={formData.unidad_medida}
                                 onChange={(e) => setFormData({ ...formData, unidad_medida: e.target.value })}
                             >
@@ -264,9 +262,8 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
 
                 {/* SECCIÓN 2: PRECIOS */}
                 <div className="space-y-4">
-                    <div className="flex items-center gap-2 pb-2 border-b border-sauna-border">
-                        <DollarSign className="w-5 h-5 text-sauna-green" />
-                        <h3 className="font-bold text-sauna-ink">Precios</h3>
+                    <div className="border-b border-sauna-border pb-2">
+                        <h3 className="text-sm font-semibold text-sauna-ink">Precios</h3>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4">
@@ -320,9 +317,8 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                 {/* SECCIÓN 3: INVENTARIO */}
                 {formData.categoria_id !== '3' && formData.categoria_id !== '13' && formData.categoria_id !== '5' && formData.categoria_id !== '4' && formData.tipo !== 'ALQUILER' && (
                     <div className="space-y-4">
-                        <div className="flex items-center gap-2 pb-2 border-b border-sauna-border">
-                            <Layers className="w-5 h-5 text-sauna-green" />
-                            <h3 className="font-bold text-sauna-ink">Control de Inventario</h3>
+                        <div className="border-b border-sauna-border pb-2">
+                            <h3 className="text-sm font-semibold text-sauna-ink">Control de inventario</h3>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -355,7 +351,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                 )}
 
                 {(formData.categoria_id === '3' || formData.categoria_id === '13' || formData.categoria_id === '5' || formData.categoria_id === '4' || formData.tipo === 'ALQUILER') && (
-                    <div className="bg-sauna-info-soft border border-sauna-info/20 rounded-xl p-4">
+                    <div className="rounded-[10px] bg-sauna-info-soft p-4 ring-1 ring-sauna-info/20">
                         <div className="flex items-start gap-3">
                             <Info className="w-5 h-5 text-sauna-info mt-0.5" />
                             <div className="w-full">
@@ -395,7 +391,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                 )}
 
                 {/* SECCIÓN 4: ESTADO */}
-                <div className="flex items-center gap-3 p-4 bg-sauna-control rounded-xl border border-sauna-border">
+                <div className="flex items-center gap-3 rounded-[10px] bg-sauna-control p-3 ring-1 ring-sauna-border">
                     <input
                         type="checkbox"
                         id="activo"
@@ -409,11 +405,11 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                 </div>
 
                 {/* BOTONES */}
-                <div className="flex gap-3 pt-4 border-t border-sauna-border">
+                <div className="flex flex-col-reverse gap-2 border-t border-sauna-border pt-4 sm:flex-row sm:justify-end">
                     <Button
                         type="button"
                         variant="secondary"
-                        className="flex-1"
+                        className="w-full sm:w-auto"
                         onClick={onClose}
                         disabled={isLoading}
                     >
@@ -422,10 +418,10 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                     <Button
                         type="submit"
                         variant="primary"
-                        className="flex-[2] bg-sauna-green hover:bg-sauna-green-hover font-bold"
+                        className="w-full sm:w-auto"
                         isLoading={isLoading}
                     >
-                        {producto ? '💾 Guardar Cambios' : '✨ Crear Producto'}
+                        {producto ? 'Guardar cambios' : 'Crear producto'}
                     </Button>
                 </div>
             </form>

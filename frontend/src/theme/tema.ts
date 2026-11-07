@@ -61,7 +61,10 @@ export function resolver(preferencia: Tema): TemaResuelto {
 
 /** El único punto del sistema que escribe el tema en el DOM. */
 export function aplicar(preferencia: Tema): void {
-    document.documentElement.dataset.tema = resolver(preferencia);
+    const resuelto = resolver(preferencia);
+    const oscuro = resuelto === 'oscuro';
+    document.documentElement.dataset.tema = resuelto;
+    document.documentElement.classList.toggle('dark', oscuro);
 }
 
 /**
@@ -71,7 +74,9 @@ export function aplicar(preferencia: Tema): void {
  */
 export function temaResuelto(): TemaResuelto {
     const actual = document.documentElement.dataset.tema;
-    return actual === 'oscuro' || actual === 'claro' ? actual : resolver(leerPreferencia());
+    if (actual === 'oscuro' || actual === 'claro') return actual;
+    if (document.documentElement.classList.contains('dark')) return 'oscuro';
+    return resolver(leerPreferencia());
 }
 
 function emitir(): void {

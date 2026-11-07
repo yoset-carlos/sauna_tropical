@@ -16,6 +16,7 @@ import {
     Wallet,
     ArrowRight,
     User,
+    Receipt,
 } from 'lucide-react';
 import { Button, Input, Spinner, Badge } from '../../components/ui';
 import api from '../../api/axios.config';
@@ -89,12 +90,12 @@ const registrarUso = (ids: number[]) => {
  * un dato manda en cada bloque: el resto baja de peso a propósito.
  */
 
-/** Superficie de sección. No usa `Card` porque su `overflow-hidden` recortaba el
- *  desplegable del buscador y su hover levantaba el panel medio centímetro. */
-function Panel({ className = '', children }: { className?: string; children: React.ReactNode }) {
+/** Superficie de sección con bordes suaves, sombra sutil y animación. */
+function Panel({ className = '', style, children }: { className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
     return (
         <section
-            className={`rounded-card border border-sauna-border/80 bg-sauna-surface shadow-sm ${className}`}
+            style={style}
+            className={`animar-subir rounded-card bg-sauna-surface border border-sauna-border shadow-[var(--sauna-sombra-menu)] transition-all duration-200 ease-out hover:border-sauna-green/30 ${className}`}
         >
             {children}
         </section>
@@ -109,32 +110,22 @@ function Encabezado({
 }) {
     return (
         <div className="flex items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-sauna-ink">
                 <span
-                    className={`w-6 h-6 rounded-control text-xs font-bold flex items-center justify-center ${acento ? 'bg-sauna-green text-sauna-on-accent' : 'bg-sauna-ink text-sauna-canvas'}`}
+                    className={`flex size-6 items-center justify-center rounded-lg text-xs font-bold transition-transform duration-200 group-hover:scale-105 ${acento ? 'bg-sauna-green text-sauna-on-accent' : 'bg-sauna-green-soft text-sauna-green'}`}
                 >
                     {paso}
                 </span>
                 {icono}
                 {titulo}
             </h2>
-            {pista && <span className="text-xs font-medium text-sauna-ink-secondary">{pista}</span>}
+            {pista && <span className="text-xs text-sauna-ink-secondary max-sm:hidden">{pista}</span>}
         </div>
     );
 }
 
 /**
- * Contador -/+ de una categoría de tarifa.
- *
- * La tarjeta entera suma: en mostrador se toca donde se lee el nombre, no en un
- * botón de 32 px. Los -/+ se quedan porque el «−» es la única forma de restar
- * con el ratón, y por eso cortan la propagación: sin `stopPropagation` un clic
- * en «−» restaría uno y el mismo evento, al subir hasta la tarjeta, volvería a
- * sumarlo.
- *
- * La ruta accesible sigue siendo el botón «Agregar {categoria}»: el clic en la
- * tarjeta es un atajo de ratón encima de algo que ya existe, así que no lleva
- * `role="button"` ni entra en el orden de tabulación.
+ * Contador -/+ de una categoría de tarifa con animación y elevación hover.
  */
 function ContadorTarifa({
     indice, categoria, precio, valor, onCambiar,
@@ -146,38 +137,39 @@ function ContadorTarifa({
     return (
         <div
             onClick={() => onCambiar(1)}
-            className={`rounded-xl border transition-colors select-none cursor-pointer active:scale-[0.98] ${activo
-                ? 'border-sauna-green bg-sauna-green-soft/70'
+            style={{ animationDelay: `${indice * 50}ms` }}
+            className={`animar-subir group relative cursor-pointer select-none rounded-card border transition-all duration-200 ease-out active:scale-[0.98] hover:-translate-y-1 hover:shadow-md ${activo
+                ? 'border-sauna-green bg-sauna-green/10 shadow-xs ring-1 ring-sauna-green/25'
                 : 'border-sauna-border bg-sauna-surface hover:border-sauna-green/40'}`}
         >
-            <div className="px-3 pt-2.5 pb-1 text-center">
+            <div className="px-3 pt-3 pb-1 text-center">
                 <div className="flex items-center justify-center gap-1.5 min-w-0">
-                    <span className="text-xs font-bold text-sauna-ink-secondary bg-sauna-control rounded px-1.5 shrink-0">
+                    <span className="text-xs font-bold text-sauna-ink-secondary bg-sauna-control rounded-md px-1.5 py-0.5 shrink-0 transition-transform duration-200 group-hover:scale-105">
                         {indice + 1}
                     </span>
                     <span className="text-sm font-bold text-sauna-ink uppercase tracking-wide truncate">
                         {categoria}
                     </span>
                 </div>
-                <p className="text-sm font-semibold text-sauna-ink-secondary mt-0.5 tabular-nums">S/ {precio.toFixed(2)}</p>
+                <p className="text-sm font-semibold text-sauna-ink-secondary mt-1 tabular-nums">S/ {precio.toFixed(2)}</p>
             </div>
-            <div className="flex items-center justify-between px-2 pb-2">
+            <div className="flex items-center justify-between px-2.5 pb-2.5 pt-1">
                 <button
                     type="button"
                     aria-label={`Quitar ${categoria}`}
                     onClick={e => { e.stopPropagation(); onCambiar(-1); }}
-                    className="w-8 h-8 rounded-control bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center active:scale-90 transition"
+                    className="relative flex size-8 items-center justify-center rounded-lg bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border active:scale-90 transition-transform"
                 >
                     <Minus className="w-4 h-4" />
                 </button>
-                <span className={`text-lg font-bold tabular-nums ${activo ? 'text-sauna-green' : 'text-sauna-ink-muted'}`}>
+                <span className={`text-xl font-black tabular-nums transition-colors ${activo ? 'text-sauna-green scale-110' : 'text-sauna-ink-muted'}`}>
                     {valor}
                 </span>
                 <button
                     type="button"
                     aria-label={`Agregar ${categoria}`}
                     onClick={e => { e.stopPropagation(); onCambiar(1); }}
-                    className="w-8 h-8 rounded-control bg-sauna-green-soft hover:bg-sauna-green-hover text-sauna-green flex items-center justify-center active:scale-90 transition"
+                    className="relative flex size-8 items-center justify-center rounded-lg bg-sauna-green-soft text-sauna-green hover:bg-sauna-green hover:text-sauna-on-accent active:scale-90 transition-all shadow-xs"
                 >
                     <Plus className="w-4 h-4" />
                 </button>
@@ -571,16 +563,16 @@ export default function NewIngresoPage() {
          * `pb-6` y no `pb-40`: la barra de acción ya no es `fixed`, así que no
          * hay que reservarle un hueco muerto al final de la página.
          */
-        <div className="max-w-6xl mx-auto pb-6 space-y-4">
+        <div className="mx-auto max-w-[1440px] space-y-5 pb-6">
 
             {/* Encabezado */}
-            <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-sauna-green text-sauna-on-accent rounded-xl shadow-sm">
-                    <Ticket className="w-5 h-5" />
-                </div>
+            <div className="flex items-center gap-3 border-b border-sauna-border pb-4">
+                <span className="rounded-lg p-2 bg-sauna-green-soft text-sauna-green">
+                    <Ticket className="size-5 shrink-0" />
+                </span>
                 <div className="flex-1 min-w-0">
-                    <h1 className="text-lg font-bold text-sauna-ink leading-tight">Nuevo ingreso</h1>
-                    <p className="text-base text-sauna-ink-secondary">
+                    <h1 className="text-xl font-bold text-sauna-ink">Nuevo ingreso</h1>
+                    <p className="text-sm text-sauna-ink-secondary">
                         La cuenta queda abierta y se cobra al salir
                     </p>
                 </div>
@@ -618,7 +610,7 @@ export default function NewIngresoPage() {
                         value={dni}
                         onChange={e => onDniChange(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (dni.length === 0) enfocarNombre(); else enfocarPersonas(); } }}
-                        className="w-full h-12 px-4 text-lg font-semibold tracking-[0.22em] tabular-nums text-center bg-sauna-surface border border-sauna-border rounded-xl outline-none placeholder:tracking-normal placeholder:text-sm placeholder:font-normal placeholder:text-sauna-ink-secondary focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/15 transition"
+                        className="h-12 w-full rounded-control border border-sauna-border bg-sauna-control px-4 text-center text-lg font-semibold tracking-[0.22em] text-sauna-ink tabular-nums outline-none placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-sauna-ink-secondary focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/15 sm:h-10"
                     />
 
                     {/*
@@ -627,7 +619,7 @@ export default function NewIngresoPage() {
                      * forma de llegar al estado `sin_datos`: sin este campo su cuenta se
                      * abría sin nombre.
                      */}
-                    <div className={`h-12 rounded-xl border px-3.5 flex items-center gap-2.5 transition-colors focus-within:border-sauna-green focus-within:ring-2 focus-within:ring-sauna-green/15 ${dniEstado === 'ok' ? 'border-sauna-green/20 bg-sauna-green-soft/60'
+                    <div className={`flex h-12 items-center gap-2.5 rounded-control border px-3.5 focus-within:border-sauna-green focus-within:ring-2 focus-within:ring-sauna-green/15 sm:h-10 ${dniEstado === 'ok' ? 'border-sauna-green/20 bg-sauna-green-soft/60'
                         : dniEstado === 'sin_datos' ? 'border-sauna-warning/20 bg-sauna-warning-soft/60'
                             : 'border-sauna-border bg-sauna-surface'}`}>
                         {dniEstado === 'buscando'
@@ -687,7 +679,7 @@ export default function NewIngresoPage() {
                 <div
                     ref={personasRef}
                     tabIndex={-1}
-                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 outline-none focus:ring-2 focus:ring-sauna-green/20 rounded-xl"
+                    className="grid grid-cols-2 gap-2.5 rounded-control outline-none focus:ring-2 focus:ring-sauna-green/20 sm:grid-cols-3 lg:grid-cols-5"
                 >
                     {(tarifas || []).map((t: any, i: number) => {
                         const key = tarifaToKey(t.categoria);
@@ -726,7 +718,7 @@ export default function NewIngresoPage() {
                             icon={<Search className="w-4 h-4" />}
                         />
                         {coincidencias.length > 0 && (
-                            <div className="absolute z-40 w-full mt-1 bg-sauna-elevated border border-sauna-border sombra-menu rounded-xl shadow-xl overflow-hidden">
+                            <div className="absolute z-40 mt-1 w-full overflow-hidden rounded-card bg-sauna-elevated sombra-menu ring-1 ring-sauna-border/70">
                                 {coincidencias.map((p: any, i: number) => (
                                     <button
                                         key={p.id}
@@ -749,7 +741,7 @@ export default function NewIngresoPage() {
                     </div>
 
                     {consumos.length > 0 && (
-                        <div className="rounded-xl border border-sauna-border divide-y divide-sauna-border overflow-hidden">
+                        <div className="overflow-hidden rounded-control divide-y divide-sauna-border ring-1 ring-sauna-border/70">
                             {consumos.map(c => (
                                 <div key={c.producto_id} className="flex items-center gap-3 px-3 py-2">
                                     <span className="flex-1 min-w-0 text-base font-medium text-sauna-ink truncate">{c.nombre}</span>
@@ -795,10 +787,10 @@ export default function NewIngresoPage() {
                                     key={p.id}
                                     type="button"
                                     onClick={() => agregarProducto(p)}
-                                    className="px-3 py-1.5 rounded-control border border-sauna-border bg-sauna-surface hover:border-sauna-green hover:bg-sauna-green-soft text-left transition active:scale-95"
+                                    className="px-3.5 py-2 rounded-card border border-sauna-border bg-sauna-surface hover:border-sauna-green hover:bg-sauna-green-soft/70 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs active:scale-95"
                                 >
                                     <span className="block text-sm font-medium text-sauna-ink-secondary truncate max-w-[170px]">{p.nombre}</span>
-                                    <span className="block text-sm font-semibold text-sauna-green tabular-nums">S/ {precioDe(p).toFixed(2)}</span>
+                                    <span className="block text-sm font-bold text-sauna-green tabular-nums">S/ {precioDe(p).toFixed(2)}</span>
                                 </button>
                             ))}
                         </div>
@@ -806,28 +798,31 @@ export default function NewIngresoPage() {
                 </Panel>
 
                 {/* 4 · La cuenta */}
-                <Panel className="p-4 sm:p-5 space-y-3 lg:sticky lg:top-4">
-                    <Encabezado paso={4} titulo="La cuenta" />
+                <Panel className="p-4 sm:p-5 space-y-3.5 lg:sticky lg:top-4 border-sauna-border hover:shadow-lg">
+                    <Encabezado paso={4} titulo="La cuenta" icono={<Receipt className="w-3.5 h-3.5" />} />
 
-                    <div className="space-y-1.5 text-base">
+                    <div className="space-y-2 text-base">
                         <div className="flex justify-between">
                             <span className="text-sauna-ink-secondary">
                                 Personas {totalPax > 0 && <span className="text-sauna-ink-muted">({totalPax})</span>}
                             </span>
-                            <span className="font-medium text-sauna-ink tabular-nums">S/ {totalPersonas.toFixed(2)}</span>
+                            <span className="font-semibold text-sauna-ink tabular-nums">S/ {totalPersonas.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between">
                             <span className="text-sauna-ink-secondary">Consumos</span>
-                            <span className="font-medium text-sauna-ink tabular-nums">S/ {totalConsumos.toFixed(2)}</span>
+                            <span className="font-semibold text-sauna-ink tabular-nums">S/ {totalConsumos.toFixed(2)}</span>
                         </div>
-                        <div className="flex justify-between items-baseline pt-2.5 mt-1 border-t border-sauna-border">
-                            <span className="text-sm font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">Cuenta</span>
-                            <span className="text-xl font-bold text-sauna-green tabular-nums">
+                        
+                        {/* Recuadro de cuenta estilo Inicio */}
+                        <div className="rounded-control border border-sauna-green/25 bg-sauna-green-soft/70 p-3 mt-2 flex justify-between items-baseline">
+                            <span className="text-xs font-bold uppercase tracking-[0.14em] text-sauna-green">Total cuenta</span>
+                            <span className="text-2xl font-black text-sauna-green tabular-nums">
                                 S/ {totalCuenta.toFixed(2)}
                             </span>
                         </div>
+
                         {reserva && (
-                            <p className="text-sm text-sauna-warning bg-sauna-warning-soft rounded-control px-2 py-1.5">
+                            <p className="text-xs text-sauna-warning bg-sauna-warning-soft rounded-control px-2.5 py-1.5 border border-sauna-warning/20">
                                 El servicio reservado se suma a la cuenta al vincularla.
                             </p>
                         )}
@@ -955,7 +950,7 @@ export default function NewIngresoPage() {
              * «Abrir cuenta», que es la acción principal de la pantalla.
              */}
             <div className="sticky bottom-24 lg:bottom-4 z-30 pt-2">
-                <div className="rounded-card border border-sauna-border bg-sauna-elevated sombra-flotante pl-4 pr-18 lg:pr-20 py-3 flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3 rounded-card bg-sauna-elevated py-3 pr-18 pl-4 sombra-flotante ring-1 ring-sauna-border/70 lg:pr-20">
                     <div className="mr-auto">
                         <p className="text-xs font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">
                             {pagaAhora ? 'Adelanta ahora' : 'Cuenta'}

@@ -24,12 +24,12 @@ export function Card({ children, className, onClick, hoverable = false, noBackgr
         <div
             onClick={onClick}
             className={clsx(
-                !noBackground && 'bg-sauna-surface border border-sauna-border',
+                !noBackground && 'bg-sauna-surface border border-sauna-border/70 shadow-[var(--sauna-sombra-menu)]',
                 // `group` y `overflow-hidden` no son decorativos: varias pantallas
                 // revelan controles con `group-hover:opacity-100` colgando de esta
                 // tarjeta, y recortan aquí sus adornos absolutos. Quitarlos dejaría
                 // botones invisibles y elementos desbordados.
-                'rounded-card p-4 md:p-6 relative overflow-hidden group',
+                'rounded-card p-4 md:p-5 relative overflow-hidden group',
                 hoverable && 'cursor-pointer transition-colors duration-150 hover:border-sauna-green hover:bg-sauna-green-soft',
                 className
             )}

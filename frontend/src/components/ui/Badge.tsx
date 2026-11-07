@@ -39,12 +39,12 @@ export function Badge({ children, variant = 'neutral', dots = false, className }
     return (
         <span
             className={clsx(
-                'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold border',
+                'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap',
                 variants[variant],
                 className
             )}
         >
-            {dots && <span className={clsx('w-1.5 h-1.5 rounded-full shrink-0', dotVariants[variant])} />}
+            {dots && <span className={clsx('size-1.5 rounded-full shrink-0', dotVariants[variant])} />}
             {children}
         </span>
     );

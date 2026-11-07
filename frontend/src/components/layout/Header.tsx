@@ -4,10 +4,10 @@ import { Bell, User, ChevronDown, LogOut, Settings, PackageX, Menu, Wallet } fro
 import { useAuthStore } from '../../store/useAuthStore';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../api/axios.config';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { useEsAdmin } from '../../hooks/useEsAdmin';
-import { esCocina, inicioDe } from './navegacion';
+import { DESTINOS, esCocina } from './navegacion';
 import { SelectorTema } from './SelectorTema';
 
 export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
@@ -15,6 +15,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
     const [isNotifOpen, setIsNotifOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
     const esAdmin = useEsAdmin();
 
     // Cocina no maneja dinero ni stock: ni caja ni alertas de reposición.
@@ -51,6 +52,9 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
     });
 
     const cajaAbierta = Boolean(sesionCaja);
+    const destinoActual = DESTINOS
+        .filter((destino) => location.pathname === destino.path || location.pathname.startsWith(`${destino.path}/`))
+        .sort((a, b) => b.path.length - a.path.length)[0];
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -71,30 +75,24 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
     };
 
     return (
-        <header className="h-16 shrink-0 flex items-center justify-between gap-2 px-4 md:px-6 sticky top-0 z-20 bg-sauna-surface border-b border-sauna-border print:hidden">
+        <header className="sticky top-0 z-20 flex h-[69px] shrink-0 items-center justify-between gap-3 border-b border-sauna-border bg-sauna-surface px-4 print:hidden sm:px-6 lg:px-[30px]">
             <div className="flex items-center gap-3 min-w-0">
                 {/* Abre la sidebar como drawer por debajo de lg */}
                 <button
+                    type="button"
                     onClick={onMenuClick}
-                    className="lg:hidden shrink-0 p-2 -ml-1 rounded-control text-sauna-ink-secondary transition-colors duration-150 hover:bg-sauna-control hover:text-sauna-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                    className="-ml-1 grid size-10 shrink-0 place-items-center rounded-[9px] text-sauna-ink-secondary hover:bg-sauna-control hover:text-sauna-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green lg:hidden"
                     aria-label="Abrir menú"
                 >
-                    <Menu className="w-5 h-5" />
+                    <Menu className="size-5" />
                 </button>
 
-                <button
-                    onClick={() => navigate(inicioDe(currentRole?.nombre))}
-                    className="flex items-center gap-2.5 min-w-0 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
-                >
-                    <img
-                        src="/logo-tropical.png?v=1"
-                        alt=""
-                        className="h-8 w-8 object-contain shrink-0"
-                    />
-                    <span className="hidden sm:block text-base font-semibold tracking-tight text-sauna-ink truncate">
-                        Sauna Tropical
-                    </span>
-                </button>
+                <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-sauna-ink-muted">Sauna Tropical</p>
+                    <h1 className="truncate text-sm font-bold tracking-[-0.01em] text-sauna-ink sm:text-base">
+                        {destinoActual?.label ?? 'Panel de gestión'}
+                    </h1>
+                </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -103,7 +101,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                     <NavLink
                         to="/caja"
                         className={clsx(
-                            'flex items-center gap-2 h-9 px-3 rounded-control border text-sm font-medium transition-colors duration-150',
+                            'flex h-9 items-center gap-2 rounded-[9px] border px-3 text-sm font-semibold',
                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green',
                             cajaAbierta
                                 ? 'bg-sauna-green-soft border-sauna-green/20 text-sauna-green'
@@ -111,7 +109,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                         )}
                         title={cajaAbierta ? 'Caja abierta' : 'Caja cerrada'}
                     >
-                        <Wallet className="w-4 h-4 shrink-0" />
+                        <Wallet className="size-4 shrink-0" />
                         <span className="hidden sm:inline">{cajaAbierta ? 'Caja abierta' : 'Caja cerrada'}</span>
                     </NavLink>
                 )}
@@ -120,12 +118,13 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                 {operaCaja && (
                     <div className="relative" ref={notifRef}>
                         <button
+                            type="button"
                             onClick={() => setIsNotifOpen(!isNotifOpen)}
                             aria-label="Alertas de stock"
                             aria-expanded={isNotifOpen}
-                            className="relative p-2 rounded-control text-sauna-ink-secondary transition-colors duration-150 hover:bg-sauna-control hover:text-sauna-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                            className="relative grid size-9 place-items-center rounded-[9px] text-sauna-ink-secondary hover:bg-sauna-control hover:text-sauna-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                         >
-                            <Bell className="w-5 h-5" />
+                            <Bell className="size-4" />
                             {lowStockProducts && lowStockProducts.length > 0 && (
                                 <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-sauna-danger text-sauna-on-accent text-xs font-semibold rounded-full flex items-center justify-center cifras">
                                     {lowStockProducts.length}
@@ -142,9 +141,10 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                                     {lowStockProducts && lowStockProducts.length > 0 ? (
                                         lowStockProducts.map((p: any) => (
                                             <button
+                                                type="button"
                                                 key={p.id}
                                                 onClick={() => { navigate('/productos'); setIsNotifOpen(false); }}
-                                                className="w-full text-left p-2.5 hover:bg-sauna-control rounded-control flex gap-3 items-center transition-colors duration-150"
+                                                className="flex w-full items-center gap-3 rounded-control p-2.5 text-left hover:bg-sauna-control"
                                             >
                                                 <span className="p-2 bg-sauna-control rounded-control text-sauna-danger shrink-0">
                                                     <PackageX size={16} />
@@ -174,9 +174,10 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                     debe competir con la operación diaria. */}
                 <div className="relative" ref={profileRef}>
                     <button
+                        type="button"
                         onClick={() => setIsProfileOpen(!isProfileOpen)}
                         aria-expanded={isProfileOpen}
-                        className="flex items-center gap-2 h-9 pl-1.5 pr-2 rounded-control border border-sauna-border transition-colors duration-150 hover:bg-sauna-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                        className="flex h-9 items-center gap-2 rounded-[9px] border border-sauna-border py-1 pr-2 pl-1 hover:bg-sauna-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                     >
                         <span className="w-6 h-6 rounded-full flex items-center justify-center bg-sauna-green text-sauna-on-accent shrink-0">
                             <User className="w-3.5 h-3.5" />
@@ -213,6 +214,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                             )}
 
                             <button
+                                type="button"
                                 onClick={handleLogout}
                                 className="w-full text-left px-4 py-2.5 text-sm flex items-center gap-3 transition-colors duration-150 text-sauna-danger hover:bg-sauna-control"
                             >

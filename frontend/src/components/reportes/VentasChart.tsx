@@ -34,14 +34,14 @@ export function VentasChart({ data }: Props) {
 
     if (!chartData || chartData.length === 0) {
         return (
-            <div className="h-full flex flex-col items-center justify-center text-sauna-ink-muted">
-                <p className="font-bold text-xs uppercase tracking-widest">No hay datos disponibles</p>
+            <div className="flex h-full items-center justify-center text-sauna-ink-muted">
+                <p className="text-sm font-medium">No hay datos disponibles</p>
             </div>
         );
     }
 
     return (
-        <div className="w-full h-full min-h-[300px]">
+        <div className="h-full min-h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                     <defs>
@@ -63,8 +63,8 @@ export function VentasChart({ data }: Props) {
                             }
                         }}
                         stroke={g.eje}
-                        tickMargin={15}
-                        tick={{ fontSize: 10, fontWeight: 700 }}
+                        tickMargin={12}
+                        tick={{ fontSize: 11, fontWeight: 500 }}
                         minTickGap={30}
                     />
                     <YAxis
@@ -72,7 +72,7 @@ export function VentasChart({ data }: Props) {
                         tickLine={false}
                         stroke={g.eje}
                         tickFormatter={(val) => `S/ ${val}`}
-                        tick={{ fontSize: 10, fontWeight: 700 }}
+                        tick={{ fontSize: 11, fontWeight: 500 }}
                     />
                     <Tooltip
                         cursor={{ stroke: g.serie, strokeWidth: 1, strokeDasharray: '4 4' }}
@@ -82,27 +82,27 @@ export function VentasChart({ data }: Props) {
                             backgroundColor: g.tooltipFondo,
                             color: g.tooltipTexto,
                             boxShadow: 'var(--sauna-sombra-menu)',
-                            fontSize: '11px',
-                            fontWeight: 'bold',
-                            padding: '12px'
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            padding: '10px'
                         }}
                         labelFormatter={(val) => {
                             try {
-                                return format(parseISO(val), 'EEEE, dd MMMM yyyy', { locale: es }).toUpperCase();
+                                return format(parseISO(val), 'EEEE, dd MMMM yyyy', { locale: es });
                             } catch (e) {
                                 return val;
                             }
                         }}
-                        formatter={(val: any) => [`S/ ${Number(val).toFixed(2)}`, 'RECAUDACIÓN']}
+                        formatter={(val: any) => [`S/ ${Number(val).toFixed(2)}`, 'Recaudación']}
                     />
                     <Area
                         type="monotone"
                         dataKey="total_ventas"
                         stroke={g.serie}
-                        strokeWidth={4}
+                        strokeWidth={2}
                         fillOpacity={1}
                         fill="url(#colorVentas)"
-                        animationDuration={250}
+                        animationDuration={200}
                     />
                 </AreaChart>
             </ResponsiveContainer>

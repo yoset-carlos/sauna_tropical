@@ -56,16 +56,14 @@ export function PanelTimersActivos() {
     if (timers.length === 0) return null;
 
     return (
-        <Card
-            className={`p-4 sombra-flotante transition-colors duration-200 bg-sauna-elevated border border-sauna-border`}
-        >
+        <Card className="p-4">
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                     <Clock className={`w-5 h-5 text-sauna-green`} />
-                    <h3 className={`font-black uppercase tracking-tight text-base text-sauna-ink`}>Servicios Activos</h3>
+                    <h3 className="text-base font-bold text-sauna-ink">Servicios activos</h3>
                 </div>
                 <span className={`bg-sauna-green-soft text-sauna-green text-xs font-black px-2 py-0.5 rounded-full`}>
-                    {timers.length} EN CURSO
+                    {timers.length} en curso
                 </span>
             </div>
 
@@ -75,18 +73,18 @@ export function PanelTimersActivos() {
                     return (
                         <div
                             key={timer.id}
-                            className={`group relative flex items-center justify-between p-3 rounded-card transition-transform border
+                            className={`group relative flex flex-col items-stretch justify-between gap-3 rounded-control border p-3 sm:flex-row sm:items-center
  ${isPendiente ? 'bg-sauna-control border-sauna-border' :
  timer.vencido ? 'bg-sauna-danger-soft border-sauna-danger/20' :
  timer.minutos_restantes <= 5 ? 'bg-sauna-warning-soft border-sauna-warning/20' :
  timer.minutos_restantes <= 10 ? 'bg-sauna-warning-soft border-sauna-warning/20' :
  'bg-sauna-control border-sauna-border'
- } hover:scale-[1.01]`}
+ }`}
                         >
                             <div className="flex items-center gap-3">
                                 <div className={`w-2 h-2 rounded-full ${isPendiente ? 'bg-sauna-ink-muted' :
                                     timer.vencido ? 'bg-sauna-danger animate-pulse' :
-                                        timer.minutos_restantes <= 5 ? 'bg-sauna-warning animate-bounce' :
+                                        timer.minutos_restantes <= 5 ? 'bg-sauna-warning' :
                                             timer.minutos_restantes <= 10 ? 'bg-sauna-warning' : 'bg-sauna-green'
                                     }`} />
                                 <div>
@@ -101,11 +99,11 @@ export function PanelTimersActivos() {
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center justify-end gap-2">
                                 {isPendiente ? (
                                     <button
                                         onClick={() => handleIniciar(timer)}
-                                        className="h-8 px-3 rounded-control bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-xs font-bold uppercase shadow-sm transition-colors flex items-center gap-1"
+                                        className="flex h-8 items-center gap-1 rounded-control bg-sauna-green px-3 text-xs font-bold text-sauna-on-accent hover:bg-sauna-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauna-green"
                                     >
                                         <Clock className="w-3 h-3" /> Iniciar
                                     </button>

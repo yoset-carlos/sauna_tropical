@@ -26,15 +26,14 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ({ className, variant = 'primary', size = 'md', isLoading, icon, suffix, children, disabled, fullWidth, ...props }, ref) => {
         const baseStyles = clsx(
-            'inline-flex items-center justify-center font-semibold rounded-control',
-            'transition-colors duration-150 ease-out',
+            'inline-flex items-center justify-center whitespace-nowrap font-semibold rounded-[10px]',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green focus-visible:ring-offset-2 focus-visible:ring-offset-sauna-surface',
             'disabled:opacity-50 disabled:cursor-not-allowed'
         );
 
         const variants = {
             primary: 'bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover',
-            secondary: 'bg-sauna-surface text-sauna-ink border border-sauna-border-strong hover:bg-sauna-control',
+            secondary: 'bg-sauna-control text-sauna-ink border border-transparent hover:bg-sauna-border',
             danger: 'bg-sauna-danger text-sauna-on-accent hover:brightness-90',
             ghost: 'text-sauna-ink-secondary hover:bg-sauna-control hover:text-sauna-ink',
             outline: 'border border-sauna-green text-sauna-green hover:bg-sauna-green-soft',
@@ -42,8 +41,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
         const sizes = {
             sm: 'min-h-8 px-3 py-1.5 text-xs gap-1.5',
-            md: 'min-h-10 px-4 py-2 text-sm gap-2',
-            lg: 'min-h-11 px-6 py-2.5 text-base gap-2.5',
+            md: 'min-h-9 px-3 py-2 text-sm gap-2',
+            lg: 'min-h-11 px-4 py-2.5 text-sm gap-2',
         };
 
         return (

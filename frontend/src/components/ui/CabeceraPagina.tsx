@@ -40,7 +40,7 @@ export function CabeceraPagina({
         >
             <div className="min-w-0">
                 <div className="flex items-baseline gap-2 flex-wrap">
-                    <h1 className="text-xl md:text-2xl font-semibold text-sauna-ink">
+                    <h1 className="text-xl font-bold tracking-[-0.02em] text-sauna-ink md:text-2xl">
                         {titulo}
                     </h1>
                     {contador && (

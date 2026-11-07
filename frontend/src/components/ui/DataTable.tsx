@@ -132,8 +132,8 @@ function BotonPagina({
 const DEFAULT_THEAD_ROW = 'bg-sauna-control text-sauna-ink-muted border-sauna-border border-b';
 const DEFAULT_TBODY = 'divide-y divide-sauna-border';
 const DEFAULT_ROW = 'hover:bg-sauna-green-soft transition-colors duration-150 group';
-const DEFAULT_HEADER_CELL = 'px-3 py-3 lg:px-6 lg:py-4 font-semibold uppercase tracking-wide text-xs';
-const DEFAULT_BODY_CELL = 'px-3 py-3 lg:px-6 lg:py-4';
+const DEFAULT_HEADER_CELL = 'px-3 py-2.5 lg:px-4 font-semibold whitespace-nowrap text-xs';
+const DEFAULT_BODY_CELL = 'px-3 py-3 lg:px-4';
 
 export function DataTable<T>({
     columns,

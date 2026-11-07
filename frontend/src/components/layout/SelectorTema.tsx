@@ -49,7 +49,7 @@ export function SelectorTema() {
                             htmlFor={`tema-${valor}`}
                             className="flex min-h-10 flex-col items-center justify-center gap-1 rounded-control cursor-pointer text-xs font-medium text-sauna-ink-secondary transition-colors duration-150 hover:bg-sauna-control peer-checked:bg-sauna-green-soft peer-checked:text-sauna-green peer-focus-visible:ring-2 peer-focus-visible:ring-sauna-green"
                         >
-                            <Icono className="w-4 h-4" aria-hidden="true" />
+                            <Icono className="size-4" aria-hidden="true" />
                             {etiqueta}
                         </label>
                     </div>

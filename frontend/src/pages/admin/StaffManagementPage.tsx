@@ -1,8 +1,8 @@
 // frontend/src/pages/admin/StaffManagementPage.tsx
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { UserPlus, Edit, Shield, Trash2 } from 'lucide-react';
-import { Card, Button, Input, Spinner, Badge } from '../../components/ui';
+import { UserPlus, Edit, Trash2 } from 'lucide-react';
+import { Button, Input, Spinner, Badge, CabeceraPagina, EstadoVacio } from '../../components/ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
 import { StaffEditModal } from '../../components/staff/StaffEditModal';
@@ -97,51 +97,52 @@ export default function StaffManagementPage() {
     };
 
     return (
-        <div className="space-y-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink tracking-tight">Gestión de Personal</h1>
-                    <p className="text-sauna-ink-secondary font-medium">Administrar usuarios y roles</p>
-                </div>
-                <div className="flex gap-3">
+        <div className="space-y-6">
+            <CabeceraPagina
+                titulo="Personal"
+                descripcion="Administra usuarios, roles y acceso al sistema."
+                contador={filteredUsers ? `${filteredUsers.length} usuarios` : undefined}
+                acciones={(
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                     <Input
                         placeholder="Buscar personal..."
-                        className="w-full md:w-80"
+                        aria-label="Buscar personal"
+                        name="buscar-personal"
+                        className="w-full sm:w-64"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                    <Button icon={<UserPlus className="w-5 h-5" />} onClick={handleNew}>
-                        Nuevo Usuario
+                    <Button icon={<UserPlus className="size-4" />} onClick={handleNew}>
+                        Nuevo usuario
                     </Button>
-                </div>
-            </div>
+                    </div>
+                )}
+            />
 
             {isLoading ? (
                 <div className="h-96 flex items-center justify-center"><Spinner size="lg" /></div>
             ) : (
-                <div className="grid grid-cols-1 gap-4">
+                <div className="divide-y divide-sauna-border border-y border-sauna-border">
                     {filteredUsers?.map((user) => (
-                        <Card key={user.id} className="p-6 hover:shadow-lg transition-colors">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-4">
+                        <div key={user.id} className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="flex min-w-0 items-center gap-3">
                                     {user.foto_perfil ? (
                                         <img
                                             src={user.foto_perfil}
                                             alt={user.nombre_completo}
-                                            className="w-16 h-16 rounded-full object-cover border-2 border-sauna-green"
+                                            className="size-11 shrink-0 rounded-[10px] object-cover outline outline-1 -outline-offset-1 outline-sauna-border"
                                         />
                                     ) : (
-                                        <div className="w-16 h-16 rounded-full bg-sauna-green flex items-center justify-center text-sauna-on-accent font-bold text-2xl">
+                                        <div className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-sauna-control font-bold text-sauna-green">
                                             {user.nombre_completo.charAt(0)}
                                         </div>
                                     )}
-                                    <div>
-                                        <h3 className="text-lg font-bold text-sauna-ink">{user.nombre_completo}</h3>
-                                        <p className="text-sm text-sauna-ink-secondary">@{user.username}</p>
-                                        <div className="flex gap-2 mt-2">
+                                    <div className="min-w-0">
+                                        <h3 className="truncate font-bold text-sauna-ink">{user.nombre_completo}</h3>
+                                        <p className="font-mono text-sm text-sauna-ink-secondary">@{user.username}</p>
+                                        <div className="mt-1.5 flex flex-wrap gap-1.5">
                                             {user.roles?.split(', ').map((role, idx) => (
-                                                <Badge key={idx} variant="info" className="text-xs">
-                                                    <Shield className="w-3 h-3 mr-1" />
+                                                <Badge key={idx} variant="neutral">
                                                     {role}
                                                 </Badge>
                                             ))}
@@ -149,15 +150,14 @@ export default function StaffManagementPage() {
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-3">
-
-                                    <div className="text-right mr-4">
-                                        <p className="text-xs text-sauna-ink-secondary mb-1">Estado</p>
+                                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                                    <div>
                                         <button
+                                            type="button"
                                             onClick={() => toggleActivoMutation.mutate(user.id)}
-                                            className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${user.activo
-                                                ? 'bg-sauna-green-soft text-sauna-green hover:bg-sauna-green-hover'
-                                                : 'bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger'
+                                            className={`min-h-8 rounded-full px-3 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauna-green ${user.activo
+                                                ? 'bg-sauna-green-soft text-sauna-green'
+                                                : 'bg-sauna-danger-soft text-sauna-danger'
                                                 }`}
                                         >
                                             {user.activo ? 'Activo' : 'Inactivo'}
@@ -167,7 +167,7 @@ export default function StaffManagementPage() {
                                     <Button
                                         variant="secondary"
                                         size="sm"
-                                        icon={<Edit className="w-4 h-4" />}
+                                        icon={<Edit className="size-4" />}
                                         onClick={() => handleEdit(user)}
                                     >
                                         Editar
@@ -176,21 +176,18 @@ export default function StaffManagementPage() {
                                     <Button
                                         variant="danger"
                                         size="sm"
-                                        icon={<Trash2 className="w-4 h-4" />}
+                                        icon={<Trash2 className="size-4" />}
                                         isLoading={eliminarMutation.isPending && eliminarMutation.variables === user.id}
                                         onClick={() => handleDelete(user)}
                                     >
                                         Eliminar
                                     </Button>
                                 </div>
-                            </div>
-                        </Card>
+                        </div>
                     ))}
 
                     {filteredUsers?.length === 0 && (
-                        <div className="col-span-full py-20 text-center">
-                            <p className="text-sauna-ink-muted font-medium">No se encontraron usuarios</p>
-                        </div>
+                        <EstadoVacio titulo="No se encontraron usuarios" descripcion="Prueba con otro nombre o usuario." />
                     )}
                 </div>
             )}

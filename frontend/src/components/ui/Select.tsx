@@ -19,15 +19,15 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         return (
             <div className="w-full space-y-1.5">
                 {label && (
-                    <label className="block text-sm font-semibold text-sauna-ink-secondary">
+                    <label htmlFor={props.id} className="block text-sm font-semibold text-sauna-ink-secondary">
                         {label}
                     </label>
                 )}
                 <select
                     ref={ref}
                     className={clsx(
-                        'w-full min-h-10 pl-3 pr-8 py-2 bg-sauna-control border rounded-control outline-none appearance-none',
-                        'transition-colors duration-150 text-sauna-ink cursor-pointer',
+                        'w-full min-h-10 pl-3 pr-8 py-2 bg-sauna-control border rounded-[10px] outline-none appearance-none max-sm:text-base',
+                        'text-sauna-ink cursor-pointer',
                         error
                             ? 'border-sauna-danger focus:ring-2 focus:ring-sauna-danger/30'
                             : 'border-sauna-border-strong focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30',
