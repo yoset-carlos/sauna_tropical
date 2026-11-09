@@ -1,5 +1,5 @@
 // frontend/src/components/ui/Modal.tsx
-import { useId, useRef } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useDialogoModal } from '../../hooks/useDialogoModal';
 
@@ -22,6 +22,26 @@ const sizeClasses = {
 export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalProps) {
     const dialogRef = useRef<HTMLDivElement>(null);
     const titleId = useId();
+    const [visibleArea, setVisibleArea] = useState<React.CSSProperties>();
+
+    useLayoutEffect(() => {
+        if (!isOpen || !window.visualViewport) return;
+        const viewport = window.visualViewport;
+        const update = () => setVisibleArea({
+            left: viewport.offsetLeft,
+            top: viewport.offsetTop,
+            width: viewport.width,
+            height: viewport.height,
+        });
+        update();
+        viewport.addEventListener('resize', update);
+        viewport.addEventListener('scroll', update);
+        return () => {
+            viewport.removeEventListener('resize', update);
+            viewport.removeEventListener('scroll', update);
+            setVisibleArea(undefined);
+        };
+    }, [isOpen]);
 
     // Scroll bloqueado, foco atrapado y devuelto, y `Escape` para cerrar. Vivía
     // aquí dentro; se sacó a un hook cuando el panel de ayuda y la paleta de
@@ -31,7 +51,7 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-0 sm:p-4">
+        <div className="fixed inset-0 z-60 flex items-center justify-center overflow-hidden p-0 sm:p-4" style={visibleArea}>
             {/* Fondo. El difuminado se va: el documento visual reserva la sombra y
                 el desenfoque para lo que flota, y con un velo sólido basta. */}
             <div
@@ -57,7 +77,7 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
                 className={`
                     relative w-full outline-none anima-entrada
                     rounded-none sm:rounded-modal
-                    h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[85vh]
+                    h-full max-h-full sm:h-auto sm:max-h-[85vh]
                     ${sizeClasses[size]}
                     bg-sauna-elevated border border-sauna-border sombra-flotante
                     overflow-hidden flex flex-col
