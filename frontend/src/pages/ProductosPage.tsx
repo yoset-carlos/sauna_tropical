@@ -106,6 +106,14 @@ function getCategoriaEstilo(nombre: string) {
     };
 }
 
+/** Montos grandes en forma corta para que quepan en una tarjeta de móvil. */
+function formatearSolesCorto(valor: number): string {
+    if (valor >= 1_000_000) {
+        return `S/ ${new Intl.NumberFormat('es-PE', { notation: 'compact', maximumFractionDigits: 2 }).format(valor)}`;
+    }
+    return `S/ ${valor.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 export default function ProductosPage() {
     const queryClient = useQueryClient();
     const confirmar = useConfirmacion();
@@ -291,16 +299,16 @@ export default function ProductosPage() {
 
                 <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex items-center gap-4">
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 shadow-inner backdrop-blur-md ring-1 ring-white/25">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 shadow-inner backdrop-blur-md ring-1 ring-white/25 sm:h-14 sm:w-14">
                             {activeLocation === 'COCINA' ? (
                                 <ChefHat className="h-7 w-7 text-amber-300" />
                             ) : (
                                 <Boxes className="h-7 w-7 text-emerald-300" />
                             )}
                         </div>
-                        <div>
-                            <div className="flex items-center gap-2.5">
-                                <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
+                        <div className="min-w-0">
+                            <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+                                <h1 className="text-xl font-black leading-tight tracking-tight text-white sm:text-3xl">
                                     {activeLocation === 'COCINA' ? 'Inventario de Cocina' : 'Catálogo e Inventario'}
                                 </h1>
                                 <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-emerald-100 backdrop-blur-sm">
@@ -308,7 +316,7 @@ export default function ProductosPage() {
                                     {activeLocation === 'COCINA' ? 'Costos & Insumos' : 'Recepción & Ventas'}
                                 </span>
                             </div>
-                            <p className="mt-1 text-sm text-emerald-100/90 sm:text-base">
+                            <p className="mt-1 hidden text-sm text-emerald-100/90 sm:block sm:text-base">
                                 {activeLocation === 'COCINA'
                                     ? 'Monitoreo de insumos, costos, consumo y mermas culinarias.'
                                     : 'Control de existencias, precios de venta, alquileres y servicios.'}
@@ -445,7 +453,7 @@ export default function ProductosPage() {
                 <motion.div
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.15 }}
-                    className="rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm transition-all hover:border-teal-500/50 hover:shadow-md"
+                    className="min-w-0 rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm transition-all hover:border-teal-500/50 hover:shadow-md"
                 >
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase tracking-wider text-sauna-ink-muted">Valorización</span>
@@ -454,8 +462,11 @@ export default function ProductosPage() {
                         </div>
                     </div>
                     <div className="mt-2 flex items-baseline gap-2">
-                        <span className="text-2xl font-black tracking-tight text-teal-600 dark:text-teal-400 sm:text-3xl">
-                            S/ {stats.valorTotal.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        <span
+                            title={`S/ ${stats.valorTotal.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                            className="cifras truncate text-sm font-black text-teal-600 dark:text-teal-400 min-[400px]:text-xl sm:text-3xl sm:tracking-tight"
+                        >
+                            {formatearSolesCorto(stats.valorTotal)}
                         </span>
                     </div>
                     <div className="mt-2 flex items-center gap-1 text-xs font-medium text-sauna-ink-muted">
@@ -696,7 +707,7 @@ export default function ProductosPage() {
                                                     </span>
                                                 )}
                                                 {p.ubicacion && (
-                                                    <span className="text-[11px] font-medium text-sauna-ink-muted">
+                                                    <span className="hidden text-[11px] font-medium text-sauna-ink-muted md:inline">
                                                         • {p.ubicacion}
                                                     </span>
                                                 )}
@@ -708,6 +719,7 @@ export default function ProductosPage() {
                         },
                         {
                             key: 'tipo',
+                            mobile: 'hidden',
                             header: activeLocation === 'COCINA' ? 'Unidad' : 'Categoría / Tipo',
                             cellClassName: 'py-3.5',
                             cell: (p: any) => {
@@ -770,7 +782,7 @@ export default function ProductosPage() {
                                 return (
                                     <div className="space-y-0.5">
                                         <div className="flex items-center gap-1.5">
-                                            <span className={`text-base font-black ${
+                                            <span className={`cifras text-base font-black ${
                                                 p.tipo === 'ALQUILER'
                                                     ? 'text-sky-600 dark:text-sky-400'
                                                     : 'text-emerald-600 dark:text-emerald-400'
@@ -783,8 +795,8 @@ export default function ProductosPage() {
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="flex items-center gap-1.5 text-xs text-sauna-ink-muted">
-                                            <span>Costo: S/ {costo.toFixed(2)}</span>
+                                        <div className="cifras flex items-center gap-1.5 text-xs text-sauna-ink-muted">
+                                            {costo > 0 && <span>Costo: S/ {costo.toFixed(2)}</span>}
                                             {tieneGanancia && (
                                                 <span className="inline-flex items-center text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                                                     +{margen}%
@@ -829,7 +841,7 @@ export default function ProductosPage() {
                                 return (
                                     <div className="flex flex-col items-center gap-1">
                                         <div className="flex items-baseline gap-1">
-                                            <span className={`text-xl font-black ${
+                                            <span className={`cifras text-xl font-black ${
                                                 esCritico
                                                     ? 'text-rose-600 dark:text-rose-400'
                                                     : esBajo
@@ -877,7 +889,7 @@ export default function ProductosPage() {
                                 const sinStock = !Boolean(Number(p.controla_stock));
 
                                 return (
-                                    <div className="flex items-center justify-end gap-1.5 opacity-100 transition-opacity md:opacity-80 md:group-hover:opacity-100">
+                                    <div className="flex items-center justify-end gap-2 opacity-100 transition-opacity md:gap-1.5 md:opacity-80 md:group-hover:opacity-100">
                                         {/* Botón Abastecer / Ajustar Stock */}
                                         {!sinStock && (
                                             <motion.button
@@ -885,10 +897,10 @@ export default function ProductosPage() {
                                                 whileTap={{ scale: 0.95 }}
                                                 onClick={() => handleAjuste(p)}
                                                 title="Ajustar o abastecer stock"
-                                                className="flex items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-bold text-emerald-600 transition-all hover:bg-emerald-600 hover:text-white dark:bg-emerald-500/20 dark:text-emerald-300 dark:hover:bg-emerald-600"
+                                                className="flex min-h-10 items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-600 transition-all hover:bg-emerald-600 hover:text-white md:min-h-8 md:px-2.5 dark:bg-emerald-500/20 dark:text-emerald-300 dark:hover:bg-emerald-600"
                                             >
                                                 <ArrowUpDown className="h-3.5 w-3.5" />
-                                                <span className="hidden sm:inline">
+                                                <span>
                                                     {activeLocation === 'COCINA' ? 'Abastecer' : 'Stock'}
                                                 </span>
                                             </motion.button>
@@ -901,10 +913,10 @@ export default function ProductosPage() {
                                                 whileTap={{ scale: 0.95 }}
                                                 onClick={() => handleAjuste(p)}
                                                 title="Registrar merma o consumo"
-                                                className="flex items-center gap-1 rounded-xl border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs font-bold text-amber-600 transition-all hover:bg-amber-600 hover:text-white dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-600"
+                                                className="flex min-h-10 items-center gap-1 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-600 transition-all hover:bg-amber-600 hover:text-white md:min-h-8 md:px-2.5 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-600"
                                             >
                                                 <MinusCircle className="h-3.5 w-3.5" />
-                                                <span className="hidden sm:inline">Salida</span>
+                                                <span>Salida</span>
                                             </motion.button>
                                         )}
 
@@ -914,7 +926,7 @@ export default function ProductosPage() {
                                             whileTap={{ scale: 0.95 }}
                                             onClick={() => handleEdit(p)}
                                             title="Editar producto"
-                                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-600 transition-all hover:bg-sky-600 hover:text-white dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-600"
+                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/30 md:h-8 md:w-8 bg-sky-500/10 text-sky-600 transition-all hover:bg-sky-600 hover:text-white dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-600"
                                         >
                                             <Edit className="h-3.5 w-3.5" />
                                         </motion.button>
@@ -926,7 +938,7 @@ export default function ProductosPage() {
                                             onClick={() => handleDelete(p)}
                                             title="Eliminar producto"
                                             disabled={deleteMutation.isPending && selectedProducto?.id === p.id}
-                                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-600 transition-all hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-600"
+                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-500/30 md:h-8 md:w-8 bg-rose-500/10 text-rose-600 transition-all hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-600"
                                         >
                                             {deleteMutation.isPending && selectedProducto?.id === p.id ? (
                                                 <Spinner size="sm" />
