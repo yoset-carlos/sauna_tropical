@@ -132,7 +132,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
             title={producto ? 'Editar producto' : 'Nuevo producto'}
             size="lg"
         >
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="min-w-0 space-y-5 pb-2 sm:pb-0">
                 {/* SECCIÓN 1: INFORMACIÓN BÁSICA */}
                 <div className="space-y-4">
                     <div className="border-b border-sauna-border pb-2">
@@ -151,7 +151,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                             className="text-base"
                         />
                         {formData.categoria_id === '13' && (
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 {['1/2 Jarra', 'Jarra Entera', 'Vaso'].map(size => (
                                     <button
                                         key={size}
@@ -328,7 +328,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                 </div>
 
                 {/* SECCIÓN 3: INVENTARIO */}
-                <div className="flex items-start gap-3 rounded-[10px] bg-sauna-control p-3 ring-1 ring-sauna-border">
+                <div className="flex min-w-0 items-start gap-3 rounded-[10px] bg-sauna-control p-3 ring-1 ring-sauna-border">
                     <input
                         type="checkbox"
                         id="controla_stock"
@@ -343,7 +343,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                         }}
                         className="mt-0.5 h-5 w-5 rounded border-sauna-border-strong text-sauna-green focus:ring-sauna-green"
                     />
-                    <label htmlFor="controla_stock" className="flex-1 cursor-pointer">
+                    <label htmlFor="controla_stock" className="min-w-0 flex-1 cursor-pointer">
                         <span className="block text-sm font-bold text-sauna-ink">Controlar stock de este producto</span>
                         <span className="mt-1 block text-xs text-sauna-ink-muted">
                             {formData.controla_stock
@@ -454,7 +454,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                 </div>
 
                 {/* BOTONES */}
-                <div className="flex flex-col-reverse gap-2 border-t border-sauna-border pt-4 sm:flex-row sm:justify-end">
+                <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-sauna-border bg-sauna-elevated px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_16px_-12px_rgba(0,0,0,0.25)] sm:static sm:mx-0 sm:flex-row sm:justify-end sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4 sm:shadow-none">
                     <Button
                         type="button"
                         variant="secondary"

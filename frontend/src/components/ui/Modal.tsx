@@ -57,7 +57,7 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
                 className={`
                     relative w-full outline-none anima-entrada
                     rounded-none sm:rounded-modal
-                    h-full sm:h-auto max-h-screen sm:max-h-[85vh]
+                    h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[85vh]
                     ${sizeClasses[size]}
                     bg-sauna-elevated border border-sauna-border sombra-flotante
                     overflow-hidden flex flex-col
