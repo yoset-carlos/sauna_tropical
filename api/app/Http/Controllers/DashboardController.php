@@ -75,13 +75,13 @@ final class DashboardController extends Controller
         $stock = Db::one("
             SELECT COUNT(*) as bajo_stock
             FROM productos
-            WHERE stock <= stock_minimo AND activo = 1 AND tipo IN ('VENTA', 'ALQUILER')
+            WHERE controla_stock = 1 AND stock <= stock_minimo AND activo = 1
         ");
 
         $productosStockBajo = Db::all("
             SELECT id, nombre, stock, stock_minimo, tipo, ubicacion
             FROM productos
-            WHERE stock <= stock_minimo AND activo = 1 AND tipo IN ('VENTA', 'ALQUILER')
+            WHERE controla_stock = 1 AND stock <= stock_minimo AND activo = 1
             ORDER BY stock ASC
             LIMIT 10
         ");

@@ -166,17 +166,19 @@ export default function ProductosPage() {
     // Estadísticas / KPIs de inventario
     const stats = useMemo(() => {
         let total = baseProductos.length;
+        let controlados = 0;
         let stockBajo = 0;
         let agotados = 0;
         let valorTotal = 0;
 
         baseProductos.forEach((p: any) => {
-            const sinControl = p.tipo === 'SERVICIO' || p.tipo === 'ALQUILER' || (activeLocation === 'COCINA' && (p.categoria_id === 3 || p.categoria_id === 13));
+            const sinControl = !Boolean(Number(p.controla_stock));
             const stockActual = Number(p.stock) || 0;
             const stockMin = Number(p.stock_minimo) || 0;
             const costoUnit = Number(p.costo) || Number(p.precio_venta) || 0;
 
             if (!sinControl) {
+                controlados++;
                 if (stockActual <= 0) {
                     agotados++;
                 } else if (stockActual <= stockMin) {
@@ -188,7 +190,7 @@ export default function ProductosPage() {
 
         return {
             total,
-            disponibles: total - stockBajo - agotados,
+            disponibles: controlados - stockBajo - agotados,
             stockBajo,
             agotados,
             valorTotal,
@@ -215,7 +217,7 @@ export default function ProductosPage() {
 
             // Filtro por alerta de stock
             let matchesAlerta = true;
-            const sinControl = p.tipo === 'SERVICIO' || p.tipo === 'ALQUILER' || (activeLocation === 'COCINA' && (p.categoria_id === 3 || p.categoria_id === 13));
+            const sinControl = !Boolean(Number(p.controla_stock));
             if (filtroAlerta === 'BAJO') {
                 matchesAlerta = !sinControl && p.stock > 0 && p.stock <= p.stock_minimo;
             } else if (filtroAlerta === 'AGOTADO') {
@@ -709,7 +711,7 @@ export default function ProductosPage() {
                             header: activeLocation === 'COCINA' ? 'Unidad' : 'Categoría / Tipo',
                             cellClassName: 'py-3.5',
                             cell: (p: any) => {
-                                if (activeLocation === 'COCINA') {
+                                if (activeLocation === 'COCINA' && Boolean(Number(p.controla_stock))) {
                                     return (
                                         <Badge variant="neutral" className="font-mono text-xs font-bold">
                                             {p.unidad_medida || 'UND'}
@@ -801,8 +803,7 @@ export default function ProductosPage() {
                             mobile: 'meta',
                             cellClassName: 'py-3.5',
                             cell: (p: any) => {
-                                const sinControl = p.tipo === 'SERVICIO' || p.tipo === 'ALQUILER' ||
-                                    (activeLocation === 'COCINA' && (p.categoria_id === 3 || p.categoria_id === 13));
+                                const sinControl = !Boolean(Number(p.controla_stock));
 
                                 if (sinControl) {
                                     return (
@@ -873,8 +874,7 @@ export default function ProductosPage() {
                             headerClassName: 'pr-6 font-bold text-sauna-ink',
                             cellClassName: 'pr-6 py-3.5',
                             cell: (p: any) => {
-                                const sinStock = (p.tipo === 'SERVICIO' && activeLocation !== 'COCINA') ||
-                                    p.categoria_id === 3 || p.categoria_id === 13;
+                                const sinStock = !Boolean(Number(p.controla_stock));
 
                                 return (
                                     <div className="flex items-center justify-end gap-1.5 opacity-100 transition-opacity md:opacity-80 md:group-hover:opacity-100">
@@ -895,7 +895,7 @@ export default function ProductosPage() {
                                         )}
 
                                         {/* Botón Salida Cocina */}
-                                        {activeLocation === 'COCINA' && p.categoria_id !== 3 && p.categoria_id !== 13 && (
+                                        {activeLocation === 'COCINA' && Boolean(Number(p.controla_stock)) && (
                                             <motion.button
                                                 whileHover={{ scale: 1.05 }}
                                                 whileTap={{ scale: 0.95 }}

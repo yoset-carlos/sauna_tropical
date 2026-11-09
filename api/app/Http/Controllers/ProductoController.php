@@ -20,17 +20,10 @@ use Throwable;
 /**
  * Inventario: productos, stock e historial de movimientos.
  *
- * Aquí conviven varias definiciones incompatibles de la misma idea, y se
- * conservan todas porque cambiar cualquiera altera saldos de inventario:
- *
- *   - "stock bajo" en `getAlertasStock()`: excluye SERVICIO, ALQUILER y la
- *     categoría 4, mientras que `DashboardController` usa `tipo IN (VENTA,
- *     ALQUILER)`. Dos endpoints, dos respuestas distintas para la misma pregunta.
- *   - `ajustarStock()` es el ÚNICO camino que bloquea la fila (`FOR UPDATE`) y
- *     prohíbe stock negativo. `update()` escribe el stock directamente, sin
- *     bloqueo ni validación, así que puede pisar un descuento concurrente.
- *
- * Ver el landmine D-4 en HALLAZGOS.md.
+ * Las alertas, ajustes y movimientos de existencias respetan `controla_stock`.
+ * `ajustarStock()` bloquea la fila y prohíbe saldos negativos; la edición del
+ * producto conserva el comportamiento histórico de actualizar directamente el
+ * saldo configurado.
  */
 final class ProductoController extends Controller
 {
@@ -52,7 +45,7 @@ final class ProductoController extends Controller
         return Legacy::success(Db::all("
             SELECT id, nombre, stock, stock_minimo
             FROM productos
-            WHERE stock <= stock_minimo AND activo = 1 AND tipo NOT IN ('SERVICIO', 'ALQUILER') AND categoria_id != 4
+            WHERE controla_stock = 1 AND stock <= stock_minimo AND activo = 1
         "));
     }
 
@@ -77,11 +70,16 @@ final class ProductoController extends Controller
          */
 
         try {
+            $controlaStock = array_key_exists('controla_stock', $input)
+                ? (int) filter_var($input['controla_stock'], FILTER_VALIDATE_BOOLEAN)
+                : (int) (!in_array($input['tipo'], ['SERVICIO', 'ALQUILER'], true)
+                    && !in_array((int) ($input['categoria_id'] ?? 0), [3, 4, 5, 13], true));
+
             $id = Db::insert("
                 INSERT INTO productos (
                     codigo, nombre, categoria_id, tipo, ubicacion, unidad_medida, descripcion,
-                    precio_venta, precio_alquiler, stock, stock_minimo, activo, duracion_minutos
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+                    precio_venta, precio_alquiler, stock, stock_minimo, controla_stock, activo, duracion_minutos
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
             ", [
                 !empty($input['codigo']) ? $input['codigo'] : null,
                 $input['nombre'],
@@ -94,6 +92,7 @@ final class ProductoController extends Controller
                 !empty($input['precio_alquiler']) ? $input['precio_alquiler'] : 0,
                 !empty($input['stock']) ? $input['stock'] : 0,
                 !empty($input['stock_minimo']) ? $input['stock_minimo'] : 5,
+                $controlaStock,
                 !empty($input['duracion_minutos']) ? $input['duracion_minutos'] : null,
             ]);
 
@@ -120,15 +119,23 @@ final class ProductoController extends Controller
             // OJO: el legacy NO comprueba que el producto exista. Con un id
             // inexistente el UPDATE no afecta a ninguna fila y aun así responde
             // 200 «Producto actualizado correctamente». Se conserva.
-            $actual = Db::one('SELECT stock FROM productos WHERE id = ?', [$id]);
+            $actual = Db::one('SELECT stock, controla_stock FROM productos WHERE id = ?', [$id]);
             $stockAnterior = (float) ($actual['stock'] ?? 0);
-            $nuevoStock    = (float) ($input['stock'] ?? 0);
+            $controlaStock = array_key_exists('controla_stock', $input)
+                ? (int) filter_var($input['controla_stock'], FILTER_VALIDATE_BOOLEAN)
+                : (int) ($actual['controla_stock'] ?? 1);
+            $nuevoStock = $controlaStock ? (float) ($input['stock'] ?? 0) : $stockAnterior;
+
+            if ($actual && !(bool) $actual['controla_stock'] && $controlaStock
+                && (!isset($input['stock']) || trim((string) $input['stock']) === '' || !is_numeric($input['stock']) || (float) $input['stock'] < 0)) {
+                throw ApiException::make('Ingresa el stock físico actual para activar el control', 422);
+            }
 
             Db::run("
                 UPDATE productos SET
                     codigo = ?, nombre = ?, categoria_id = ?, tipo = ?, ubicacion = ?, unidad_medida = ?,
                     descripcion = ?, precio_venta = ?, precio_alquiler = ?,
-                    stock = ?, stock_minimo = ?, activo = ?, duracion_minutos = ?
+                    stock = ?, stock_minimo = ?, controla_stock = ?, activo = ?, duracion_minutos = ?
                 WHERE id = ?
             ", [
                 !empty($input['codigo']) ? $input['codigo'] : null,
@@ -142,6 +149,7 @@ final class ProductoController extends Controller
                 !empty($input['precio_alquiler']) ? $input['precio_alquiler'] : 0,
                 $nuevoStock,
                 !empty($input['stock_minimo']) ? $input['stock_minimo'] : 5,
+                $controlaStock,
                 $input['activo'] ?? 1,
                 !empty($input['duracion_minutos']) ? $input['duracion_minutos'] : null,
                 $id,
@@ -181,10 +189,13 @@ final class ProductoController extends Controller
         try {
             $nuevoStock = \Illuminate\Support\Facades\DB::transaction(function () use ($input) {
                 // Único punto del sistema que bloquea la fila antes de tocar stock.
-                $producto = Db::one('SELECT stock FROM productos WHERE id = ? FOR UPDATE', [$input['producto_id']]);
+                $producto = Db::one('SELECT stock, controla_stock FROM productos WHERE id = ? FOR UPDATE', [$input['producto_id']]);
 
                 if (!$producto) {
                     throw new \RuntimeException('Producto no encontrado');
+                }
+                if (!(bool) $producto['controla_stock']) {
+                    throw new \RuntimeException('Este producto no tiene control de stock');
                 }
 
                 $stockAnterior = (int) $producto['stock'];

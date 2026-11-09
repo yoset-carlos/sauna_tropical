@@ -85,7 +85,7 @@ export default function PerdidasPage() {
                                 required
                             >
                                 <option value="">Seleccionar…</option>
-                                {productos?.map((p: any) => (
+                                {productos?.filter((p: any) => Boolean(Number(p.controla_stock))).map((p: any) => (
                                     <option key={p.id} value={p.id}>{p.nombre} (Stock: {p.stock})</option>
                                 ))}
                             </select>

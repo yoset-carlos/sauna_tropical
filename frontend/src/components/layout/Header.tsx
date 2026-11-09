@@ -31,7 +31,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
             const res = await api.get('/productos');
             const data = res.data.data;
             if (!Array.isArray(data)) return [];
-            return data.filter((p: any) => p.stock <= p.stock_minimo);
+            return data.filter((p: any) => Boolean(Number(p.controla_stock)) && p.stock <= p.stock_minimo);
         },
         refetchInterval: 60000,
         enabled: operaCaja,

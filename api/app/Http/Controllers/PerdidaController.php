@@ -46,6 +46,11 @@ final class PerdidaController extends Controller
 
         try {
             \Illuminate\Support\Facades\DB::transaction(function () use ($input) {
+                $producto = Db::one('SELECT controla_stock FROM productos WHERE id = ? FOR UPDATE', [$input['producto_id']]);
+                if (!$producto || !(bool) $producto['controla_stock']) {
+                    throw ApiException::make('El producto no tiene control de stock', 422);
+                }
+
                 Db::insert(
                     'INSERT INTO perdidas (producto_id, cantidad, motivo, responsable_id) VALUES (?, ?, ?, ?)',
                     [$input['producto_id'], $input['cantidad'], $input['motivo'], $input['usuario_id']]
@@ -58,6 +63,8 @@ final class PerdidaController extends Controller
                     [$input['cantidad'], $input['producto_id']]
                 );
             }, 1);
+        } catch (ApiException $e) {
+            throw $e;
         } catch (Throwable $e) {
             report($e);
             throw ApiException::make('Error registrando pérdida', 500, $e->getMessage());

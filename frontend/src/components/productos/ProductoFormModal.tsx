@@ -1,7 +1,7 @@
 // frontend/src/components/productos/ProductoFormModal.tsx
 import { useState, useEffect } from 'react';
 import { Modal, Button, Input } from '../ui';
-import { Info, Timer } from 'lucide-react';
+import { Info, Timer, DollarSign } from 'lucide-react';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
 
@@ -15,6 +15,8 @@ interface Props {
 }
 
 export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuccess, activeLocation }: Props) {
+    const defaultStockControl = (tipo: string, categoriaId: string | number) =>
+        tipo !== 'SERVICIO' && tipo !== 'ALQUILER' && ![3, 4, 5, 13].includes(Number(categoriaId));
     const [formData, setFormData] = useState({
         codigo: '',
         nombre: '',
@@ -27,6 +29,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
         precio_alquiler: '',
         stock: '0',
         stock_minimo: '5',
+        controla_stock: true,
         activo: 1,
         duracion_minutos: ''
     });
@@ -46,6 +49,9 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                 precio_alquiler: producto.precio_alquiler?.toString() || '',
                 stock: producto.stock?.toString() || '0',
                 stock_minimo: producto.stock_minimo?.toString() || '5',
+                controla_stock: producto.controla_stock === undefined
+                    ? defaultStockControl(producto.tipo || 'VENTA', producto.categoria_id || '')
+                    : Boolean(Number(producto.controla_stock)),
                 activo: producto.activo ? 1 : 0,
                 duracion_minutos: producto.duracion_minutos?.toString() || ''
             });
@@ -63,6 +69,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                 precio_alquiler: '',
                 stock: '0',
                 stock_minimo: '5',
+                controla_stock: true,
                 activo: 1,
                 duracion_minutos: ''
             });
@@ -87,6 +94,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
         // Normalize prices before sending
         const submitData = {
             ...formData,
+            stock: formData.controla_stock ? formData.stock : '0',
             precio_venta: normalizePrice(formData.precio_venta),
             precio_alquiler: normalizePrice(formData.precio_alquiler)
         };
@@ -176,7 +184,8 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                     setFormData(prev => ({
                                         ...prev,
                                         categoria_id: catId,
-                                        tipo: isAlquilerCat ? 'ALQUILER' : prev.tipo
+                                        tipo: isAlquilerCat ? 'ALQUILER' : prev.tipo,
+                                        ...(!producto ? { controla_stock: defaultStockControl(isAlquilerCat ? 'ALQUILER' : prev.tipo, catId) } : {}),
                                     }));
                                 }}
                                 required
@@ -219,7 +228,11 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                 aria-label="Tipo de producto"
                                 className="min-h-10 w-full rounded-[10px] border border-sauna-border-strong bg-sauna-control px-3 py-2 text-base text-sauna-ink outline-none focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30 sm:text-sm"
                                 value={formData.tipo}
-                                onChange={(e) => setFormData({ ...formData, tipo: e.target.value })}
+                                onChange={(e) => setFormData({
+                                    ...formData,
+                                    tipo: e.target.value,
+                                    ...(!producto ? { controla_stock: defaultStockControl(e.target.value, formData.categoria_id) } : {}),
+                                })}
                                 required
                             >
                                 {formData.ubicacion === 'COCINA' ? (
@@ -315,19 +328,52 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                 </div>
 
                 {/* SECCIÓN 3: INVENTARIO */}
-                {formData.categoria_id !== '3' && formData.categoria_id !== '13' && formData.categoria_id !== '5' && formData.categoria_id !== '4' && formData.tipo !== 'ALQUILER' && (
+                <div className="flex items-start gap-3 rounded-[10px] bg-sauna-control p-3 ring-1 ring-sauna-border">
+                    <input
+                        type="checkbox"
+                        id="controla_stock"
+                        checked={formData.controla_stock}
+                        onChange={(e) => {
+                            const controlaStock = e.target.checked;
+                            setFormData({
+                                ...formData,
+                                controla_stock: controlaStock,
+                                stock: controlaStock && producto && !Boolean(Number(producto.controla_stock)) ? '' : formData.stock,
+                            });
+                        }}
+                        className="mt-0.5 h-5 w-5 rounded border-sauna-border-strong text-sauna-green focus:ring-sauna-green"
+                    />
+                    <label htmlFor="controla_stock" className="flex-1 cursor-pointer">
+                        <span className="block text-sm font-bold text-sauna-ink">Controlar stock de este producto</span>
+                        <span className="mt-1 block text-xs text-sauna-ink-muted">
+                            {formData.controla_stock
+                                ? 'Las ventas descuentan existencias y el sistema avisará cuando queden pocas.'
+                                : 'Las ventas no descuentan existencias ni generan alertas de inventario.'}
+                        </span>
+                    </label>
+                </div>
+
+                {formData.controla_stock && (
                     <div className="space-y-4">
                         <div className="border-b border-sauna-border pb-2">
                             <h3 className="text-sm font-semibold text-sauna-ink">Control de inventario</h3>
                         </div>
 
+                        {producto && !Boolean(Number(producto.controla_stock)) && (
+                            <p className="rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-800">
+                                Al activar el control, ingresa el stock físico actual para iniciar el seguimiento.
+                            </p>
+                        )}
+
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <label className="text-sm font-bold text-sauna-ink-secondary">
-                                    Stock Inicial
+                                    {producto && Boolean(Number(producto.controla_stock)) ? 'Stock disponible' : 'Stock inicial / disponible'}
                                 </label>
                                 <Input
                                     type="number"
+                                    min="0"
+                                    required
                                     value={formData.stock}
                                     onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
                                     className="text-base font-semibold"
@@ -340,6 +386,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                 </label>
                                 <Input
                                     type="number"
+                                    min="0"
                                     value={formData.stock_minimo}
                                     onChange={(e) => setFormData({ ...formData, stock_minimo: e.target.value })}
                                     className="text-base font-semibold border-sauna-danger/20 focus:border-sauna-danger"
@@ -350,7 +397,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                     </div>
                 )}
 
-                {(formData.categoria_id === '3' || formData.categoria_id === '13' || formData.categoria_id === '5' || formData.categoria_id === '4' || formData.tipo === 'ALQUILER') && (
+                {!formData.controla_stock && (formData.categoria_id === '3' || formData.categoria_id === '13' || formData.categoria_id === '5' || formData.categoria_id === '4' || formData.tipo === 'ALQUILER') && (
                     <div className="rounded-[10px] bg-sauna-info-soft p-4 ring-1 ring-sauna-info/20">
                         <div className="flex items-start gap-3">
                             <Info className="w-5 h-5 text-sauna-info mt-0.5" />
@@ -367,26 +414,28 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                     }
                                 </p>
 
-                                {formData.categoria_id === '5' && (
-                                    <div className="mt-3 pt-3 border-t border-sauna-info/20">
-                                        <label className="text-sm font-bold text-sauna-info flex items-center gap-2 mb-1">
-                                            <Timer className="w-4 h-4" />
-                                            Duración del Servicio (Minutos)
-                                        </label>
-                                        <Input
-                                            type="number"
-                                            placeholder="Ej. 30"
-                                            value={formData.duracion_minutos}
-                                            onChange={(e) => setFormData({ ...formData, duracion_minutos: e.target.value })}
-                                            className="bg-sauna-surface border-sauna-info focus:border-sauna-info font-semibold text-sauna-info"
-                                        />
-                                        <p className="text-sm text-sauna-info mt-1">
-                                            Tiempo estimado para controlar la ocupación de cabinas/recursos.
-                                        </p>
-                                    </div>
-                                )}
                             </div>
                         </div>
+                    </div>
+                )}
+
+                {formData.categoria_id === '5' && (
+                    <div className="space-y-2 rounded-[10px] bg-sauna-info-soft p-4 ring-1 ring-sauna-info/20">
+                        <label className="text-sm font-bold text-sauna-info flex items-center gap-2">
+                            <Timer className="w-4 h-4" />
+                            Duración del Servicio (Minutos)
+                        </label>
+                        <Input
+                            type="number"
+                            min="1"
+                            placeholder="Ej. 30"
+                            value={formData.duracion_minutos}
+                            onChange={(e) => setFormData({ ...formData, duracion_minutos: e.target.value })}
+                            className="bg-sauna-surface border-sauna-info focus:border-sauna-info font-semibold text-sauna-info"
+                        />
+                        <p className="text-sm text-sauna-info">
+                            Tiempo estimado para controlar la ocupación de cabinas/recursos.
+                        </p>
                     </div>
                 )}
 

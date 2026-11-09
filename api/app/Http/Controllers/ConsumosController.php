@@ -17,24 +17,9 @@ use Throwable;
 /**
  * Consumos de una cuenta: ventas, alquileres y servicios con temporizador.
  *
- * Port 1:1 de `App\Controllers\ConsumosController`. Es el dominio donde viven
- * las cuatro reglas de stock incompatibles del landmine D-4, y conviene tenerlas
- * a la vista porque **ninguna coincide con las demás**:
- *
- *   1. `store`, validación   VENTA + RECEPCION + categoría ∉ {3,13,4,1} + stock < cantidad → 422
- *   2. `store`, descuento    VENTA + RECEPCION + categoría ≠ 4
- *   3. `destroy`, reposición VENTA + `$consumo['categoria_id']` ≠ 4
- *   4. `ajuste-stock`        (ProductoController, fase A5) sin ninguna de estas condiciones
- *
- * Las categorías 3, 13 y 1 están exentas de la validación (1) pero **sí se les
- * descuenta** en (2): por eso hay productos con stock negativo en producción.
- *
- * Y la regla (3) es peor de lo que parece: la tabla `consumos` **no tiene**
- * columna `categoria_id` —comprobado contra el esquema vivo—, así que la
- * comparación es siempre `null != 4`, es decir, siempre cierta. Borrar un
- * consumo de un producto de categoría 4 **repone stock que nunca se descontó**:
- * crea inventario de la nada. Se conserva tal cual; corregirlo es decisión de
- * negocio, no de la migración.
+ * El movimiento de existencias depende del indicador `controla_stock` del
+ * producto: se valida y descuenta al registrar un consumo, y se repone al
+ * deshacerlo únicamente mientras el producto tenga el control activado.
  */
 final class ConsumosController extends Controller
 {
@@ -67,11 +52,7 @@ final class ConsumosController extends Controller
                 // 3. Validar Stock (regla 1 de D-4). `in_array` sin modo estricto,
                 // igual que el legacy: con `categoria_id` NULL ninguna coincide y
                 // la validación acaba aplicándose.
-                if ($producto['tipo'] === 'VENTA'
-                    && $producto['ubicacion'] === 'RECEPCION'
-                    && !in_array($producto['categoria_id'], [3, 13, 4, 1])
-                    && $producto['stock'] < $input['cantidad']
-                ) {
+                if ((bool) $producto['controla_stock'] && $producto['stock'] < $input['cantidad']) {
                     throw ApiException::make(
                         "Stock insuficiente para '{$producto['nombre']}'. Disponibles: {$producto['stock']}",
                         422
@@ -115,10 +96,7 @@ final class ConsumosController extends Controller
                  * log de Apache en cada consumo registrado. Misma decisión que con
                  * los volcados a fichero de A4 y A5.
                  */
-                if ($producto['tipo'] === 'VENTA'
-                    && $producto['ubicacion'] === 'RECEPCION'
-                    && $producto['categoria_id'] != 4
-                ) {
+                if ((bool) $producto['controla_stock']) {
                     Db::run('
                         UPDATE productos
                         SET stock = stock - ?
@@ -426,7 +404,8 @@ final class ConsumosController extends Controller
                  * valor —desviación de avisos ya aprobada—; el comportamiento
                  * defectuoso se mantiene intacto.
                  */
-                if ($consumo['tipo'] === 'VENTA' && ($consumo['categoria_id'] ?? null) != 4) {
+                $producto = Db::one('SELECT controla_stock FROM productos WHERE id = ?', [$consumo['producto_id']]);
+                if ($producto && (bool) $producto['controla_stock']) {
                     Db::run('
                         UPDATE productos
                         SET stock = stock + ?

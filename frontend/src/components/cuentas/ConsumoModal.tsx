@@ -137,11 +137,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
         return 1;
     };
 
-    const isInfiniteStock = (prod: any) =>
-        prod.tipo === 'SERVICIO' ||
-        prod.tipo === 'ALQUILER' ||
-        prod.ubicacion === 'COCINA' ||
-        [3, 13, 1].includes(Number(prod.categoria_id));
+    const isInfiniteStock = (prod: any) => !Boolean(Number(prod.controla_stock));
 
     const handleAddConsumo = (prod: any) => {
         if (isAdding) return; // Evitar doble click

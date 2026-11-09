@@ -418,6 +418,7 @@ CREATE TABLE `productos` (
   `costo` decimal(10,2) DEFAULT 0.00,
   `stock_actual` int(11) DEFAULT 0,
   `stock_minimo` int(11) DEFAULT 3,
+  `controla_stock` tinyint(1) NOT NULL DEFAULT 1,
   `duracion_minutos` int(11) DEFAULT NULL COMMENT 'Para servicios con tiempo',
   `activo` tinyint(1) DEFAULT 1,
   `solo_fines_semana` tinyint(1) DEFAULT 0,

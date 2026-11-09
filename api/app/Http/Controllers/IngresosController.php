@@ -434,12 +434,19 @@ final class IngresosController extends Controller
             // `FOR UPDATE` bloquea la fila del producto: es el ÚNICO sitio del
             // sistema que serializa la lectura de stock.
             $prod = Db::one(
-                'SELECT id, tipo, stock, nombre, precio_venta, precio_alquiler FROM productos WHERE id = ? FOR UPDATE',
+                'SELECT id, tipo, stock, controla_stock, nombre, precio_venta, precio_alquiler FROM productos WHERE id = ? FOR UPDATE',
                 [$item['producto_id']]
             );
 
             if (!$prod) {
                 continue;
+            }
+
+            if ((bool) $prod['controla_stock'] && (int) $prod['stock'] < (int) $item['cantidad']) {
+                throw ApiException::make(
+                    "Stock insuficiente para '{$prod['nombre']}'. Disponibles: {$prod['stock']}",
+                    422
+                );
             }
 
             $precio = ($prod['tipo'] === 'ALQUILER') ? (float) $prod['precio_alquiler'] : (float) $prod['precio_venta'];
@@ -459,7 +466,7 @@ final class IngresosController extends Controller
             // Aquí el descuento de stock NO mira ni ubicación ni categoría: es la
             // cuarta variante de las reglas de D-4, distinta de las tres de
             // ConsumosController.
-            if ($prod['tipo'] !== 'SERVICIO') {
+            if ((bool) $prod['controla_stock']) {
                 Db::run('UPDATE productos SET stock = stock - ? WHERE id = ?',
                     [(int) $item['cantidad'], $item['producto_id']]);
             }
@@ -840,9 +847,9 @@ final class IngresosController extends Controller
                 // sí consulta `productos.categoria_id`, que existe, así que a
                 // diferencia de `destroy()` no emite ningún aviso.
                 foreach (Db::all('SELECT producto_id, cantidad, tipo FROM consumos WHERE ingreso_id = ?', [$id]) as $con) {
-                    $prod = Db::one('SELECT tipo, categoria_id FROM productos WHERE id = ?', [$con['producto_id']]);
+                    $prod = Db::one('SELECT controla_stock FROM productos WHERE id = ?', [$con['producto_id']]);
 
-                    if ($prod && $prod['tipo'] !== 'SERVICIO' && !in_array($prod['categoria_id'], [3, 13, 4])) {
+                    if ($prod && (bool) $prod['controla_stock']) {
                         Db::run('UPDATE productos SET stock = stock + ? WHERE id = ?',
                             [(int) $con['cantidad'], $con['producto_id']]);
                     }
