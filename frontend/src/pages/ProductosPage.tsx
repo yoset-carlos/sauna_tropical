@@ -501,15 +501,15 @@ export default function ProductosPage() {
                         type="button"
                         onClick={() => setFilterCategory('ALL')}
                         aria-pressed={filterCategory === 'ALL'}
-                        className={`flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all focus-visible:outline-2 focus-visible:outline-emerald-500 ${
+                        className={`flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-sauna-green ${
                             filterCategory === 'ALL'
-                                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/20 ring-1 ring-emerald-500'
-                                : 'border border-sauna-border bg-sauna-surface text-sauna-ink-secondary hover:border-sauna-border-strong hover:bg-sauna-control hover:text-sauna-ink'
+                                ? 'border-sauna-green bg-sauna-green text-sauna-on-accent'
+                                : 'border-sauna-border bg-sauna-surface text-sauna-ink-secondary hover:border-sauna-green hover:bg-sauna-green-soft hover:text-sauna-green'
                         }`}
                     >
                         <span>Todos</span>
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                            filterCategory === 'ALL' ? 'bg-white/20 text-white' : 'bg-sauna-control text-sauna-ink-muted'
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-bold transition-colors duration-150 ${
+                            filterCategory === 'ALL' ? 'bg-sauna-on-accent/20 text-sauna-on-accent' : 'bg-sauna-control text-sauna-ink-muted'
                         }`}>
                             {categoriaConteos.ALL || 0}
                         </span>
@@ -545,7 +545,6 @@ export default function ProductosPage() {
                         })
                         .map((cat: any) => {
                             const isActive = filterCategory === String(cat.id);
-                            const estilo = getCategoriaEstilo(cat.nombre);
                             const count = categoriaConteos[String(cat.id)] || 0;
 
                             return (
@@ -555,17 +554,11 @@ export default function ProductosPage() {
                                     onClick={() => setFilterCategory(String(cat.id))}
                                     aria-pressed={isActive}
                                     data-tono={tonoCategoria(cat.nombre)}
-                                    className={`flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-bold transition-all focus-visible:outline-2 focus-visible:outline-emerald-500 ${
-                                        isActive
-                                            ? `bg-gradient-to-r ${estilo.gradient} text-white shadow-md ring-1 ring-white/30 border-transparent`
-                                            : `border-sauna-border bg-sauna-surface text-sauna-ink hover:border-sauna-border-strong hover:bg-sauna-control`
-                                    }`}
+                                    className="categoria-inventario flex min-h-10 shrink-0 items-center gap-2 rounded-xl border border-transparent px-3.5 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-sauna-green"
                                 >
                                     <span>{cat.nombre.replace(/\s*\(.*?\)\s*/g, '')}</span>
                                     <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                                        isActive
-                                            ? 'bg-white/20 text-white'
-                                            : estilo.badgeBg
+                                        isActive ? 'bg-current/20' : 'bg-current/10'
                                     }`}>
                                         {count}
                                     </span>
