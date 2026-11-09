@@ -1,4 +1,5 @@
 // frontend/src/components/reportes/MetodosPagoChart.tsx
+import { useMemo } from 'react';
 import {
     ResponsiveContainer,
     PieChart,
@@ -15,15 +16,23 @@ interface Props {
 export function MetodosPagoChart({ data }: Props) {
     const g = useTemaGrafico();
 
-    if (!data || data.length === 0) {
+    const chartData = useMemo(() => {
+        if (!data || data.length === 0) return [];
+        return data
+            .map((item) => ({
+                metodo: item.metodo || item.name || 'Otro',
+                monto: parseFloat(item.monto ?? item.value ?? 0),
+            }))
+            .filter((item) => item.monto > 0);
+    }, [data]);
+
+    if (!chartData || chartData.length === 0) {
         return (
             <div className="flex h-full items-center justify-center text-sauna-ink-muted">
                 <p className="text-sm font-medium">No hay datos</p>
             </div>
         );
     }
-
-    const chartData = data.filter(item => parseFloat(item.monto) > 0);
 
     return (
         <div className="h-full min-h-48 w-full">
@@ -33,15 +42,15 @@ export function MetodosPagoChart({ data }: Props) {
                         data={chartData}
                         cx="50%"
                         cy="50%"
-                        innerRadius={60}
-                        outerRadius={80}
-                        paddingAngle={2}
+                        innerRadius={55}
+                        outerRadius={75}
+                        paddingAngle={3}
                         dataKey="monto"
                         nameKey="metodo"
-                        animationDuration={200}
+                        animationDuration={300}
                     >
                         {chartData.map((_, index) => (
-                            <Cell key={`cell-${index}`} fill={g.categorica[index % g.categorica.length]} cornerRadius={2} />
+                            <Cell key={`cell-${index}`} fill={g.categorica[index % g.categorica.length]} cornerRadius={4} />
                         ))}
                     </Pie>
                     <Tooltip

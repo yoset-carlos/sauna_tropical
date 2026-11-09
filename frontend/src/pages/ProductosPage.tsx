@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useAuthStore } from '../store/useAuthStore';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
     Package,
     Plus,
@@ -13,7 +14,18 @@ import {
     ChefHat,
     Utensils,
     MinusCircle,
-    Trash2
+    Trash2,
+    AlertTriangle,
+    CheckCircle2,
+    TrendingUp,
+    DollarSign,
+    Layers,
+    Sparkles,
+    X,
+    Boxes,
+    AlertCircle,
+    Eye,
+    Percent,
 } from 'lucide-react';
 import { Spinner, Badge, Button, DataTable, BusquedaDiferida } from '../components/ui';
 import api from '../api/axios.config';
@@ -25,11 +37,81 @@ import { ProductoFormModal } from '../components/productos/ProductoFormModal';
 import { AjusteStockModal } from '../components/productos/AjusteStockModal';
 import { useConfirmacion } from '../components/ui';
 
+/** Color estable por categoría: no depende del orden que envíe la API. */
+function tonoCategoria(nombre: string): string {
+    const n = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    if (n.includes('BEBIDA') && n.includes('PREPARADA')) return 'violeta';
+    if (n.includes('BEBIDA')) return 'azul';
+    if (n.includes('SNACK') || n.includes('COMIDA')) return 'ambar';
+    if (n.includes('SERVICIO') || n.includes('ALQUILER')) return 'petroleo';
+    if (n.includes('HIGIENE') || n.includes('CUIDADO')) return 'rosa';
+    if (n.includes('ROPA') || n.includes('ACCESORIO')) return 'violeta';
+    return 'neutro';
+}
+
+/** Color decorativo para avatares y chips de categorías */
+function getCategoriaEstilo(nombre: string) {
+    const n = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    if (n.includes('BEBIDA') && n.includes('PREPARADA')) {
+        return {
+            bg: 'bg-purple-500/10 dark:bg-purple-500/20',
+            border: 'border-purple-500/30',
+            text: 'text-purple-600 dark:text-purple-400',
+            badgeBg: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
+            gradient: 'from-purple-500 to-indigo-600',
+        };
+    }
+    if (n.includes('BEBIDA')) {
+        return {
+            bg: 'bg-sky-500/10 dark:bg-sky-500/20',
+            border: 'border-sky-500/30',
+            text: 'text-sky-600 dark:text-sky-400',
+            badgeBg: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
+            gradient: 'from-sky-500 to-blue-600',
+        };
+    }
+    if (n.includes('SNACK') || n.includes('COMIDA')) {
+        return {
+            bg: 'bg-amber-500/10 dark:bg-amber-500/20',
+            border: 'border-amber-500/30',
+            text: 'text-amber-600 dark:text-amber-400',
+            badgeBg: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+            gradient: 'from-amber-500 to-orange-600',
+        };
+    }
+    if (n.includes('SERVICIO') || n.includes('ALQUILER')) {
+        return {
+            bg: 'bg-teal-500/10 dark:bg-teal-500/20',
+            border: 'border-teal-500/30',
+            text: 'text-teal-600 dark:text-teal-400',
+            badgeBg: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300',
+            gradient: 'from-teal-500 to-emerald-600',
+        };
+    }
+    if (n.includes('HIGIENE') || n.includes('CUIDADO')) {
+        return {
+            bg: 'bg-rose-500/10 dark:bg-rose-500/20',
+            border: 'border-rose-500/30',
+            text: 'text-rose-600 dark:text-rose-400',
+            badgeBg: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+            gradient: 'from-rose-500 to-pink-600',
+        };
+    }
+    return {
+        bg: 'bg-emerald-500/10 dark:bg-emerald-500/20',
+        border: 'border-emerald-500/30',
+        text: 'text-emerald-600 dark:text-emerald-400',
+        badgeBg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+        gradient: 'from-emerald-500 to-teal-600',
+    };
+}
+
 export default function ProductosPage() {
     const queryClient = useQueryClient();
     const confirmar = useConfirmacion();
     const [busquedaAplicada, setBusquedaAplicada] = useState('');
     const [filterCategory, setFilterCategory] = useState('ALL');
+    const [filtroAlerta, setFiltroAlerta] = useState<'TODOS' | 'BAJO' | 'AGOTADO'>('TODOS');
     const { currentRole } = useAuthStore();
     const [activeLocation, setActiveLocation] = useState<'RECEPCION' | 'COCINA'>('RECEPCION');
     const [isFormOpen, setIsFormOpen] = useState(false);
@@ -39,13 +121,10 @@ export default function ProductosPage() {
     // Resetear filtro al cambiar de ubicación
     useEffect(() => {
         setFilterCategory('ALL');
+        setFiltroAlerta('TODOS');
     }, [activeLocation]);
 
     // 1. Obtener Productos
-    // Sin `staleTime: 0` ni `gcTime: 0`: anulaban la caché global de App.tsx, así
-    // que cada visita volvía a descargar los 120 KB del catálogo y mostraba el
-    // spinner de pantalla completa. Las mutaciones de abajo ya invalidan la
-    // consulta, que es lo que de verdad mantiene los datos frescos.
     const { data: productos, isLoading: isLoadingProds } = useQuery({
         queryKey: ['productos'],
         queryFn: async () => {
@@ -63,34 +142,89 @@ export default function ProductosPage() {
         },
     });
 
-    // Memoizado para que un re-render que no cambie los filtros no vuelva a
-    // recorrer los 277 productos con cuatro `toLowerCase()` cada uno.
-    const termino = busquedaAplicada.toLowerCase();
-    const filteredProductos = useMemo(() => productos?.filter((p: any) => {
-        // Excluir Migrados (ID 10) explícitamente de la vista de Inventario (Servicios ID 5 ahora se muestran)
-        if (p.categoria_id === 10) return false;
+    // Productos base de la ubicación activa (para KPIs y cómputos de filtros)
+    const baseProductos = useMemo(() => {
+        if (!productos) return [];
+        return productos.filter((p: any) => {
+            if (p.categoria_id === 10) return false; // Excluir Migrados
 
-        // Para usuario COCINA: solo mostrar Bebidas (1), Comidas (3) y Bebidas Preparadas y Más (13)
-        if (currentRole?.nombre === 'COCINA') {
-            if (p.categoria_id !== 1 && p.categoria_id !== 3 && p.categoria_id !== 13) return false;
-
-            // Filtrar productos de "Fines de Semana" según el día actual
-            if (p.solo_fines_semana) {
-                const today = new Date().getDay(); // 0 = Domingo, 6 = Sábado
-                const isWeekend = today === 0 || today === 6;
-                if (!isWeekend) return false; // No mostrar en días de semana
+            // Regla usuario COCINA
+            if (currentRole?.nombre === 'COCINA') {
+                if (p.categoria_id !== 1 && p.categoria_id !== 3 && p.categoria_id !== 13) return false;
+                if (p.solo_fines_semana) {
+                    const today = new Date().getDay();
+                    const isWeekend = today === 0 || today === 6;
+                    if (!isWeekend) return false;
+                }
             }
-        }
 
-        const matchesSearch = p.nombre.toLowerCase().includes(termino) ||
-            (p.codigo && p.codigo.toLowerCase().includes(termino));
-        const matchesCategory = filterCategory === 'ALL' || String(p.categoria_id) === filterCategory;
-        // Asumir RECEPCION si no tiene ubicación definida (compatibilidad)
-        const prodLocation = p.ubicacion || 'RECEPCION';
-        const matchesLocation = prodLocation === activeLocation;
+            const prodLocation = p.ubicacion || 'RECEPCION';
+            return prodLocation === activeLocation;
+        });
+    }, [productos, activeLocation, currentRole?.nombre]);
 
-        return matchesSearch && matchesCategory && matchesLocation;
-    }), [productos, termino, filterCategory, activeLocation, currentRole?.nombre]);
+    // Estadísticas / KPIs de inventario
+    const stats = useMemo(() => {
+        let total = baseProductos.length;
+        let stockBajo = 0;
+        let agotados = 0;
+        let valorTotal = 0;
+
+        baseProductos.forEach((p: any) => {
+            const sinControl = p.tipo === 'SERVICIO' || p.tipo === 'ALQUILER' || (activeLocation === 'COCINA' && (p.categoria_id === 3 || p.categoria_id === 13));
+            const stockActual = Number(p.stock) || 0;
+            const stockMin = Number(p.stock_minimo) || 0;
+            const costoUnit = Number(p.costo) || Number(p.precio_venta) || 0;
+
+            if (!sinControl) {
+                if (stockActual <= 0) {
+                    agotados++;
+                } else if (stockActual <= stockMin) {
+                    stockBajo++;
+                }
+                valorTotal += stockActual * costoUnit;
+            }
+        });
+
+        return {
+            total,
+            disponibles: total - stockBajo - agotados,
+            stockBajo,
+            agotados,
+            valorTotal,
+        };
+    }, [baseProductos, activeLocation]);
+
+    // Conteo por categoría para los chips de filtro
+    const categoriaConteos = useMemo(() => {
+        const counts: Record<string, number> = { ALL: baseProductos.length };
+        baseProductos.forEach((p: any) => {
+            const cid = String(p.categoria_id);
+            counts[cid] = (counts[cid] || 0) + 1;
+        });
+        return counts;
+    }, [baseProductos]);
+
+    // Filtrado de la tabla
+    const termino = busquedaAplicada.toLowerCase();
+    const filteredProductos = useMemo(() => {
+        return baseProductos.filter((p: any) => {
+            const matchesSearch = p.nombre.toLowerCase().includes(termino) ||
+                (p.codigo && p.codigo.toLowerCase().includes(termino));
+            const matchesCategory = filterCategory === 'ALL' || String(p.categoria_id) === filterCategory;
+
+            // Filtro por alerta de stock
+            let matchesAlerta = true;
+            const sinControl = p.tipo === 'SERVICIO' || p.tipo === 'ALQUILER' || (activeLocation === 'COCINA' && (p.categoria_id === 3 || p.categoria_id === 13));
+            if (filtroAlerta === 'BAJO') {
+                matchesAlerta = !sinControl && p.stock > 0 && p.stock <= p.stock_minimo;
+            } else if (filtroAlerta === 'AGOTADO') {
+                matchesAlerta = !sinControl && p.stock <= 0;
+            }
+
+            return matchesSearch && matchesCategory && matchesAlerta;
+        });
+    }, [baseProductos, termino, filterCategory, filtroAlerta]);
 
     const handleEdit = (producto: any) => {
         setSelectedProducto(producto);
@@ -131,91 +265,253 @@ export default function ProductosPage() {
         deleteMutation.mutate(producto.id);
     };
 
-    // Acotado a 60vh: con `h-screen` dentro de `main` la página crecía un
-    // viewport entero y aparecía una barra de scroll que se iba al cargar.
     if (isLoadingProds) {
         return (
-            <div className="h-[60vh] flex items-center justify-center">
+            <div className="h-[60vh] flex flex-col items-center justify-center gap-3">
                 <Spinner size="lg" />
+                <p className="text-sm font-medium text-sauna-ink-secondary">Cargando catálogo e inventario...</p>
             </div>
         );
     }
 
     return (
-        <div className="space-y-5 pb-16">
-            {/* Header */}
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                <div className="min-w-0">
-                    <h1 className="text-2xl font-semibold tracking-tight text-sauna-ink">Inventario</h1>
-                    <p className="mt-1 text-base text-sauna-ink-secondary sm:text-sm">Stock, precios y disponibilidad en Recepción y Cocina.</p>
-                </div>
+        <div className="space-y-6 pb-20">
+            {/* HERO HEADER */}
+            <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 p-5 text-white shadow-xl sm:p-6"
+            >
+                {/* Background decorative glow */}
+                <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-400/20 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-16 left-1/3 h-56 w-56 rounded-full bg-teal-300/15 blur-3xl" />
 
-                <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-                <div className="flex min-w-0 items-center gap-1 rounded-[10px] bg-sauna-control p-1">
-                    <button
-                        onClick={() => setActiveLocation('RECEPCION')}
-                        className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-[8px] px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-sauna-green ${activeLocation === 'RECEPCION'
- ? 'bg-sauna-surface text-sauna-green shadow-[var(--sauna-sombra-menu)]'
- : 'text-sauna-ink-secondary hover:bg-sauna-surface/60 hover:text-sauna-ink'
- }`}
-                    >
-                        <Store className="w-4 h-4" />
-                        Recepción (Ventas)
-                    </button>
-                    <button
-                        onClick={() => setActiveLocation('COCINA')}
-                        className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-[8px] px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-sauna-green ${activeLocation === 'COCINA'
- ? 'bg-sauna-surface text-sauna-green shadow-[var(--sauna-sombra-menu)]'
- : 'text-sauna-ink-secondary hover:bg-sauna-surface/60 hover:text-sauna-ink'
- }`}
-                    >
-                        <ChefHat className="w-4 h-4" />
-                        Cocina (Costos)
-                    </button>
-                </div>
+                <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex items-center gap-4">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 shadow-inner backdrop-blur-md ring-1 ring-white/25">
+                            {activeLocation === 'COCINA' ? (
+                                <ChefHat className="h-7 w-7 text-amber-300" />
+                            ) : (
+                                <Boxes className="h-7 w-7 text-emerald-300" />
+                            )}
+                        </div>
+                        <div>
+                            <div className="flex items-center gap-2.5">
+                                <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
+                                    {activeLocation === 'COCINA' ? 'Inventario de Cocina' : 'Catálogo e Inventario'}
+                                </h1>
+                                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-emerald-100 backdrop-blur-sm">
+                                    <Sparkles className="h-3 w-3 text-amber-300" />
+                                    {activeLocation === 'COCINA' ? 'Costos & Insumos' : 'Recepción & Ventas'}
+                                </span>
+                            </div>
+                            <p className="mt-1 text-sm text-emerald-100/90 sm:text-base">
+                                {activeLocation === 'COCINA'
+                                    ? 'Monitoreo de insumos, costos, consumo y mermas culinarias.'
+                                    : 'Control de existencias, precios de venta, alquileres y servicios.'}
+                            </p>
+                        </div>
+                    </div>
 
-                <Button
-                    variant="primary"
-                    className="w-full sm:w-auto"
-                    onClick={handleNew}
+                    {/* Controles del Hero: Selector de Ubicación + Botón Nuevo */}
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                        {/* Selector de Ubicación */}
+                        <div className="flex items-center rounded-xl bg-black/25 p-1 backdrop-blur-md ring-1 ring-white/15">
+                            <button
+                                type="button"
+                                onClick={() => setActiveLocation('RECEPCION')}
+                                className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition-all sm:text-sm ${
+                                    activeLocation === 'RECEPCION'
+                                        ? 'bg-white text-emerald-950 shadow-md ring-1 ring-white/50'
+                                        : 'text-white/80 hover:bg-white/10 hover:text-white'
+                                }`}
+                            >
+                                <Store className="h-4 w-4" />
+                                <span>Recepción</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setActiveLocation('COCINA')}
+                                className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition-all sm:text-sm ${
+                                    activeLocation === 'COCINA'
+                                        ? 'bg-amber-400 text-amber-950 shadow-md ring-1 ring-amber-300'
+                                        : 'text-white/80 hover:bg-white/10 hover:text-white'
+                                }`}
+                            >
+                                <ChefHat className="h-4 w-4" />
+                                <span>Cocina</span>
+                            </button>
+                        </div>
+
+                        {/* Botón Nuevo Producto */}
+                        <motion.button
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={handleNew}
+                            className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-950/30 transition-all hover:brightness-105"
+                        >
+                            <Plus className="h-4 w-4 stroke-[3]" />
+                            <span>Nuevo {activeLocation === 'COCINA' ? 'Insumo' : 'Producto'}</span>
+                        </motion.button>
+                    </div>
+                </div>
+            </motion.div>
+
+            {/* KPI STATS CARDS */}
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                {/* 1. Total Artículos */}
+                <motion.div
+                    whileHover={{ y: -2 }}
+                    transition={{ duration: 0.15 }}
+                    onClick={() => { setFiltroAlerta('TODOS'); setFilterCategory('ALL'); }}
+                    className="cursor-pointer rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm transition-all hover:border-emerald-500/50 hover:shadow-md"
                 >
-                    <Plus className="w-4 h-4" />
-                    Nuevo {activeLocation === 'COCINA' ? 'Insumo' : 'Producto'}
-                </Button>
-                </div>
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold uppercase tracking-wider text-sauna-ink-muted">Total Ítems</span>
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
+                            <Layers className="h-4 w-4" />
+                        </div>
+                    </div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                        <span className="text-2xl font-black tracking-tight text-sauna-ink sm:text-3xl">{stats.total}</span>
+                        <span className="text-xs font-medium text-sauna-ink-muted">{activeLocation === 'COCINA' ? 'insumos' : 'artículos'}</span>
+                    </div>
+                    <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>{stats.disponibles} con stock normal</span>
+                    </div>
+                </motion.div>
+
+                {/* 2. Stock Bajo / Alerta */}
+                <motion.div
+                    whileHover={{ y: -2 }}
+                    transition={{ duration: 0.15 }}
+                    onClick={() => setFiltroAlerta(filtroAlerta === 'BAJO' ? 'TODOS' : 'BAJO')}
+                    className={`cursor-pointer rounded-2xl border p-4 shadow-sm transition-all hover:shadow-md ${
+                        filtroAlerta === 'BAJO'
+                            ? 'border-amber-500 bg-amber-500/10 ring-2 ring-amber-500/30'
+                            : 'border-sauna-border bg-sauna-surface hover:border-amber-500/50'
+                    }`}
+                >
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold uppercase tracking-wider text-sauna-ink-muted">Stock Bajo</span>
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
+                            <AlertTriangle className="h-4 w-4" />
+                        </div>
+                    </div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                        <span className={`text-2xl font-black tracking-tight sm:text-3xl ${stats.stockBajo > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-sauna-ink'}`}>
+                            {stats.stockBajo}
+                        </span>
+                        <span className="text-xs font-medium text-sauna-ink-muted">por reponer</span>
+                    </div>
+                    <div className="mt-2 flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                        <span>≤ Stock mínimo asignado</span>
+                    </div>
+                </motion.div>
+
+                {/* 3. Agotados */}
+                <motion.div
+                    whileHover={{ y: -2 }}
+                    transition={{ duration: 0.15 }}
+                    onClick={() => setFiltroAlerta(filtroAlerta === 'AGOTADO' ? 'TODOS' : 'AGOTADO')}
+                    className={`cursor-pointer rounded-2xl border p-4 shadow-sm transition-all hover:shadow-md ${
+                        filtroAlerta === 'AGOTADO'
+                            ? 'border-rose-500 bg-rose-500/10 ring-2 ring-rose-500/30'
+                            : 'border-sauna-border bg-sauna-surface hover:border-rose-500/50'
+                    }`}
+                >
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold uppercase tracking-wider text-sauna-ink-muted">Agotados</span>
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400">
+                            <AlertCircle className="h-4 w-4" />
+                        </div>
+                    </div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                        <span className={`text-2xl font-black tracking-tight sm:text-3xl ${stats.agotados > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-sauna-ink'}`}>
+                            {stats.agotados}
+                        </span>
+                        <span className="text-xs font-medium text-sauna-ink-muted">sin existencias</span>
+                    </div>
+                    <div className="mt-2 flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                        <span>Stock = 0 unidades</span>
+                    </div>
+                </motion.div>
+
+                {/* 4. Valor del Inventario */}
+                <motion.div
+                    whileHover={{ y: -2 }}
+                    transition={{ duration: 0.15 }}
+                    className="rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm transition-all hover:border-teal-500/50 hover:shadow-md"
+                >
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold uppercase tracking-wider text-sauna-ink-muted">Valorización</span>
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400">
+                            <TrendingUp className="h-4 w-4" />
+                        </div>
+                    </div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                        <span className="text-2xl font-black tracking-tight text-teal-600 dark:text-teal-400 sm:text-3xl">
+                            S/ {stats.valorTotal.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                    </div>
+                    <div className="mt-2 flex items-center gap-1 text-xs font-medium text-sauna-ink-muted">
+                        <span>Capital en stock activo</span>
+                    </div>
+                </motion.div>
             </div>
 
-            {/* Filtros Modernos */}
-            <div className="space-y-3">
-                {/* Tabs de Categorías */}
-                <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Categorías de inventario">
+            {/* BARRA DE FILTROS Y CATEGORÍAS */}
+            <div className="space-y-3.5">
+                {/* Horizontal Category Chips */}
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-sauna-ink-muted">Categorías</span>
+                    {(filterCategory !== 'ALL' || filtroAlerta !== 'TODOS') && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setFilterCategory('ALL');
+                                setFiltroAlerta('TODOS');
+                            }}
+                            className="flex items-center gap-1 text-xs font-semibold text-rose-500 transition-colors hover:text-rose-600"
+                        >
+                            <X className="h-3 w-3" />
+                            Limpiar filtros
+                        </button>
+                    )}
+                </div>
+
+                <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Categorías de inventario">
+                    {/* Botón TODO */}
                     <button
+                        type="button"
                         onClick={() => setFilterCategory('ALL')}
-                        className={`
- min-h-9 whitespace-nowrap rounded-[10px] px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-sauna-green
- ${filterCategory === 'ALL'
- ? 'bg-sauna-green-soft text-sauna-green ring-1 ring-sauna-green/20'
- : 'bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border hover:text-sauna-ink'
- }
- `}
+                        aria-pressed={filterCategory === 'ALL'}
+                        className={`flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all focus-visible:outline-2 focus-visible:outline-emerald-500 ${
+                            filterCategory === 'ALL'
+                                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/20 ring-1 ring-emerald-500'
+                                : 'border border-sauna-border bg-sauna-surface text-sauna-ink-secondary hover:border-sauna-border-strong hover:bg-sauna-control hover:text-sauna-ink'
+                        }`}
                     >
-                        Todo
+                        <span>Todos</span>
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                            filterCategory === 'ALL' ? 'bg-white/20 text-white' : 'bg-sauna-control text-sauna-ink-muted'
+                        }`}>
+                            {categoriaConteos.ALL || 0}
+                        </span>
                     </button>
+
+                    {/* Chips de Categorías dinámicas */}
                     {categorias
                         ?.filter((cat: any) => {
-                            // Para usuario COCINA: mostrar Bebidas (1), Comidas (3) y Bebidas Preparadas y Más (13)
                             if (currentRole?.nombre === 'COCINA') {
                                 return cat.id === 1 || cat.id === 3 || cat.id === 13;
                             }
-
-                            // Para otros usuarios: filtrar por ubicación
                             const catLoc = cat.ubicacion || 'RECEPCION';
-
-                            // Asegurar que SERVICIOS siempre se vea en RECEPCION sin importar su ubicacion en DB
                             if (activeLocation === 'RECEPCION' && cat.nombre.toUpperCase().includes('SERVICIO')) {
                                 return true;
                             }
-
                             return catLoc === activeLocation;
                         })
                         .sort((a: any, b: any) => {
@@ -228,71 +524,132 @@ export default function ProductosPage() {
                                 'SERVICIOS': 5,
                                 'ALQUILER': 6,
                                 'HIGIENE Y CUIDADO': 7,
-                                'ROPA Y ACCESORIOS': 8
+                                'ROPA Y ACCESORIOS': 8,
                             };
                             const nameA = a.nombre.toUpperCase();
                             const nameB = b.nombre.toUpperCase();
                             return (order[nameA] || 99) - (order[nameB] || 99);
                         })
-                        .map((cat: any) => (
-                            <button
-                                key={cat.id}
-                                onClick={() => setFilterCategory(String(cat.id))}
-                                className={`
- min-h-9 whitespace-nowrap rounded-[10px] px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-sauna-green
- ${filterCategory === String(cat.id)
- ? 'bg-sauna-green-soft text-sauna-green ring-1 ring-sauna-green/20'
- : 'bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border hover:text-sauna-ink'
- }
- `}
-                            >
-                                {cat.nombre.replace(/\s*\(.*?\)\s*/g, '')}
-                            </button>
-                        ))
-                    }
+                        .map((cat: any) => {
+                            const isActive = filterCategory === String(cat.id);
+                            const estilo = getCategoriaEstilo(cat.nombre);
+                            const count = categoriaConteos[String(cat.id)] || 0;
+
+                            return (
+                                <button
+                                    key={cat.id}
+                                    type="button"
+                                    onClick={() => setFilterCategory(String(cat.id))}
+                                    aria-pressed={isActive}
+                                    data-tono={tonoCategoria(cat.nombre)}
+                                    className={`flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-bold transition-all focus-visible:outline-2 focus-visible:outline-emerald-500 ${
+                                        isActive
+                                            ? `bg-gradient-to-r ${estilo.gradient} text-white shadow-md ring-1 ring-white/30 border-transparent`
+                                            : `border-sauna-border bg-sauna-surface text-sauna-ink hover:border-sauna-border-strong hover:bg-sauna-control`
+                                    }`}
+                                >
+                                    <span>{cat.nombre.replace(/\s*\(.*?\)\s*/g, '')}</span>
+                                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                                        isActive
+                                            ? 'bg-white/20 text-white'
+                                            : estilo.badgeBg
+                                    }`}>
+                                        {count}
+                                    </span>
+                                </button>
+                            );
+                        })}
                 </div>
 
-                {/* Barra de Búsqueda */}
-                <BusquedaDiferida onBuscar={setBusquedaAplicada}>
-                    {(texto, setTexto) => (
-                        <div className="relative max-w-2xl">
-                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sauna-ink-muted">
-                                <Search className="size-4" />
+                {/* BARRA DE BÚSQUEDA Y ESTADO */}
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <BusquedaDiferida onBuscar={setBusquedaAplicada}>
+                        {(texto, setTexto) => (
+                            <div className="relative flex-1 max-w-xl">
+                                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sauna-ink-muted">
+                                    <Search className="h-4 w-4" />
+                                </div>
+                                <input
+                                    aria-label="Buscar en el inventario"
+                                    className="min-h-11 w-full rounded-xl border border-sauna-border bg-sauna-surface py-2.5 pr-10 pl-10 text-sm font-medium text-sauna-ink shadow-sm outline-none placeholder:text-sauna-ink-muted focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                                    placeholder={
+                                        activeLocation === 'COCINA'
+                                            ? 'Buscar insumo, carne, verdura por nombre o código...'
+                                            : 'Buscar producto por nombre, código de barras...'
+                                    }
+                                    value={texto}
+                                    onChange={(e) => setTexto(e.target.value)}
+                                />
+                                {texto ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => setTexto('')}
+                                        className="absolute inset-y-0 right-0 flex items-center pr-3 text-sauna-ink-muted hover:text-sauna-ink"
+                                    >
+                                        <X className="h-4 w-4" />
+                                    </button>
+                                ) : (
+                                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-sauna-ink-muted">
+                                        <Filter className="h-4 w-4" />
+                                    </div>
+                                )}
                             </div>
-                            <input
-                                aria-label="Buscar en el inventario"
-                                className="min-h-10 w-full rounded-[10px] border border-sauna-border-strong bg-sauna-control py-2 pr-10 pl-9 text-base text-sauna-ink outline-none placeholder:text-sauna-ink-muted focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/30 sm:text-sm"
-                                placeholder={activeLocation === 'COCINA' ? "Buscar insumo, fruta, verdura..." : "Buscar producto por nombre o código..."}
-                                value={texto}
-                                onChange={(e) => setTexto(e.target.value)}
-                            />
-                            <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                                <Filter className="size-4 text-sauna-ink-muted" />
-                            </div>
-                        </div>
-                    )}
-                </BusquedaDiferida>
+                        )}
+                    </BusquedaDiferida>
+
+                    {/* Badge contador de resultados */}
+                    <div className="flex items-center gap-2 text-xs font-semibold text-sauna-ink-secondary">
+                        <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
+                        <span>Mostrando <strong>{filteredProductos.length}</strong> de {baseProductos.length} ítems</span>
+                        {filtroAlerta !== 'TODOS' && (
+                            <Badge variant={filtroAlerta === 'BAJO' ? 'warning' : 'error'} className="ml-1">
+                                {filtroAlerta === 'BAJO' ? 'Filtro: Stock Bajo' : 'Filtro: Agotados'}
+                            </Badge>
+                        )}
+                    </div>
+                </div>
             </div>
 
-            {/* Tabla de Productos */}
-            <section aria-label="Productos del inventario" className="min-w-0">
+            {/* TABLA DE PRODUCTOS REDISEÑADA */}
+            <motion.section
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                aria-label="Productos del inventario"
+                className="overflow-hidden rounded-2xl border border-sauna-border bg-sauna-surface shadow-sm"
+            >
                 <DataTable
                     rows={filteredProductos}
                     rowKey={(p: any) => p.id}
-                    // 277 productos de golpe eran 12.700 nodos solo en la tabla.
-                    // Para encontrar uno concreto está el buscador, que filtra
-                    // sobre el catálogo entero, no sobre la página visible.
                     pageSize={50}
                     minWidth="760px"
                     tbodyClassName="divide-y divide-sauna-border"
+                    rowClassName="transition-colors hover:bg-emerald-500/5 group"
                     empty={
-                        <div className="py-14 text-center">
-                            {activeLocation === 'COCINA' ? (
-                                <ChefHat className="mx-auto size-8 text-sauna-ink-muted" />
-                            ) : (
-                                <Package className="mx-auto size-8 text-sauna-ink-muted" />
-                            )}
-                            <p className="mt-3 text-base text-sauna-ink-muted sm:text-sm">No hay productos en {activeLocation === 'COCINA' ? 'Cocina' : 'Recepción'} con esos filtros.</p>
+                        <div className="py-16 text-center">
+                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sauna-control text-sauna-ink-muted">
+                                {activeLocation === 'COCINA' ? (
+                                    <ChefHat className="h-7 w-7" />
+                                ) : (
+                                    <Package className="h-7 w-7" />
+                                )}
+                            </div>
+                            <h3 className="mt-3 text-base font-bold text-sauna-ink">No se encontraron productos</h3>
+                            <p className="mt-1 text-sm text-sauna-ink-muted">
+                                No hay resultados en {activeLocation === 'COCINA' ? 'Cocina' : 'Recepción'} con los filtros actuales.
+                            </p>
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                className="mt-4"
+                                onClick={() => {
+                                    setFilterCategory('ALL');
+                                    setFiltroAlerta('TODOS');
+                                    setBusquedaAplicada('');
+                                }}
+                            >
+                                Restablecer filtros
+                            </Button>
                         </div>
                     }
                     columns={[
@@ -301,163 +658,291 @@ export default function ProductosPage() {
                             header: activeLocation === 'COCINA' ? 'Artículo / Insumo' : 'Producto',
                             mobile: 'title',
                             ordenar: (p: any) => p.nombre || null,
-                            headerClassName: 'pl-6',
-                            cellClassName: 'pl-6',
-                            cell: (p: any) => (
-                                        <div className="flex items-center gap-3">
-                                            <div className={`w-10 h-10 rounded-control flex items-center justify-center overflow-hidden ${activeLocation === 'COCINA' ? 'bg-sauna-warning-soft text-sauna-warning' : 'bg-sauna-control text-sauna-ink-muted'}`}>
-                                                {p.imagen ? (
-                                                    <img src={p.imagen} alt={p.nombre} className="w-full h-full object-cover" />
-                                                ) : activeLocation === 'COCINA' ? (
-                                                    <Utensils className="w-5 h-5" />
-                                                ) : (
-                                                    <Package className="w-5 h-5" />
+                            headerClassName: 'pl-6 font-bold text-sauna-ink',
+                            cellClassName: 'pl-6 py-3.5',
+                            cell: (p: any) => {
+                                const catEstilo = getCategoriaEstilo(p.categoria_nombre || '');
+                                return (
+                                    <div className="flex items-center gap-3.5">
+                                        {/* Avatar / Imagen */}
+                                        <div className={`relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border ${catEstilo.border} ${catEstilo.bg} shadow-inner`}>
+                                            {p.imagen ? (
+                                                <img src={p.imagen} alt={p.nombre} className="h-full w-full object-cover" />
+                                            ) : activeLocation === 'COCINA' ? (
+                                                <Utensils className={`h-5 w-5 ${catEstilo.text}`} />
+                                            ) : (
+                                                <Package className={`h-5 w-5 ${catEstilo.text}`} />
+                                            )}
+                                        </div>
+
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                <p className="font-bold leading-snug text-sauna-ink">
+                                                    {p.nombre}
+                                                </p>
+                                                {p.solo_fines_semana && (
+                                                    <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                                                        🗓️ Fines de Semana
+                                                    </span>
                                                 )}
                                             </div>
-                                            <div className="flex-1">
-                                                <div className="flex items-center gap-2">
-                                                    <p className={`font-bold leading-none text-sauna-ink`}>{p.nombre}</p>
-                                                    {p.solo_fines_semana && (
-                                                        <Badge variant="warning" className="text-xs px-2 py-0.5">
-                                                            🗓️ Fines de Semana
-                                                        </Badge>
-                                                    )}
-                                                </div>
+
+                                            <div className="mt-0.5 flex items-center gap-2 text-xs">
                                                 {!(activeLocation === 'COCINA' && p.categoria_id === 3) && (
-                                                    <p className={`text-xs font-mono mt-1 uppercase text-sauna-ink-muted`}>
-                                                        {p.codigo || (activeLocation === 'COCINA' ? 'INSUMO' : 'SIN CODIGO')}
-                                                    </p>
+                                                    <span className="font-mono uppercase tracking-wider text-sauna-ink-muted">
+                                                        {p.codigo || (activeLocation === 'COCINA' ? 'INSUMO' : 'SIN CÓDIGO')}
+                                                    </span>
+                                                )}
+                                                {p.ubicacion && (
+                                                    <span className="text-[11px] font-medium text-sauna-ink-muted">
+                                                        • {p.ubicacion}
+                                                    </span>
                                                 )}
                                             </div>
                                         </div>
-                            ),
+                                    </div>
+                                );
+                            },
                         },
                         {
                             key: 'tipo',
-                            header: activeLocation === 'COCINA' ? 'Unidad' : 'Tipo / Cat',
-                            cell: (p: any) => activeLocation === 'COCINA' ? (
-                                            <Badge variant="neutral" className="font-mono text-xs">
-                                                {p.unidad_medida || 'UND'}
-                                            </Badge>
-                                        ) : (
-                                            <div className="space-y-1">
-                                                <Badge variant="neutral" className="text-xs uppercase">{p.tipo}</Badge>
-                                                <p className="text-sm text-sauna-ink-secondary font-medium">{p.categoria_nombre || 'Sin cat.'}</p>
-                                            </div>
-                            ),
+                            header: activeLocation === 'COCINA' ? 'Unidad' : 'Categoría / Tipo',
+                            cellClassName: 'py-3.5',
+                            cell: (p: any) => {
+                                if (activeLocation === 'COCINA') {
+                                    return (
+                                        <Badge variant="neutral" className="font-mono text-xs font-bold">
+                                            {p.unidad_medida || 'UND'}
+                                        </Badge>
+                                    );
+                                }
+                                const catEstilo = getCategoriaEstilo(p.categoria_nombre || '');
+                                return (
+                                    <div className="space-y-1">
+                                        <span className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-bold ${catEstilo.badgeBg}`}>
+                                            {p.categoria_nombre || 'Sin categoría'}
+                                        </span>
+                                        <div className="flex items-center gap-1 text-[11px] font-medium text-sauna-ink-muted uppercase">
+                                            <span>{p.tipo}</span>
+                                        </div>
+                                    </div>
+                                );
+                            },
                         },
                         {
                             key: 'precio',
-                            header: activeLocation === 'COCINA' ? 'Costo / Estado' : 'Precio / Costo',
+                            header: activeLocation === 'COCINA' ? 'Estado / Costo' : 'Precio / Costo',
                             ordenar: (p: any) => Number(p.precio_venta ?? p.precio_compra) || 0,
-                            cell: (p: any) => activeLocation === 'COCINA' ? (
+                            cellClassName: 'py-3.5',
+                            cell: (p: any) => {
+                                if (activeLocation === 'COCINA') {
+                                    const stockActual = Number(p.stock) || 0;
+                                    const stockMin = Number(p.stock_minimo) || 0;
+                                    const costo = Number(p.costo) || 0;
+
+                                    return (
+                                        <div className="space-y-1">
                                             <div className="flex items-center gap-2">
-                                                {p.stock <= p.stock_minimo ? (
+                                                {stockActual <= stockMin ? (
                                                     <Badge variant="error" dots>Crítico</Badge>
-                                                ) : p.stock <= p.stock_minimo * 1.5 ? (
+                                                ) : stockActual <= stockMin * 1.5 ? (
                                                     <Badge variant="warning" dots>Bajo</Badge>
                                                 ) : (
                                                     <Badge variant="success" dots>Disponible</Badge>
                                                 )}
                                             </div>
-                                        ) : (
-                                            <div className="space-y-1">
-                                                <p className={`font-bold ${p.tipo === 'ALQUILER' ? 'text-sauna-info' : 'text-sauna-green'}`}>
-                                                    S/ {parseFloat(p.tipo === 'ALQUILER' ? p.precio_alquiler : p.precio_venta).toFixed(2)}
-                                                    {p.tipo === 'ALQUILER' && <span className="text-xs ml-1 font-normal opacity-70">(Alq)</span>}
+                                            {costo > 0 && (
+                                                <p className="text-xs font-medium text-sauna-ink-muted">
+                                                    Costo: S/ {costo.toFixed(2)}
                                                 </p>
-                                                <p className="text-sm text-sauna-ink-muted">Costo: S/ {parseFloat(p.costo).toFixed(2)}</p>
-                                            </div>
-                            ),
+                                            )}
+                                        </div>
+                                    );
+                                }
+
+                                const precio = parseFloat(p.tipo === 'ALQUILER' ? p.precio_alquiler : p.precio_venta) || 0;
+                                const costo = parseFloat(p.costo) || 0;
+                                const tieneGanancia = precio > costo && costo > 0;
+                                const margen = tieneGanancia ? Math.round(((precio - costo) / costo) * 100) : 0;
+
+                                return (
+                                    <div className="space-y-0.5">
+                                        <div className="flex items-center gap-1.5">
+                                            <span className={`text-base font-black ${
+                                                p.tipo === 'ALQUILER'
+                                                    ? 'text-sky-600 dark:text-sky-400'
+                                                    : 'text-emerald-600 dark:text-emerald-400'
+                                            }`}>
+                                                S/ {precio.toFixed(2)}
+                                            </span>
+                                            {p.tipo === 'ALQUILER' && (
+                                                <span className="rounded bg-sky-100 px-1 text-[10px] font-bold text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+                                                    Alq.
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="flex items-center gap-1.5 text-xs text-sauna-ink-muted">
+                                            <span>Costo: S/ {costo.toFixed(2)}</span>
+                                            {tieneGanancia && (
+                                                <span className="inline-flex items-center text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                                                    +{margen}%
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            },
                         },
                         {
                             key: 'cantidad',
-                            header: 'Cantidad Actual',
+                            header: 'Stock Actual',
                             align: 'center',
-                            // Lo que de verdad se busca aqui es «que esta a punto
-                            // de acabarse», y por eso ordena por stock crudo.
                             ordenar: (p: any) => Number(p.stock) || 0,
                             mobile: 'meta',
-                            cell: (p: any) => p.tipo === 'SERVICIO' || p.tipo === 'ALQUILER' || activeLocation === 'COCINA' && (p.categoria_id === 3 || p.categoria_id === 13) ? (
-                                            <div className="flex flex-col items-center gap-1">
-                                                    <Badge variant="neutral" className="text-xs">Ilimitado</Badge>
-                                                <p className="text-xs text-sauna-ink-muted">Sin control de stock</p>
-                                            </div>
-                                        ) : (
-                                            <div className="flex flex-col items-center gap-1">
-                                                <p className={`text-xl font-black ${p.stock <= p.stock_minimo
-                                                    ? 'text-sauna-danger'
-                                                    : 'text-sauna-ink'
-                                                    }`}>
-                                                    {p.stock} <span className={`text-xs font-normal text-sauna-ink-secondary`}>{activeLocation === 'COCINA' ? (p.unidad_medida || 'UND') : ''}</span>
-                                                </p>
-                                            </div>
-                            ),
+                            cellClassName: 'py-3.5',
+                            cell: (p: any) => {
+                                const sinControl = p.tipo === 'SERVICIO' || p.tipo === 'ALQUILER' ||
+                                    (activeLocation === 'COCINA' && (p.categoria_id === 3 || p.categoria_id === 13));
+
+                                if (sinControl) {
+                                    return (
+                                        <div className="flex flex-col items-center gap-1">
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-sauna-control px-2.5 py-0.5 text-xs font-bold text-sauna-ink-secondary">
+                                                <Sparkles className="h-3 w-3 text-amber-500" />
+                                                Ilimitado
+                                            </span>
+                                            <span className="text-[10px] text-sauna-ink-muted">Sin inventario físico</span>
+                                        </div>
+                                    );
+                                }
+
+                                const stock = Number(p.stock) || 0;
+                                const minStock = Number(p.stock_minimo) || 0;
+                                const esCritico = stock <= minStock;
+                                const esBajo = !esCritico && stock <= minStock * 1.5;
+
+                                // Mini barra de progreso relativa
+                                const maxReferencia = Math.max(minStock * 2.5, stock, 10);
+                                const pct = Math.min(Math.round((stock / maxReferencia) * 100), 100);
+
+                                return (
+                                    <div className="flex flex-col items-center gap-1">
+                                        <div className="flex items-baseline gap-1">
+                                            <span className={`text-xl font-black ${
+                                                esCritico
+                                                    ? 'text-rose-600 dark:text-rose-400'
+                                                    : esBajo
+                                                        ? 'text-amber-600 dark:text-amber-400'
+                                                        : 'text-sauna-ink'
+                                            }`}>
+                                                {stock}
+                                            </span>
+                                            <span className="text-xs font-semibold text-sauna-ink-muted">
+                                                {activeLocation === 'COCINA' ? (p.unidad_medida || 'UND') : 'und'}
+                                            </span>
+                                        </div>
+
+                                        {/* Barra visual de stock */}
+                                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-sauna-control">
+                                            <div
+                                                className={`h-full rounded-full transition-all duration-300 ${
+                                                    esCritico
+                                                        ? 'bg-rose-500'
+                                                        : esBajo
+                                                            ? 'bg-amber-500'
+                                                            : 'bg-emerald-500'
+                                                }`}
+                                                style={{ width: `${Math.max(pct, 5)}%` }}
+                                            />
+                                        </div>
+
+                                        {minStock > 0 && (
+                                            <span className="text-[10px] text-sauna-ink-muted">
+                                                Mín: {minStock}
+                                            </span>
+                                        )}
+                                    </div>
+                                );
+                            },
                         },
                         {
                             key: 'acciones',
                             header: 'Acciones',
                             align: 'right',
                             mobile: 'actions',
-                            headerClassName: 'pr-6',
-                            cellClassName: 'pr-6',
-                            cell: (p: any) => (
-                                        <div className="flex items-center justify-end gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-                                            <Button
-                                                variant="secondary"
-                                                size="sm"
-                                                className={`bg-sauna-surface hover:bg-sauna-green-soft text-sauna-green border-sauna-border`}
-                                                title="Abastecer / Ajustar Stock"
+                            headerClassName: 'pr-6 font-bold text-sauna-ink',
+                            cellClassName: 'pr-6 py-3.5',
+                            cell: (p: any) => {
+                                const sinStock = (p.tipo === 'SERVICIO' && activeLocation !== 'COCINA') ||
+                                    p.categoria_id === 3 || p.categoria_id === 13;
+
+                                return (
+                                    <div className="flex items-center justify-end gap-1.5 opacity-100 transition-opacity md:opacity-80 md:group-hover:opacity-100">
+                                        {/* Botón Abastecer / Ajustar Stock */}
+                                        {!sinStock && (
+                                            <motion.button
+                                                whileHover={{ scale: 1.05 }}
+                                                whileTap={{ scale: 0.95 }}
                                                 onClick={() => handleAjuste(p)}
-                                                disabled={p.tipo === 'SERVICIO' && activeLocation !== 'COCINA' || p.categoria_id === 3 || p.categoria_id === 13}
+                                                title="Ajustar o abastecer stock"
+                                                className="flex items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-bold text-emerald-600 transition-all hover:bg-emerald-600 hover:text-white dark:bg-emerald-500/20 dark:text-emerald-300 dark:hover:bg-emerald-600"
                                             >
-                                                {activeLocation === 'COCINA' ? <Plus className="w-4 h-4" /> : <ArrowUpDown className="w-4 h-4" />}
-                                                {activeLocation === 'COCINA' && <span className="ml-1 text-sm">Abastecer</span>}
-                                            </Button>
+                                                <ArrowUpDown className="h-3.5 w-3.5" />
+                                                <span className="hidden sm:inline">
+                                                    {activeLocation === 'COCINA' ? 'Abastecer' : 'Stock'}
+                                                </span>
+                                            </motion.button>
+                                        )}
 
-                                            {activeLocation === 'COCINA' && p.categoria_id !== 3 && p.categoria_id !== 13 && (
-                                                <Button
-                                                    variant="secondary"
-                                                    size="sm"
-                                                    className="bg-sauna-surface hover:bg-sauna-warning-soft text-sauna-warning border-sauna-border"
-                                                    title="Registrar Salida / Merma"
-                                                    onClick={() => {
-                                                        // TODO: Implementar Salida de Cocina (Merma/Consumo)
-                                                        handleAjuste(p); // Por ahora usamos el mismo modal, luego haremos uno específico
-                                                    }}
-                                                >
-                                                    <MinusCircle className="w-4 h-4" />
-                                                    <span className="ml-1 text-sm">Salida</span>
-                                                </Button>
+                                        {/* Botón Salida Cocina */}
+                                        {activeLocation === 'COCINA' && p.categoria_id !== 3 && p.categoria_id !== 13 && (
+                                            <motion.button
+                                                whileHover={{ scale: 1.05 }}
+                                                whileTap={{ scale: 0.95 }}
+                                                onClick={() => handleAjuste(p)}
+                                                title="Registrar merma o consumo"
+                                                className="flex items-center gap-1 rounded-xl border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs font-bold text-amber-600 transition-all hover:bg-amber-600 hover:text-white dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-600"
+                                            >
+                                                <MinusCircle className="h-3.5 w-3.5" />
+                                                <span className="hidden sm:inline">Salida</span>
+                                            </motion.button>
+                                        )}
+
+                                        {/* Botón Editar */}
+                                        <motion.button
+                                            whileHover={{ scale: 1.05 }}
+                                            whileTap={{ scale: 0.95 }}
+                                            onClick={() => handleEdit(p)}
+                                            title="Editar producto"
+                                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-600 transition-all hover:bg-sky-600 hover:text-white dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-600"
+                                        >
+                                            <Edit className="h-3.5 w-3.5" />
+                                        </motion.button>
+
+                                        {/* Botón Eliminar */}
+                                        <motion.button
+                                            whileHover={{ scale: 1.05 }}
+                                            whileTap={{ scale: 0.95 }}
+                                            onClick={() => handleDelete(p)}
+                                            title="Eliminar producto"
+                                            disabled={deleteMutation.isPending && selectedProducto?.id === p.id}
+                                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-600 transition-all hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-600"
+                                        >
+                                            {deleteMutation.isPending && selectedProducto?.id === p.id ? (
+                                                <Spinner size="sm" />
+                                            ) : (
+                                                <Trash2 className="h-3.5 w-3.5" />
                                             )}
-
-                                            <Button
-                                                variant="secondary"
-                                                size="sm"
-                                                className="bg-sauna-surface hover:bg-sauna-ink hover:text-sauna-canvas border-sauna-border"
-                                                onClick={() => handleEdit(p)}
-                                            >
-                                                <Edit className="w-4 h-4" />
-                                            </Button>
-
-                                            <Button
-                                                variant="secondary"
-                                                size="sm"
-                                                className="bg-sauna-surface hover:bg-sauna-danger hover:text-sauna-on-accent border-sauna-border text-sauna-danger"
-                                                onClick={() => handleDelete(p)}
-                                                isLoading={deleteMutation.isPending && selectedProducto?.id === p.id}
-                                            >
-                                                <Trash2 className="w-4 h-4" />
-                                            </Button>
-                                        </div>
-                            ),
+                                        </motion.button>
+                                    </div>
+                                );
+                            },
                         },
                     ]}
                 />
+            </motion.section>
 
-            </section>
-
-            {/* Modales */}
+            {/* MODALES */}
             {isFormOpen && (
                 <ProductoFormModal
                     isOpen={isFormOpen}

@@ -19,21 +19,21 @@
 /** Ejes, rejilla y superficie del tooltip. */
 export const PALETA_GRAFICO = {
     claro: {
-        rejilla: '#D1FAE5',        // = --color-sauna-border (emerald-100)
-        eje: '#047857',            // = --color-sauna-ink-muted (emerald-700)
+        rejilla: '#DCE4E1',        // = --color-sauna-border
+        eje: '#086B51',            // = --color-sauna-ink-muted
         serie: '#10B981',          // = --color-sauna-green-bright (emerald-500)
-        cursor: '#ECFDF5',         // = --color-sauna-control (emerald-50)
+        cursor: '#F1F4F3',         // = --color-sauna-control
         tooltipFondo: '#FFFFFF',   // = --color-sauna-elevated
-        tooltipBorde: '#D1FAE5',
-        tooltipTexto: '#022C22',   // = --color-sauna-ink (emerald-950)
+        tooltipBorde: '#DCE4E1',
+        tooltipTexto: '#172C29',   // = --color-sauna-ink
     },
     oscuro: {
-        rejilla: '#181F26',
+        rejilla: '#29343C',
         eje: '#98A4B1',
         serie: '#13806A',
         cursor: '#161E26',
         tooltipFondo: '#131A22',   // el tooltip flota: superficie elevada
-        tooltipBorde: '#2C3640',
+        tooltipBorde: '#687C82',
         tooltipTexto: '#F1F5FA',
     },
 } as const;

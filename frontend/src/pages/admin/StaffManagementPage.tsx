@@ -133,7 +133,7 @@ export default function StaffManagementPage() {
                                             className="size-11 shrink-0 rounded-[10px] object-cover outline outline-1 -outline-offset-1 outline-sauna-border"
                                         />
                                     ) : (
-                                        <div className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-sauna-control font-bold text-sauna-green">
+                                        <div className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-sauna-accent-soft font-bold text-sauna-accent">
                                             {user.nombre_completo.charAt(0)}
                                         </div>
                                     )}
@@ -165,7 +165,7 @@ export default function StaffManagementPage() {
                                     </div>
 
                                     <Button
-                                        variant="secondary"
+                                        variant="edit"
                                         size="sm"
                                         icon={<Edit className="size-4" />}
                                         onClick={() => handleEdit(user)}

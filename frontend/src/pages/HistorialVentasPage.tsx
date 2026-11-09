@@ -298,7 +298,7 @@ export default function HistorialVentasPage() {
                         comprobante, el PDF oficial de SUNAT y —si es
                         administrador— el reintento de emisión. */}
                     <button
-                        className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border hover:text-sauna-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                        className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-action-print text-sauna-accent hover:bg-sauna-accent hover:text-sauna-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                         title="Imprimir / ver comprobante"
                         aria-label="Imprimir o ver el comprobante"
                         onClick={() => setVerTicketId(mov.id)}
@@ -306,7 +306,7 @@ export default function HistorialVentasPage() {
                         <Printer className="size-4 shrink-0" />
                     </button>
                     <button
-                        className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-green-soft text-sauna-green hover:bg-sauna-green hover:text-sauna-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                        className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-action-info text-sauna-info hover:bg-sauna-info hover:text-sauna-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                         title="Ver detalle"
                         aria-label="Ver el detalle de la venta"
                         onClick={() => setVerDetalleId(mov.id)}
@@ -314,7 +314,7 @@ export default function HistorialVentasPage() {
                         <Eye className="size-4 shrink-0" />
                     </button>
                     <button
-                        className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-warning-soft text-sauna-warning hover:bg-sauna-warning hover:text-sauna-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                        className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-action-warning text-sauna-warning hover:bg-sauna-warning hover:text-sauna-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                         title={isAdmin ? 'Corregir venta' : 'Solicitar ajuste'}
                         aria-label={isAdmin ? 'Corregir esta venta' : 'Solicitar un ajuste de esta venta'}
                         onClick={() => isAdmin
@@ -326,7 +326,7 @@ export default function HistorialVentasPage() {
                     </button>
                     {isAdmin && (
                         <button
-                            className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-danger-soft text-sauna-danger hover:bg-sauna-danger hover:text-sauna-on-accent disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                            className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sauna-action-danger text-sauna-danger hover:bg-sauna-danger hover:text-sauna-on-accent disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
                             title="Anular venta"
                             aria-label="Anular esta venta"
                             onClick={() => handleAnular(mov.ingreso_id)}
@@ -412,12 +412,16 @@ export default function HistorialVentasPage() {
                             aria-pressed={filtroSunat === valor}
                             className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${
  filtroSunat === valor
- ? 'bg-sauna-green-soft text-sauna-green'
+ ? valor === 'emitidas' ? 'bg-sauna-green-soft text-sauna-green'
+ : valor === 'cola' ? 'bg-sauna-warning-soft text-sauna-warning'
+ : valor === 'problema' ? 'bg-sauna-danger-soft text-sauna-danger'
+ : valor === 'sin' ? 'bg-sauna-info-soft text-sauna-info'
+ : 'bg-sauna-accent-soft text-sauna-accent'
  : 'bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border'
  }`}
                         >
                             {etiqueta}
-                            <span className={`ml-1.5 font-mono ${filtroSunat === valor ? 'text-sauna-on-accent/70' : 'text-sauna-ink-muted'}`}>
+                            <span className={`ml-1.5 font-mono ${filtroSunat === valor ? 'opacity-80' : 'text-sauna-ink-muted'}`}>
                                 {total}
                             </span>
                         </button>

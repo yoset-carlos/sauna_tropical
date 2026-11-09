@@ -86,14 +86,14 @@ export default function ReservasPage() {
                     <div className="bg-sauna-control p-1 rounded-card flex">
                         <button
                             onClick={() => setViewMode('CALENDAR')}
-                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-colors ${viewMode === 'CALENDAR' ? 'bg-sauna-surface shadow-sm text-sauna-green font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
+                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-colors ${viewMode === 'CALENDAR' ? 'bg-sauna-accent-soft shadow-sm text-sauna-accent font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
                         >
                             <LayoutGrid className="w-4 h-4" />
                             <span className="text-sm uppercase tracking-widest font-black">Calendario</span>
                         </button>
                         <button
                             onClick={() => setViewMode('LIST')}
-                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-colors ${viewMode === 'LIST' ? 'bg-sauna-surface shadow-sm text-sauna-green font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
+                            className={`p-2 px-4 rounded-xl flex items-center gap-2 transition-colors ${viewMode === 'LIST' ? 'bg-sauna-accent-soft shadow-sm text-sauna-accent font-bold' : 'text-sauna-ink-secondary hover:text-sauna-ink-secondary'}`}
                         >
                             <List className="w-4 h-4" />
                             <span className="text-sm uppercase tracking-widest font-black">Lista</span>
@@ -131,7 +131,7 @@ export default function ReservasPage() {
                         <Button variant="secondary" size="sm" onClick={handlePrevDay}>
                             <ChevronLeft className="w-4 h-4" />
                         </Button>
-                        <Button variant="secondary" size="sm" onClick={handleToday} className="font-bold">
+                        <Button variant="accent" size="sm" onClick={handleToday} className="font-bold">
                             Hoy
                         </Button>
                         <Button variant="secondary" size="sm" onClick={handleNextDay}>

@@ -258,6 +258,8 @@ Route::get('/ingresos/activos', [IngresosController::class, 'getActivos']);
 Route::get('/ingresos/check-status', [IngresosController::class, 'checkStatus']);
 Route::post('/ingresos', [IngresosController::class, 'store']);
 Route::post('/ingresos/agregar-personas', [IngresosController::class, 'addPersonas']);
+Route::post('/ingresos/actualizar-cliente', [IngresosController::class, 'actualizarCliente'])
+    ->middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA');
 // Devolver llaves es la condición para poder cerrar la cuenta y decide si hay
 // penalidad: Recepción y Administrador, como la devolución de alquileres.
 Route::post('/ingresos/devolver-llaves', [IngresosController::class, 'devolverLlaves'])

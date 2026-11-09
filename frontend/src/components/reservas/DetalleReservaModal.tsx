@@ -30,6 +30,17 @@ interface Props {
     onSuccess: () => void;
 }
 
+function tonoCategoria(nombre: string): string {
+    const n = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    if (n.includes('BEBIDA') && n.includes('PREPARADA')) return 'violeta';
+    if (n.includes('BEBIDA')) return 'azul';
+    if (n.includes('SNACK') || n.includes('COMIDA')) return 'ambar';
+    if (n.includes('SERVICIO') || n.includes('ALQUILER')) return 'petroleo';
+    if (n.includes('HIGIENE') || n.includes('CUIDADO')) return 'rosa';
+    if (n.includes('ROPA') || n.includes('ACCESORIO')) return 'violeta';
+    return 'neutro';
+}
+
 export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Props) {
     const [isLoading, setIsLoading] = useState(false);
     const confirmar = useConfirmacion();
@@ -214,7 +225,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                 {/* Status Banner */}
                 <div className={`p-4 rounded-modal flex items-center justify-between border ${reserva.estado === 'PENDIENTE' ? 'bg-sauna-warning-soft border-sauna-warning/20 text-sauna-warning' :
                     reserva.estado === 'CONFIRMADA' ? 'bg-sauna-green-soft border-sauna-green/20 text-sauna-green' :
-                        reserva.estado === 'EN_USO' ? 'bg-sauna-green-soft border-sauna-green/20 text-sauna-green' :
+                        reserva.estado === 'EN_USO' ? 'bg-sauna-info-soft border-sauna-info/20 text-sauna-info' :
                             reserva.estado === 'CANCELADA' ? 'bg-sauna-danger-soft border-sauna-danger/20 text-sauna-danger' :
                                 'bg-sauna-control border-sauna-border text-sauna-ink-secondary'
                     }`}>
@@ -330,7 +341,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                 <button
                                     type="button"
                                     onClick={() => setSelectedCategory('ALL')}
-                                    className={`px-2 py-1 rounded-control text-sm font-black whitespace-nowrap border ${selectedCategory === 'ALL' ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong' : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border'}`}
+                                    className={`px-2 py-1 rounded-control text-sm font-black whitespace-nowrap border ${selectedCategory === 'ALL' ? 'bg-sauna-accent-soft border-sauna-accent text-sauna-accent' : 'bg-sauna-control text-sauna-ink-secondary border-sauna-border'}`}
                                 >
                                     TODO
                                 </button>
@@ -339,7 +350,9 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                         key={cat.id}
                                         type="button"
                                         onClick={() => setSelectedCategory(cat.id)}
-                                        className={`px-2 py-1 rounded-control text-sm font-black whitespace-nowrap border ${selectedCategory === cat.id ? 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong' : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border'}`}
+                                        data-tono={tonoCategoria(cat.nombre)}
+                                        aria-pressed={selectedCategory === cat.id}
+                                        className="categoria-inventario px-2 py-1 rounded-control text-sm font-black whitespace-nowrap border border-transparent"
                                     >
                                         {cat.nombre.toUpperCase()}
                                     </button>

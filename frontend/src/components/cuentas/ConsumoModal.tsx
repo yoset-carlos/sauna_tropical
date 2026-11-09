@@ -19,6 +19,16 @@ interface ConsumoAgregado {
     cantidad: number;
 }
 
+function tonoCategoriaConsumo(nombre: string): string {
+    const n = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    if (n.includes('BEBIDA') && n.includes('PREPARADA')) return 'violeta';
+    if (n.includes('BEBIDA')) return 'azul';
+    if (n.includes('SNACK') || n.includes('COMIDA')) return 'ambar';
+    if (n.includes('SERVICIO') || n.includes('ALQUILER')) return 'petroleo';
+    if (n.includes('HIGIENE') || n.includes('CUIDADO')) return 'rosa';
+    return 'neutro';
+}
+
 export function ConsumoModal({ ingresoId, onClose }: Props) {
     const [busqueda, setBusqueda] = useState('');
 
@@ -236,7 +246,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                         onClick={() => setSelectedCategory('ALL')}
                         className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors border ${selectedCategory === 'ALL'
  ? (isCocina ? 'bg-sauna-warning-soft border-sauna-warning text-sauna-warning' : 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong') + ' shadow-md'
- : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
+ : 'bg-sauna-action-neutral text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
  }`}
                     >
                         Todo
@@ -274,10 +284,9 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                             <button
                                 key={cat.id}
                                 onClick={() => setSelectedCategory(cat.id)}
-                                className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors border ${selectedCategory === cat.id
- ? (isCocina ? 'bg-sauna-warning-soft border-sauna-warning text-sauna-warning' : 'bg-sauna-green-soft border-sauna-green text-sauna-brand-strong') + ' shadow-md'
- : 'bg-sauna-surface text-sauna-ink-secondary border-sauna-border hover:bg-sauna-control'
- }`}
+                                data-tono={tonoCategoriaConsumo(cat.nombre)}
+                                aria-pressed={selectedCategory === cat.id}
+                                className="categoria-inventario px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors border border-transparent"
                             >
                                 {cat.nombre}
                             </button>
@@ -356,10 +365,10 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                             {!isInfiniteStock(prod) && prod.stock <= 0 ? 'AGOTADO' : `Stock: ${isInfiniteStock(prod) ? '∞' : prod.stock}`}
                                         </span>
                                         <div className={`p-2 rounded-control transition-colors ${agregado
- ? 'bg-sauna-green text-sauna-on-accent'
+ ? 'bg-sauna-accent text-sauna-on-accent'
  : !isInfiniteStock(prod) && prod.stock <= 0
  ? 'bg-sauna-border text-sauna-ink-muted'
- : 'bg-sauna-control text-sauna-ink-muted group-hover:bg-sauna-green group-hover:text-sauna-on-accent'
+ : 'bg-sauna-control text-sauna-ink-muted group-hover:bg-sauna-accent group-hover:text-sauna-on-accent'
  }`}>
                                             {agregado ? <Check className="w-4 h-4" /> : isInfiniteStock(prod) ? <Timer className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                                         </div>

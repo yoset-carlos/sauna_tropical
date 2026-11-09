@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
     Ticket,
     Users,
@@ -17,6 +18,15 @@ import {
     ArrowRight,
     User,
     Receipt,
+    Sparkles,
+    Smile,
+    Award,
+    HeartHandshake,
+    Check,
+    Coins,
+    QrCode,
+    Zap,
+    Tag,
 } from 'lucide-react';
 import { Button, Input, Spinner, Badge } from '../../components/ui';
 import api from '../../api/axios.config';
@@ -34,35 +44,84 @@ const tarifaToKey = (categoria: string): string => {
     return 'cantidad_' + categoria.toLowerCase().trim().replace(/[^a-z0-9_]+/g, '_');
 };
 
+/** Mapeo de caracteres producidos al pulsar Shift + Número en teclado superior (Español LatAm / España / US) */
+const SHIFT_SYMBOLS_MAP: Record<string, number> = {
+    '!': 1,
+    '"': 2,
+    '@': 2,
+    '·': 3,
+    '#': 3,
+    '$': 4,
+    '%': 5,
+    '&': 6,
+    '/': 7,
+    '(': 8,
+    ')': 9,
+};
+
+/** Mapeo de teclas de navegación emitidas por Windows al presionar Shift + Numpad */
+const NUMPAD_NAV_MAP: Record<string, number> = {
+    'End': 1,
+    'ArrowDown': 2,
+    'PageDown': 3,
+    'ArrowLeft': 4,
+    'Clear': 5,
+    'ArrowRight': 6,
+    'Home': 7,
+    'ArrowUp': 8,
+    'PageUp': 9,
+};
+
+/** Resuelve si un evento de teclado corresponde a un atajo de tarifa (+1 sumar o -1 restar) */
+function resolverAtajoTarifa(e: KeyboardEvent): { index: number; delta: number } | null {
+    // 1. Símbolos generados al pulsar Shift + Número en fila superior (Español / LatAm / US)
+    if (SHIFT_SYMBOLS_MAP[e.key] !== undefined) {
+        return { index: SHIFT_SYMBOLS_MAP[e.key] - 1, delta: -1 };
+    }
+
+    // 2. Teclas de navegación que emite Windows cuando se presiona Shift + Numpad
+    if (NUMPAD_NAV_MAP[e.key] !== undefined && (e.shiftKey || e.code?.startsWith('Numpad'))) {
+        return { index: NUMPAD_NAV_MAP[e.key] - 1, delta: -1 };
+    }
+
+    // 3. Digit o Numpad vía e.code (Digit1..9, Numpad1..9)
+    const matchCode = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || '');
+    if (matchCode) {
+        const digit = parseInt(matchCode[1], 10);
+        const restar = e.shiftKey || e.altKey;
+        return { index: digit - 1, delta: restar ? -1 : 1 };
+    }
+
+    // 4. Dígito directo en e.key ('1'..'9')
+    if (/^[1-9]$/.test(e.key)) {
+        const digit = parseInt(e.key, 10);
+        const restar = e.shiftKey || e.altKey;
+        return { index: digit - 1, delta: restar ? -1 : 1 };
+    }
+
+    return null;
+}
+
 type ItemCarrito = { producto_id: number; cantidad: number; nombre: string; precio: number };
 
 /*
  * Solo efectivo y Yape.
  *
  * Plin, transferencia y tarjeta se retiraron por decision del responsable
- * (ficha 01: «No mostrar Plin, transferencia ni tarjeta»). No era solo ruido en
- * la pantalla: el servidor calculaba `metodo_pago = 'PLIN'` sobre una columna
- * `enum('EFECTIVO','YAPE','MIXTO')` y, con MySQL fuera de modo estricto, eso se
- * guardaba como cadena vacia. Ver [D-12] en `IngresosController`.
- *
- * El servidor los rechaza ahora con 422, asi que quitarlos de aqui es no
- * ofrecer algo que va a fallar, no la proteccion.
+ * (ficha 01: «No mostrar Plin, transferencia ni tarjeta»).
  */
 type MetodoPago = 'monto_efectivo' | 'monto_yape';
 
-const METODOS: { campo: MetodoPago; label: string }[] = [
-    { campo: 'monto_efectivo', label: 'Efectivo' },
-    { campo: 'monto_yape', label: 'Yape' },
+const METODOS: { campo: MetodoPago; label: string; icon: any; colorDesc: string }[] = [
+    { campo: 'monto_efectivo', label: 'Efectivo', icon: Coins, colorDesc: 'Efectivo en billetes o monedas' },
+    { campo: 'monto_yape', label: 'Yape', icon: QrCode, colorDesc: 'Pago digital con Yape' },
 ];
 
 const precioDe = (p: any): number =>
     parseFloat(p.tipo === 'ALQUILER' ? p.precio_alquiler : p.precio_venta) || 0;
 
 /*
- * Favoritos del mostrador. No hay endpoint que devuelva "lo más vendido del
- * turno" con el id del producto (`/reportes/productos-vendidos` solo trae el
- * nombre y filtra por boleta emitida), así que la frecuencia se acumula en el
- * navegador de cada caja. Se autoajusta con el uso y no cuesta una llamada más.
+ * Favoritos del mostrador. Se acumula frecuencia en localStorage.
  */
 const FAVORITOS_KEY = 'ingreso.favoritos.v1';
 
@@ -80,101 +139,293 @@ const registrarUso = (ids: number[]) => {
         ids.forEach(id => { freq[id] = (freq[id] || 0) + 1; });
         localStorage.setItem(FAVORITOS_KEY, JSON.stringify(freq));
     } catch {
-        /* modo privado o storage lleno: los favoritos son un extra, no rompen nada */
+        /* modo privado o storage lleno */
     }
 };
 
-/*
- * Escala tipográfica de la pantalla. El diseño anterior mezclaba cinco tamaños
- * y `font-black` en casi todo, así que nada destacaba sobre lo demás. Aquí solo
- * un dato manda en cada bloque: el resto baja de peso a propósito.
- */
-
 /** Superficie de sección con bordes suaves, sombra sutil y animación. */
-function Panel({ className = '', style, children }: { className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
+function Panel({
+    className = '',
+    style,
+    children,
+}: {
+    className?: string;
+    style?: React.CSSProperties;
+    children: React.ReactNode;
+}) {
     return (
         <section
             style={style}
-            className={`animar-subir rounded-card bg-sauna-surface border border-sauna-border shadow-[var(--sauna-sombra-menu)] transition-all duration-200 ease-out hover:border-sauna-border-strong ${className}`}
+            className={`rounded-card bg-sauna-surface border border-sauna-border shadow-[var(--sauna-sombra-menu)] transition-all duration-200 ease-out hover:border-sauna-border-strong ${className}`}
         >
             {children}
         </section>
     );
 }
 
-/** Cabecera de sección: número, título y pista de teclado alineados. */
+/** Cabecera de sección: número, título, badge de atajo y pista. */
 function Encabezado({
-    paso, titulo, icono, pista, acento = false,
+    paso,
+    titulo,
+    icono,
+    pista,
+    badgeAtajo,
+    acento = false,
 }: {
-    paso: number; titulo: string; icono?: React.ReactNode; pista?: React.ReactNode; acento?: boolean;
+    paso: number;
+    titulo: string;
+    icono?: React.ReactNode;
+    pista?: React.ReactNode;
+    badgeAtajo?: string;
+    acento?: boolean;
 }) {
     return (
         <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-sm font-bold text-sauna-ink">
                 <span
-                    className={`flex size-6 items-center justify-center rounded-lg text-sm font-bold transition-transform duration-200 group-hover:scale-105 ${acento ? 'bg-sauna-green text-sauna-on-accent' : 'bg-sauna-accent-soft text-sauna-accent'}`}
+                    className={`flex size-6 items-center justify-center rounded-lg text-xs font-black shadow-xs transition-transform duration-200 ${
+                        acento
+                            ? 'bg-gradient-to-br from-sauna-green to-emerald-600 text-sauna-on-accent'
+                            : 'bg-sauna-accent-soft text-sauna-accent border border-sauna-accent/20'
+                    }`}
                 >
                     {paso}
                 </span>
-                {icono}
-                {titulo}
+                {icono && <span className="text-sauna-ink-secondary">{icono}</span>}
+                <span className="tracking-tight">{titulo}</span>
+                {badgeAtajo && (
+                    <span className="ml-1 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-sauna-control text-sauna-ink-secondary border border-sauna-border">
+                        {badgeAtajo}
+                    </span>
+                )}
             </h2>
-            {pista && <span className="text-sm text-sauna-ink-secondary max-sm:hidden">{pista}</span>}
+            {pista && <span className="text-xs text-sauna-ink-secondary max-sm:hidden">{pista}</span>}
         </div>
     );
 }
 
+/** Estilo temático enriquecido por categoría de tarifa */
+interface TarifaEstilo {
+    icono: any;
+    colorKey: string;
+    borderActive: string;
+    bgActive: string;
+    bgLight: string;
+    textTitle: string;
+    textActive: string;
+    badgeClase: string;
+    btnPlus: string;
+}
+
+function getTarifaVisual(categoria: string): TarifaEstilo {
+    const c = categoria.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    if (c.includes('NIN')) {
+        return {
+            icono: Smile,
+            colorKey: 'azul',
+            borderActive: 'border-sky-500 dark:border-sky-400 ring-2 ring-sky-500/20',
+            bgActive: 'bg-gradient-to-b from-sky-50 to-sky-100/60 dark:from-sky-950/60 dark:to-sky-900/30',
+            bgLight: 'bg-sky-50/50 dark:bg-sky-950/20',
+            textTitle: 'text-sky-900 dark:text-sky-200',
+            textActive: 'text-sky-600 dark:text-sky-400',
+            badgeClase: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-400/30',
+            btnPlus: 'bg-sky-600 hover:bg-sky-700 text-white shadow-sky-600/30',
+        };
+    }
+    if (c.includes('ADOLE')) {
+        return {
+            icono: Sparkles,
+            colorKey: 'violeta',
+            borderActive: 'border-purple-500 dark:border-purple-400 ring-2 ring-purple-500/20',
+            bgActive: 'bg-gradient-to-b from-purple-50 to-purple-100/60 dark:from-purple-950/60 dark:to-purple-900/30',
+            bgLight: 'bg-purple-50/50 dark:bg-purple-950/20',
+            textTitle: 'text-purple-900 dark:text-purple-200',
+            textActive: 'text-purple-600 dark:text-purple-400',
+            badgeClase: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-400/30',
+            btnPlus: 'bg-purple-600 hover:bg-purple-700 text-white shadow-purple-600/30',
+        };
+    }
+    if (c.includes('ACADEMIA')) {
+        return {
+            icono: Award,
+            colorKey: 'petroleo',
+            borderActive: 'border-teal-500 dark:border-teal-400 ring-2 ring-teal-500/20',
+            bgActive: 'bg-gradient-to-b from-teal-50 to-teal-100/60 dark:from-teal-950/60 dark:to-teal-900/30',
+            bgLight: 'bg-teal-50/50 dark:bg-teal-950/20',
+            textTitle: 'text-teal-900 dark:text-teal-200',
+            textActive: 'text-teal-600 dark:text-teal-400',
+            badgeClase: 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-400/30',
+            btnPlus: 'bg-teal-600 hover:bg-teal-700 text-white shadow-teal-600/30',
+        };
+    }
+    if (c.includes('SENOR') || c.includes('MAYOR')) {
+        return {
+            icono: HeartHandshake,
+            colorKey: 'indigo',
+            borderActive: 'border-amber-500 dark:border-amber-400 ring-2 ring-amber-500/20',
+            bgActive: 'bg-gradient-to-b from-amber-50 to-amber-100/60 dark:from-amber-950/60 dark:to-amber-900/30',
+            bgLight: 'bg-amber-50/50 dark:bg-amber-950/20',
+            textTitle: 'text-amber-900 dark:text-amber-200',
+            textActive: 'text-amber-600 dark:text-amber-400',
+            badgeClase: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/30',
+            btnPlus: 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/30',
+        };
+    }
+    // Adulto estándar
+    return {
+        icono: User,
+        colorKey: 'verde',
+        borderActive: 'border-emerald-500 dark:border-emerald-400 ring-2 ring-emerald-500/20',
+        bgActive: 'bg-gradient-to-b from-emerald-50 to-emerald-100/60 dark:from-emerald-950/60 dark:to-emerald-900/30',
+        bgLight: 'bg-emerald-50/50 dark:bg-emerald-950/20',
+        textTitle: 'text-emerald-950 dark:text-emerald-200',
+        textActive: 'text-emerald-600 dark:text-emerald-400',
+        badgeClase: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/30',
+        btnPlus: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30',
+    };
+}
+
 /**
- * Contador -/+ de una categoría de tarifa con animación y elevación hover.
+ * Contador -/+ de una categoría de tarifa con animación fluida, feedback háptico visual y colores vivos.
  */
 function ContadorTarifa({
-    indice, categoria, precio, valor, onCambiar,
+    indice,
+    categoria,
+    precio,
+    valor,
+    onCambiar,
 }: {
-    indice: number; categoria: string; precio: number; valor: number;
+    indice: number;
+    categoria: string;
+    precio: number;
+    valor: number;
     onCambiar: (delta: number) => void;
 }) {
     const activo = valor > 0;
+    const estilo = getTarifaVisual(categoria);
+    const Icono = estilo.icono;
+    const subtotal = valor * precio;
+
     return (
-        <div
+        <motion.div
+            layout
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.985 }}
             onClick={() => onCambiar(1)}
             style={{ animationDelay: `${indice * 50}ms` }}
-            className={`animar-subir group relative cursor-pointer select-none rounded-card border transition-all duration-200 ease-out active:scale-[0.98] hover:-translate-y-1 hover:shadow-md ${activo
-                ? 'border-sauna-green bg-sauna-green/10 shadow-xs ring-1 ring-sauna-green/25'
-                : 'border-sauna-border bg-sauna-surface hover:border-sauna-green/40'}`}
+            data-activo={activo}
+            className={`group relative cursor-pointer select-none rounded-card border transition-all duration-200 ease-out overflow-hidden shadow-xs hover:shadow-md flex flex-col justify-between h-full ${
+                activo
+                    ? `${estilo.borderActive} ${estilo.bgActive}`
+                    : 'border-sauna-border bg-sauna-surface hover:border-sauna-border-strong hover:bg-sauna-control/40'
+            }`}
         >
-            <div className="px-3 pt-3 pb-1 text-center">
-                <div className="flex items-center justify-center gap-1.5 min-w-0">
-                    <span className="text-sm font-bold text-sauna-ink-secondary bg-sauna-control rounded-md px-1.5 py-0.5 shrink-0 transition-transform duration-200 group-hover:scale-105">
+            <div className="p-3 text-center flex-1 flex flex-col justify-between">
+                {/* Cabecera de la tarjeta: Tecla + Icono + Nombre */}
+                <div className="flex items-center justify-between gap-1.5 mb-1.5">
+                    <span
+                        className={`inline-flex items-center justify-center size-5 rounded-md text-[11px] font-black tracking-tight border transition-transform duration-200 group-hover:scale-110 ${
+                            activo
+                                ? estilo.badgeClase
+                                : 'bg-sauna-control text-sauna-ink-secondary border-sauna-border'
+                        }`}
+                        title={`Presiona la tecla ${indice + 1}`}
+                    >
                         {indice + 1}
                     </span>
-                    <span className="text-sm font-bold text-sauna-ink uppercase tracking-wide truncate">
-                        {categoria}
+
+                    <span className="flex items-center gap-1 min-w-0">
+                        <Icono
+                            className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                                activo ? estilo.textActive : 'text-sauna-ink-muted'
+                            }`}
+                        />
+                        <span
+                            className={`text-xs font-black uppercase tracking-wide truncate ${
+                                activo ? estilo.textTitle : 'text-sauna-ink'
+                            }`}
+                        >
+                            {categoria}
+                        </span>
                     </span>
+
+                    <div className="size-5 shrink-0" />
                 </div>
-                <p className="text-sm font-semibold text-sauna-ink-secondary mt-1 tabular-nums">S/ {precio.toFixed(2)}</p>
+
+                {/* Precio Unitario */}
+                <p className="text-xs font-semibold text-sauna-ink-secondary tabular-nums">
+                    S/ {precio.toFixed(2)}
+                </p>
+
+                {/* Espacio fijo reservado para el subtotal: evita saltos de altura y desalineación */}
+                <div className="h-5 flex items-center justify-center mt-1">
+                    {activo && (
+                        <motion.span
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className={`inline-block text-[11px] font-black px-2 py-0.5 rounded-full border ${estilo.badgeClase}`}
+                        >
+                            = S/ {subtotal.toFixed(2)}
+                        </motion.span>
+                    )}
+                </div>
             </div>
-            <div className="flex items-center justify-between px-2.5 pb-2.5 pt-1">
-                <button
+
+            {/* Controles de incremento y decremento anclados al fondo */}
+            <div className="mt-auto flex items-center justify-between px-2.5 pb-2.5 pt-1.5 border-t border-sauna-border/50 bg-sauna-surface/40 backdrop-blur-xs">
+                <motion.button
                     type="button"
+                    whileTap={{ scale: 0.85 }}
                     aria-label={`Quitar ${categoria}`}
-                    onClick={e => { e.stopPropagation(); onCambiar(-1); }}
-                    className="relative flex size-8 items-center justify-center rounded-lg bg-sauna-control text-sauna-ink-secondary hover:bg-sauna-border active:scale-90 transition-transform"
+                    onClick={e => {
+                        e.stopPropagation();
+                        onCambiar(-1);
+                    }}
+                    disabled={valor === 0}
+                    className={`relative flex size-8 items-center justify-center rounded-lg transition-all ${
+                        valor === 0
+                            ? 'opacity-30 cursor-not-allowed bg-sauna-control text-sauna-ink-muted'
+                            : 'bg-sauna-control text-sauna-ink hover:bg-sauna-border hover:text-sauna-danger shadow-xs'
+                    }`}
                 >
-                    <Minus className="w-4 h-4" />
-                </button>
-                <span className={`text-xl font-black tabular-nums transition-colors ${activo ? 'text-sauna-green scale-110' : 'text-sauna-ink-muted'}`}>
-                    {valor}
-                </span>
-                <button
+                    <Minus className="w-3.5 h-3.5" />
+                </motion.button>
+
+                <div className="flex flex-col items-center justify-center px-1">
+                    <AnimatePresence mode="popLayout">
+                        <motion.span
+                            key={valor}
+                            initial={{ y: 5, opacity: 0, scale: 0.8 }}
+                            animate={{ y: 0, opacity: 1, scale: 1 }}
+                            exit={{ y: -5, opacity: 0, scale: 0.8 }}
+                            transition={{ duration: 0.15 }}
+                            className={`text-2xl font-black tabular-nums ${
+                                activo ? `${estilo.textActive} scale-110 drop-shadow-xs` : 'text-sauna-ink-muted'
+                            }`}
+                        >
+                            {valor}
+                        </motion.span>
+                    </AnimatePresence>
+                </div>
+
+                <motion.button
                     type="button"
+                    whileTap={{ scale: 0.85 }}
                     aria-label={`Agregar ${categoria}`}
-                    onClick={e => { e.stopPropagation(); onCambiar(1); }}
-                    className="relative flex size-8 items-center justify-center rounded-lg bg-sauna-accent-soft text-sauna-accent hover:bg-sauna-accent hover:text-sauna-on-accent active:scale-90 transition-all shadow-xs"
+                    onClick={e => {
+                        e.stopPropagation();
+                        onCambiar(1);
+                    }}
+                    className={`relative flex size-8 items-center justify-center rounded-lg transition-all shadow-xs ${
+                        activo
+                            ? estilo.btnPlus
+                            : 'bg-sauna-accent-soft text-sauna-accent hover:bg-sauna-accent hover:text-sauna-on-accent'
+                    }`}
                 >
                     <Plus className="w-4 h-4" />
-                </button>
+                </motion.button>
             </div>
-        </div>
+        </motion.div>
     );
 }
 
@@ -233,15 +484,7 @@ export default function NewIngresoPage() {
         },
     });
 
-    /*
-     * Todas las tarifas arrancan en 0: la pantalla no elige por el cajero.
-     * Antes se marcaba un adulto de salida «porque es el caso más frecuente», y
-     * lo que producía era cuentas con un adulto de más cuando el ingreso no lo
-     * llevaba —nadie resta lo que no recuerda haber puesto—.
-     *
-     * El objeto se sigue creando con todas las claves para que el POST viaje con
-     * los `cantidad_*` completos, que es lo que el backend espera.
-     */
+    /* Inicializar cantidades */
     useEffect(() => {
         if (!tarifas?.length) return;
         setCantidades(prev => {
@@ -252,8 +495,7 @@ export default function NewIngresoPage() {
         });
     }, [tarifas]);
 
-    // Reserva vinculada: hasta ahora este panel nunca se llegaba a pintar porque
-    // nadie pedía los datos, aunque el `reserva_id` sí viajaba en el POST.
+    // Reserva vinculada
     useEffect(() => {
         if (!reservaId) return;
         api.get(`/reservas/detalle?id=${reservaId}`)
@@ -283,17 +525,10 @@ export default function NewIngresoPage() {
             const { data } = await api.get(`/ingresos/check-status?cliente_id=${id}`);
             setCuentaPrevia(data.data?.has_active ? data.data.ingreso : null);
         } catch {
-            /* Si falla, el backend vuelve a validar al registrar. */
+            /* Backend revalida al registrar */
         }
     }, []);
 
-    /**
-     * Resuelve el DNI SIN bloquear al cajero: el foco ya saltó a personas antes
-     * de que esto arranque.
-     *
-     * La base local va primero a propósito. Factiliza se cobra por consulta, así
-     * que a un cliente que ya está registrado no se le vuelve a preguntar.
-     */
     const resolverDni = useCallback(async (valor: string) => {
         const token = ++dniToken.current;
         setDniEstado('buscando');
@@ -327,7 +562,6 @@ export default function NewIngresoPage() {
             if (!encontrado) enfocarNombre();
         } catch {
             if (token !== dniToken.current) return;
-            // El cliente no está ni en la base ni en RENIEC: se escribe a mano.
             setClienteId(null);
             setDniEstado('sin_datos');
             enfocarNombre();
@@ -339,11 +573,11 @@ export default function NewIngresoPage() {
         setDni(limpio);
 
         if (limpio.length < 8) {
-            dniToken.current++;   // cancela cualquier consulta en vuelo
+            dniToken.current++;
             setClienteId(null);
             setNombre('');
             setCuentaPrevia(null);
-            setDniEstado(limpio.length ? 'vacio' : 'vacio');
+            setDniEstado('vacio');
             return;
         }
 
@@ -389,10 +623,8 @@ export default function NewIngresoPage() {
         const conUso = productos
             .filter((p: any) => freq[p.id])
             .sort((a: any, b: any) => freq[b.id] - freq[a.id]);
-        // Sin historial todavía: se muestran productos de venta para que el
-        // primer turno también tenga atajos.
         const relleno = productos.filter((p: any) => p.tipo === 'VENTA' && !freq[p.id]);
-        return [...conUso, ...relleno].slice(0, 6);
+        return [...conUso, ...relleno].slice(0, 8);
     }, [productos]);
 
     // --- Totales -------------------------------------------------------------
@@ -406,12 +638,6 @@ export default function NewIngresoPage() {
         [consumos]
     );
 
-    /*
-     * Es exactamente el `$totalGeneral` del backend (`subtotal_acceso +
-     * subtotal_consumos`). La reserva NO se suma: el servicio se inserta como
-     * consumo DESPUÉS de calcular este total, así que meterla aquí mostraría un
-     * importe que el cobro no va a respetar.
-     */
     const totalCuenta = totalPersonas + totalConsumos;
 
     const totalPax = useMemo(
@@ -447,28 +673,11 @@ export default function NewIngresoPage() {
                 usuario_id: user?.id,
             };
 
-            // Los cinco campos deben viajar siempre: el backend los lee todos
-            // para repartir el cobro entre efectivo y digital.
             METODOS.forEach(m => { payload[m.campo] = 0; });
             if (pagaAhora) payload[metodo] = adelanto;
 
             const { data } = await api.post('/ingresos', payload);
 
-            /*
-             * La cuenta recién abierta tiene que estar en la lista ANTES de
-             * navegar. `staleTime` global son 30 s, así que al volver a
-             * `/ingresos` React Query sirve la copia en caché —la de antes de
-             * abrir el formulario, sin esta cuenta— y la tarjeta no aparecía
-             * hasta que saltaba el `refetchInterval` de 15 s de la lista.
-             *
-             * El resto de mutaciones que tocan cuentas activas (checkout,
-             * consumos, anulación) ya invalidaban `activos`; esta, la que las
-             * crea, era la única que no.
-             *
-             * Si hubo adelanto el dinero entra en la caja del turno, así que
-             * `caja-sesion` y `caja-movimientos` —que no llevan intervalo—
-             * también quedan caducadas.
-             */
             queryClient.invalidateQueries({ queryKey: ['activos'] });
             queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
             if (pagaAhora) {
@@ -499,19 +708,6 @@ export default function NewIngresoPage() {
     ]);
 
     // --- Teclado -------------------------------------------------------------
-    /*
-     * Se usa `e.code` y no `e.key`: en un teclado latino Shift+1 produce '!', así
-     * que `key` no sirve para detectar "restar". `code` es independiente de la
-     * distribución y cubre también el pad numérico.
-     *
-     * F5 quedó fuera a propósito aunque estaba en el boceto: recargar la página
-     * es un reflejo demasiado arraigado como para robarle la tecla al navegador.
-     *
-     * **Estos atajos están escritos también en
-     * `components/ayuda/contenidoAyuda.ts`**, que es de donde los lee el panel de
-     * ayuda. Si tocas uno aquí, tócalo allí: una ayuda que miente hace que se
-     * deje de confiar en el resto.
-     */
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             const el = document.activeElement as HTMLElement | null;
@@ -530,18 +726,29 @@ export default function NewIngresoPage() {
             }
             if (e.key === 'Escape' && adelantoAbierto) { setAdelantoAbierto(false); return; }
 
+            // Procesar atajos de tarifas (1-6 sumar, Shift/Alt/Numpad restar)
+            const atajo = resolverAtajoTarifa(e);
+            if (atajo && tarifas?.length) {
+                const { index, delta } = atajo;
+                if (index < tarifas.length) {
+                    const enTextoLibre = el === nombreRef.current || el === busquedaRef.current;
+                    const enInputNumerico = el === dniRef.current || el === llavesRef.current;
+
+                    // Si está en texto libre y es para sumar número normal, no interceptar
+                    if (enTextoLibre && delta > 0) return;
+                    // Si está en input numérico y es para sumar número normal, dejar que se escriba en el input
+                    if (enInputNumerico && delta > 0) return;
+
+                    // Para restar (Shift/Alt/Numpad) o si no está enfocado en input, ejecutar cambio de tarifa
+                    e.preventDefault();
+                    cambiarCantidad(tarifaToKey(tarifas[index].categoria), delta);
+                    return;
+                }
+            }
+
             if (enInput) return;
 
             if (e.key === 'Enter') { e.preventDefault(); registrar(); return; }
-
-            const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
-            if (m && tarifas?.length) {
-                const idx = parseInt(m[1], 10) - 1;
-                if (idx < tarifas.length) {
-                    e.preventDefault();
-                    cambiarCantidad(tarifaToKey(tarifas[idx].categoria), e.shiftKey ? -1 : 1);
-                }
-            }
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
@@ -559,127 +766,201 @@ export default function NewIngresoPage() {
     };
 
     return (
-        /*
-         * `pb-6` y no `pb-40`: la barra de acción ya no es `fixed`, así que no
-         * hay que reservarle un hueco muerto al final de la página.
-         */
-        <div className="mx-auto max-w-[1440px] space-y-5 pb-6">
+        <div className="mx-auto max-w-[1440px] space-y-5 pb-10">
 
-            {/* Encabezado */}
-            <div className="flex items-center gap-3 border-b border-sauna-border pb-4">
-                <span className="rounded-lg p-2 bg-sauna-accent-soft text-sauna-accent">
-                    <Ticket className="size-5 shrink-0" />
-                </span>
-                <div className="flex-1 min-w-0">
-                    <h1 className="text-xl font-bold text-sauna-ink">Nuevo ingreso</h1>
-                    <p className="text-sm text-sauna-ink-secondary">
-                        La cuenta queda abierta y se cobra al salir
-                    </p>
+            {/* Cabecera Principal */}
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-sauna-surface border border-sauna-border p-4 shadow-xs">
+                <div className="flex items-center gap-3">
+                    <span className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20">
+                        <Ticket className="size-6 shrink-0" />
+                    </span>
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <h1 className="text-xl font-bold tracking-tight text-sauna-ink md:text-2xl">
+                                Nuevo Ingreso
+                            </h1>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                                <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                Cuenta Abierta
+                            </span>
+                        </div>
+                        <p className="text-xs text-sauna-ink-secondary mt-0.5">
+                            Registra el acceso rápido de clientes y consumos · El cobro se realiza al salir
+                        </p>
+                    </div>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => navigate('/ingresos')}>Cancelar</Button>
+
+                <div className="flex items-center gap-2">
+                    <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sauna-control text-xs text-sauna-ink-secondary border border-sauna-border">
+                        <span className="font-bold text-sauna-ink">Atajos:</span>
+                        <kbd className="px-1.5 py-0.5 rounded bg-sauna-surface border border-sauna-border font-mono text-[11px]">F3</kbd> Cliente
+                        <kbd className="px-1.5 py-0.5 rounded bg-sauna-surface border border-sauna-border font-mono text-[11px]">1-5</kbd> Personas
+                        <kbd className="px-1.5 py-0.5 rounded bg-sauna-surface border border-sauna-border font-mono text-[11px]">F2</kbd> Consumos
+                        <kbd className="px-1.5 py-0.5 rounded bg-sauna-surface border border-sauna-border font-mono text-[11px]">F8</kbd> Adelanto
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={() => navigate('/ingresos')}>
+                        Cancelar
+                    </Button>
+                </div>
             </div>
 
+            {/* Aviso de Reserva vinculada si existe */}
             {reserva && (
-                <div className="rounded-card border border-sauna-warning/20 bg-sauna-warning-soft/80 px-4 py-3 flex items-center gap-3">
-                    <Calendar className="w-4 h-4 text-sauna-warning shrink-0" />
-                    <div className="flex-1 min-w-0 text-base text-sauna-warning">
-                        <span className="font-semibold text-sauna-warning">{reserva.recurso_nombre}</span>
+                <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="rounded-card border border-amber-500/30 bg-amber-500/10 px-4 py-3 flex items-center gap-3 shadow-xs"
+                >
+                    <Calendar className="w-5 h-5 text-amber-600 shrink-0" />
+                    <div className="flex-1 min-w-0 text-sm text-amber-800 dark:text-amber-200">
+                        <span className="font-bold">{reserva.recurso_nombre}</span>
                         <span> · {String(reserva.hora_inicio || '').substring(0, 5)}</span>
                         {parseFloat(reserva.adelanto) > 0 && (
-                            <span> · adelanto de reserva S/ {parseFloat(reserva.adelanto).toFixed(2)}</span>
+                            <span className="font-semibold"> · Adelanto de reserva: S/ {parseFloat(reserva.adelanto).toFixed(2)}</span>
                         )}
                     </div>
                     <Badge variant="warning">Reserva vinculada</Badge>
-                </div>
+                </motion.div>
             )}
 
             {/* 1 · Cliente */}
-            <Panel className="p-4 sm:p-5 space-y-3">
+            <Panel className="p-4 sm:p-5 space-y-3.5">
                 <Encabezado
                     paso={1}
                     titulo="Cliente"
-                    pista="Todo opcional · F3 vuelve al DNI"
+                    badgeAtajo="F3"
+                    pista="Opcional · Presiona Enter para saltar a tarifas"
                 />
 
-                <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-3">
-                    <input
-                        ref={dniRef}
-                        autoFocus
-                        inputMode="numeric"
-                        placeholder="DNI · 8 dígitos"
-                        value={dni}
-                        onChange={e => onDniChange(e.target.value)}
-                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (dni.length === 0) enfocarNombre(); else enfocarPersonas(); } }}
-                        className="h-12 w-full rounded-control border border-sauna-border bg-sauna-control px-4 text-center text-lg font-semibold tracking-[0.22em] text-sauna-ink tabular-nums outline-none placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-sauna-ink-secondary focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/15 sm:h-10"
-                    />
+                <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-3">
+                    {/* Input DNI */}
+                    <div className="relative">
+                        <input
+                            ref={dniRef}
+                            autoFocus
+                            inputMode="numeric"
+                            placeholder="DNI · 8 dígitos"
+                            value={dni}
+                            onChange={e => onDniChange(e.target.value)}
+                            onKeyDown={e => {
+                                if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    if (dni.length === 0) enfocarNombre();
+                                    else enfocarPersonas();
+                                }
+                            }}
+                            className="h-11 w-full rounded-control border border-sauna-border bg-sauna-control px-4 text-center text-lg font-bold tracking-[0.2em] text-sauna-ink tabular-nums outline-none placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-sauna-ink-secondary focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/20 transition-all shadow-xs"
+                        />
+                        <span className="absolute right-3 top-3 text-[10px] font-bold text-sauna-ink-muted bg-sauna-surface px-1.5 py-0.5 rounded border border-sauna-border pointer-events-none">
+                            F3
+                        </span>
+                    </div>
 
-                    {/*
-                     * El nombre se escribe SIEMPRE, no solo cuando la consulta falla.
-                     * Factiliza no devuelve menores de edad, y un niño sin DNI no tiene
-                     * forma de llegar al estado `sin_datos`: sin este campo su cuenta se
-                     * abría sin nombre.
-                     */}
-                    <div className={`flex h-12 items-center gap-2.5 rounded-control border px-3.5 focus-within:border-sauna-green focus-within:ring-2 focus-within:ring-sauna-green/15 sm:h-10 ${dniEstado === 'ok' ? 'border-sauna-green/20 bg-sauna-green-soft/60'
-                        : dniEstado === 'sin_datos' ? 'border-sauna-warning/20 bg-sauna-warning-soft/60'
-                            : 'border-sauna-border bg-sauna-surface'}`}>
-                        {dniEstado === 'buscando'
-                            ? <Spinner size="sm" />
-                            : dniEstado === 'ok'
-                                ? <CheckCircle2 className="w-4 h-4 text-sauna-green shrink-0" />
+                    {/* Input Nombre con Indicador de Estado */}
+                    <div
+                        className={`flex h-11 items-center gap-2.5 rounded-control border px-3.5 transition-all shadow-xs focus-within:ring-2 ${
+                            dniEstado === 'ok'
+                                ? 'border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/30 focus-within:border-emerald-500 focus-within:ring-emerald-500/20'
                                 : dniEstado === 'sin_datos'
-                                    ? <AlertTriangle className="w-4 h-4 text-sauna-warning shrink-0" />
-                                    : <User className="w-4 h-4 text-sauna-ink-muted shrink-0" />}
+                                ? 'border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/30 focus-within:border-amber-500 focus-within:ring-amber-500/20'
+                                : dniEstado === 'buscando'
+                                ? 'border-sky-500/40 bg-sky-50/60 dark:bg-sky-950/30 focus-within:border-sky-500 focus-within:ring-sky-500/20'
+                                : 'border-sauna-border bg-sauna-surface focus-within:border-sauna-green focus-within:ring-sauna-green/20'
+                        }`}
+                    >
+                        {dniEstado === 'buscando' ? (
+                            <Spinner size="sm" />
+                        ) : dniEstado === 'ok' ? (
+                            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring' }}>
+                                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            </motion.div>
+                        ) : dniEstado === 'sin_datos' ? (
+                            <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
+                        ) : (
+                            <User className="w-4 h-4 text-sauna-ink-muted shrink-0" />
+                        )}
 
                         <input
                             ref={nombreRef}
                             value={nombre}
                             onChange={e => setNombre(e.target.value)}
-                            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); enfocarPersonas(); } }}
+                            onKeyDown={e => {
+                                if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    enfocarPersonas();
+                                }
+                            }}
                             placeholder={
-                                dniEstado === 'buscando' ? 'Consultando…'
-                                    : dniEstado === 'sin_datos' ? 'Sin datos en RENIEC: escribe el nombre'
-                                        : 'Nombre del cliente'
+                                dniEstado === 'buscando'
+                                    ? 'Consultando en RENIEC...'
+                                    : dniEstado === 'sin_datos'
+                                    ? 'Sin datos en RENIEC: escribe el nombre del cliente'
+                                    : 'Nombre o razón social (opcional)'
                             }
                             className="flex-1 min-w-0 bg-transparent outline-none text-sm font-semibold text-sauna-ink placeholder:font-normal placeholder:text-sauna-ink-secondary"
                         />
 
                         {dniEstado === 'ok' && (
-                            clienteId
-                                ? <Badge variant="success" className="shrink-0">Ya registrado</Badge>
-                                : <Badge variant="info" className="shrink-0">RENIEC</Badge>
+                            <motion.div initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }}>
+                                {clienteId ? (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-500/30">
+                                        <Check className="w-3.5 h-3.5" /> Registrado
+                                    </span>
+                                ) : (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-800 dark:text-sky-200 border border-sky-500/30">
+                                        RENIEC
+                                    </span>
+                                )}
+                            </motion.div>
                         )}
                     </div>
                 </div>
 
+                {/* Cuenta previa activa del cliente */}
                 {cuentaPrevia && (
-                    <div className="rounded-xl border border-sauna-warning bg-sauna-warning-soft px-3 py-2.5 flex flex-wrap items-center gap-3">
-                        <AlertTriangle className="w-4 h-4 text-sauna-warning shrink-0" />
-                        <span className="text-base font-medium text-sauna-warning flex-1 min-w-0">
-                            {nombre || 'Este cliente'} ya tiene la cuenta {cuentaPrevia.codigo} abierta
+                    <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 flex flex-wrap items-center gap-3 shadow-xs"
+                    >
+                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                        <span className="text-sm font-medium text-amber-900 dark:text-amber-200 flex-1 min-w-0">
+                            <strong>{nombre || 'Este cliente'}</strong> ya tiene la cuenta{' '}
+                            <span className="font-mono font-bold bg-amber-200/50 dark:bg-amber-800/40 px-1.5 py-0.5 rounded">
+                                {cuentaPrevia.codigo}
+                            </span>{' '}
+                            abierta.
                         </span>
                         <Button size="sm" variant="secondary" onClick={() => navigate('/ingresos')}>
                             Ir a esa cuenta
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => setCuentaPrevia(null)}>
-                            Abrir otra igual
+                            Abrir otra cuenta
                         </Button>
-                    </div>
+                    </motion.div>
                 )}
             </Panel>
 
-            {/* 2 · Personas */}
-            <Panel className="p-4 sm:p-5 space-y-3">
+            {/* 2 · Personas (Tarifas) */}
+            <Panel className="p-4 sm:p-5 space-y-3.5">
                 <Encabezado
                     paso={2}
-                    titulo="Personas"
-                    icono={<Users className="w-3.5 h-3.5" />}
-                    pista={`teclas 1-${tarifas?.length || 5} suman · Shift resta`}
+                    titulo="Personas & Entradas"
+                    badgeAtajo={tarifas?.length ? `1 - ${tarifas.length}` : '1 - 5'}
+                    icono={<Users className="w-4 h-4" />}
+                    pista={`Teclas 1 a ${tarifas?.length || 5} para sumar · Mantén Shift + Número para restar`}
                 />
 
                 <div
                     ref={personasRef}
                     tabIndex={-1}
-                    className="grid grid-cols-2 gap-2.5 rounded-control outline-none focus:ring-2 focus:ring-sauna-green/20 sm:grid-cols-3 lg:grid-cols-5"
+                    className={`grid gap-3 rounded-control outline-none focus:ring-2 focus:ring-sauna-green/20 ${
+                        (tarifas?.length || 0) <= 4
+                            ? 'grid-cols-2 sm:grid-cols-4'
+                            : (tarifas?.length || 0) === 6
+                            ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-6'
+                            : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
+                    }`}
                 >
                     {(tarifas || []).map((t: any, i: number) => {
                         const key = tarifaToKey(t.categoria);
@@ -697,41 +978,58 @@ export default function NewIngresoPage() {
                 </div>
             </Panel>
 
-            {/* 3 · Consumos + 4 · La cuenta */}
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 items-start">
+            {/* 3 · Consumos + 4 · La Cuenta */}
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5 items-start">
 
-                <Panel className="p-4 sm:p-5 space-y-3">
+                {/* 3 · Consumos */}
+                <Panel className="p-4 sm:p-5 space-y-4">
                     <Encabezado
                         paso={3}
-                        titulo="Consumos"
-                        icono={<ShoppingBag className="w-3.5 h-3.5" />}
-                        pista="Opcional · también se agregan después · F2"
+                        titulo="Consumos & Bar"
+                        badgeAtajo="F2"
+                        icono={<ShoppingBag className="w-4 h-4" />}
+                        pista="Opcional · Puedes añadir productos ahora o durante la estadía"
                     />
 
+                    {/* Buscador de productos */}
                     <div className="relative">
                         <Input
                             ref={busquedaRef}
-                            placeholder="Buscar producto…"
+                            placeholder="Buscar bebida, snack o toalla... (F2)"
                             value={busqueda}
-                            onChange={e => { setBusqueda(e.target.value); setResaltado(0); }}
+                            onChange={e => {
+                                setBusqueda(e.target.value);
+                                setResaltado(0);
+                            }}
                             onKeyDown={onBusquedaKeyDown}
-                            icon={<Search className="w-4 h-4" />}
+                            icon={<Search className="w-4 h-4 text-sauna-ink-muted" />}
                         />
                         {coincidencias.length > 0 && (
-                            <div className="absolute z-40 mt-1 w-full overflow-hidden rounded-card bg-sauna-elevated sombra-menu ring-1 ring-sauna-border/70">
+                            <div className="absolute z-40 mt-1.5 w-full overflow-hidden rounded-card bg-sauna-elevated shadow-xl ring-1 ring-sauna-border/80 divide-y divide-sauna-border">
                                 {coincidencias.map((p: any, i: number) => (
                                     <button
                                         key={p.id}
                                         type="button"
                                         onMouseEnter={() => setResaltado(i)}
                                         onClick={() => agregarProducto(p)}
-                                        className={`w-full text-left px-4 py-2.5 flex justify-between items-center gap-3 border-b border-sauna-border last:border-0 ${i === resaltado ? 'bg-sauna-green-soft' : 'hover:bg-sauna-control'}`}
+                                        className={`w-full text-left px-4 py-3 flex justify-between items-center gap-3 transition-colors ${
+                                            i === resaltado
+                                                ? 'bg-emerald-500/10 text-emerald-950 dark:text-emerald-200'
+                                                : 'hover:bg-sauna-control'
+                                        }`}
                                     >
-                                        <span className="text-base font-medium text-sauna-ink truncate">{p.nombre}</span>
-                                        <span className="text-sm text-sauna-ink-secondary uppercase shrink-0">
-                                            {p.tipo} · stock {p.stock ?? '∞'}
-                                        </span>
-                                        <span className="text-base font-semibold text-sauna-accent tabular-nums shrink-0">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <span className="flex size-7 items-center justify-center rounded-lg bg-sauna-control text-sauna-accent text-xs">
+                                                <ShoppingBag className="w-3.5 h-3.5" />
+                                            </span>
+                                            <div className="truncate">
+                                                <p className="text-sm font-bold text-sauna-ink truncate">{p.nombre}</p>
+                                                <span className="text-[11px] font-medium text-sauna-ink-secondary uppercase">
+                                                    {p.tipo} · Stock: {p.stock ?? '∞'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <span className="text-sm font-black text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
                                             S/ {precioDe(p).toFixed(2)}
                                         </span>
                                     </button>
@@ -740,233 +1038,362 @@ export default function NewIngresoPage() {
                         )}
                     </div>
 
-                    {consumos.length > 0 && (
-                        <div className="overflow-hidden rounded-control divide-y divide-sauna-border ring-1 ring-sauna-border/70">
-                            {consumos.map(c => (
-                                <div key={c.producto_id} className="flex items-center gap-3 px-3 py-2">
-                                    <span className="flex-1 min-w-0 text-base font-medium text-sauna-ink truncate">{c.nombre}</span>
-                                    <span className="text-base font-semibold text-sauna-ink tabular-nums w-20 text-right">
-                                        S/ {(c.precio * c.cantidad).toFixed(2)}
-                                    </span>
-                                    <div className="flex items-center gap-1">
-                                        <button
-                                            type="button"
-                                            aria-label={`Quitar uno de ${c.nombre}`}
-                                            onClick={() => cambiarCantidadItem(c.producto_id, -1)}
-                                            className="w-7 h-7 rounded-control bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center"
+                    {/* Carrito de productos agregados */}
+                    {consumos.length > 0 ? (
+                        <div className="space-y-2">
+                            <p className="text-xs font-bold uppercase tracking-wider text-sauna-ink-secondary flex items-center gap-1.5">
+                                <Tag className="w-3.5 h-3.5" /> Productos añadidos a la cuenta
+                            </p>
+                            <div className="overflow-hidden rounded-xl border border-sauna-border bg-sauna-surface divide-y divide-sauna-border">
+                                <AnimatePresence mode="popLayout">
+                                    {consumos.map(c => (
+                                        <motion.div
+                                            key={c.producto_id}
+                                            layout
+                                            initial={{ opacity: 0, x: -10 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 10 }}
+                                            transition={{ duration: 0.18 }}
+                                            className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-sauna-control/40 transition-colors"
                                         >
-                                            <Minus className="w-3.5 h-3.5" />
-                                        </button>
-                                        <span className="w-6 text-center text-base font-semibold tabular-nums">{c.cantidad}</span>
-                                        <button
-                                            type="button"
-                                            aria-label={`Agregar uno de ${c.nombre}`}
-                                            onClick={() => cambiarCantidadItem(c.producto_id, 1)}
-                                            className="w-7 h-7 rounded-control bg-sauna-accent-soft hover:bg-sauna-accent-hover hover:text-sauna-on-accent text-sauna-accent flex items-center justify-center"
-                                        >
-                                            <Plus className="w-3.5 h-3.5" />
-                                        </button>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        aria-label={`Sacar ${c.nombre}`}
-                                        onClick={() => quitarProducto(c.producto_id)}
-                                        className="text-sauna-ink-muted hover:text-sauna-danger p-1"
-                                    >
-                                        <X className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            ))}
+                                            <span className="flex-1 min-w-0 font-semibold text-sm text-sauna-ink truncate">
+                                                {c.nombre}
+                                            </span>
+                                            <span className="text-xs font-bold text-sauna-ink-secondary tabular-nums">
+                                                S/ {(c.precio * c.cantidad).toFixed(2)}
+                                            </span>
+                                            <div className="flex items-center gap-1 bg-sauna-control rounded-lg p-0.5 border border-sauna-border">
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Quitar uno de ${c.nombre}`}
+                                                    onClick={() => cambiarCantidadItem(c.producto_id, -1)}
+                                                    className="size-6 rounded bg-sauna-surface hover:bg-sauna-border text-sauna-ink flex items-center justify-center transition-colors shadow-2xs"
+                                                >
+                                                    <Minus className="w-3 h-3" />
+                                                </button>
+                                                <span className="w-6 text-center text-xs font-black tabular-nums">
+                                                    {c.cantidad}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Agregar uno de ${c.nombre}`}
+                                                    onClick={() => cambiarCantidadItem(c.producto_id, 1)}
+                                                    className="size-6 rounded bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition-colors shadow-2xs"
+                                                >
+                                                    <Plus className="w-3 h-3" />
+                                                </button>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                aria-label={`Sacar ${c.nombre}`}
+                                                onClick={() => quitarProducto(c.producto_id)}
+                                                className="text-sauna-ink-muted hover:text-sauna-danger p-1 rounded-md hover:bg-sauna-danger-soft transition-colors"
+                                            >
+                                                <X className="w-4 h-4" />
+                                            </button>
+                                        </motion.div>
+                                    ))}
+                                </AnimatePresence>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="rounded-xl border border-dashed border-sauna-border p-4 text-center">
+                            <ShoppingBag className="w-6 h-6 text-sauna-ink-muted mx-auto mb-1 opacity-50" />
+                            <p className="text-xs text-sauna-ink-secondary">
+                                No has agregado consumos todavía. Puedes usar el buscador o elegir de los favoritos:
+                            </p>
                         </div>
                     )}
 
+                    {/* Chips de productos favoritos */}
                     {favoritos.length > 0 && (
-                        <div className="flex flex-wrap gap-2 pt-1">
-                            {favoritos.map((p: any) => (
-                                <button
-                                    key={p.id}
-                                    type="button"
-                                    onClick={() => agregarProducto(p)}
-                                    className="px-3.5 py-2 rounded-card border border-sauna-border bg-sauna-surface hover:border-sauna-accent hover:bg-sauna-accent-soft text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs active:scale-95"
-                                >
-                                    <span className="block text-sm font-medium text-sauna-ink-secondary truncate max-w-[170px]">{p.nombre}</span>
-                                    <span className="block text-sm font-bold text-sauna-accent tabular-nums">S/ {precioDe(p).toFixed(2)}</span>
-                                </button>
-                            ))}
+                        <div className="space-y-2 pt-1">
+                            <span className="text-xs font-bold uppercase tracking-wider text-sauna-ink-secondary flex items-center gap-1">
+                                <Zap className="w-3.5 h-3.5 text-amber-500" /> Favoritos de mostrador
+                            </span>
+                            <div className="flex flex-wrap gap-2">
+                                {favoritos.map((p: any) => (
+                                    <motion.button
+                                        key={p.id}
+                                        type="button"
+                                        whileHover={{ y: -2, scale: 1.02 }}
+                                        whileTap={{ scale: 0.95 }}
+                                        onClick={() => agregarProducto(p)}
+                                        className="group flex items-center gap-2 px-3 py-2 rounded-xl border border-sauna-border bg-sauna-surface hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 text-left transition-all shadow-2xs"
+                                    >
+                                        <div className="min-w-0">
+                                            <span className="block text-xs font-bold text-sauna-ink truncate max-w-[150px] group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
+                                                {p.nombre}
+                                            </span>
+                                            <span className="block text-[11px] font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                                                S/ {precioDe(p).toFixed(2)}
+                                            </span>
+                                        </div>
+                                        <Plus className="w-3.5 h-3.5 text-sauna-ink-muted group-hover:text-emerald-600 transition-colors" />
+                                    </motion.button>
+                                ))}
+                            </div>
                         </div>
                     )}
                 </Panel>
 
-                {/* 4 · La cuenta */}
-                <Panel className="p-4 sm:p-5 space-y-3.5 lg:sticky lg:top-4 border-sauna-border hover:shadow-lg">
-                    <Encabezado paso={4} titulo="La cuenta" icono={<Receipt className="w-3.5 h-3.5" />} />
+                {/* 4 · La Cuenta (Sidebar Resumen) */}
+                <Panel className="p-4 sm:p-5 space-y-4 lg:sticky lg:top-4 border-sauna-border shadow-md">
+                    <Encabezado
+                        paso={4}
+                        titulo="Resumen de Cuenta"
+                        icono={<Receipt className="w-4 h-4 text-emerald-600" />}
+                    />
 
-                    <div className="space-y-2 text-base">
-                        <div className="flex justify-between">
-                            <span className="text-sauna-ink-secondary">
-                                Personas {totalPax > 0 && <span className="text-sauna-ink-muted">({totalPax})</span>}
-                            </span>
-                            <span className="font-semibold text-sauna-ink tabular-nums">S/ {totalPersonas.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span className="text-sauna-ink-secondary">Consumos</span>
-                            <span className="font-semibold text-sauna-ink tabular-nums">S/ {totalConsumos.toFixed(2)}</span>
-                        </div>
-                        
-                        {/* Recuadro de cuenta estilo Inicio */}
-                        <div className="rounded-control border border-sauna-green/25 bg-sauna-green-soft/70 p-3 mt-2 flex justify-between items-baseline">
-                            <span className="text-sm font-bold uppercase tracking-[0.14em] text-sauna-green">Total cuenta</span>
-                            <span className="text-2xl font-black text-sauna-green tabular-nums">
+                    {/* Hero Card Total de la Cuenta */}
+                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 p-4 text-white shadow-lg shadow-emerald-700/25">
+                        <Receipt className="absolute -bottom-4 -right-4 size-28 text-white/10 pointer-events-none" />
+                        <span className="text-[11px] font-black uppercase tracking-[0.18em] text-emerald-100">
+                            Total de la Cuenta
+                        </span>
+                        <div className="mt-1 flex items-baseline gap-1">
+                            <span className="text-3xl font-black tabular-nums tracking-tight">
                                 S/ {totalCuenta.toFixed(2)}
+                            </span>
+                        </div>
+                        <p className="mt-2 text-xs text-emerald-100/80">
+                            {pagaAhora ? 'Adelanto parcial activado' : 'Pendiente de cobro al salir'}
+                        </p>
+                    </div>
+
+                    {/* Desglose de importes */}
+                    <div className="space-y-2.5 text-sm pt-1">
+                        <div className="flex justify-between items-center py-1 border-b border-sauna-border/60">
+                            <span className="text-sauna-ink-secondary flex items-center gap-1.5">
+                                <Users className="w-3.5 h-3.5 text-sauna-ink-muted" /> Personas
+                                {totalPax > 0 && (
+                                    <span className="px-1.5 py-0.2 rounded-full text-xs font-bold bg-sauna-control text-sauna-ink">
+                                        {totalPax}
+                                    </span>
+                                )}
+                            </span>
+                            <span className="font-bold text-sauna-ink tabular-nums">
+                                S/ {totalPersonas.toFixed(2)}
+                            </span>
+                        </div>
+
+                        <div className="flex justify-between items-center py-1 border-b border-sauna-border/60">
+                            <span className="text-sauna-ink-secondary flex items-center gap-1.5">
+                                <ShoppingBag className="w-3.5 h-3.5 text-sauna-ink-muted" /> Consumos
+                                {consumos.length > 0 && (
+                                    <span className="px-1.5 py-0.2 rounded-full text-xs font-bold bg-sauna-control text-sauna-ink">
+                                        {consumos.reduce((a, b) => a + b.cantidad, 0)}
+                                    </span>
+                                )}
+                            </span>
+                            <span className="font-bold text-sauna-ink tabular-nums">
+                                S/ {totalConsumos.toFixed(2)}
                             </span>
                         </div>
 
                         {reserva && (
-                            <p className="text-sm text-sauna-warning bg-sauna-warning-soft rounded-control px-2.5 py-1.5 border border-sauna-warning/20">
-                                El servicio reservado se suma a la cuenta al vincularla.
+                            <p className="text-xs text-amber-800 dark:text-amber-200 bg-amber-500/10 rounded-lg p-2.5 border border-amber-500/20">
+                                El servicio reservado se cargará a la cuenta al confirmar el ingreso.
                             </p>
                         )}
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 pt-3 border-t border-sauna-border">
-                        <span className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">
-                            <Key className="w-3.5 h-3.5" /> Llaves
-                        </span>
+                    {/* Control de Llaves */}
+                    <div className="rounded-xl border border-sauna-border bg-sauna-control/50 p-3 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <span className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-sauna-ink">
+                                <Key className="w-3.5 h-3.5 text-amber-600" /> Llaves Entregadas
+                            </span>
+                            <span className="text-[11px] text-sauna-ink-secondary">Casilleros / lockers</span>
+                        </div>
+
                         <div className="flex items-center gap-1">
-                            <button
+                            <motion.button
                                 type="button"
+                                whileTap={{ scale: 0.85 }}
                                 aria-label="Menos llaves"
                                 onClick={() => setLlaves(v => Math.max(0, v - 1))}
-                                className="w-8 h-8 rounded-control bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary flex items-center justify-center"
+                                className="size-8 rounded-lg bg-sauna-surface border border-sauna-border hover:bg-sauna-control text-sauna-ink flex items-center justify-center shadow-2xs"
                             >
-                                <Minus className="w-4 h-4" />
-                            </button>
+                                <Minus className="w-3.5 h-3.5" />
+                            </motion.button>
                             <input
                                 ref={llavesRef}
                                 inputMode="numeric"
                                 value={llaves}
                                 onChange={e => setLlaves(Math.max(0, parseInt(e.target.value.replace(/\D/g, ''), 10) || 0))}
                                 onFocus={e => e.target.select()}
-                                className="w-12 h-8 text-center text-sm font-semibold tabular-nums bg-sauna-surface border border-sauna-border rounded-control outline-none focus:border-sauna-green"
+                                className="w-12 h-8 text-center text-sm font-black tabular-nums bg-sauna-surface border border-sauna-border rounded-lg outline-none focus:border-sauna-green"
                             />
-                            <button
+                            <motion.button
                                 type="button"
+                                whileTap={{ scale: 0.85 }}
                                 aria-label="Más llaves"
                                 onClick={() => setLlaves(v => v + 1)}
-                                className="w-8 h-8 rounded-control bg-sauna-accent-soft hover:bg-sauna-accent-hover hover:text-sauna-on-accent text-sauna-accent flex items-center justify-center"
+                                className="size-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-2xs"
                             >
-                                <Plus className="w-4 h-4" />
-                            </button>
+                                <Plus className="w-3.5 h-3.5" />
+                            </motion.button>
                         </div>
                     </div>
                 </Panel>
             </div>
 
             {/* 5 · Adelanto opcional */}
-            {adelantoAbierto && (
-                <Panel className="p-4 sm:p-5 space-y-3 border-sauna-border">
-                    <Encabezado
-                        paso={5}
-                        acento
-                        titulo="Adelanto"
-                        icono={<Wallet className="w-3.5 h-3.5" />}
-                        pista={
-                            <button
-                                type="button"
-                                onClick={() => setAdelantoAbierto(false)}
-                                className="text-sm text-sauna-ink-secondary hover:text-sauna-ink-secondary"
-                            >
-                                Esc para cerrar
-                            </button>
-                        }
-                    />
+            <AnimatePresence>
+                {adelantoAbierto && (
+                    <motion.div
+                        initial={{ opacity: 0, height: 0, y: -10 }}
+                        animate={{ opacity: 1, height: 'auto', y: 0 }}
+                        exit={{ opacity: 0, height: 0, y: -10 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden"
+                    >
+                        <Panel className="p-4 sm:p-5 space-y-4 border-amber-500/30 bg-gradient-to-b from-amber-50/30 to-sauna-surface dark:from-amber-950/20 shadow-md">
+                            <Encabezado
+                                paso={5}
+                                acento
+                                titulo="Adelanto de Pago en Puerta"
+                                badgeAtajo="F8"
+                                icono={<Wallet className="w-4 h-4 text-amber-600" />}
+                                pista={
+                                    <button
+                                        type="button"
+                                        onClick={() => setAdelantoAbierto(false)}
+                                        className="text-xs font-semibold text-sauna-ink-secondary hover:text-sauna-danger flex items-center gap-1"
+                                    >
+                                        <X className="w-3.5 h-3.5" /> Cerrar (Esc)
+                                    </button>
+                                }
+                            />
 
-                    <div className="flex flex-wrap gap-2">
-                        {METODOS.map(m => (
-                            <button
-                                key={m.campo}
-                                type="button"
-                                onClick={() => setMetodo(m.campo)}
-                                className={`px-3.5 py-2 rounded-control text-base font-medium border transition ${metodo === m.campo
-                                    ? 'border-sauna-green bg-sauna-green-soft text-sauna-green'
-                                    : 'border-sauna-border bg-sauna-surface text-sauna-ink-secondary hover:border-sauna-border-strong'}`}
-                            >
-                                {m.label}
-                            </button>
-                        ))}
-                    </div>
+                            {/* Selección de Método de Pago */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {METODOS.map(m => {
+                                    const MetodoIcon = m.icon;
+                                    const seleccionado = metodo === m.campo;
+                                    const esYape = m.campo === 'monto_yape';
 
-                    <div className="flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setMontoAdelanto(totalCuenta.toFixed(2))}
-                            className="h-10 px-3.5 rounded-control border border-sauna-border bg-sauna-surface hover:border-sauna-accent text-base font-medium text-sauna-ink-secondary tabular-nums"
-                        >
-                            Todo · S/ {totalCuenta.toFixed(2)}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setMontoAdelanto(totalPersonas.toFixed(2))}
-                            className="h-10 px-3.5 rounded-control border border-sauna-border bg-sauna-surface hover:border-sauna-accent text-base font-medium text-sauna-ink-secondary tabular-nums"
-                        >
-                            Solo entradas · S/ {totalPersonas.toFixed(2)}
-                        </button>
-                        <input
-                            inputMode="decimal"
-                            placeholder="Otro monto"
-                            value={montoAdelanto}
-                            onChange={e => setMontoAdelanto(e.target.value.replace(/[^0-9.]/g, ''))}
-                            onFocus={e => e.target.select()}
-                            className="w-32 h-10 px-3 text-center text-sm font-semibold tabular-nums bg-sauna-surface border border-sauna-border rounded-control outline-none placeholder:font-normal placeholder:text-sauna-ink-secondary focus:border-sauna-green"
-                        />
-                    </div>
+                                    return (
+                                        <motion.button
+                                            key={m.campo}
+                                            type="button"
+                                            whileTap={{ scale: 0.98 }}
+                                            onClick={() => setMetodo(m.campo)}
+                                            className={`relative flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all shadow-xs ${
+                                                seleccionado
+                                                    ? esYape
+                                                        ? 'bg-purple-600 text-white border-purple-700 shadow-purple-600/25 ring-2 ring-purple-400/40'
+                                                        : 'bg-emerald-700 text-white border-emerald-800 shadow-emerald-700/25 ring-2 ring-emerald-400/40'
+                                                    : 'bg-sauna-surface text-sauna-ink border-sauna-border hover:border-sauna-border-strong hover:bg-sauna-control'
+                                            }`}
+                                        >
+                                            <span
+                                                className={`flex size-10 items-center justify-center rounded-lg ${
+                                                    seleccionado
+                                                        ? 'bg-white/20 text-white'
+                                                        : esYape
+                                                        ? 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
+                                                        : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                                                }`}
+                                            >
+                                                <MetodoIcon className="w-5 h-5" />
+                                            </span>
+                                            <div>
+                                                <p className="text-sm font-black">{m.label}</p>
+                                                <p className={`text-xs ${seleccionado ? 'text-white/80' : 'text-sauna-ink-secondary'}`}>
+                                                    {m.colorDesc}
+                                                </p>
+                                            </div>
+                                            {seleccionado && (
+                                                <CheckCircle2 className="w-5 h-5 text-white ml-auto" />
+                                            )}
+                                        </motion.button>
+                                    );
+                                })}
+                            </div>
 
-                    <div className="flex flex-wrap gap-8 pt-3 border-t border-sauna-border">
-                        <div>
-                            <p className="text-xs font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">Adelanta</p>
-                            <p className="text-base font-bold text-sauna-green tabular-nums">S/ {adelanto.toFixed(2)}</p>
-                        </div>
-                        <div>
-                            <p className="text-xs font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">Queda debiendo</p>
-                            <p className="text-base font-bold text-sauna-ink tabular-nums">S/ {saldo.toFixed(2)}</p>
-                        </div>
-                    </div>
+                            {/* Monto de Adelanto */}
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                                <motion.button
+                                    type="button"
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={() => setMontoAdelanto(totalCuenta.toFixed(2))}
+                                    className="h-10 px-4 rounded-control border border-sauna-border bg-sauna-surface hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 text-xs font-bold text-sauna-ink tabular-nums shadow-2xs"
+                                >
+                                    Total: S/ {totalCuenta.toFixed(2)}
+                                </motion.button>
+                                <motion.button
+                                    type="button"
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={() => setMontoAdelanto(totalPersonas.toFixed(2))}
+                                    className="h-10 px-4 rounded-control border border-sauna-border bg-sauna-surface hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 text-xs font-bold text-sauna-ink tabular-nums shadow-2xs"
+                                >
+                                    Solo Entradas: S/ {totalPersonas.toFixed(2)}
+                                </motion.button>
+                                <div className="relative">
+                                    <input
+                                        inputMode="decimal"
+                                        placeholder="Otro monto"
+                                        value={montoAdelanto}
+                                        onChange={e => setMontoAdelanto(e.target.value.replace(/[^0-9.]/g, ''))}
+                                        onFocus={e => e.target.select()}
+                                        className="w-36 h-10 px-3 pl-8 text-center text-sm font-bold tabular-nums bg-sauna-surface border border-sauna-border rounded-control outline-none focus:border-sauna-green focus:ring-2 focus:ring-sauna-green/20"
+                                    />
+                                    <span className="absolute left-3 top-2.5 text-xs font-bold text-sauna-ink-muted">
+                                        S/
+                                    </span>
+                                </div>
+                            </div>
 
-                    <p className="text-sm text-sauna-ink-secondary">
-                        Cobrar aquí exige una caja abierta y emite boleta por el monto adelantado.
-                    </p>
-                </Panel>
-            )}
+                            {/* Resumen de cobro en adelanto */}
+                            <div className="flex flex-wrap gap-6 p-3 rounded-xl bg-sauna-surface border border-sauna-border">
+                                <div>
+                                    <p className="text-[11px] font-black uppercase tracking-wider text-sauna-ink-secondary">
+                                        Adelanta en Puerta
+                                    </p>
+                                    <p className="text-lg font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                                        S/ {adelanto.toFixed(2)}
+                                    </p>
+                                </div>
+                                <div className="h-8 w-px bg-sauna-border my-auto" />
+                                <div>
+                                    <p className="text-[11px] font-black uppercase tracking-wider text-sauna-ink-secondary">
+                                        Resta por Cobrar al Salir
+                                    </p>
+                                    <p className="text-lg font-black text-sauna-ink tabular-nums">
+                                        S/ {saldo.toFixed(2)}
+                                    </p>
+                                </div>
+                            </div>
 
-            {/*
-             * Barra de acción. Era `fixed inset-x-0`, así que en escritorio se
-             * pintaba por encima de la barra lateral y en móvil quedaba debajo de
-             * la navegación inferior (z-50). Ahora es `sticky` dentro del <main>:
-             * hereda el ancho de la columna de contenido y nunca invade el
-             * sidebar. En móvil se levanta para no chocar con MobileNav.
-             *
-             * El relleno derecho extra reserva la esquina donde flota el botón
-             * de ayuda (`components/ayuda`, z-40): sin él se posaba encima de
-             * «Abrir cuenta», que es la acción principal de la pantalla.
-             */}
-            <div className="sticky bottom-24 lg:bottom-4 z-30 pt-2">
-                <div className="flex flex-wrap items-center gap-3 rounded-card bg-sauna-elevated py-3 pr-18 pl-4 sombra-flotante ring-1 ring-sauna-border/70 lg:pr-20">
+                            <p className="text-xs text-sauna-ink-secondary">
+                                Cobrar adelanto emitirá boleta de pago inmediata y registrará el movimiento en la caja del turno activo.
+                            </p>
+                        </Panel>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Barra Flotante de Acción (Glassmorphism & Botón Principal) */}
+            <div className="sticky bottom-20 lg:bottom-4 z-30 pt-2">
+                <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-sauna-surface/95 backdrop-blur-md p-3.5 px-5 shadow-2xl border border-sauna-border ring-1 ring-black/5">
                     <div className="mr-auto">
-                        <p className="text-xs font-bold uppercase tracking-[0.1em] text-sauna-ink-secondary">
-                            {pagaAhora ? 'Adelanta ahora' : 'Cuenta'}
+                        <p className="text-[11px] font-black uppercase tracking-wider text-sauna-ink-secondary">
+                            {pagaAhora ? 'Adelanta ahora' : 'Total a registrar'}
                         </p>
-                        <p className="text-lg font-bold text-sauna-ink tabular-nums leading-tight">
-                            S/ {(pagaAhora ? adelanto : totalCuenta).toFixed(2)}
+                        <p className="text-xl font-black text-sauna-ink tabular-nums leading-tight flex items-baseline gap-2">
+                            <span>S/ {(pagaAhora ? adelanto : totalCuenta).toFixed(2)}</span>
                             {pagaAhora && (
-                                <span className="text-sm font-medium text-sauna-ink-secondary ml-2">
-                                    debe S/ {saldo.toFixed(2)}
+                                <span className="text-xs font-semibold text-sauna-ink-secondary">
+                                    (deberá S/ {saldo.toFixed(2)})
                                 </span>
                             )}
                         </p>
                     </div>
 
                     <Button
-                        variant="secondary"
+                        variant={adelantoAbierto ? 'danger' : 'secondary'}
                         size="sm"
                         onClick={() => setAdelantoAbierto(v => {
                             if (!v && !montoAdelanto) setMontoAdelanto(totalCuenta.toFixed(2));
@@ -974,22 +1401,36 @@ export default function NewIngresoPage() {
                         })}
                         icon={<Wallet className="w-4 h-4" />}
                     >
-                        {adelantoAbierto ? 'Sin adelanto' : 'F8 · Adelanta pago'}
+                        {adelantoAbierto ? 'Cancelar adelanto' : 'F8 · Adelanto'}
                     </Button>
 
-                    <Button
+                    <motion.button
+                        type="button"
+                        whileHover={{ scale: enviando ? 1 : 1.02 }}
+                        whileTap={{ scale: enviando ? 1 : 0.97 }}
                         onClick={registrar}
-                        isLoading={enviando}
-                        icon={<ArrowRight className="w-4 h-4" />}
-                        className="min-w-[230px]"
+                        disabled={enviando || (totalPax === 0 && consumos.length === 0)}
+                        className={`relative inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all shadow-md ${
+                            enviando || (totalPax === 0 && consumos.length === 0)
+                                ? 'bg-sauna-control text-sauna-ink-muted cursor-not-allowed border border-sauna-border'
+                                : 'bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-500 hover:to-teal-600 shadow-emerald-700/30'
+                        }`}
                     >
-                        {pagaAhora
-                            ? `Abrir cuenta + cobrar S/ ${adelanto.toFixed(2)}`
-                            : 'Enter · Abrir cuenta'}
-                    </Button>
+                        {enviando ? (
+                            <>
+                                <Spinner size="sm" /> Abriendo cuenta...
+                            </>
+                        ) : (
+                            <>
+                                <ArrowRight className="w-4 h-4" />
+                                {pagaAhora
+                                    ? `Enter · Abrir cuenta + Cobrar S/ ${adelanto.toFixed(2)}`
+                                    : 'Enter · Abrir cuenta'}
+                            </>
+                        )}
+                    </motion.button>
                 </div>
             </div>
         </div>
     );
 }
-

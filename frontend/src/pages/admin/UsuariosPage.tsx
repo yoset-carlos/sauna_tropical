@@ -143,7 +143,7 @@ export default function UsuariosPage() {
 
                             <div className="mt-3 flex flex-wrap gap-1.5">
                                 {user.roles.split(', ').map((rol: string) => (
-                                    <span key={rol} className="flex items-center gap-1 rounded-full bg-sauna-control px-2 py-1 text-xs font-bold text-sauna-ink-secondary">
+                                    <span key={rol} className="flex items-center gap-1 rounded-full bg-sauna-accent-soft px-2 py-1 text-xs font-bold text-sauna-accent">
                                         <Shield className="size-3 shrink-0" />
                                         {rol}
                                     </span>
@@ -152,7 +152,7 @@ export default function UsuariosPage() {
 
                             <div className="mt-4 flex gap-2 border-t border-sauna-border pt-3">
                                 <Button
-                                    variant="secondary"
+                                    variant="edit"
                                     className="flex-1 text-sm"
                                     icon={<Edit2 className="size-4" />}
                                     onClick={() => handleEdit(user)}

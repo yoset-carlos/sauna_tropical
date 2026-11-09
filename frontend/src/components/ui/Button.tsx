@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import { Spinner } from './Spinner';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: 'primary' | 'secondary' | 'danger' | 'danger-outline' | 'ghost' | 'outline' | 'accent' | 'money';
+    variant?: 'primary' | 'secondary' | 'danger' | 'danger-outline' | 'ghost' | 'outline' | 'accent' | 'money' | 'edit';
     size?: 'sm' | 'md' | 'lg';
     isLoading?: boolean;
     icon?: React.ReactNode;
@@ -37,12 +37,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         const variants = {
             primary: 'bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover',
             money: 'bg-sauna-gold text-sauna-gold-on border border-sauna-gold-ink hover:bg-sauna-gold-hover',
-            secondary: 'bg-sauna-surface text-sauna-ink border border-sauna-border-strong hover:bg-sauna-green-soft',
-            accent: 'bg-sauna-surface text-sauna-accent border border-sauna-accent hover:bg-sauna-accent-soft',
+            secondary: 'bg-sauna-action-neutral text-sauna-ink-secondary border border-sauna-border-strong hover:bg-sauna-control',
+            accent: 'bg-sauna-action-accent text-sauna-accent border border-sauna-accent/40 hover:bg-sauna-accent-soft',
+            edit: 'bg-sauna-action-edit text-sauna-green border border-sauna-green/40 hover:bg-sauna-green hover:text-sauna-on-accent',
             danger: 'bg-sauna-danger-strong text-sauna-on-accent hover:bg-sauna-danger-strong/85',
-            'danger-outline': 'bg-sauna-surface text-sauna-danger border border-sauna-danger/50 hover:bg-sauna-danger-soft',
+            'danger-outline': 'bg-sauna-danger-soft text-sauna-danger border border-sauna-danger/50 hover:bg-sauna-danger-soft',
             ghost: 'text-sauna-ink-secondary hover:bg-sauna-control hover:text-sauna-ink',
-            outline: 'border border-sauna-green text-sauna-green hover:bg-sauna-green-soft',
+            outline: 'bg-sauna-action-edit border border-sauna-green/40 text-sauna-green hover:bg-sauna-green-soft',
         };
 
         const sizes = {

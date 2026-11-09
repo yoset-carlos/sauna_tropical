@@ -274,7 +274,7 @@ export default function FacturacionPage() {
                                 <span className="flex min-h-10 flex-1 items-center rounded-control bg-sauna-control px-3 text-sm text-sauna-ink-secondary ring-1 ring-sauna-border">
                                     {config?.tiene_secreto ? '•••••••••••••••• guardado' : 'Sin configurar'}
                                 </span>
-                                <Button variant="outline" size="sm" onClick={() => setCambiarSecreto(true)}>
+                                <Button variant="edit" size="sm" onClick={() => setCambiarSecreto(true)}>
                                     Cambiar
                                 </Button>
                             </div>
@@ -333,7 +333,7 @@ export default function FacturacionPage() {
                             <div className="flex flex-wrap items-center gap-3">
                                 <span className="font-mono font-semibold text-sauna-ink tabular-nums">{rucEmisor}</span>
                                 <span className="text-sauna-ink-secondary">{emisor.razon_social}</span>
-                                <Badge variant={entorno === 'production' ? 'success' : 'warning'} dots>
+                                <Badge variant={entorno === 'production' ? 'info' : 'warning'} dots>
                                     {entorno === 'production' ? 'Producción' : `Entorno ${entorno}`}
                                 </Badge>
                             </div>

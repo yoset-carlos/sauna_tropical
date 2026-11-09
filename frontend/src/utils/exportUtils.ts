@@ -57,7 +57,7 @@ export const exportToPDF = (options: PDFExportOptions) => {
     doc.setFontSize(11);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(255, 255, 255);
-    doc.text('📊 REPORTE GERENCIAL FINANCIERO', margin, 42);
+    doc.text('REPORTE GERENCIAL FINANCIERO', margin, 42);
 
     // White separator line
     doc.setLineWidth(1);

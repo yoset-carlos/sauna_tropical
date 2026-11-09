@@ -1,7 +1,27 @@
 // frontend/src/components/cuentas/CheckoutModal.tsx
 import { useState, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Wallet, X, CheckCircle, AlertTriangle, Key, Package, Plus, Trash2, Users, Smartphone, Receipt } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+    Wallet,
+    X,
+    CheckCircle,
+    CheckCircle2,
+    AlertTriangle,
+    Key,
+    Package,
+    Plus,
+    Trash2,
+    Users,
+    Smartphone,
+    Receipt,
+    Coins,
+    QrCode,
+    Sparkles,
+    Check,
+    ArrowRight,
+    Tag,
+} from 'lucide-react';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
 import { BoletaModal } from '../boletas/BoletaModal';
@@ -24,8 +44,13 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
     const confirmar = useConfirmacion();
     const [descuento, setDescuento] = useState('0');
 
-    // Estado para rastrear items perdidos con detalles - Inicializado vacío
-    const [pendingIncidence, setPendingIncidence] = useState<{ tipo: string, nombre: string, precio: string }>({ tipo: 'ALQUILER', nombre: '', precio: '0' });
+    // Estado para rastrear items perdidos con detalles
+    const [pendingIncidence, setPendingIncidence] = useState<{ tipo: string; nombre: string; precio: string }>({
+        tipo: 'ALQUILER',
+        nombre: '',
+        precio: '0',
+    });
+
     interface ItemPerdido {
         tipo: 'LLAVE' | 'ALQUILER';
         nombre: string;
@@ -35,26 +60,9 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
     }
     const [itemsPerdidos, setItemsPerdidos] = useState<ItemPerdido[]>([]);
 
-    /*
-     * Comprobante electrónico: se emite salvo que el cajero lo desactive.
-     *
-     * El valor por defecto es SÍ y se reinicia en cada apertura del modal —el
-     * componente se desmonta al cerrarse—, para que apagarlo en un cobro no
-     * arrastre la decisión al siguiente. Un interruptor pegajoso aquí dejaría
-     * un turno entero de cobros sin comprobante sin que nadie lo notara.
-     */
     const [emitirBoleta, setEmitirBoleta] = useState(true);
-
-    /*
-     * Boleta recién cobrada. Mientras tenga valor, este componente pinta el
-     * ticket EN LUGAR del formulario de cobro: el cobro ya terminó y volver a
-     * enseñar los importes solo invita a tocarlos.
-     */
     const [boletaEmitida, setBoletaEmitida] = useState<number | null>(null);
 
-    // `abierto` se apaga en cuanto hay boleta: a partir de ahi manda
-    // `BoletaModal`, que trae su propio dialogo. Con los dos encendidos, un
-    // Escape cerraria el ticket y el cobro a la vez.
     const dialogoRef = useRef<HTMLDivElement>(null);
     useDialogoModal({
         abierto: boletaEmitida === null,
@@ -62,31 +70,31 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
         ref: dialogoRef,
     });
 
-    /*
-     * Si el módulo está apagado en el servidor no se enseña el interruptor: un
-     * control que no hace nada engaña más que la ausencia del control.
-     * `staleTime` alto porque esto solo cambia al tocar el `.env`.
-     */
     const { data: facturacion } = useQuery<{ habilitada: boolean; serie: string }>({
         queryKey: ['facturacion-estado'],
         queryFn: async () => (await api.get('/facturacion')).data.data,
         staleTime: 10 * 60 * 1000,
     });
-    /** Una fila del detalle de acceso: categoría, columna `cantidad_*`, precio y cantidad. */
-    interface LineaPersonas { l: string; k: string; p: number; c: number }
+
+    interface LineaPersonas {
+        l: string;
+        k: string;
+        p: number;
+        c: number;
+    }
     const cargoPorPerdida = itemsPerdidos.reduce((sum, item) => sum + item.total, 0);
 
-    const PRECIO_LLAVE_CANDADO = 10; // Precio por llave/candado perdido
+    const PRECIO_LLAVE_CANDADO = 10;
     const queryClient = useQueryClient();
 
-    // 1. Fetch fresh data to ensure we have real-time status of returns
+    // 1. Obtener datos frescos de activos
     const { data: ingresoData } = useQuery({
         queryKey: ['ingreso_checkout', initialIngreso.id],
         queryFn: async () => {
             const res = await api.get('/ingresos/activos');
             return res.data.data.find((i: any) => i.id === initialIngreso.id) || initialIngreso;
         },
-        refetchInterval: 2000 // Polling rápido durante el checkout
+        refetchInterval: 2000,
     });
 
     const { data: consumos } = useQuery({
@@ -94,16 +102,15 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
         queryFn: async () => {
             const res = await api.get(`/consumos?ingreso_id=${initialIngreso.id}`);
             return res.data.data;
-        }
+        },
     });
 
-    // Obtener productos de alquiler para la sección de pérdidas
     const { data: productosAlquiler } = useQuery({
         queryKey: ['productos_alquiler'],
         queryFn: async () => {
             const res = await api.get('/productos');
             return res.data.data.filter((p: any) => p.tipo === 'ALQUILER');
-        }
+        },
     });
 
     const { data: tarifas } = useQuery({
@@ -111,7 +118,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
         queryFn: async () => {
             const res = await api.get('/tarifas');
             return res.data.data;
-        }
+        },
     });
 
     const tarifaToKey = (categoria: string): string => {
@@ -126,81 +133,49 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
 
     const ingreso = ingresoData || initialIngreso;
 
-    // Calculate pending items - Include ALQUILER or anything marked as 'EN_USO' (utensils, etc)
     const alquileres = consumos?.filter((c: any) => c.tipo === 'ALQUILER' || c.estado_alquiler === 'EN_USO') || [];
     const alquileresPendientes = alquileres.filter((c: any) => c.estado_alquiler === 'EN_USO');
     const llavesPendientes = (ingreso.llaves_entregadas || 0) - (ingreso.llaves_devueltas || 0);
 
     const hasPendingItems = llavesPendientes > 0 || alquileresPendientes.length > 0;
 
-    const totalBruto = parseFloat(ingreso.subtotal_acceso || 0) +
+    const totalBruto =
+        parseFloat(ingreso.subtotal_acceso || 0) +
         parseFloat(ingreso.subtotal_consumos || 0) +
         parseFloat(ingreso.subtotal_servicios || 0);
 
-    // Cantidad pendiente de pagar
     const pagadoPreviamente = parseFloat(ingreso.monto_pagado_inicio || 0);
 
-    // Helper to parse price strings safely
     const parseVal = (v: any) => {
         if (typeof v === 'number') return v;
         return parseFloat(v?.toString().replace(',', '.') || '0') || 0;
     };
 
     const totalConRecargos = totalBruto + parseVal(penalidad) + cargoPorPerdida - parseVal(descuento);
-
-    // El total a cobrar ahora es la diferencia
     const totalPagar = Math.max(0, totalConRecargos - pagadoPreviamente);
 
     const totalInput = parseVal(efectivo) + parseVal(yape);
     const faltante = Math.max(0, totalPagar - totalInput);
+    const vuelto = Math.max(0, totalInput - totalPagar);
 
-    /*
-     * No se puede cerrar una cuenta con activos sin devolver. Punto.
-     *
-     * Había un interruptor «Autorizar salida» que saltaba este bloqueo y dejaba
-     * la cuenta en `PENDIENTE_DEVOLUCION`. Al volver el cliente con la llave, el
-     * segundo checkout la cobraba ENTERA otra vez, porque el descuento de lo ya
-     * pagado dependía del flag `pagado_inicio`, que solo se escribe al abrir la
-     * cuenta. Cuatro clientes pagaron el doble (S/ 191). Las dos salidas legítimas
-     * siguen en el panel de Devoluciones: recibir el activo, o marcarlo perdido
-     * —que además cobra la multa—.
-     */
     const bloqueadoPorPendientes = hasPendingItems;
 
-    /** Nombra el activo que falta: «Resolver pendientes» no decía qué hacer. */
-    const textoBloqueo = llavesPendientes > 0 && alquileresPendientes.length > 0
-        ? 'Recibe la llave y las prendas'
-        : llavesPendientes > 0
+    const textoBloqueo =
+        llavesPendientes > 0 && alquileresPendientes.length > 0
+            ? 'Recibe la llave y las prendas'
+            : llavesPendientes > 0
             ? `Recibe ${llavesPendientes === 1 ? 'la llave' : `las ${llavesPendientes} llaves`}`
             : alquileresPendientes.length === 1
-                ? `Recibe ${alquileresPendientes[0].producto_nombre}`
-                : `Recibe las ${alquileresPendientes.length} prendas`;
+            ? `Recibe ${alquileresPendientes[0].producto_nombre}`
+            : `Recibe las ${alquileresPendientes.length} prendas`;
 
     const checkoutMutation = useMutation({
-        /*
-         * Timeout propio, mayor que los 10 s de axios. El cobro ya no es una
-         * operación puramente local: tras confirmar la transacción intenta
-         * emitir el comprobante electrónico, y esa llamada tiene su propio
-         * margen en el servidor. Si axios cortara antes, el cajero vería un
-         * error de red sobre un cobro que SÍ se hizo.
-         */
         mutationFn: (data: any) => api.post('/checkout', data, { timeout: 25000 }),
         onSuccess: (res) => {
             queryClient.invalidateQueries({ queryKey: ['activos'] });
+            queryClient.invalidateQueries({ queryKey: ['caja-sesion'] });
+            queryClient.invalidateQueries({ queryKey: ['caja-movimientos'] });
 
-            /*
-             * El ticket ya NO se abre en una pestaña nueva.
-             *
-             * `window.open` en una caja es mal negocio: el navegador puede
-             * bloquear la ventana emergente, quedan pestañas huérfanas que nadie
-             * cierra, y el cajero pierde el foco justo cuando tiene que atender
-             * al siguiente. Ahora el ticket sustituye a esta pantalla y al
-             * cerrarlo se vuelve a las cuentas.
-             *
-             * Tampoco hay ya un toast de confirmación: el propio ticket es la
-             * confirmación, y dos avisos para el mismo hecho enseñan a ignorar
-             * los avisos.
-             */
             if (res.data.data.boleta_id) {
                 setBoletaEmitida(res.data.data.boleta_id);
                 return;
@@ -213,30 +188,31 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
             console.error('Checkout error:', error);
             const message = error.response?.data?.error?.message || error.message || 'Error al procesar el pago';
             toast.error(message);
-        }
+        },
     });
 
     const returnKeyMutation = useMutation({
-        mutationFn: () => api.post('/ingresos/devolver-llaves', {
-            ingreso_id: ingreso.id,
-            cantidad: 1
-        }),
+        mutationFn: () =>
+            api.post('/ingresos/devolver-llaves', {
+                ingreso_id: ingreso.id,
+                cantidad: 1,
+            }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['ingreso_checkout'] });
             queryClient.invalidateQueries({ queryKey: ['activos'] });
             toast.success('Llave devuelta');
         },
-        onError: (err: any) => toast.error(err.response?.data?.error?.message || 'Error al devolver llave')
+        onError: (err: any) => toast.error(err.response?.data?.error?.message || 'Error al devolver llave'),
     });
 
     const returnItemMutation = useMutation({
-        mutationFn: (data: { id: number, estado: string }) =>
+        mutationFn: (data: { id: number; estado: string }) =>
             api.post('/consumos/devolver', { consumo_id: data.id, estado: data.estado }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['consumos_checkout'] });
-            toast.success('Item actualizado');
+            toast.success('Prenda recibida en orden');
         },
-        onError: () => toast.error('Error al actualizar item')
+        onError: () => toast.error('Error al actualizar item'),
     });
 
     const deleteConsumoMutation = useMutation({
@@ -245,57 +221,38 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
             queryClient.invalidateQueries({ queryKey: ['consumos_checkout'] });
             queryClient.invalidateQueries({ queryKey: ['activos'] });
             queryClient.invalidateQueries({ queryKey: ['ingreso_checkout'] });
-            toast.success('Item eliminado');
+            toast.success('Item eliminado de la cuenta');
         },
-        onError: () => toast.error('Error al eliminar item')
+        onError: () => toast.error('Error al eliminar item'),
     });
 
-    /*
-     * Quitar una línea de personas de la cuenta.
-     *
-     * No hace falta endpoint nuevo: `/ingresos/agregar-personas` ya acepta
-     * cantidades negativas —hace `max(0, actual + delta)` por columna y suma el
-     * delta al `subtotal_acceso`—, así que mandar el negado de la cantidad actual
-     * deja la línea en cero. `total_personas` es GENERATED y se recalcula sola.
-     */
     const quitarPersonasMutation = useMutation({
-        mutationFn: (data: { columna: string, cantidad: number }) => api.post('/ingresos/agregar-personas', {
-            ingreso_id: ingreso.id,
-            [data.columna]: -data.cantidad,
-        }),
+        mutationFn: (data: { columna: string; cantidad: number }) =>
+            api.post('/ingresos/agregar-personas', {
+                ingreso_id: ingreso.id,
+                [data.columna]: -data.cantidad,
+            }),
         onSuccess: (res) => {
             queryClient.invalidateQueries({ queryKey: ['ingreso_checkout'] });
             queryClient.invalidateQueries({ queryKey: ['activos'] });
-            /*
-             * `agregar-personas` recorre las tarifas ACTIVAS. Si la línea viene de
-             * una tarifa desactivada después de abrir la cuenta, su columna no está
-             * en el mapa, el endpoint responde «No hay cambios» y no toca nada: sin
-             * este aviso el cajero vería un toast de éxito y la línea seguiría ahí.
-             */
             if (res.data?.data?.message === 'No hay cambios') {
                 toast.error('Esa tarifa ya no está activa: ajústala desde Ventas y comprobantes.');
                 return;
             }
             toast.success('Línea quitada de la cuenta');
         },
-        onError: (err: any) => toast.error(
-            err.response?.data?.error?.message || 'No se pudo quitar la línea'
-        )
+        onError: (err: any) =>
+            toast.error(err.response?.data?.error?.message || 'No se pudo quitar la línea'),
     });
 
-
-    // ... (other state)
-
     const handleCheckout = () => {
-        // Validation logic
-        // If returning all, we don't care about pending items check because they will be cleared.
         if (bloqueadoPorPendientes) {
             toast.error('Falta recibir un activo. Márcalo como devuelto o como perdido.');
             return;
         }
 
         if (faltante > 0) {
-            toast.error('El monto pagado es insuficiente');
+            toast.error('El monto pagado es insuficiente para cubrir la cuenta');
             return;
         }
 
@@ -312,24 +269,10 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
             devolver_todo: false,
             cargo_perdida: cargoPorPerdida,
             items_perdidos: itemsPerdidos,
-            // Solo un `false` explícito desactiva la emisión; el servidor asume
-            // que sí ante la ausencia del campo.
             emitir_boleta: emitirBoleta,
-            // Sin `usuario_id`: el servidor lo saca del token. Era editable, y en
-            // `boletas.usuario_id` esa columna es lo unico que dice quien vendio.
         });
     };
 
-
-
-    /*
-     * Cobrado: el ticket ocupa el sitio del formulario.
-     *
-     * Va DESPUÉS de todos los hooks —las reglas de React no admiten un `return`
-     * antes— y sustituye la pantalla entera en vez de apilar un diálogo sobre
-     * otro: dos velos superpuestos oscurecen el fondo el doble y dejan al cajero
-     * sin saber cuál cierra con `Escape`.
-     */
     if (boletaEmitida !== null) {
         return (
             <BoletaModal
@@ -343,165 +286,207 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
         );
     }
 
-    /*
-     * Mismo criterio que la pantalla de ingreso: una sola escala tipográfica,
-     * nada por debajo de 10px, `font-black` reservado para nada (el peso máximo
-     * es `bold`) y cuatro colores con significado fijo — emerald = efectivo y
-     * acción, sky = digital, amber = advertencia, rose = falta o multa.
-     */
     return (
         <div className="fixed inset-0 z-60 flex items-center justify-center p-0 sm:p-4">
-            {/* Fondo */}
-            <div className="absolute inset-0 bg-[var(--sauna-overlay)] transition-opacity" onClick={onClose} aria-hidden="true" />
+            {/* Fondo con velo suave */}
+            <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                onClick={onClose}
+                aria-hidden="true"
+            />
 
-            {/* En móvil los dos paneles se apilan y el scroll lo lleva este contenedor;
-                desde md vuelven a ser dos columnas con scroll interno independiente. */}
-            <div
+            {/* Diálogo Principal */}
+            <motion.div
                 ref={dialogoRef}
                 role="dialog"
                 aria-modal="true"
                 aria-label="Cobro y salida"
                 tabIndex={-1}
-                className="relative w-full max-w-7xl h-full sm:h-[92vh] bg-sauna-control rounded-none sm:rounded-modal sombra-flotante flex flex-col md:flex-row overflow-y-auto md:overflow-hidden outline-none anima-entrada"
+                initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 10 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                className="relative w-full max-w-7xl h-full sm:h-[92vh] bg-sauna-control rounded-none sm:rounded-3xl shadow-2xl flex flex-col md:flex-row overflow-y-auto md:overflow-hidden outline-none border border-sauna-border"
             >
-
                 {/* ------------------------------------------------------------------
-                 * IZQUIERDA · Devoluciones, incidencias y detalle de la cuenta
+                 * IZQUIERDA · Devoluciones, incidencias y detalle de la cuenta (60%)
                  * ------------------------------------------------------------------ */}
                 <div className="w-full md:w-[60%] flex flex-col h-auto md:h-full min-h-0 relative z-10 bg-sauna-control">
-
+                    {/* Encabezado Izquierdo */}
                     <div className="px-5 py-3.5 bg-sauna-surface border-b border-sauna-border flex justify-between items-center sticky top-0 z-20">
                         <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-xl bg-sauna-green text-sauna-on-accent flex items-center justify-center shrink-0">
-                                <Users className="w-4 h-4" />
+                            <div className="size-10 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-700/20">
+                                <Users className="w-5 h-5" />
                             </div>
                             <div className="min-w-0">
-                                <h1 className="text-base font-bold text-sauna-ink leading-tight truncate">
-                                    {ingreso.cliente_nombre || 'Cliente general'}
+                                <h1 className="text-base font-black text-sauna-ink leading-tight truncate">
+                                    {ingreso.cliente_nombre || 'Cliente General'}
                                 </h1>
                                 <div className="flex items-center gap-2 mt-0.5">
-                                    <span className="px-1.5 py-0.5 rounded bg-sauna-control text-xs font-medium text-sauna-ink-secondary">
-                                        Locker #{ingreso.codigo.split('-')[1]}
+                                    <span className="px-2 py-0.5 rounded-md bg-sauna-control text-xs font-black text-sauna-ink border border-sauna-border font-mono">
+                                        Locker #{ingreso.codigo ? ingreso.codigo.split('-')[1] || ingreso.codigo : '—'}
                                     </span>
-                                    <span className="text-xs text-sauna-ink-muted flex items-center gap-1">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-sauna-green" />
-                                        En servicio
+                                    <span className="text-xs text-sauna-ink-muted flex items-center gap-1 font-bold">
+                                        <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                        Cobro & Liquidación
                                     </span>
                                 </div>
                             </div>
                         </div>
-                        <button
+
+                        <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.88 }}
                             onClick={onClose}
                             aria-label="Cerrar"
-                            className="w-10 h-10 rounded-control bg-sauna-control hover:bg-sauna-border flex items-center justify-center text-sauna-ink-secondary hover:text-sauna-ink transition-colors duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green"
+                            className="size-9 rounded-xl bg-sauna-control hover:bg-sauna-border text-sauna-ink-secondary hover:text-sauna-ink flex items-center justify-center transition-colors shrink-0 shadow-2xs"
                         >
                             <X className="w-5 h-5" />
-                        </button>
+                        </motion.button>
                     </div>
 
                     <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 custom-scrollbar">
-
-                        {/* 1 · Devoluciones ------------------------------------------ */}
-                        <section className="bg-sauna-surface rounded-card border border-sauna-border p-4">
+                        {/* 1 · Devolución de Activos */}
+                        <section className="bg-sauna-surface rounded-2xl border border-sauna-border p-4 shadow-xs">
                             <div className="flex items-center justify-between gap-3 mb-3">
-                                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">
-                                    <Key className="w-3.5 h-3.5" /> Devoluciones
+                                <h3 className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-sauna-ink">
+                                    <Key className="w-4 h-4 text-amber-500" /> Control de Devolución de Activos
                                 </h3>
                                 {hasPendingItems && (
-                                    <span className="px-2 py-0.5 rounded-control bg-sauna-warning-soft text-sauna-warning text-xs font-semibold uppercase tracking-wide">
-                                        Revisión requerida
+                                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-black tracking-wide">
+                                        Pendientes por recibir
                                     </span>
                                 )}
                             </div>
 
                             {!hasPendingItems ? (
-                                <div className="rounded-xl border border-sauna-green/20 bg-sauna-green-soft/60 px-3 py-2.5 flex items-center gap-2.5">
-                                    <CheckCircle className="w-4 h-4 text-sauna-green shrink-0" />
-                                    <p className="text-sm text-sauna-green">
-                                        Todo recibido: locker y prendas en orden.
+                                <motion.div
+                                    initial={{ opacity: 0, y: 5 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    className="rounded-xl border border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-950/30 px-3.5 py-3 flex items-center gap-2.5"
+                                >
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                    <p className="text-xs font-bold text-emerald-800 dark:text-emerald-200">
+                                        Todo recibido: lockers, llaves y prendas en perfecto orden.
                                     </p>
-                                </div>
+                                </motion.div>
                             ) : (
                                 <div className="space-y-2">
                                     {llavesPendientes > 0 && (
-                                        <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-sauna-border bg-sauna-control/60">
+                                        <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-amber-500/30 bg-amber-50/40 dark:bg-amber-950/20">
                                             <div className="flex items-center gap-3 min-w-0">
-                                                <div className="w-9 h-9 rounded-control bg-sauna-surface border border-sauna-border flex items-center justify-center text-sauna-warning shrink-0">
+                                                <div className="size-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
                                                     <Key className="w-4 h-4" />
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <p className="text-sm font-medium text-sauna-ink">Llave del locker</p>
-                                                    <p className="text-xs text-sauna-ink-muted">
-                                                        Cantidad {llavesPendientes} · obligatorio
+                                                    <p className="text-sm font-black text-sauna-ink">Llave del Casillero</p>
+                                                    <p className="text-xs text-amber-800 dark:text-amber-300 font-semibold">
+                                                        {llavesPendientes} {llavesPendientes === 1 ? 'llave pendiente' : 'llaves pendientes'}
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="flex items-center gap-1.5 shrink-0">
-                                                <button
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <motion.button
+                                                    type="button"
+                                                    whileTap={{ scale: 0.95 }}
                                                     onClick={() => returnKeyMutation.mutate()}
-                                                    className="h-9 px-3.5 rounded-control bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-sm font-medium transition-colors active:scale-95 flex items-center gap-1.5"
+                                                    className="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black tracking-wide transition-colors flex items-center gap-1.5 shadow-xs"
                                                 >
-                                                    <CheckCircle className="w-3.5 h-3.5" /> Recibir
-                                                </button>
-                                                <button
+                                                    <Check className="w-3.5 h-3.5" /> Recibir Llave
+                                                </motion.button>
+                                                <motion.button
+                                                    type="button"
+                                                    whileTap={{ scale: 0.95 }}
                                                     onClick={async () => {
                                                         const { ok } = await confirmar({
-                                                            titulo: 'Reportar una llave perdida',
+                                                            titulo: 'Reportar llave perdida',
                                                             descripcion: `Se añade a la cuenta una penalidad de S/ ${PRECIO_LLAVE_CANDADO.toFixed(2)} y la llave deja de estar pendiente.`,
                                                             tono: 'peligro',
-                                                            textoConfirmar: 'Cobrar la pérdida',
+                                                            textoConfirmar: 'Cobrar pérdida (S/ 10)',
                                                         });
                                                         if (!ok) return;
 
                                                         returnKeyMutation.mutate();
-                                                        setItemsPerdidos(p => [...p, { tipo: 'LLAVE', nombre: 'Llave perdida', cantidad: 1, precio_unitario: PRECIO_LLAVE_CANDADO, total: PRECIO_LLAVE_CANDADO }]);
+                                                        setItemsPerdidos((p) => [
+                                                            ...p,
+                                                            {
+                                                                tipo: 'LLAVE',
+                                                                nombre: 'Llave extraviada',
+                                                                cantidad: 1,
+                                                                precio_unitario: PRECIO_LLAVE_CANDADO,
+                                                                total: PRECIO_LLAVE_CANDADO,
+                                                            },
+                                                        ]);
                                                     }}
                                                     title="Reportar pérdida"
-                                                    className="w-9 h-9 rounded-control text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger flex items-center justify-center transition-colors"
+                                                    className="h-9 px-2.5 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 border border-rose-500/20 text-xs font-bold transition-colors flex items-center gap-1"
                                                 >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
+                                                    <Trash2 className="w-3.5 h-3.5" /> Perdida
+                                                </motion.button>
                                             </div>
                                         </div>
                                     )}
 
                                     {alquileresPendientes.map((item: any) => (
-                                        <div key={item.id} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-sauna-border bg-sauna-control/60">
+                                        <div
+                                            key={item.id}
+                                            className="flex items-center justify-between gap-3 p-3 rounded-xl border border-sauna-border bg-sauna-control/50"
+                                        >
                                             <div className="flex items-center gap-3 min-w-0">
-                                                <div className="w-9 h-9 rounded-control bg-sauna-surface border border-sauna-border flex items-center justify-center text-sauna-info shrink-0">
+                                                <div className="size-9 rounded-xl bg-sauna-surface border border-sauna-border flex items-center justify-center text-sauna-accent shrink-0">
                                                     <Package className="w-4 h-4" />
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <p className="text-sm font-medium text-sauna-ink truncate">{item.producto_nombre}</p>
-                                                    <p className="text-xs text-sauna-ink-muted">Alquiler · en uso</p>
+                                                    <p className="text-sm font-black text-sauna-ink truncate">
+                                                        {item.producto_nombre}
+                                                    </p>
+                                                    <p className="text-xs text-sauna-ink-muted">Prenda de alquiler en uso</p>
                                                 </div>
                                             </div>
-                                            <div className="flex items-center gap-1.5 shrink-0">
-                                                <button
-                                                    onClick={() => returnItemMutation.mutate({ id: item.id, estado: 'DEVUELTO' })}
-                                                    className="h-9 px-3.5 rounded-control border border-sauna-border bg-sauna-surface text-sauna-ink-secondary text-sm font-medium hover:border-sauna-green hover:text-sauna-green transition-colors active:scale-95 flex items-center gap-1.5"
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <motion.button
+                                                    type="button"
+                                                    whileTap={{ scale: 0.95 }}
+                                                    onClick={() =>
+                                                        returnItemMutation.mutate({ id: item.id, estado: 'DEVUELTO' })
+                                                    }
+                                                    className="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-colors flex items-center gap-1.5 shadow-xs"
                                                 >
-                                                    <CheckCircle className="w-3.5 h-3.5" /> Recibir
-                                                </button>
-                                                <button
+                                                    <Check className="w-3.5 h-3.5" /> Recibir
+                                                </motion.button>
+                                                <motion.button
+                                                    type="button"
+                                                    whileTap={{ scale: 0.95 }}
                                                     onClick={async () => {
                                                         const p = parseFloat(item.precio_unitario) || 15;
                                                         const { ok } = await confirmar({
                                                             titulo: `Reportar ${item.producto_nombre} como perdido`,
                                                             descripcion: `Se añade a la cuenta una penalidad de S/ ${p.toFixed(2)} y el alquiler deja de estar pendiente.`,
                                                             tono: 'peligro',
-                                                            textoConfirmar: 'Cobrar la pérdida',
+                                                            textoConfirmar: 'Cobrar pérdida',
                                                         });
                                                         if (!ok) return;
 
                                                         returnItemMutation.mutate({ id: item.id, estado: 'PERDIDO' });
-                                                        setItemsPerdidos(prev => [...prev, { tipo: 'ALQUILER', nombre: item.producto_nombre, cantidad: 1, precio_unitario: p, total: p }]);
+                                                        setItemsPerdidos((prev) => [
+                                                            ...prev,
+                                                            {
+                                                                tipo: 'ALQUILER',
+                                                                nombre: item.producto_nombre,
+                                                                cantidad: 1,
+                                                                precio_unitario: p,
+                                                                total: p,
+                                                            },
+                                                        ]);
                                                     }}
                                                     title="Reportar pérdida"
-                                                    className="w-9 h-9 rounded-control text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger flex items-center justify-center transition-colors"
+                                                    className="size-9 rounded-xl text-sauna-ink-muted hover:text-rose-600 hover:bg-rose-500/10 flex items-center justify-center transition-colors"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
-                                                </button>
+                                                </motion.button>
                                             </div>
                                         </div>
                                     ))}
@@ -509,157 +494,186 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                             )}
                         </section>
 
-                        {/* 2 · Incidencias y multas ---------------------------------- */}
-                        <section className="bg-sauna-surface rounded-card border border-sauna-border p-4 space-y-3">
-                            <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">
-                                <AlertTriangle className="w-3.5 h-3.5" /> Incidencias y multas
+                        {/* 2 · Incidencias y Multas */}
+                        <section className="bg-sauna-surface rounded-2xl border border-sauna-border p-4 space-y-3 shadow-xs">
+                            <h3 className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-sauna-ink">
+                                <AlertTriangle className="w-4 h-4 text-rose-500" /> Registro de Multas o Daños
                             </h3>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-sm font-medium text-sauna-ink-secondary mb-1.5">Plantilla de cobro</label>
-                                    <div className="relative">
-                                        <select
-                                            className="w-full h-10 pl-3 pr-9 text-sm text-sauna-ink-secondary bg-sauna-surface border border-sauna-border rounded-xl outline-none appearance-none cursor-pointer hover:border-sauna-border-strong focus:border-sauna-green transition-colors"
-                                            onChange={(e) => {
-                                                const value = e.target.value;
-                                                if (value === 'CUSTOM') {
-                                                    setPendingIncidence({ tipo: 'ALQUILER', nombre: '', precio: '0' });
-                                                    e.target.value = '';
-                                                    return;
-                                                }
-                                                const [t, n] = value.split('|');
-                                                if (t) {
-                                                    setPendingIncidence({ tipo: t, nombre: n, precio: '0' });
-                                                    e.target.value = '';
-                                                }
-                                            }}
-                                            defaultValue=""
-                                        >
-                                            <option value="" disabled>Seleccione un motivo…</option>
-                                            <optgroup label="General">
-                                                <option value="CUSTOM">✏️ Limpiar / manual</option>
-                                                <option value="LLAVE|Llave/Candado">🔐 Llave del locker</option>
-                                            </optgroup>
-                                            <optgroup label="Menaje / utensilios">
-                                                <option value="ALQUILER|Vaso">🥛 Vaso de vidrio</option>
-                                                <option value="ALQUILER|Plato">🍽️ Plato</option>
-                                                <option value="ALQUILER|Jarra">🏺 Jarra</option>
-                                                <option value="ALQUILER|Cerveza (Botella/Envase)">🍺 Cerveza (envase)</option>
-                                            </optgroup>
-                                            {productosAlquiler?.length > 0 && (
-                                                <optgroup label="Prendas de alquiler">
-                                                    {Array.from(new Set(productosAlquiler.map((p: any) => p.nombre))).map(name => {
-                                                        const prod = productosAlquiler.find((p: any) => p.nombre === name);
-                                                        return (
-                                                            <option key={prod.id} value={`ALQUILER|${prod.nombre}`}>📦 {prod.nombre}</option>
+                                    <label className="block text-xs font-bold text-sauna-ink-secondary mb-1">
+                                        Plantilla rápida
+                                    </label>
+                                    <select
+                                        className="w-full h-10 px-3 text-xs font-semibold text-sauna-ink bg-sauna-control border border-sauna-border rounded-xl outline-none cursor-pointer focus:border-sauna-green"
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (value === 'CUSTOM') {
+                                                setPendingIncidence({ tipo: 'ALQUILER', nombre: '', precio: '0' });
+                                                e.target.value = '';
+                                                return;
+                                            }
+                                            const [t, n] = value.split('|');
+                                            if (t) {
+                                                setPendingIncidence({ tipo: t, nombre: n, precio: '0' });
+                                                e.target.value = '';
+                                            }
+                                        }}
+                                        defaultValue=""
+                                    >
+                                        <option value="" disabled>
+                                            Seleccionar plantilla...
+                                        </option>
+                                        <optgroup label="General">
+                                            <option value="CUSTOM">✏️ Personalizado / manual</option>
+                                            <option value="LLAVE|Llave/Candado">🔐 Llave de casillero</option>
+                                        </optgroup>
+                                        <optgroup label="Menaje / Utensilios">
+                                            <option value="ALQUILER|Vaso">🥛 Vaso roto</option>
+                                            <option value="ALQUILER|Plato">🍽️ Plato roto</option>
+                                            <option value="ALQUILER|Jarra">🏺 Jarra</option>
+                                            <option value="ALQUILER|Cerveza (Envase)">🍺 Envase de cerveza</option>
+                                        </optgroup>
+                                        {productosAlquiler?.length > 0 && (
+                                            <optgroup label="Prendas de alquiler">
+                                                {Array.from(new Set(productosAlquiler.map((p: any) => p.nombre))).map(
+                                                    (name: any) => {
+                                                        const prod = productosAlquiler.find(
+                                                            (p: any) => p.nombre === name
                                                         );
-                                                    })}
-                                                </optgroup>
-                                            )}
-                                        </select>
-                                        <Package className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-sauna-ink-muted" />
-                                    </div>
+                                                        return (
+                                                            <option key={prod.id} value={`ALQUILER|${prod.nombre}`}>
+                                                                📦 {prod.nombre}
+                                                            </option>
+                                                        );
+                                                    }
+                                                )}
+                                            </optgroup>
+                                        )}
+                                    </select>
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-sauna-ink-secondary mb-1.5">Monto de la multa</label>
+                                    <label className="block text-xs font-bold text-sauna-ink-secondary mb-1">
+                                        Monto de la multa
+                                    </label>
                                     <div className="flex items-center gap-2">
-                                        <div className="flex-1 h-10 flex items-center bg-sauna-surface border border-sauna-border rounded-xl overflow-hidden focus-within:border-sauna-green transition-colors">
-                                            <span className="pl-3 pr-1 text-base text-sauna-ink-muted">S/</span>
+                                        <div className="flex-1 h-10 flex items-center bg-sauna-control border border-sauna-border rounded-xl px-3 focus-within:border-sauna-green">
+                                            <span className="text-xs font-bold text-sauna-ink-muted mr-1.5">S/</span>
                                             <input
                                                 type="text"
                                                 inputMode="decimal"
-                                                className="w-full pr-3 bg-transparent text-base font-semibold text-sauna-ink tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
+                                                className="w-full bg-transparent text-sm font-black text-sauna-ink tabular-nums outline-none"
                                                 value={pendingIncidence.precio === '0' ? '' : pendingIncidence.precio}
                                                 onChange={(e) => {
                                                     const val = e.target.value;
-                                                    if (/^[0-9.,]*$/.test(val)) setPendingIncidence({ ...pendingIncidence, precio: val });
+                                                    if (/^[0-9.,]*$/.test(val))
+                                                        setPendingIncidence({ ...pendingIncidence, precio: val });
                                                 }}
                                                 placeholder="0.00"
                                             />
                                         </div>
-                                        <button
+                                        <motion.button
+                                            type="button"
+                                            whileTap={{ scale: 0.9 }}
                                             onClick={() => {
                                                 const pNum = parseVal(pendingIncidence.precio);
                                                 if (!pendingIncidence.nombre || pNum <= 0) {
-                                                    toast.error('Ingrese nombre y precio válido');
+                                                    toast.error('Ingrese nombre y monto válido');
                                                     return;
                                                 }
-                                                setItemsPerdidos(prev => [...prev, { tipo: pendingIncidence.tipo as ItemPerdido['tipo'], nombre: pendingIncidence.nombre, cantidad: 1, precio_unitario: pNum, total: pNum }]);
-                                                toast.success('Multa agregada');
+                                                setItemsPerdidos((prev) => [
+                                                    ...prev,
+                                                    {
+                                                        tipo: pendingIncidence.tipo as ItemPerdido['tipo'],
+                                                        nombre: pendingIncidence.nombre,
+                                                        cantidad: 1,
+                                                        precio_unitario: pNum,
+                                                        total: pNum,
+                                                    },
+                                                ]);
+                                                toast.success('Multa añadida a la cuenta');
                                                 setPendingIncidence({ tipo: 'ALQUILER', nombre: '', precio: '0' });
                                             }}
                                             disabled={!pendingIncidence.nombre || parseVal(pendingIncidence.precio) <= 0}
-                                            aria-label="Agregar multa"
-                                            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${(!pendingIncidence.nombre || parseVal(pendingIncidence.precio) <= 0)
-                                                ? 'bg-sauna-control text-sauna-ink-muted cursor-not-allowed'
-                                                : 'bg-sauna-green text-sauna-on-accent hover:bg-sauna-green-hover active:scale-95'}`}
+                                            className={`size-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                                                !pendingIncidence.nombre || parseVal(pendingIncidence.precio) <= 0
+                                                    ? 'bg-sauna-control text-sauna-ink-muted cursor-not-allowed border border-sauna-border'
+                                                    : 'bg-rose-600 hover:bg-rose-700 text-white shadow-xs'
+                                            }`}
                                         >
                                             <Plus className="w-4 h-4" />
-                                        </button>
+                                        </motion.button>
                                     </div>
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-sauna-ink-secondary mb-1.5">Descripción del motivo</label>
                                 <input
                                     type="text"
-                                    className="w-full h-10 px-3 text-base text-sauna-ink bg-sauna-surface border border-sauna-border rounded-xl outline-none focus:border-sauna-green transition-colors placeholder:text-sauna-ink-muted"
+                                    className="w-full h-10 px-3 text-xs font-semibold text-sauna-ink bg-sauna-control border border-sauna-border rounded-xl outline-none focus:border-sauna-green placeholder:font-normal placeholder:text-sauna-ink-muted"
                                     value={pendingIncidence.nombre}
-                                    onChange={(e) => setPendingIncidence({ ...pendingIncidence, nombre: e.target.value })}
-                                    placeholder="Ej: plato roto, llave extraviada…"
+                                    onChange={(e) =>
+                                        setPendingIncidence({ ...pendingIncidence, nombre: e.target.value })
+                                    }
+                                    placeholder="Motivo o detalle (ej: toalla manchada, vaso roto...)"
                                 />
                             </div>
 
+                            {/* Lista de multas añadidas */}
                             {itemsPerdidos.length > 0 && (
-                                <div className="space-y-2 pt-1">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-sauna-danger">
-                                            Faltantes confirmados
-                                        </span>
-                                        <span className="text-xs text-sauna-ink-muted">{itemsPerdidos.length} ítems</span>
-                                    </div>
-                                    {itemsPerdidos.map((item, idx) => (
-                                        <div key={`lost-${idx}`} className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-sauna-danger/20 bg-sauna-danger-soft/50">
-                                            <div className="flex items-center gap-2.5 min-w-0">
-                                                <Package className="w-4 h-4 text-sauna-danger shrink-0" />
-                                                <div className="min-w-0">
-                                                    <p className="text-sm font-medium text-sauna-ink truncate">{item.nombre}</p>
-                                                    <p className="text-xs text-sauna-ink-muted">
-                                                        Multa · {item.tipo === 'LLAVE' ? 'accesorio' : 'inventario'}
-                                                    </p>
+                                <div className="space-y-1.5 pt-1">
+                                    <AnimatePresence>
+                                        {itemsPerdidos.map((item, idx) => (
+                                            <motion.div
+                                                key={`lost-${idx}`}
+                                                initial={{ opacity: 0, x: -10 }}
+                                                animate={{ opacity: 1, x: 0 }}
+                                                exit={{ opacity: 0, x: 10 }}
+                                                className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-rose-500/30 bg-rose-50/50 dark:bg-rose-950/20"
+                                            >
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    <AlertTriangle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                                                    <span className="text-xs font-bold text-sauna-ink truncate">
+                                                        {item.nombre}
+                                                    </span>
                                                 </div>
-                                            </div>
-                                            <div className="flex items-center gap-2 shrink-0">
-                                                <span className="text-sm font-semibold text-sauna-ink tabular-nums">
-                                                    S/ {item.total.toFixed(2)}
-                                                </span>
-                                                <button
-                                                    onClick={() => setItemsPerdidos(prev => prev.filter((_, i) => i !== idx))}
-                                                    title="Quitar"
-                                                    className="w-7 h-7 rounded-control text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger flex items-center justify-center transition-colors"
-                                                >
-                                                    <X className="w-3.5 h-3.5" />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
+                                                <div className="flex items-center gap-2 shrink-0">
+                                                    <span className="text-xs font-black text-rose-600 dark:text-rose-400 tabular-nums">
+                                                        + S/ {item.total.toFixed(2)}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setItemsPerdidos((prev) =>
+                                                                prev.filter((_, i) => i !== idx)
+                                                            )
+                                                        }
+                                                        className="text-sauna-ink-muted hover:text-rose-600 p-1"
+                                                    >
+                                                        <X className="w-3.5 h-3.5" />
+                                                    </button>
+                                                </div>
+                                            </motion.div>
+                                        ))}
+                                    </AnimatePresence>
                                 </div>
                             )}
                         </section>
 
-                        {/* 3 · Detalle de la cuenta ---------------------------------- */}
-                        <section className="bg-sauna-surface rounded-card border border-sauna-border overflow-hidden">
-                            <div className="px-4 py-2.5 border-b border-sauna-border flex justify-between items-center">
-                                <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">
-                                    Detalle de consumos
+                        {/* 3 · Detalle Completo de Consumos */}
+                        <section className="bg-sauna-surface rounded-2xl border border-sauna-border overflow-hidden shadow-xs">
+                            <div className="px-4 py-2.5 border-b border-sauna-border bg-sauna-control/40 flex justify-between items-center">
+                                <h3 className="text-xs font-black uppercase tracking-wider text-sauna-ink flex items-center gap-1.5">
+                                    <Tag className="w-3.5 h-3.5 text-sauna-accent" /> Detalle de Consumos y Accesos
                                 </h3>
-                                <span className="text-xs text-sauna-ink-muted tabular-nums">#{ingreso.id}</span>
+                                <span className="text-xs font-mono font-bold text-sauna-ink-secondary">
+                                    #{ingreso.id}
+                                </span>
                             </div>
 
-                            <div className="p-2 max-h-[280px] overflow-y-auto custom-scrollbar">
+                            <div className="p-2.5 max-h-[260px] overflow-y-auto custom-scrollbar space-y-1">
                                 {(tarifas || [])
                                     .map((t: any) => ({
                                         l: t.categoria,
@@ -669,18 +683,22 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                     }))
                                     .filter((x: LineaPersonas) => x.c > 0)
                                     .map((item: LineaPersonas) => (
-                                        <div key={item.k} className="px-2 py-2 flex justify-between items-center gap-3 rounded-control hover:bg-sauna-control transition-colors">
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                <span className="w-6 h-6 rounded bg-sauna-control text-sauna-ink-secondary text-xs font-semibold tabular-nums flex items-center justify-center shrink-0">
+                                        <div
+                                            key={item.k}
+                                            className="px-2.5 py-1.5 flex justify-between items-center gap-3 rounded-xl hover:bg-sauna-control transition-colors text-xs"
+                                        >
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <span className="size-5 rounded-md bg-sauna-control font-black tabular-nums flex items-center justify-center text-sauna-ink shrink-0 border border-sauna-border text-[11px]">
                                                     {item.c}
                                                 </span>
-                                                <span className="text-sm text-sauna-ink-secondary truncate">{item.l}</span>
+                                                <span className="font-bold text-sauna-ink truncate">{item.l}</span>
                                             </div>
                                             <div className="flex items-center gap-2 shrink-0">
-                                                <span className="text-sm font-semibold text-sauna-ink tabular-nums">
+                                                <span className="font-bold text-sauna-ink tabular-nums">
                                                     S/ {(item.c * item.p).toFixed(2)}
                                                 </span>
                                                 <button
+                                                    type="button"
                                                     onClick={async () => {
                                                         const { ok } = await confirmar({
                                                             titulo: `Quitar ${item.c} × ${item.l}`,
@@ -690,11 +708,13 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                         });
                                                         if (!ok) return;
 
-                                                        quitarPersonasMutation.mutate({ columna: item.k, cantidad: item.c });
+                                                        quitarPersonasMutation.mutate({
+                                                            columna: item.k,
+                                                            cantidad: item.c,
+                                                        });
                                                     }}
                                                     disabled={quitarPersonasMutation.isPending}
-                                                    aria-label={`Quitar ${item.l}`}
-                                                    className="w-7 h-7 rounded-control text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger disabled:opacity-40 flex items-center justify-center transition-colors"
+                                                    className="size-6 rounded text-sauna-ink-muted hover:text-rose-600 hover:bg-rose-500/10 flex items-center justify-center"
                                                 >
                                                     <X className="w-3.5 h-3.5" />
                                                 </button>
@@ -702,143 +722,122 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                         </div>
                                     ))}
 
-                                <div className="px-2 py-2 my-1 flex justify-between items-center rounded-control bg-sauna-control">
-                                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">Subtotal acceso</span>
-                                    <span className="text-sm font-semibold text-sauna-ink tabular-nums">
-                                        S/ {parseFloat(ingreso.subtotal_acceso).toFixed(2)}
-                                    </span>
-                                </div>
+                                {consumos
+                                    ?.filter((c: any) => ['VENTA', 'ALQUILER', 'SERVICIO'].includes(c.tipo))
+                                    .map((c: any) => (
+                                        <div
+                                            key={c.id}
+                                            className="px-2.5 py-1.5 flex justify-between items-center gap-3 rounded-xl hover:bg-sauna-control transition-colors text-xs"
+                                        >
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <span className="size-5 rounded-md bg-sauna-control font-black tabular-nums flex items-center justify-center text-sauna-ink shrink-0 border border-sauna-border text-[11px]">
+                                                    {c.cantidad}
+                                                </span>
+                                                <span className="font-bold text-sauna-ink truncate">
+                                                    {c.producto_nombre}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <span className="font-bold text-sauna-ink tabular-nums">
+                                                    S/ {(c.cantidad * c.precio_unitario).toFixed(2)}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={async () => {
+                                                        const { ok } = await confirmar({
+                                                            titulo: `Quitar ${c.producto_nombre}`,
+                                                            descripcion:
+                                                                'Se descuenta de la cuenta y el stock vuelve a su sitio.',
+                                                            tono: 'peligro',
+                                                            textoConfirmar: 'Quitar consumo',
+                                                        });
+                                                        if (!ok) return;
 
-                                {consumos?.filter((c: any) => ['VENTA', 'ALQUILER', 'SERVICIO'].includes(c.tipo)).map((c: any) => (
-                                    <div key={c.id} className="px-2 py-2 flex justify-between items-center gap-3 rounded-control hover:bg-sauna-control transition-colors">
-                                        <div className="flex items-center gap-3 min-w-0">
-                                            <span className="text-sm font-semibold text-sauna-ink-secondary bg-sauna-control px-1.5 py-0.5 rounded tabular-nums shrink-0">
-                                                x{c.cantidad}
-                                            </span>
-                                            <span className="text-sm text-sauna-ink-secondary truncate">{c.producto_nombre}</span>
+                                                        deleteConsumoMutation.mutate(c.id);
+                                                    }}
+                                                    className="size-6 rounded text-sauna-ink-muted hover:text-rose-600 hover:bg-rose-500/10 flex items-center justify-center"
+                                                >
+                                                    <X className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
                                         </div>
-                                        <div className="flex items-center gap-2 shrink-0">
-                                            <span className="text-sm font-semibold text-sauna-ink tabular-nums">
-                                                S/ {(c.cantidad * c.precio_unitario).toFixed(2)}
-                                            </span>
-                                            <button
-                                                onClick={async () => {
-                                                    const { ok } = await confirmar({
-                                                        titulo: `Quitar ${c.producto_nombre}`,
-                                                        descripcion: 'Se descuenta de la cuenta y el stock vuelve a su sitio.',
-                                                        tono: 'peligro',
-                                                        textoConfirmar: 'Quitar consumo',
-                                                    });
-                                                    if (!ok) return;
-
-                                                    deleteConsumoMutation.mutate(c.id);
-                                                }}
-                                                aria-label={`Eliminar ${c.producto_nombre}`}
-                                                className="w-7 h-7 rounded-control text-sauna-ink-muted hover:bg-sauna-danger-soft hover:text-sauna-danger flex items-center justify-center transition-colors"
-                                            >
-                                                <X className="w-3.5 h-3.5" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))}
+                                    ))}
 
                                 {pagadoPreviamente > 0 && (
-                                    <div className="px-2 py-2 mt-1 flex justify-between items-center rounded-control bg-sauna-green-soft border border-sauna-green/20">
-                                        <span className="flex items-center gap-1.5 text-sm text-sauna-green">
-                                            <CheckCircle className="w-3.5 h-3.5" /> Adelanto
+                                    <div className="px-3 py-2 mt-2 flex justify-between items-center rounded-xl bg-emerald-500/15 border border-emerald-500/25">
+                                        <span className="flex items-center gap-1.5 text-xs font-black text-emerald-800 dark:text-emerald-200">
+                                            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />{' '}
+                                            Adelanto Previo Cubierto
                                         </span>
-                                        <span className="text-sm font-semibold text-sauna-green tabular-nums">
+                                        <span className="text-xs font-black text-emerald-700 dark:text-emerald-300 tabular-nums">
                                             − S/ {pagadoPreviamente.toFixed(2)}
                                         </span>
                                     </div>
                                 )}
-                            </div>
-
-                            <div className="px-4 py-3 border-t border-sauna-border bg-sauna-control flex justify-between items-baseline">
-                                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">Total calculado</span>
-                                <span className="text-lg font-bold text-sauna-ink tabular-nums">S/ {totalPagar.toFixed(2)}</span>
                             </div>
                         </section>
                     </div>
                 </div>
 
                 {/* ------------------------------------------------------------------
-                 * DERECHA · Terminal de caja
+                 * DERECHA · Terminal de Cobro POS (40%)
                  * ------------------------------------------------------------------ */}
                 <div className="w-full md:w-[40%] bg-sauna-surface flex flex-col min-h-0 z-20 border-t md:border-t-0 md:border-l border-sauna-border">
-
                     <div className="flex-1 overflow-y-auto custom-scrollbar">
-
-                        {/*
-                         * El saldo va `sticky`: antes se perdía al hacer scroll para
-                         * llegar a Yape o a los ajustes, justo cuando el cajero lo
-                         * necesita para contar el vuelto.
-                         */}
-                        <div className="sticky top-0 z-10 bg-sauna-surface border-b border-sauna-border px-4 sm:px-6 pt-4 pb-4">
-                            <div className="flex items-center justify-between gap-2 mb-3">
-                                <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-sauna-ink-secondary">
-                                    <Wallet className="w-3.5 h-3.5" /> Terminal de caja
+                        {/* Hero Card: Saldo Neto a Cobrar */}
+                        <div className="sticky top-0 z-10 bg-sauna-surface border-b border-sauna-border p-5 pb-4 space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <h2 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-sauna-ink">
+                                    <Wallet className="w-4 h-4 text-emerald-600" /> Terminal de Cobro
                                 </h2>
-                                <div className="flex gap-1.5">
-                                    {parseVal(descuento) > 0 && (
-                                        <span className="px-2 py-0.5 rounded-control bg-sauna-danger-soft border border-sauna-danger/20 text-sm font-medium text-sauna-danger tabular-nums">
-                                            Desc. −S/ {parseVal(descuento).toFixed(2)}
-                                        </span>
-                                    )}
-                                    {pagadoPreviamente > 0 && (
-                                        <span className="px-2 py-0.5 rounded-control bg-sauna-green-soft border border-sauna-green/20 text-sm font-medium text-sauna-green tabular-nums">
-                                            Abono S/ {pagadoPreviamente.toFixed(2)}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="space-y-1.5 text-sm">
-                                <div className="flex justify-between">
-                                    <span className="text-sauna-ink-secondary">Total de la sesión</span>
-                                    <span className="font-medium text-sauna-ink tabular-nums">S/ {totalConRecargos.toFixed(2)}</span>
-                                </div>
-                                {pagadoPreviamente > 0 && (
-                                    <div className="flex justify-between">
-                                        <span className="text-sauna-ink-secondary">Abono recibido</span>
-                                        <span className="font-medium text-sauna-green tabular-nums">− S/ {pagadoPreviamente.toFixed(2)}</span>
-                                    </div>
+                                {parseVal(descuento) > 0 && (
+                                    <span className="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-xs font-black text-rose-700 dark:text-rose-300 tabular-nums">
+                                        Desc. −S/ {parseVal(descuento).toFixed(2)}
+                                    </span>
                                 )}
                             </div>
 
-                            <div className="mt-3 rounded-card border border-sauna-border bg-sauna-control py-3 text-center">
-                                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sauna-ink-muted">
-                                    Saldo neto a cobrar
-                                </p>
-                                <p className="text-3xl font-bold text-sauna-ink tabular-nums leading-tight mt-0.5">
+                            {/* Tarjeta Destacada de Total */}
+                            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 p-4 text-white shadow-lg shadow-emerald-700/20">
+                                <Coins className="absolute -bottom-4 -right-4 size-24 text-white/10 pointer-events-none" />
+                                <span className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-100">
+                                    Saldo Neto a Liquidar
+                                </span>
+                                <p className="mt-0.5 text-3xl font-black tabular-nums tracking-tight">
                                     S/ {totalPagar.toFixed(2)}
                                 </p>
+                                <div className="mt-2 flex justify-between text-xs text-emerald-100/80 pt-2 border-t border-white/15">
+                                    <span>Total sesión: S/ {totalConRecargos.toFixed(2)}</span>
+                                    {pagadoPreviamente > 0 && <span>Adelanto: S/ {pagadoPreviamente.toFixed(2)}</span>}
+                                </div>
                             </div>
                         </div>
 
-                        <div className="px-4 sm:px-6 py-5">
+                        {/* Opciones de Pago */}
+                        <div className="p-5 space-y-4">
                             {totalPagar > 0 ? (
-                                <div className="space-y-4">
-
-                                    {/* Efectivo */}
-                                    <div className="rounded-card border border-sauna-border p-4 focus-within:border-sauna-green transition-colors">
-                                        <div className="flex items-center gap-3 mb-3">
-                                            <div className="w-10 h-10 rounded-xl bg-sauna-green-soft border border-sauna-green/20 flex items-center justify-center text-sauna-green shrink-0">
-                                                <Wallet className="w-4 h-4" />
+                                <div className="space-y-3.5">
+                                    {/* 1. Efectivo con Billetes Rápidos */}
+                                    <div className="rounded-2xl border border-sauna-border p-4 bg-sauna-surface shadow-xs space-y-3 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
+                                        <div className="flex items-center gap-3">
+                                            <div className="size-10 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 border border-emerald-500/30">
+                                                <Coins className="w-5 h-5" />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <label className="block text-sm font-medium text-sauna-ink-secondary mb-0.5">Efectivo recibido</label>
-                                                <div className="flex items-center gap-1.5">
-                                                    <span className="text-base text-sauna-ink-muted">S/</span>
+                                                <label className="block text-xs font-black text-sauna-ink mb-0.5">
+                                                    Efectivo Recibido
+                                                </label>
+                                                <div className="flex items-center gap-1">
+                                                    <span className="text-sm font-black text-sauna-ink-muted">S/</span>
                                                     <input
                                                         type="text"
                                                         inputMode="decimal"
                                                         value={efectivo === '0' ? '' : efectivo}
-                                                        onChange={e => {
+                                                        onChange={(e) => {
                                                             const val = e.target.value;
                                                             if (/^[0-9.,]*$/.test(val)) setEfectivo(val);
                                                         }}
-                                                        className="w-full bg-transparent text-xl font-bold text-sauna-ink tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
+                                                        className="w-full bg-transparent text-xl font-black text-sauna-ink tabular-nums outline-none"
                                                         placeholder="0.00"
                                                         autoFocus
                                                         onFocus={(e) => e.target.select()}
@@ -847,235 +846,273 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                             </div>
                                             {parseVal(efectivo) > 0 && (
                                                 <button
+                                                    type="button"
                                                     onClick={() => setEfectivo('0')}
-                                                    aria-label="Limpiar efectivo"
-                                                    className="w-7 h-7 rounded-control bg-sauna-control hover:bg-sauna-danger-soft hover:text-sauna-danger text-sauna-ink-muted flex items-center justify-center transition-colors shrink-0"
+                                                    className="size-7 rounded-lg bg-sauna-control hover:bg-rose-500/15 text-sauna-ink-muted hover:text-rose-600 flex items-center justify-center transition-colors"
                                                 >
                                                     <X className="w-3.5 h-3.5" />
                                                 </button>
                                             )}
                                         </div>
-                                        <div className="flex gap-1.5">
-                                            {[10, 20, 50, 100].map(opt => (
-                                                <button
+
+                                        {/* Botones de billetes comunes */}
+                                        <div className="flex gap-1.5 pt-1">
+                                            {[10, 20, 50, 100].map((opt) => (
+                                                <motion.button
                                                     key={opt}
+                                                    type="button"
+                                                    whileTap={{ scale: 0.92 }}
                                                     onClick={() => setEfectivo(opt.toString())}
-                                                    className="flex-1 h-9 rounded-control border border-sauna-border bg-sauna-surface text-sm font-medium text-sauna-ink-secondary tabular-nums hover:border-sauna-green hover:text-sauna-green transition-colors"
+                                                    className="flex-1 h-9 rounded-xl border border-sauna-border bg-sauna-control text-xs font-black text-sauna-ink tabular-nums hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors shadow-2xs"
                                                 >
-                                                    {opt}
-                                                </button>
+                                                    S/ {opt}
+                                                </motion.button>
                                             ))}
-                                            <button
-                                                onClick={() => setEfectivo(Math.max(0, totalPagar - parseVal(yape.toString())).toString())}
-                                                className="px-3 h-9 rounded-control bg-sauna-green hover:bg-sauna-green-hover text-sauna-on-accent text-sm font-medium transition-colors active:scale-95"
+                                            <motion.button
+                                                type="button"
+                                                whileTap={{ scale: 0.92 }}
+                                                onClick={() =>
+                                                    setEfectivo(
+                                                        Math.max(
+                                                            0,
+                                                            totalPagar - parseVal(yape.toString())
+                                                        ).toString()
+                                                    )
+                                                }
+                                                className="px-3 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-colors shadow-xs"
                                             >
                                                 Exacto
-                                            </button>
+                                            </motion.button>
                                         </div>
                                     </div>
 
-                                    {/* Yape / digital */}
-                                    <div className="rounded-card border border-sauna-info/20 bg-sauna-info-soft/50 p-4 flex items-center justify-between gap-3 focus-within:border-sauna-info transition-colors">
+                                    {/* 2. Yape Digital */}
+                                    <div className="rounded-2xl border border-purple-500/30 bg-purple-500/5 p-4 flex items-center justify-between gap-3 shadow-xs">
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="w-10 h-10 rounded-xl bg-sauna-surface border border-sauna-info/20 flex items-center justify-center text-sauna-info shrink-0">
-                                                <Smartphone className="w-4 h-4" />
+                                            <div className="size-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                                                <QrCode className="w-5 h-5" />
                                             </div>
                                             <div className="min-w-0">
-                                                <label className="block text-sm font-medium text-sauna-info/70 mb-0.5">Yape / Plin / transf.</label>
-                                                <div className="flex items-center gap-1.5">
-                                                    <span className="text-base text-sauna-info">S/</span>
+                                                <label className="block text-xs font-black text-purple-900 dark:text-purple-200 mb-0.5">
+                                                    Yape / Pago Digital
+                                                </label>
+                                                <div className="flex items-center gap-1">
+                                                    <span className="text-sm font-black text-purple-600 dark:text-purple-400">
+                                                        S/
+                                                    </span>
                                                     <input
                                                         type="text"
                                                         inputMode="decimal"
                                                         value={yape === '0' ? '' : yape}
-                                                        onChange={e => {
+                                                        onChange={(e) => {
                                                             const val = e.target.value;
                                                             if (/^[0-9.,]*$/.test(val)) setYape(val);
                                                         }}
-                                                        className="w-28 bg-transparent text-xl font-bold text-sauna-info tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
+                                                        className="w-28 bg-transparent text-xl font-black text-purple-900 dark:text-purple-200 tabular-nums outline-none"
                                                         placeholder="0.00"
                                                         onFocus={(e) => e.target.select()}
                                                     />
                                                 </div>
                                             </div>
                                         </div>
-                                        <button
-                                            onClick={() => setYape(Math.max(0, totalPagar - parseVal(efectivo.toString())).toString())}
-                                            title="Completar con el saldo restante"
-                                            className="h-9 px-3.5 rounded-control bg-sauna-surface border border-sauna-info/20 text-sauna-info text-sm font-medium hover:bg-sauna-info hover:text-sauna-on-accent hover:border-sauna-info transition-colors active:scale-95 shrink-0"
+                                        <motion.button
+                                            type="button"
+                                            whileTap={{ scale: 0.92 }}
+                                            onClick={() =>
+                                                setYape(
+                                                    Math.max(
+                                                        0,
+                                                        totalPagar - parseVal(efectivo.toString())
+                                                    ).toString()
+                                                )
+                                            }
+                                            className="h-9 px-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black transition-colors shadow-xs"
                                         >
                                             Exacto
-                                        </button>
+                                        </motion.button>
                                     </div>
 
-                                    {/* Ajustes */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {/* 3. Descuentos y Recargos */}
+                                    <div className="grid grid-cols-2 gap-3 pt-1">
                                         <div>
-                                            <label className="block text-sm font-medium text-sauna-ink-secondary mb-1.5">Descuento</label>
-                                            <div className="h-10 flex items-center px-3 rounded-xl border border-sauna-border focus-within:border-sauna-green transition-colors">
-                                                <span className="text-base text-sauna-ink-muted mr-1.5">S/</span>
+                                            <label className="block text-[11px] font-bold text-sauna-ink-secondary mb-1">
+                                                Descuento
+                                            </label>
+                                            <div className="h-10 flex items-center px-3 rounded-xl border border-sauna-border bg-sauna-control">
+                                                <span className="text-xs text-sauna-ink-muted mr-1.5 font-bold">
+                                                    S/
+                                                </span>
                                                 <input
                                                     type="text"
                                                     inputMode="decimal"
                                                     value={descuento !== '0' ? descuento : ''}
-                                                    onChange={e => {
+                                                    onChange={(e) => {
                                                         const val = e.target.value;
                                                         if (/^[0-9.,]*$/.test(val)) setDescuento(val);
                                                     }}
-                                                    className="w-full bg-transparent text-base font-semibold text-sauna-ink tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
+                                                    className="w-full bg-transparent text-xs font-black text-sauna-ink tabular-nums outline-none"
                                                     placeholder="0.00"
                                                 />
                                             </div>
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-medium text-sauna-ink-secondary mb-1.5">Recargo / extra</label>
-                                            <div className="h-10 flex items-center px-3 rounded-xl border border-sauna-border focus-within:border-sauna-danger transition-colors">
-                                                <span className="text-base text-sauna-ink-muted mr-1.5">S/</span>
+                                            <label className="block text-[11px] font-bold text-sauna-ink-secondary mb-1">
+                                                Recargo Extra
+                                            </label>
+                                            <div className="h-10 flex items-center px-3 rounded-xl border border-sauna-border bg-sauna-control">
+                                                <span className="text-xs text-sauna-ink-muted mr-1.5 font-bold">
+                                                    S/
+                                                </span>
                                                 <input
                                                     type="text"
                                                     inputMode="decimal"
                                                     value={penalidad !== '0' ? penalidad : ''}
-                                                    onChange={e => {
+                                                    onChange={(e) => {
                                                         const val = e.target.value;
                                                         if (/^[0-9.,]*$/.test(val)) setPenalidad(val);
                                                     }}
-                                                    className="w-full bg-transparent text-base font-semibold text-sauna-danger tabular-nums outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
+                                                    className="w-full bg-transparent text-xs font-black text-rose-600 tabular-nums outline-none"
                                                     placeholder="0.00"
                                                 />
                                             </div>
                                         </div>
                                     </div>
-
                                 </div>
                             ) : (
-                                <div className="flex flex-col items-center justify-center py-12 text-center">
-                                    <div className="w-16 h-16 rounded-card bg-sauna-green-soft border border-sauna-green/20 flex items-center justify-center text-sauna-green mb-4">
-                                        <CheckCircle className="w-8 h-8" />
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    className="flex flex-col items-center justify-center py-10 text-center space-y-3"
+                                >
+                                    <div className="size-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                                        <CheckCircle2 className="size-8" />
                                     </div>
-                                    <h3 className="text-base font-bold text-sauna-ink mb-1">Cuenta saldada</h3>
-                                    <p className="text-sm text-sauna-ink-secondary max-w-[220px]">
+                                    <h3 className="text-base font-black text-sauna-ink">Cuenta Totalmente Cubierta</h3>
+                                    <p className="text-xs text-sauna-ink-secondary max-w-xs">
                                         {hasPendingItems
-                                            ? 'Falta completar la recepción de activos.'
-                                            : 'Todos los saldos y activos están cubiertos.'}
+                                            ? 'Recibe las llaves o prendas en el panel izquierdo para dar salida.'
+                                            : 'No hay saldo pendiente. Puedes finalizar y generar el comprobante.'}
                                     </p>
-                                </div>
+                                </motion.div>
                             )}
                         </div>
                     </div>
 
-                    {/* Pie: faltante o vuelto, y la acción */}
-                    <div className="px-4 sm:px-6 py-4 bg-sauna-surface border-t border-sauna-border flex flex-col gap-3">
-                        <div className="flex items-baseline justify-between">
+                    {/* Footer: Balance de Vuelto / Falta y Botón Final */}
+                    <div className="p-5 bg-sauna-surface border-t border-sauna-border space-y-3.5">
+                        {/* Estado de Vuelto / Falta */}
+                        <div className="flex items-center justify-between p-3 rounded-xl border bg-sauna-control">
                             {faltante > 0 ? (
                                 <>
-                                    <span className="text-sm font-semibold uppercase tracking-[0.14em] text-sauna-ink-muted">Falta</span>
-                                    <span className="text-lg font-bold text-sauna-danger tabular-nums">S/ {faltante.toFixed(2)}</span>
+                                    <span className="text-xs font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                                        <AlertTriangle className="w-4 h-4" /> Falta por Pagar
+                                    </span>
+                                    <span className="text-xl font-black text-rose-600 dark:text-rose-400 tabular-nums">
+                                        S/ {faltante.toFixed(2)}
+                                    </span>
                                 </>
                             ) : (
                                 <>
-                                    <span className="text-sm font-semibold uppercase tracking-[0.14em] text-sauna-ink-muted">Vuelto</span>
-                                    <span className="text-lg font-bold text-sauna-green tabular-nums">
-                                        S/ {Math.abs(totalPagar - totalInput).toFixed(2)}
+                                    <span className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                                        <CheckCircle className="w-4 h-4 text-emerald-600" /> Vuelto para el Cliente
+                                    </span>
+                                    <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                                        S/ {vuelto.toFixed(2)}
                                     </span>
                                 </>
                             )}
                         </div>
 
-                        {/*
-                            Comprobante electrónico. Solo aparece si el módulo
-                            está activo en el servidor; ver la consulta
-                            `facturacion-estado` arriba.
-
-                            El aviso en ámbar al apagarlo NO es decoración: un
-                            cobro sin comprobante queda fuera del registro
-                            fiscal, y esa consecuencia tiene que estar delante
-                            del cajero en el momento de decidir, no escondida en
-                            un manual.
-                        */}
+                        {/* Switch de Boleta Electrónica */}
                         {facturacion?.habilitada && (
-                            <div className={`rounded-xl border px-3 py-2.5 transition-colors ${emitirBoleta ? 'border-sauna-border' : 'border-sauna-warning bg-sauna-warning-soft/60'}`}>
+                            <div
+                                className={`rounded-xl border p-3 transition-colors ${
+                                    emitirBoleta ? 'border-sauna-border bg-sauna-control/40' : 'border-amber-500/40 bg-amber-500/10'
+                                }`}
+                            >
                                 <div className="flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-2 min-w-0">
-                                        <Receipt className={`w-4 h-4 shrink-0 ${emitirBoleta ? 'text-sauna-info' : 'text-sauna-ink-muted'}`} />
+                                        <Receipt
+                                            className={`w-4 h-4 shrink-0 ${
+                                                emitirBoleta ? 'text-emerald-600' : 'text-sauna-ink-muted'
+                                            }`}
+                                        />
                                         <div className="min-w-0">
-                                            <p className="text-sm font-semibold text-sauna-ink leading-tight">
-                                                Boleta electrónica
+                                            <p className="text-xs font-black text-sauna-ink leading-tight">
+                                                Boleta Electrónica
                                             </p>
-                                            <p className="text-xs text-sauna-ink-secondary leading-tight">
-                                                {emitirBoleta ? `Serie ${facturacion.serie}` : 'No se emitirá'}
+                                            <p className="text-[11px] text-sauna-ink-secondary leading-tight">
+                                                {emitirBoleta ? `Serie activa: ${facturacion.serie}` : 'No se emitirá comprobante'}
                                             </p>
                                         </div>
                                     </div>
 
-                                    {/*
-                                        El interruptor lleva su estado ESCRITO al
-                                        lado. En una caja, un cajero con prisa no
-                                        se para a interpretar la posición de una
-                                        bolita: «SÍ» y «NO» se leen de un vistazo
-                                        y no dependen del color, que es además lo
-                                        que pide el documento de estados.
-                                    */}
                                     <button
                                         type="button"
                                         role="switch"
                                         aria-checked={emitirBoleta}
                                         aria-label="Emitir boleta electrónica"
-                                        onClick={() => setEmitirBoleta(v => !v)}
-                                        className="flex items-center gap-2 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-sauna-info focus-visible:ring-offset-2"
+                                        onClick={() => setEmitirBoleta((v) => !v)}
+                                        className="flex items-center gap-2 shrink-0 outline-none"
                                     >
-                                        <span className={`text-sm font-bold tabular-nums ${emitirBoleta ? 'text-sauna-info' : 'text-sauna-warning'}`}>
+                                        <span
+                                            className={`text-xs font-black tabular-nums ${
+                                                emitirBoleta ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600'
+                                            }`}
+                                        >
                                             {emitirBoleta ? 'SÍ' : 'NO'}
                                         </span>
                                         <span
-                                            className={`relative block w-11 h-6 rounded-full transition-colors ${emitirBoleta ? 'bg-sauna-info' : 'bg-sauna-border-strong'}`}
+                                            className={`relative block w-11 h-6 rounded-full transition-colors ${
+                                                emitirBoleta ? 'bg-emerald-600' : 'bg-sauna-border-strong'
+                                            }`}
                                         >
-                                            {/*
-                                                `left-0.5` explícito, no solo el
-                                                `translate`: un `<button>` centra
-                                                su contenido por defecto, así que
-                                                sin anclaje la bolita partía del
-                                                centro y el recorrido salía
-                                                descuadrado.
-
-                                                w-11 (44) − w-5 (20) − 2 de margen
-                                                a cada lado = 20 de recorrido.
-                                            */}
                                             <span
-                                                className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-sauna-surface shadow-sm transition-transform duration-200 ${emitirBoleta ? 'translate-x-5' : 'translate-x-0'}`}
-                                            />
+                                                className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                                                    emitirBoleta ? 'translate-x-5' : 'translate-x-0'
+                                                }`}
+                                            ></span>
                                         </span>
                                     </button>
                                 </div>
-
-                                {!emitirBoleta && (
-                                    <p className="flex gap-1.5 mt-2 pt-2 border-t border-sauna-border text-sm text-sauna-warning leading-snug">
-                                        <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" />
-                                        <span>Este cobro quedará <strong>sin comprobante ante SUNAT</strong>. Queda registrado como omitido y un administrador puede emitirlo después.</span>
-                                    </p>
-                                )}
                             </div>
                         )}
 
-                        <button
+                        {/* Botón Principal de Liquidación */}
+                        <motion.button
+                            type="button"
+                            whileHover={{ scale: checkoutMutation.isPending || bloqueadoPorPendientes ? 1 : 1.01 }}
+                            whileTap={{ scale: checkoutMutation.isPending || bloqueadoPorPendientes ? 1 : 0.98 }}
                             onClick={handleCheckout}
                             disabled={checkoutMutation.isPending || bloqueadoPorPendientes}
-                            className={`w-full h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold transition-[color,background-color,border-color,transform] active:scale-[0.98] ${faltante > 0.01
- ? 'bg-sauna-control text-sauna-ink-muted cursor-not-allowed'
- : bloqueadoPorPendientes
- ? 'bg-sauna-warning-soft text-sauna-warning border border-sauna-warning/20 cursor-not-allowed'
- : 'bg-sauna-gold text-sauna-gold-on border border-sauna-gold-ink hover:bg-sauna-gold-hover shadow-lg'}`}
+                            className={`w-full h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-black transition-all shadow-md ${
+                                faltante > 0.01
+                                    ? 'bg-sauna-control text-sauna-ink-muted cursor-not-allowed border border-sauna-border'
+                                    : bloqueadoPorPendientes
+                                    ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-emerald-700/25'
+                            }`}
                         >
                             {checkoutMutation.isPending ? (
-                                <span className="w-5 h-5 border-2 border-sauna-on-accent/30 border-t-sauna-on-accent rounded-full animate-spin" />
+                                <>
+                                    <span className="size-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                    <span>Procesando pago...</span>
+                                </>
                             ) : bloqueadoPorPendientes ? (
-                                <><AlertTriangle className="w-4 h-4" /> {textoBloqueo}</>
+                                <>
+                                    <AlertTriangle className="w-4 h-4 text-amber-600" />
+                                    <span>{textoBloqueo}</span>
+                                </>
                             ) : (
-                                <><CheckCircle className="w-4 h-4" /> Finalizar y generar boleta</>
+                                <>
+                                    <CheckCircle className="w-4 h-4" />
+                                    <span>Finalizar y Emitir Boleta</span>
+                                </>
                             )}
-                        </button>
+                        </motion.button>
                     </div>
                 </div>
-            </div>
+            </motion.div>
         </div>
     );
-};
+}

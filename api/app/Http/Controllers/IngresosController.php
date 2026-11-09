@@ -866,6 +866,93 @@ final class IngresosController extends Controller
         return Legacy::success(['message' => 'Ingreso anulado correctamente. Stock restaurado y caja sincronizada.']);
     }
 
+    /**
+     * POST /ingresos/actualizar-cliente
+     * Actualiza o asocia el nombre y/o DNI del cliente en una cuenta activa.
+     */
+    public function actualizarCliente(Request $request): JsonResponse
+    {
+        $input = json_decode($request->getContent(), true) ?: [];
+
+        $ingresoId = $input['ingreso_id'] ?? null;
+        $nombre = trim((string) ($input['cliente_nombre'] ?? $input['nombre'] ?? ''));
+        $dni = !empty($input['cliente_dni']) ? trim((string) $input['cliente_dni']) : (!empty($input['dni']) ? trim((string) $input['dni']) : null);
+
+        if (!$ingresoId) {
+            throw ApiException::make('ID de ingreso requerido', 422);
+        }
+
+        if ($nombre === '') {
+            throw ApiException::make('El nombre del cliente no puede estar vacío', 422);
+        }
+
+        $ingreso = Db::one('SELECT id, cliente_id, reserva_id, estado FROM ingresos WHERE id = ?', [$ingresoId]);
+        if (!$ingreso) {
+            throw ApiException::make('Ingreso no encontrado', 404);
+        }
+
+        if (!in_array($ingreso['estado'], ['ACTIVO', 'PENDIENTE_PAGO', 'PENDIENTE_DEVOLUCION'], true)) {
+            throw ApiException::make('Solo se puede editar el cliente de cuentas activas', 400);
+        }
+
+        $clienteId = $ingreso['cliente_id'];
+
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($ingresoId, $ingreso, $clienteId, $nombre, $dni) {
+                $targetClienteId = $clienteId;
+
+                if ($dni !== null && $dni !== '') {
+                    $clienteConDni = Db::one('SELECT id FROM clientes WHERE dni = ?', [$dni]);
+                    if ($clienteConDni) {
+                        $targetClienteId = (int) $clienteConDni['id'];
+                        Db::run('UPDATE clientes SET nombre_completo = ? WHERE id = ?', [$nombre, $targetClienteId]);
+                    } elseif ($targetClienteId) {
+                        Db::run('UPDATE clientes SET nombre_completo = ?, dni = ? WHERE id = ?', [$nombre, $dni, $targetClienteId]);
+                    } else {
+                        $targetClienteId = (int) Db::insert(
+                            'INSERT INTO clientes (dni, nombre_completo) VALUES (?, ?)',
+                            [$dni, $nombre]
+                        );
+                    }
+                } else {
+                    if ($targetClienteId) {
+                        Db::run('UPDATE clientes SET nombre_completo = ? WHERE id = ?', [$nombre, $targetClienteId]);
+                    } else {
+                        $existente = Db::one('SELECT id FROM clientes WHERE nombre_completo = ? LIMIT 1', [$nombre]);
+                        if ($existente) {
+                            $targetClienteId = (int) $existente['id'];
+                        } else {
+                            $targetClienteId = (int) Db::insert(
+                                'INSERT INTO clientes (dni, nombre_completo) VALUES (NULL, ?)',
+                                [$nombre]
+                            );
+                        }
+                    }
+                }
+
+                if ($targetClienteId && (int) ($ingreso['cliente_id'] ?? 0) !== $targetClienteId) {
+                    Db::run('UPDATE ingresos SET cliente_id = ? WHERE id = ?', [$targetClienteId, $ingresoId]);
+                }
+
+                if (!empty($ingreso['reserva_id'])) {
+                    Db::run('UPDATE reservas SET nombre_temporal = ? WHERE id = ?', [$nombre, $ingreso['reserva_id']]);
+                }
+            }, 1);
+        } catch (ApiException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            report($e);
+            throw ApiException::make('Error al actualizar cliente: ' . Db::mensajeDriver($e), 500);
+        }
+
+        return Legacy::success([
+            'ingreso_id'     => $ingresoId,
+            'cliente_nombre' => $nombre,
+            'cliente_dni'    => $dni,
+            'message'        => 'Nombre del cliente actualizado correctamente',
+        ]);
+    }
+
     /** GET /ingresos/check-status?cliente_id=N */
     public function checkStatus(Request $request): JsonResponse
     {

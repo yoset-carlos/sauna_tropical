@@ -61,7 +61,7 @@ export default function PerdidasPage() {
                 titulo="Registro de pérdidas"
                 descripcion="Gestiona mermas, productos dañados y bajas de inventario."
                 acciones={(
-                    <Button icon={<Plus className="size-4" />} onClick={() => setShowForm(!showForm)}>
+                    <Button variant="accent" icon={<Plus className="size-4" />} onClick={() => setShowForm(!showForm)}>
                         Registrar pérdida
                     </Button>
                 )}
