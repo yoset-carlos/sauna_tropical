@@ -60,6 +60,8 @@ final class ProductoController extends Controller
     {
         $input = json_decode($request->getContent(), true) ?: [];
 
+        if (isset($input['stock']) && (is_bool($input['stock']) || filter_var($input['stock'], FILTER_VALIDATE_INT) === false || (int)$input['stock'] < 0 || (int)$input['stock'] > 1000000)) throw ApiException::make('Stock inicial inválido',422);
+
         if (empty($input['nombre']) || empty($input['tipo'])) {
             // 400, no 422: el legacy usa `Response::error(..., 400)` aquí.
             throw ApiException::make('Nombre y tipo son requeridos', 400);
@@ -122,18 +124,21 @@ final class ProductoController extends Controller
         $input = json_decode($request->getContent(), true) ?: [];
 
         try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($id, $input) {
             // OJO: el legacy NO comprueba que el producto exista. Con un id
             // inexistente el UPDATE no afecta a ninguna fila y aun así responde
             // 200 «Producto actualizado correctamente». Se conserva.
-            $actual = Db::one('SELECT stock, controla_stock FROM productos WHERE id = ?', [$id]);
+            $actual = Db::one('SELECT stock, controla_stock FROM productos WHERE id = ? FOR UPDATE', [$id]);
+            if (!$actual) throw ApiException::make('Producto no encontrado',404);
+            if (array_key_exists('controla_stock', $input) && (!array_key_exists('controla_stock_anterior',$input) || !is_bool($input['controla_stock_anterior']) || $input['controla_stock_anterior'] !== (bool)$actual['controla_stock'])) throw ApiException::make('La configuración de stock cambió. Actualiza el producto e inténtalo nuevamente.',409);
             $stockAnterior = (float) ($actual['stock'] ?? 0);
             $controlaStock = array_key_exists('controla_stock', $input)
                 ? (int) filter_var($input['controla_stock'], FILTER_VALIDATE_BOOLEAN)
                 : (int) ($actual['controla_stock'] ?? 1);
-            $nuevoStock = $controlaStock ? (float) ($input['stock'] ?? 0) : $stockAnterior;
+            $nuevoStock = $actual && !(bool)$actual['controla_stock'] && $controlaStock ? (float)($input['stock'] ?? 0) : $stockAnterior;
 
             if ($actual && !(bool) $actual['controla_stock'] && $controlaStock
-                && (!isset($input['stock']) || trim((string) $input['stock']) === '' || !is_numeric($input['stock']) || (float) $input['stock'] < 0)) {
+                && (!isset($input['stock']) || is_bool($input['stock']) || filter_var($input['stock'], FILTER_VALIDATE_INT) === false || (int)$input['stock'] < 0 || (int)$input['stock'] > 1000000)) {
                 throw ApiException::make('Ingresa el stock físico actual para activar el control', 422);
             }
 
@@ -172,11 +177,14 @@ final class ProductoController extends Controller
                     abs($nuevoStock - $stockAnterior),
                     $stockAnterior,
                     $nuevoStock,
-                    Actor::id($input),
+                    Actor::autenticado(),
                 ]);
             }
 
+            });
             return Legacy::success(null, 'Producto actualizado correctamente');
+        } catch (ApiException $e) {
+            throw $e;
         } catch (Throwable $e) {
             report($e);
             throw ApiException::make('Error al actualizar producto: ' . $e->getMessage());
@@ -191,6 +199,10 @@ final class ProductoController extends Controller
         if (empty($input['producto_id']) || !isset($input['cantidad']) || empty($input['tipo_movimiento'])) {
             throw ApiException::make('Datos de ajuste incompletos', 400);
         }
+
+        $cantidad = filter_var($input['cantidad'], FILTER_VALIDATE_INT);
+        $productoId = filter_var($input['producto_id'], FILTER_VALIDATE_INT);
+        if (is_bool($input['cantidad']) || is_bool($input['producto_id']) || $cantidad === false || $cantidad < 1 || $cantidad > 10000 || $productoId === false || $productoId < 1 || !in_array($input['tipo_movimiento'], ['INGRESO','SALIDA','AJUSTE_MANUAL'], true) || ($input['tipo_movimiento'] === 'AJUSTE_MANUAL' && !in_array($input['accion'] ?? null, ['SUMAR','RESTAR'], true))) throw ApiException::make('Producto, cantidad o movimiento inválidos',422);
 
         try {
             $nuevoStock = \Illuminate\Support\Facades\DB::transaction(function () use ($input) {
@@ -232,7 +244,7 @@ final class ProductoController extends Controller
                     $stockAnterior,
                     $nuevo,
                     $input['motivo'] ?? 'Ajuste manual',
-                    Actor::id($input),
+                    Actor::autenticado(),
                 ]);
 
                 return $nuevo;

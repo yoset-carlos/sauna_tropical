@@ -116,14 +116,14 @@ Route::post('/clientes', [ClientesController::class, 'store']);
 Route::get('/productos', [ProductoController::class, 'index']);
 Route::get('/productos/ingreso', [ProductoController::class, 'paraIngreso'])->middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA');
 Route::get('/productos/alertas', [ProductoController::class, 'alertas'])->middleware(RequiereRol::class . ':ADMINISTRADOR,GERENTE,RECEPCIONISTA');
-Route::post('/productos', [ProductoController::class, 'store']);
-Route::post('/productos/update', [ProductoController::class, 'update']);
-Route::post('/productos/ajuste-stock', [ProductoController::class, 'ajustarStock']);
+Route::post('/productos', [ProductoController::class, 'store'])->middleware(RequiereRol::class . ':ADMINISTRADOR')->middleware(\App\Http\Middleware\UsuarioActivo::class);
+Route::post('/productos/update', [ProductoController::class, 'update'])->middleware(RequiereRol::class . ':ADMINISTRADOR')->middleware(\App\Http\Middleware\UsuarioActivo::class);
+Route::post('/productos/ajuste-stock', [ProductoController::class, 'ajustarStock'])->middleware(RequiereRol::class . ':ADMINISTRADOR')->middleware(\App\Http\Middleware\UsuarioActivo::class);
 // El legacy acepta los dos verbos en la misma URI.
-Route::match(['post', 'delete'], '/productos/delete', [ProductoController::class, 'delete']);
+Route::match(['post', 'delete'], '/productos/delete', [ProductoController::class, 'delete'])->middleware(RequiereRol::class . ':ADMINISTRADOR')->middleware(\App\Http\Middleware\UsuarioActivo::class);
 
-Route::get('/perdidas', [PerdidaController::class, 'index']);
-Route::post('/perdidas', [PerdidaController::class, 'store']);
+Route::get('/perdidas', [PerdidaController::class, 'index'])->middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA')->middleware(\App\Http\Middleware\UsuarioActivo::class);
+Route::post('/perdidas', [PerdidaController::class, 'store'])->middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA')->middleware(\App\Http\Middleware\UsuarioActivo::class);
 
 /*
  * DIVERGENCIA DELIBERADA: la administración exige rol de ADMINISTRADOR.
@@ -200,9 +200,9 @@ Route::get('/timers/operativos', [ConsumosController::class, 'getOperationalTime
  * token, que es lo que impide que un cliente sin sesión escriba en una cuenta.
  */
 Route::middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA,COCINA')->group(function (): void {
-    Route::post('/consumos', [ConsumosController::class, 'store']);
-    Route::post('/consumos/extender', [ConsumosController::class, 'extender']);
-    Route::post('/consumos/iniciar-servicio', [ConsumosController::class, 'iniciarServicio']);
+    Route::post('/consumos', [ConsumosController::class, 'store'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
+    Route::post('/consumos/extender', [ConsumosController::class, 'extender'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
+    Route::post('/consumos/iniciar-servicio', [ConsumosController::class, 'iniciarServicio'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
 
     /*
      * Borrar tiene además una regla DENTRO del controlador.
@@ -212,10 +212,10 @@ Route::middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA,COCINA')->g
      * deshace lo recién agregado, Recepción corrige lo antiguo— se resuelve en
      * `destroy()` con la antigüedad del consumo. Ver allí el porqué.
      */
-    Route::post('/consumos/delete', [ConsumosController::class, 'destroy']);
+    Route::post('/consumos/delete', [ConsumosController::class, 'destroy'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
     // Solo DELETE y solo numérico, como el `preg_match('#^/consumos/(\d+)$#')` del
     // router legacy. `/consumos/delete` no puede colarse por aquí.
-    Route::delete('/consumos/{id}', [ConsumosController::class, 'destroy'])->whereNumber('id');
+    Route::delete('/consumos/{id}', [ConsumosController::class, 'destroy'])->whereNumber('id')->middleware(\App\Http\Middleware\UsuarioActivo::class);
 });
 
 /*
@@ -226,7 +226,7 @@ Route::middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA,COCINA')->g
  * La ficha 02 lo deja a Recepción y Administrador.
  */
 Route::middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA')->group(function (): void {
-    Route::post('/consumos/devolver', [ConsumosController::class, 'devolver']);
+    Route::post('/consumos/devolver', [ConsumosController::class, 'devolver'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
 });
 
 /*
@@ -296,7 +296,7 @@ Route::post('/ingresos/devolver-llaves', [IngresosController::class, 'devolverLl
  * `.recepcionista`— más `tests/Feature/AnularIngresoProtegidoTest.php`.
  */
 Route::middleware(RequiereRol::class . ':ADMINISTRADOR')->group(function (): void {
-    Route::post('/ingresos/anular', [IngresosController::class, 'anular']);
+    Route::post('/ingresos/anular', [IngresosController::class, 'anular'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
 });
 
 /*

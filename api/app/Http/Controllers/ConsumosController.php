@@ -35,7 +35,11 @@ final class ConsumosController extends Controller
             throw ApiException::make('Datos incompletos para el consumo (requiere ingreso_id o reserva_id)', 422);
         }
 
-        if (filter_var($input['cantidad'], FILTER_VALIDATE_INT) === false || (int)$input['cantidad'] < 1 || (int)$input['cantidad'] > 10000) throw ApiException::make('Cantidad inválida',422);
+        foreach (['producto_id','ingreso_id','reserva_id','recurso_id'] as $campo) {
+            if (isset($input[$campo]) && (is_bool($input[$campo]) || filter_var($input[$campo], FILTER_VALIDATE_INT) === false || (int)$input[$campo] < 1)) throw ApiException::make('Identificador inválido: '.$campo,422);
+        }
+
+        if (is_bool($input['cantidad']) || filter_var($input['cantidad'], FILTER_VALIDATE_INT) === false || (int)$input['cantidad'] < 1 || (int)$input['cantidad'] > 10000) throw ApiException::make('Cantidad inválida',422);
 
         try {
             $consumoId = \Illuminate\Support\Facades\DB::transaction(function () use ($input) {

@@ -79,7 +79,7 @@ export const DESTINOS: DestinoNav[] = [
     // ruta es cosa del módulo 08.
     { label: 'Ventas y comprobantes', path: '/ingresos/historial', icon: Receipt, grupo: 'Gestión', roles: RECEPCION },
     { label: 'Productos', path: '/productos', icon: Package, grupo: 'Gestión', roles: TODOS, enMovil: true },
-    { label: 'Pérdidas', path: '/perdidas', icon: PackageX, grupo: 'Gestión', roles: RECEPCION },
+    { label: 'Pérdidas', path: '/perdidas', icon: PackageX, grupo: 'Gestión', roles: ['ADMINISTRADOR', 'RECEPCIONISTA'] },
     { label: 'Reportes', path: '/reportes', icon: BarChart3, grupo: 'Gestión', roles: RECEPCION },
 
     // ── Administración ──

@@ -99,6 +99,12 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
             precio_alquiler: normalizePrice(formData.precio_alquiler)
         };
 
+        if (producto) {
+            const original = Boolean(Number(producto.controla_stock));
+            if (formData.controla_stock === original) delete (submitData as Partial<typeof submitData>).controla_stock;
+            else Object.assign(submitData, { controla_stock_anterior: original });
+        }
+
         console.log('🚀 Form submitted with data:', submitData);
         setIsLoading(true);
         try {
@@ -374,10 +380,12 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                                     type="number"
                                     min="0"
                                     required
+                                    disabled={!!producto && Boolean(Number(producto.controla_stock))}
                                     value={formData.stock}
                                     onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
                                     className="text-base font-semibold"
                                 />
+                                {producto && Boolean(Number(producto.controla_stock)) && <p className="text-xs text-sauna-ink-secondary">Para modificar existencias, utiliza Ajustar stock.</p>}
                             </div>
 
                             <div className="space-y-2">

@@ -115,7 +115,7 @@ export function Router() {
                     <Route path="reservas" element={<SoloRoles roles={ROLES_OPERACION}><ReservasPage /></SoloRoles>} />
                     <Route path="reportes" element={<SoloRoles roles={ROLES_OPERACION}><ReportesPage /></SoloRoles>} />
                     <Route path="caja" element={<SoloRoles roles={ROLES_OPERACION}><CajaPage /></SoloRoles>} />
-                    <Route path="perdidas" element={<SoloRoles roles={ROLES_OPERACION}><PerdidasPage /></SoloRoles>} />
+                    <Route path="perdidas" element={<SoloRoles roles={['ADMINISTRADOR', 'RECEPCIONISTA']}><PerdidasPage /></SoloRoles>} />
 
                     {/* Administración: solo ADMINISTRADOR. */}
                     <Route path="admin/personal" element={<SoloRoles roles={ROLES_ADMIN}><StaffManagementPage /></SoloRoles>} />

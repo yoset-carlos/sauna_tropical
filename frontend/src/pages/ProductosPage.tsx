@@ -360,6 +360,8 @@ export default function ProductosPage() {
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={handleNew}
+                            disabled={currentRole?.nombre !== 'ADMINISTRADOR'}
+                            title={currentRole?.nombre !== 'ADMINISTRADOR' ? 'Solo administración puede crear productos' : undefined}
                             className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-950/30 transition-all hover:brightness-105"
                         >
                             <Plus className="h-4 w-4 stroke-[3]" />
@@ -890,6 +892,7 @@ export default function ProductosPage() {
                                                 whileHover={{ scale: 1.05 }}
                                                 whileTap={{ scale: 0.95 }}
                                                 onClick={() => handleAjuste(p)}
+                                                disabled={currentRole?.nombre !== 'ADMINISTRADOR'}
                                                 title="Ajustar o abastecer stock"
                                                 className="flex min-h-10 items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-600 transition-all hover:bg-emerald-600 hover:text-white md:min-h-8 md:px-2.5 dark:bg-emerald-500/20 dark:text-emerald-300 dark:hover:bg-emerald-600"
                                             >
@@ -906,6 +909,7 @@ export default function ProductosPage() {
                                                 whileHover={{ scale: 1.05 }}
                                                 whileTap={{ scale: 0.95 }}
                                                 onClick={() => handleAjuste(p)}
+                                                disabled={currentRole?.nombre !== 'ADMINISTRADOR'}
                                                 title="Registrar merma o consumo"
                                                 className="flex min-h-10 items-center gap-1 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-600 transition-all hover:bg-amber-600 hover:text-white md:min-h-8 md:px-2.5 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-600"
                                             >
@@ -919,6 +923,7 @@ export default function ProductosPage() {
                                             whileHover={{ scale: 1.05 }}
                                             whileTap={{ scale: 0.95 }}
                                             onClick={() => handleEdit(p)}
+                                            disabled={currentRole?.nombre !== 'ADMINISTRADOR'}
                                             title="Editar producto"
                                             className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/30 md:h-8 md:w-8 bg-sky-500/10 text-sky-600 transition-all hover:bg-sky-600 hover:text-white dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-600"
                                         >
@@ -931,7 +936,7 @@ export default function ProductosPage() {
                                             whileTap={{ scale: 0.95 }}
                                             onClick={() => handleDelete(p)}
                                             title="Eliminar producto"
-                                            disabled={deleteMutation.isPending && selectedProducto?.id === p.id}
+                                            disabled={currentRole?.nombre !== 'ADMINISTRADOR' || (deleteMutation.isPending && selectedProducto?.id === p.id)}
                                             className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-500/30 md:h-8 md:w-8 bg-rose-500/10 text-rose-600 transition-all hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-600"
                                         >
                                             {deleteMutation.isPending && selectedProducto?.id === p.id ? (
