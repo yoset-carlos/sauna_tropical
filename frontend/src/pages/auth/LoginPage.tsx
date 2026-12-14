@@ -11,6 +11,7 @@ import { Loader2, Lock, User, type LucideIcon } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
+import { marcarAvisoNuevaVersion } from '../../components/layout/AvisoNuevaVersion';
 import { PanelPromocional } from './PanelPromocional';
 
 const loginSchema = z.object({
@@ -95,6 +96,7 @@ export default function LoginPage() {
             const response = await api.post('/auth/login', data);
             const { user, roles, access_token } = response.data.data;
 
+            marcarAvisoNuevaVersion();
             setAuth(user, roles, access_token);
 
             if (roles.length > 1) {
