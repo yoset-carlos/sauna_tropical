@@ -71,6 +71,7 @@ final class ReservaController extends Controller
         }
 
         try {
+            $resultado=\Illuminate\Support\Facades\DB::transaction(function () use ($input): array {
             // 0. Limpiar inputs. El cast explícito es por `strict_types`: el legacy
             // llamaba `trim()` con un entero y PHP lo coaccionaba solo.
             $recursoId = trim((string) ($input['recurso_id'] ?? ''));
@@ -111,7 +112,7 @@ final class ReservaController extends Controller
             }
 
             // 1. Calcular hora_fin
-            $recurso = Db::one('SELECT duracion_default, precio FROM recursos WHERE id = ?', [$recursoId]);
+            $recurso = Db::one('SELECT duracion_default, precio FROM recursos WHERE id = ? AND activo=1 AND reservable=1 FOR UPDATE', [$recursoId]);
 
             if (!$recurso) {
                 throw new \Exception('Recurso no encontrado (ID: ' . ($recursoId ?: 'NULL') . ')');
@@ -124,7 +125,8 @@ final class ReservaController extends Controller
             $horaFin = date('H:i:s', (int) strtotime("$horaInicio + $duracion minutes"));
 
             // 2. Validar solapamientos
-            if ($this->existeConflicto($recursoId, $input['fecha'], $horaInicio, $horaFin)) {
+            if ($this->servicioEnUso($recursoId, $input['fecha'], $horaInicio, (int)$duracion)) throw ApiException::make('El recurso está ocupado en ese horario',409);
+            if ($this->existeConflicto($recursoId, $input['fecha'], $horaInicio, (int)$duracion)) {
                 throw ApiException::make('El recurso ya se encuentra reservado en ese horario', 409);
             }
 
@@ -157,7 +159,9 @@ final class ReservaController extends Controller
                 $input['creado_por'] ?? 1,
             ]);
 
-            return Legacy::success(['id' => $id, 'codigo' => $codigo], 201);
+            return ['id'=>$id,'codigo'=>$codigo];
+            }, 3);
+            return Legacy::success($resultado,201);
         } catch (ApiException $e) {
             // El 409 sale intacto. En el legacy lo conseguía el `exit` de
             // `Response::error()`, que saltaba por encima del catch; aquí hay que
@@ -180,6 +184,7 @@ final class ReservaController extends Controller
         $input = json_decode($request->getContent(), true);
 
         try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($input,$id): void {
             // Validar existencia. Ojo: el legacy lanza una excepción normal, así que
             // «no encontrada» sale como 400, no como 404.
             $reserva = Db::one('SELECT * FROM reservas WHERE id = ?', [$id]);
@@ -189,12 +194,22 @@ final class ReservaController extends Controller
 
             // Si cambian datos de horario, validar conflicto
             $recursoId = $input['recurso_id'] ?? $reserva['recurso_id'];
+            $ids=array_values(array_unique([(int)$reserva['recurso_id'],(int)$recursoId])); sort($ids);
+            $resources=\Illuminate\Support\Facades\DB::table('recursos')->whereIn('id',$ids)->orderBy('id')->lockForUpdate()->get();
+            $actual=Db::one('SELECT * FROM reservas WHERE id=? FOR UPDATE',[$id]);
+            if (!$actual || (int)$actual['recurso_id']!==(int)$reserva['recurso_id']) throw ApiException::make('La reserva cambió; actualice',409);
+            $reserva=$actual;
+            if ($actual['estado']==='EN_USO' && ((int)$recursoId!==(int)$actual['recurso_id'] || ($input['fecha']??$actual['fecha'])!==$actual['fecha'] || substr((string)($input['hora_inicio']??$actual['hora_inicio']),0,5)!==substr((string)$actual['hora_inicio'],0,5) || (int)($input['duracion_minutos']??$actual['duracion_minutos'])!==(int)$actual['duracion_minutos'])) throw ApiException::make('No se puede trasladar una reserva en uso',409);
+            if ($resources->count()!==count($ids)) throw ApiException::make('Recurso no encontrado',404);
+            $destino=$resources->firstWhere('id',(int)$recursoId);
+            if (!$destino || !(bool)$destino->reservable || !(bool)$destino->activo) throw ApiException::make('Recurso no disponible para reservas',409);
             $fecha = $input['fecha'] ?? $reserva['fecha'];
             $horaInicio = $input['hora_inicio'] ?? $reserva['hora_inicio'];
             $duracion = $input['duracion_minutos'] ?? $reserva['duracion_minutos'];
             $horaFin = date('H:i:s', (int) strtotime("$horaInicio + $duracion minutes"));
 
-            if ($this->existeConflicto($recursoId, $fecha, $horaInicio, $horaFin, $id)) {
+            if ($this->servicioEnUso($recursoId,$fecha,$horaInicio,(int)$duracion,(int)$id)) throw ApiException::make('El recurso está ocupado en ese horario',409);
+            if ($this->existeConflicto($recursoId, $fecha, $horaInicio, (int)$duracion, $id)) {
                 throw ApiException::make('El nuevo horario tiene conflictos con otra reserva', 409);
             }
 
@@ -224,7 +239,8 @@ final class ReservaController extends Controller
 
             // Segundo argumento CADENA: `Legacy::success` lo interpreta como mensaje
             // y fuerza un 200, igual que el legacy. No es un código de estado.
-            return Legacy::success(null, 'Reserva actualizada correctamente');
+            }, 3);
+            return Legacy::success(null,'Reserva actualizada correctamente');
         } catch (ApiException $e) {
             throw $e;
         } catch (Throwable $e) {
@@ -243,43 +259,21 @@ final class ReservaController extends Controller
      * —los pares no se corresponden con las columnas del mismo nombre— y hay que
      * portarlo literal.
      */
-    private function existeConflicto(
-        mixed $recursoId,
-        mixed $fecha,
-        mixed $inicio,
-        mixed $fin,
-        mixed $excludeId = null
-    ): bool {
-        // 1. Obtener capacidad máxima del recurso
-        $capacidad = (int) Db::col('SELECT capacidad_maxima FROM recursos WHERE id = ?', [$recursoId]);
+    /** El recurso ya está bloqueado; lectura actual de sesiones que se solapan. */
+    private function servicioEnUso(mixed $recursoId, mixed $fecha, mixed $inicio, int $duracion, ?int $reservaId=null): bool
+    {
+        if (!(bool)(Db::one('SELECT gestionado_servicio FROM recursos WHERE id=? FOR UPDATE',[$recursoId])['gestionado_servicio'] ?? false)) return false;
+        return (bool)Db::one("SELECT id FROM servicios_activos WHERE recurso_id=? AND estado NOT IN ('PENDIENTE','FINALIZADO') AND (? IS NULL OR reserva_origen_id IS NULL OR reserva_origen_id<>?) AND hora_inicio<DATE_ADD(TIMESTAMP(?,?),INTERVAL ? MINUTE) AND hora_fin_estimada>TIMESTAMP(?,?) LIMIT 1 FOR UPDATE",[$recursoId,$reservaId,$reservaId,$fecha,$inicio,$duracion,$fecha,$inicio]);
+    }
 
-        // Si no se encuentra el recurso (caso raro), asumimos capacidad 1 para evitar errores
-        if ($capacidad <= 0) {
-            $capacidad = 1;
-        }
-
-        // 2. Contar reservas superpuestas
-        $params = [$recursoId, $fecha, $inicio, $inicio, $fin, $fin, $inicio, $fin];
-
-        $sql = "SELECT COUNT(*) FROM reservas
-                WHERE recurso_id = ?
-                AND fecha = ?
-                AND estado NOT IN ('CANCELADA', 'NO_SHOW', 'COMPLETADA')
-                AND (
-                    (hora_inicio < ? AND hora_fin > ?) OR
-                    (hora_inicio < ? AND hora_fin > ?) OR
-                    (hora_inicio >= ? AND hora_fin <= ?)
-                )";
-
-        if ($excludeId) {
-            $sql .= ' AND id != ?';
-            $params[] = $excludeId;
-        }
-
-        $reservasExistentes = (int) Db::col($sql, $params);
-
-        // 3. Hay conflicto si las reservas existentes igualan o superan la capacidad
-        return $reservasExistentes >= $capacidad;
+    private function existeConflicto(mixed $recursoId, mixed $fecha, mixed $inicio, int $duracion, mixed $excludeId=null): bool
+    {
+        $capacidad=max(1,(int)Db::col('SELECT capacidad_maxima FROM recursos WHERE id=?',[$recursoId]));
+        if ((bool)(Db::one('SELECT gestionado_servicio FROM recursos WHERE id=? FOR UPDATE',[$recursoId])['gestionado_servicio'] ?? false)) $capacidad=1;
+        $sql="SELECT id FROM reservas WHERE recurso_id=? AND estado NOT IN ('CANCELADA','NO_SHOW','COMPLETADA') AND TIMESTAMP(fecha,hora_inicio)<DATE_ADD(TIMESTAMP(?,?),INTERVAL ? MINUTE) AND DATE_ADD(TIMESTAMP(fecha,hora_inicio),INTERVAL duracion_minutos MINUTE)>TIMESTAMP(?,?)";
+        $params=[$recursoId,$fecha,$inicio,$duracion,$fecha,$inicio];
+        if ($excludeId) {$sql.=' AND id<>?';$params[]=$excludeId;}
+        return count(Db::all($sql.' FOR UPDATE',$params)) >= $capacidad;
     }
 
     /**

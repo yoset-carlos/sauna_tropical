@@ -42,7 +42,7 @@ final class CatalogoController extends Controller
     public function recursos(): JsonResponse
     {
         return Legacy::success(
-            Db::all('SELECT * FROM recursos WHERE activo = 1 ORDER BY tipo, nombre')
+            Db::all('SELECT * FROM recursos WHERE activo = 1 AND reservable = 1 ORDER BY tipo, nombre')
         );
     }
 

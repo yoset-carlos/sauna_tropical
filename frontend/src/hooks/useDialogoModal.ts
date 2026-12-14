@@ -11,11 +11,15 @@ const FOCUSABLES = [
     '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
+let modalesAbiertos = 0;
+let overflowAnterior = '';
+
 interface Opciones {
     abierto: boolean;
     onCerrar: () => void;
     /** El contenedor con `role="dialog"`. */
     ref: React.RefObject<HTMLElement | null>;
+    suspendido?: React.RefObject<boolean>;
 }
 
 /**
@@ -28,16 +32,16 @@ interface Opciones {
  * desde el borde derecho y la otra va anclada arriba. Copiar setenta líneas de
  * accesibilidad para eso habría sido la peor de las opciones.
  */
-export function useDialogoModal({ abierto, onCerrar, ref }: Opciones): void {
+export function useDialogoModal({ abierto, onCerrar, ref, suspendido }: Opciones): void {
     useEffect(() => {
-        if (abierto) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
+        if (!abierto) return;
+        if (modalesAbiertos === 0) overflowAnterior = document.body.style.overflow;
+        modalesAbiertos += 1;
+        document.body.style.overflow = 'hidden';
 
         return () => {
-            document.body.style.overflow = 'unset';
+            modalesAbiertos -= 1;
+            if (modalesAbiertos === 0) document.body.style.overflow = overflowAnterior;
         };
     }, [abierto]);
 
@@ -93,6 +97,7 @@ export function useDialogoModal({ abierto, onCerrar, ref }: Opciones): void {
         const aDevolver = dentro ? null : anterior;
 
         const onKeyDown = (e: KeyboardEvent) => {
+            if (suspendido?.current) return;
             if (e.key === 'Escape') {
                 onCerrarRef.current();
                 return;
@@ -129,5 +134,5 @@ export function useDialogoModal({ abierto, onCerrar, ref }: Opciones): void {
             document.removeEventListener('keydown', onKeyDown);
             aDevolver?.focus?.();
         };
-    }, [abierto, ref]);
+    }, [abierto, ref, suspendido]);
 }

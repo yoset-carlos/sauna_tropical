@@ -6,6 +6,8 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\ApiException;
 use App\Support\Actor;
+use App\Support\InventarioService;
+use App\Support\ControlLlaves;
 use App\Support\Db;
 use App\Support\Rol;
 use App\Support\Legacy;
@@ -28,7 +30,7 @@ final class ConsumosController extends Controller
     {
         $input = json_decode($request->getContent(), true);
 
-        if ((empty($input['ingreso_id']) && empty($input['reserva_id']))
+        if (empty($input['ingreso_id'])
             || empty($input['producto_id'])
             || empty($input['cantidad'])
         ) {
@@ -41,8 +43,11 @@ final class ConsumosController extends Controller
 
         if (is_bool($input['cantidad']) || filter_var($input['cantidad'], FILTER_VALIDATE_INT) === false || (int)$input['cantidad'] < 1 || (int)$input['cantidad'] > 10000) throw ApiException::make('Cantidad inválida',422);
 
+        if (isset($input['duracion_minutos']) && (is_bool($input['duracion_minutos']) || filter_var($input['duracion_minutos'], FILTER_VALIDATE_INT) === false || (int)$input['duracion_minutos'] < 1 || (int)$input['duracion_minutos'] > 1440)) throw ApiException::make('Duración inválida', 422);
+
         try {
             $consumoId = \Illuminate\Support\Facades\DB::transaction(function () use ($input) {
+                ControlLlaves::configuracion(true,true);
                 if (!empty($input['ingreso_id'])) {
                     $cuenta=Db::one('SELECT estado FROM ingresos WHERE id=? FOR UPDATE',[$input['ingreso_id']]);
                     if (!$cuenta || !in_array($cuenta['estado'],['ACTIVO','PENDIENTE_PAGO'],true)) throw ApiException::make('La cuenta no admite consumos nuevos',409);
@@ -50,8 +55,8 @@ final class ConsumosController extends Controller
                 // 1. Obtener datos del producto
                 $producto = Db::one('SELECT * FROM productos WHERE id = ? FOR UPDATE', [$input['producto_id']]);
 
-                if (!$producto) {
-                    throw ApiException::make('Producto no encontrado', 404);
+                if (!$producto || !(bool)$producto['activo']) {
+                    throw ApiException::make('Producto no disponible', 404);
                 }
 
                 // 2. Determinar precio según tipo
@@ -69,83 +74,15 @@ final class ConsumosController extends Controller
                     );
                 }
 
-                /*
-                 * Aquí muere toda la rama de reservas.
-                 *
-                 * La validación de arriba acepta `reserva_id` como alternativa a
-                 * `ingreso_id`, pero este INSERT no incluye `reserva_id` y pasa
-                 * `ingreso_id` a NULL... sobre una columna declarada NOT NULL.
-                 * Resultado: error 1048, rollback y 500. **Registrar un consumo
-                 * contra una reserva es imposible**, sea del tipo que sea, y por
-                 * eso `GET /consumos/reserva` siempre devuelve una lista vacía.
-                 * Verificado contra el esquema y contra el legacy en ejecución.
-                 *
-                 * `total` es GENERATED STORED: incluirla daría error 3105.
-                 */
-                $consumoId = Db::insert('
-                    INSERT INTO consumos (
-                        ingreso_id, producto_id, tipo, cantidad, precio_unitario, estado_alquiler
-                    ) VALUES (?, ?, ?, ?, ?, ?)
-                ', [
-                    $input['ingreso_id'] ?? null,
-                    $input['producto_id'],
-                    $producto['tipo'],
-                    $input['cantidad'],
-                    $precioUnitario,
-                    ($producto['tipo'] === 'ALQUILER') ? 'EN_USO' : null,
-                ]);
-
-                /*
-                 * 4. Descontar stock (regla 2 de D-4). Fíjate en que la condición
-                 * NO es la misma que la de validación: aquí solo se exime la
-                 * categoría 4, mientras que la validación eximía además 3, 13 y 1.
-                 *
-                 * DESVIACIÓN DELIBERADA: no se portan los tres `error_log()` de
-                 * depuración («STOCK UPDATE - Producto ID…») ni el SELECT de
-                 * verificación que solo servía para alimentarlos. Escribían en el
-                 * log de Apache en cada consumo registrado. Misma decisión que con
-                 * los volcados a fichero de A4 y A5.
-                 */
-                if ((bool) $producto['controla_stock']) {
-                    Db::run('
-                        UPDATE productos
-                        SET stock = stock - ?
-                        WHERE id = ?
-                    ', [$input['cantidad'], $input['producto_id']]);
-                }
-
-                // 5. Si es servicio con tiempo, crear registro en servicios_activos.
-                // Nace PENDIENTE y sin horas: el reloj no arranca hasta
-                // `iniciar-servicio`.
-                if ($producto['tipo'] === 'SERVICIO') {
-                    $recursoId = $input['recurso_id'] ?? null;
-                    $duracion = $input['duracion_minutos'] ?? $producto['duracion_minutos'] ?? 60;
-
-                    Db::insert("
-                        INSERT INTO servicios_activos (
-                            consumo_id, recurso_id, ingreso_id, hora_inicio, hora_fin_estimada, duracion_original, estado
-                        ) VALUES (?, ?, ?, NULL, NULL, ?, 'PENDIENTE')
-                    ", [
-                        $consumoId,
-                        $recursoId,
-                        $input['ingreso_id'] ?? null,
-                        $duracion,
-                    ]);
-
-                    /*
-                     * CÓDIGO INALCANZABLE, portado por fidelidad.
-                     *
-                     * Solo entraría sin `ingreso_id`, y en ese caso el INSERT de
-                     * arriba ya habría abortado la transacción. Si algún día se
-                     * arreglara aquello, esto fallaría a su vez: `servicios_activos`
-                     * tampoco tiene columna `reserva_id`.
-                     */
-                    if (empty($input['ingreso_id']) && !empty($input['reserva_id'])) {
-                        Db::run(
-                            'UPDATE servicios_activos SET reserva_id = ? WHERE consumo_id = ?',
-                            [$input['reserva_id'], $consumoId]
-                        );
-                    }
+                if ($producto['tipo']==='SERVICIO') {
+                    if (isset($input['recurso_id'])) throw ApiException::make('El recurso se asigna al iniciar el servicio',422);
+                    $duracion=(int)($input['duracion_minutos'] ?? $producto['duracion_minutos'] ?? 60);
+                    $consumoIds=InventarioService::sesiones((int)$input['ingreso_id'],$producto,(int)$input['cantidad'],(string)($precioUnitario ?? '0.00'),$duracion,Actor::autenticado());
+                    $consumoId=$consumoIds[0];
+                } else {
+                    $consumoId=Db::insert('INSERT INTO consumos (ingreso_id,producto_id,tipo,cantidad,precio_unitario,estado_alquiler) VALUES (?,?,?,?,?,?)',[$input['ingreso_id'],$input['producto_id'],$producto['tipo'],$input['cantidad'],$precioUnitario,$producto['tipo']==='ALQUILER'?'EN_USO':null]);
+                    InventarioService::salida((int)$consumoId,(int)$input['ingreso_id'],$producto,(int)$input['cantidad'],Actor::autenticado());
+                    $consumoIds=[(int)$consumoId];
                 }
 
                 // 6. Actualizar totales del ingreso (solo si hay ingreso_id)
@@ -153,7 +90,7 @@ final class ConsumosController extends Controller
                     $this->updateIngresoTotals((int) $input['ingreso_id']);
                 }
 
-                return $consumoId;
+                return ['id'=>(int)$consumoId,'ids'=>$consumoIds];
             }, 1);
         } catch (ApiException $e) {
             // En el legacy estos errores escapaban del try gracias al `exit` de
@@ -164,7 +101,7 @@ final class ConsumosController extends Controller
             throw ApiException::make('Error al registrar consumo', 500, Db::mensajeDriver($e));
         }
 
-        return Legacy::success(['id' => (int) $consumoId], 201);
+        return Legacy::success($consumoId, 201);
     }
 
     /** POST /consumos/iniciar-servicio */
@@ -176,27 +113,16 @@ final class ConsumosController extends Controller
             throw ApiException::make('ID de consumo requerido', 422);
         }
 
+        if(is_bool($input['consumo_id']) || filter_var($input['consumo_id'],FILTER_VALIDATE_INT)===false || (int)$input['consumo_id']<1) throw ApiException::make('ID de consumo inválido',422);
         try {
-            \Illuminate\Support\Facades\DB::transaction(function () use ($input): void {
-                $servicio = Db::one('SELECT * FROM servicios_activos WHERE consumo_id = ?', [$input['consumo_id']]);
-
-                if (!$servicio) {
-                    throw ApiException::make('Servicio no encontrado', 404);
-                }
-                if ($servicio['estado'] !== 'PENDIENTE') {
-                    throw ApiException::make('El servicio no está pendiente', 400);
-                }
-
-                // Las dos horas las pone MySQL con NOW(), no PHP. El reloj del
-                // servidor de base de datos es el que manda para los timers.
-                Db::run("
-                    UPDATE servicios_activos
-                    SET estado = 'EN_CURSO',
-                        hora_inicio = NOW(),
-                        hora_fin_estimada = DATE_ADD(NOW(), INTERVAL ? MINUTE)
-                    WHERE consumo_id = ?
-                ", [$servicio['duracion_original'], $input['consumo_id']]);
-            }, 1);
+            $ref=Db::one('SELECT ingreso_id FROM servicios_activos WHERE consumo_id=?',[$input['consumo_id']]);
+            if(!$ref) throw ApiException::make('Servicio no encontrado',404);
+            \Illuminate\Support\Facades\DB::transaction(function () use ($input,$ref): void {
+                ControlLlaves::configuracion(true,true);
+                $cuenta=Db::one('SELECT estado FROM ingresos WHERE id=? FOR UPDATE',[$ref['ingreso_id']]);
+                if(!$cuenta || !in_array($cuenta['estado'],['ACTIVO','PENDIENTE_PAGO'],true)) throw ApiException::make('La cuenta no admite iniciar servicios',409);
+                \App\Support\AsignacionServicio::iniciar((int)$input['consumo_id'],(int)$ref['ingreso_id']);
+            },3);
         } catch (ApiException $e) {
             throw $e;
         } catch (Throwable $e) {
@@ -277,16 +203,11 @@ final class ConsumosController extends Controller
             throw ApiException::make('Datos incompletos', 422);
         }
 
-        // `costo` se transporta hasta el servicio y allí se descarta (D-9).
-        $success = TimerService::extenderTiempo(
-            (int) $input['consumo_id'],
-            (int) $input['minutos'],
-            (float) ($input['costo'] ?? 0)
-        );
-
-        if (!$success) {
-            throw ApiException::make('Error al extender tiempo', 500);
+        foreach (['consumo_id','minutos'] as $campo) {
+            if (is_bool($input[$campo]) || filter_var($input[$campo],FILTER_VALIDATE_INT)===false || (int)$input[$campo]<1) throw ApiException::make('Datos inválidos',422);
         }
+        if ((int)$input['minutos']>1440) throw ApiException::make('Duración inválida',422);
+        \Illuminate\Support\Facades\DB::transaction(fn()=>\App\Support\AsignacionServicio::extender((int)$input['consumo_id'],(int)$input['minutos']),3);
 
         return Legacy::success(['message' => 'Tiempo extendido correctamente']);
     }
@@ -311,26 +232,33 @@ final class ConsumosController extends Controller
             throw ApiException::make('ID de consumo y estado requeridos', 422);
         }
 
+        if (is_bool($input['consumo_id']) || filter_var($input['consumo_id'], FILTER_VALIDATE_INT) === false || (int)$input['consumo_id'] < 1) throw ApiException::make('ID de consumo inválido', 422);
         $nuevoEstado = $input['estado'];
-        if (!in_array($nuevoEstado, ['DEVUELTO', 'PERDIDO'])) {
+        if (!in_array($nuevoEstado, ['DEVUELTO', 'PERDIDO'], true)) {
             throw ApiException::make('Estado inválido. Use DEVUELTO o PERDIDO', 400);
         }
 
         try {
-            \Illuminate\Support\Facades\DB::transaction(function () use ($input, $nuevoEstado): void {
-                $consumo = Db::one('SELECT * FROM consumos WHERE id = ?', [$input['consumo_id']]);
-
-                if (!$consumo) {
-                    throw ApiException::make('Consumo no encontrado', 404);
-                }
-                if ($consumo['tipo'] !== 'ALQUILER') {
-                    throw ApiException::make('Este item no es un alquiler', 400);
-                }
-
-                // Solo cambia el estado. Marcar PERDIDO no cobra penalidad ni
-                // descuenta stock: el legacy lo dejó a medias y así se queda.
-                Db::run('UPDATE consumos SET estado_alquiler = ? WHERE id = ?', [$nuevoEstado, $input['consumo_id']]);
-            }, 1);
+            $actor=Actor::autenticado();
+            $referencia=Db::one('SELECT ingreso_id,producto_id FROM consumos WHERE id=?',[$input['consumo_id']]);
+            if(!$referencia) throw ApiException::make('Consumo no encontrado',404);
+            $estadoIngreso=\Illuminate\Support\Facades\DB::transaction(function () use ($input, $nuevoEstado,$actor,$referencia): string {
+                ControlLlaves::configuracion(true,true);
+                $ingreso=Db::one('SELECT * FROM ingresos WHERE id=? FOR UPDATE',[$referencia['ingreso_id']]);
+                if(!$ingreso) throw ApiException::make('Ingreso no encontrado',404);
+                if(!in_array($ingreso['estado'],['ACTIVO','PENDIENTE_PAGO','PENDIENTE_DEVOLUCION'],true)) throw ApiException::make('La cuenta no admite devoluciones',409);
+                $producto=Db::one('SELECT * FROM productos WHERE id=? FOR UPDATE',[$referencia['producto_id']]);
+                $consumo=Db::one('SELECT * FROM consumos WHERE id=? FOR UPDATE',[$input['consumo_id']]);
+                if(!$consumo || !$producto || (int)$consumo['ingreso_id']!==(int)$referencia['ingreso_id'] || (int)$consumo['producto_id']!==(int)$referencia['producto_id']) throw ApiException::make('El consumo cambió; actualice',409);
+                if($consumo['tipo']!=='ALQUILER') throw ApiException::make('Este item no es un alquiler',400);
+                if($consumo['estado_alquiler']===$nuevoEstado) return $ingreso['estado'];
+                if($consumo['estado_alquiler']!=='EN_USO') throw ApiException::make('El alquiler ya fue resuelto con otro estado',409);
+                if($nuevoEstado==='DEVUELTO') InventarioService::reponer($consumo,$producto,$actor,'DEVOLUCION');
+                else \Illuminate\Support\Facades\DB::table('inventario_incidencias')->insert(['consumo_id'=>$consumo['id'],'ingreso_id'=>$ingreso['id'],'usuario_id'=>$actor,'tipo'=>'PERDIDO']);
+                Db::run('UPDATE consumos SET estado_alquiler=? WHERE id=?',[$nuevoEstado,$input['consumo_id']]);
+                ControlLlaves::finalizarSiCorresponde((int)$ingreso['id']);
+                return (string)Db::col('SELECT estado FROM ingresos WHERE id=?',[$ingreso['id']]);
+            }, 3);
         } catch (ApiException $e) {
             throw $e;
         } catch (Throwable $e) {
@@ -338,7 +266,26 @@ final class ConsumosController extends Controller
             throw ApiException::make('Error al procesar devolución', 500, Db::mensajeDriver($e));
         }
 
-        return Legacy::success(['message' => 'Item actualizado a ' . $nuevoEstado]);
+        return Legacy::success(['message' => 'Item actualizado a ' . $nuevoEstado,'estado_ingreso'=>$estadoIngreso]);
+    }
+
+    /** El trabajador confirma que recibió físicamente todas las prendas pendientes. */
+    public function devolverTodos(Request $request): JsonResponse
+    {
+        $input=json_decode($request->getContent(),true)?:[];
+        $id=filter_var($input['ingreso_id']??null,FILTER_VALIDATE_INT);
+        if(is_bool($input['ingreso_id']??null) || !$id || ($input['confirmacion_fisica']??null)!==true || !is_array($input['prendas']??null)) throw ApiException::make('Confirme la recepción física de todas las prendas',422);
+        $actor=Actor::autenticado();
+        $cantidad=\Illuminate\Support\Facades\DB::transaction(function()use($id,$actor,$input){
+            ControlLlaves::configuracion(true,true);
+            $cuenta=Db::one('SELECT * FROM ingresos WHERE id=? FOR UPDATE',[$id]);
+            if(!$cuenta || !in_array($cuenta['estado'],['ACTIVO','PENDIENTE_PAGO','PENDIENTE_DEVOLUCION','FINALIZADO'],true)) throw ApiException::make('La cuenta no admite devoluciones',409);
+            if($cuenta['estado']==='FINALIZADO' && !$input['prendas']) throw ApiException::make('Indique las prendas previamente recibidas',409);
+            $cantidad=InventarioService::devolverTodos((int)$id,$actor,$input['prendas']);
+            ControlLlaves::finalizarSiCorresponde((int)$id);
+            return ['cantidad'=>$cantidad,'estado_ingreso'=>Db::col('SELECT estado FROM ingresos WHERE id=?',[$id])];
+        },3);
+        return Legacy::success($cantidad);
     }
 
     /**
@@ -381,13 +328,23 @@ final class ConsumosController extends Controller
             throw ApiException::make('ID de consumo requerido', 422);
         }
 
+        if (is_bool($id) || filter_var($id, FILTER_VALIDATE_INT) === false || (int)$id < 1) throw ApiException::make('ID de consumo inválido', 422);
+
         // Quién borra. El middleware de la ruta ya exigió token y uno de los
         // tres roles; aquí solo se distingue si puede corregir lo antiguo.
         $puedeCorregirAntiguos = Rol::tiene(Actor::autenticado(), 'ADMINISTRADOR', 'RECEPCIONISTA');
 
         try {
-            \Illuminate\Support\Facades\DB::transaction(function () use ($id, $puedeCorregirAntiguos): void {
-                $consumo = Db::one('SELECT * FROM consumos WHERE id = ?', [$id]);
+            $referencia=Db::one('SELECT ingreso_id,producto_id FROM consumos WHERE id=?',[$id]);
+            if(!$referencia) throw ApiException::make('Consumo no encontrado',404);
+            $actor=Actor::autenticado();
+            \Illuminate\Support\Facades\DB::transaction(function () use ($id, $puedeCorregirAntiguos,$referencia,$actor): void {
+                ControlLlaves::configuracion(true,true);
+                $ingreso=Db::one('SELECT * FROM ingresos WHERE id=? FOR UPDATE',[$referencia['ingreso_id']]);
+                $producto=Db::one('SELECT * FROM productos WHERE id=? FOR UPDATE',[$referencia['producto_id']]);
+                $consumo = Db::one('SELECT * FROM consumos WHERE id = ? FOR UPDATE', [$id]);
+                if(!$ingreso || !$producto || !$consumo || (int)$consumo['ingreso_id']!==(int)$referencia['ingreso_id'] || (int)$consumo['producto_id']!==(int)$referencia['producto_id']) throw ApiException::make('El consumo cambió; actualice',409);
+                if(!in_array($ingreso['estado'],['ACTIVO','PENDIENTE_PAGO'],true)) throw ApiException::make('La cuenta no admite eliminar consumos',409);
 
                 if (!$consumo) {
                     throw ApiException::make('Consumo no encontrado', 404);
@@ -409,24 +366,8 @@ final class ConsumosController extends Controller
                     Db::run('DELETE FROM servicios_activos WHERE consumo_id = ?', [$id]);
                 }
 
-                /*
-                 * 2. Reponer stock (regla 3 de D-4).
-                 *
-                 * `consumos` no tiene columna `categoria_id`, así que esto es
-                 * siempre `null != 4` → siempre cierto. Tampoco mira `ubicacion`.
-                 * Resultado: repone stock de productos a los que nunca se les
-                 * descontó. El `?? null` evita el aviso de PHP sin cambiar el
-                 * valor —desviación de avisos ya aprobada—; el comportamiento
-                 * defectuoso se mantiene intacto.
-                 */
-                $producto = Db::one('SELECT controla_stock FROM productos WHERE id = ?', [$consumo['producto_id']]);
-                if ($producto && (bool) $producto['controla_stock']) {
-                    Db::run('
-                        UPDATE productos
-                        SET stock = stock + ?
-                        WHERE id = ?
-                    ', [$consumo['cantidad'], $consumo['producto_id']]);
-                }
+                if($consumo['tipo']==='ALQUILER' && in_array($consumo['estado_alquiler'],['EN_USO','DEVUELTO','PERDIDO'],true)) throw ApiException::make('El alquiler ya resuelto no puede eliminarse.',409);
+                InventarioService::reponer($consumo,$producto,$actor,'ANULACION');
 
                 // 3. Eliminar de consumos
                 Db::run('DELETE FROM consumos WHERE id = ?', [$id]);
@@ -481,37 +422,9 @@ final class ConsumosController extends Controller
      */
     public function updateIngresoTotals(int $ingresoId): void
     {
-        $res = Db::all('
-            SELECT tipo, SUM(cantidad * precio_unitario) as subtotal
-            FROM consumos
-            WHERE ingreso_id = ?
-            GROUP BY tipo
-        ', [$ingresoId]);
-
-        $subConsumos = 0;
-        $subServicios = 0;
-
-        foreach ($res as $row) {
-            if ($row['tipo'] === 'VENTA' || $row['tipo'] === 'ALQUILER') {
-                $subConsumos += (float) $row['subtotal'];
-            } else {
-                $subServicios += (float) $row['subtotal'];
-            }
-        }
-
-        /*
-         * Esta consulta no sirve para nada: el original la usaba para calcular un
-         * `$nuevoTotal` que nunca llegó a escribirse, porque `ingresos.total` es
-         * una columna GENERATED. La suma se omite —no tiene efecto observable—
-         * pero el SELECT se conserva, para no alterar la secuencia de sentencias
-         * que la transacción ejecuta.
-         */
-        Db::col('SELECT subtotal_acceso FROM ingresos WHERE id = ?', [$ingresoId]);
-
-        Db::run('
-            UPDATE ingresos
-            SET subtotal_consumos = ?, subtotal_servicios = ?
-            WHERE id = ?
-        ', [$subConsumos, $subServicios, $ingresoId]);
+        // El bloqueo se toma antes de agregar; todos los escritores comparten la fila de cuenta.
+        if(!Db::one('SELECT id FROM ingresos WHERE id=? FOR UPDATE',[$ingresoId])) throw ApiException::make('Ingreso no encontrado',404);
+        $totales=Db::one("SELECT COALESCE(SUM(CASE WHEN tipo IN ('VENTA','ALQUILER') THEN cantidad * precio_unitario ELSE 0 END),0) consumos, COALESCE(SUM(CASE WHEN tipo NOT IN ('VENTA','ALQUILER') THEN cantidad * precio_unitario ELSE 0 END),0) servicios FROM consumos WHERE ingreso_id=?",[$ingresoId]);
+        Db::run('UPDATE ingresos SET subtotal_consumos=?,subtotal_servicios=? WHERE id=?',[$totales['consumos'],$totales['servicios'],$ingresoId]);
     }
 }

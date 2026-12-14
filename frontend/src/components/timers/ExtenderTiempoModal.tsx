@@ -34,8 +34,8 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
             toast.success('Tiempo extendido correctamente');
             onClose();
         },
-        onError: () => {
-            toast.error('Error al extender el tiempo');
+        onError: (error: any) => {
+            toast.error(error.response?.data?.error?.message || 'Error al extender el tiempo');
         }
     });
 

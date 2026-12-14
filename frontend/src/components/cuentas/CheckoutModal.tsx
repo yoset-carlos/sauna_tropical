@@ -1,6 +1,6 @@
 import { ControlLlavesPanel } from '../ingresos/ControlLlavesPanel';
 // frontend/src/components/cuentas/CheckoutModal.tsx
-import { useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -89,21 +89,21 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
     const queryClient = useQueryClient();
 
     // 1. Obtener datos frescos de activos
-    const { data: ingresoData } = useQuery({
+    const { data: ingresoData, isFetchedAfterMount: activosConsultados, isSuccess: activosCorrectos } = useQuery({
         queryKey: ['activos'],
         queryFn: async () => {
             const res = await api.get('/ingresos/activos');
             return res.data.data;
         },
-        refetchInterval: 5000,
     });
 
     const { data: consumos } = useQuery({
-        queryKey: ['consumos_checkout', initialIngreso.id],
+        queryKey: ['consumos', initialIngreso.id],
         queryFn: async () => {
             const res = await api.get(`/consumos?ingreso_id=${initialIngreso.id}`);
             return res.data.data;
         },
+        refetchInterval: 5000,
     });
 
     const { data: productosAlquiler } = useQuery({
@@ -188,6 +188,11 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                 return;
             }
 
+            if (res.data.data.estado && res.data.data.estado !== 'FINALIZADO') {
+                toast('La cuenta conserva pendientes de devolución.');
+                return;
+            }
+
             toast.success('Salida finalizada. Todo cubierto.');
             onClose();
         },
@@ -198,12 +203,24 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
         },
     });
 
+    useEffect(() => {
+        if (!activosConsultados || !activosCorrectos || !ingresoData || checkoutMutation.isPending || boletaEmitida) return;
+        if (!ingresoData.some((cuenta: { id: number }) => Number(cuenta.id) === Number(initialIngreso.id))) {
+            toast('La cuenta ya no figura entre las activas.');
+            onClose();
+        }
+    }, [activosConsultados, activosCorrectos, ingresoData, initialIngreso.id, checkoutMutation.isPending, boletaEmitida, onClose]);
+
     const returnItemMutation = useMutation({
         mutationFn: (data: { id: number; estado: string }) =>
             api.post('/consumos/devolver', { consumo_id: data.id, estado: data.estado }),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['consumos_checkout'] });
-            toast.success('Prenda recibida en orden');
+        onSuccess: (res) => {
+            queryClient.invalidateQueries({ queryKey: ['consumos', initialIngreso.id] });
+            queryClient.invalidateQueries({ queryKey: ['activos'] });
+            queryClient.invalidateQueries({ queryKey: ['productos'] });
+            queryClient.invalidateQueries({ queryKey: ['low-stock-alerts'] });
+            toast.success('Alquiler actualizado');
+            if (res.data.data.estado_ingreso === 'FINALIZADO') onClose();
         },
         onError: () => toast.error('Error al actualizar item'),
     });
@@ -211,7 +228,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
     const deleteConsumoMutation = useMutation({
         mutationFn: (id: number) => api.post('/consumos/delete', { id }),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['consumos_checkout'] });
+            queryClient.invalidateQueries({ queryKey: ['consumos', initialIngreso.id] });
             queryClient.invalidateQueries({ queryKey: ['timers', 'operativos'] });
             queryClient.invalidateQueries({ queryKey: ['low-stock-alerts'] });
             queryClient.invalidateQueries({ queryKey: ['productos'] });
@@ -374,6 +391,13 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                 <div className="space-y-2">
                                     <ControlLlavesPanel ingreso={ingreso} onFinalizada={onClose}/>
 
+                                    {alquileresPendientes.length > 0 && <button type="button" className="rounded-xl border border-sauna-border px-3 py-2 text-sm font-bold" onClick={async()=>{
+                                        const {ok}=await confirmar({titulo:'Recibir todas las prendas',descripcion:'Confirma que recibiste físicamente todas las prendas pendientes de esta cuenta.',textoConfirmar:'Sí, recibí todas'});
+                                        if(!ok)return;
+                                        try { const respuesta = await api.post('/consumos/devolver-todos',{ingreso_id:ingreso.id,confirmacion_fisica:true,prendas:alquileresPendientes.map((p:any)=>({id:p.id,cantidad:Number(p.cantidad)}))}); await Promise.all([queryClient.invalidateQueries({queryKey:['activos']}),queryClient.invalidateQueries({queryKey:['consumos',ingreso.id]}),queryClient.invalidateQueries({queryKey:['productos']}),queryClient.invalidateQueries({queryKey:['low-stock-alerts']})]); toast.success('Prendas recibidas'); if (respuesta.data.data.estado_ingreso === 'FINALIZADO') onClose(); }
+                                        catch(e:any) {toast.error(e.response?.data?.error?.message||'No se pudieron devolver las prendas');}
+                                    }}>Recibir todas las prendas</button>}
+
                                     {alquileresPendientes.map((item: any) => (
                                         <div
                                             key={item.id}
@@ -405,26 +429,12 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                                     type="button"
                                                     whileTap={{ scale: 0.95 }}
                                                     onClick={async () => {
-                                                        const p = parseFloat(item.precio_unitario) || 15;
                                                         const { ok } = await confirmar({
                                                             titulo: `Reportar ${item.producto_nombre} como perdido`,
-                                                            descripcion: `Se añade a la cuenta una penalidad de S/ ${p.toFixed(2)} y el alquiler deja de estar pendiente.`,
-                                                            tono: 'peligro',
-                                                            textoConfirmar: 'Cobrar pérdida',
+                                                            descripcion: 'Se registrará la pérdida. No se añadirá una penalidad automática.',
+                                                            tono: 'peligro', textoConfirmar: 'Registrar pérdida',
                                                         });
-                                                        if (!ok) return;
-
-                                                        returnItemMutation.mutate({ id: item.id, estado: 'PERDIDO' });
-                                                        setItemsPerdidos((prev) => [
-                                                            ...prev,
-                                                            {
-                                                                tipo: 'ALQUILER',
-                                                                nombre: item.producto_nombre,
-                                                                cantidad: 1,
-                                                                precio_unitario: p,
-                                                                total: p,
-                                                            },
-                                                        ]);
+                                                        if (ok) returnItemMutation.mutate({ id: item.id, estado: 'PERDIDO' });
                                                     }}
                                                     title="Reportar pérdida"
                                                     className="size-9 rounded-xl text-sauna-ink-muted hover:text-rose-600 hover:bg-rose-500/10 flex items-center justify-center transition-colors"

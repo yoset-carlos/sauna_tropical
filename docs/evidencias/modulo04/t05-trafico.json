@@ -1,0 +1,13 @@
+{
+  "duration_seconds": 305.395,
+  "counts": {
+    "GET /caja/sesion-actual": 119,
+    "GET /ingresos/activos": 119,
+    "GET /timers/operativos": 119,
+    "GET /consumos": 118,
+    "GET /productos/alertas": 10
+  },
+  "overflow": false,
+  "console_errors": [],
+  "mutation_both_sessions": true
+}

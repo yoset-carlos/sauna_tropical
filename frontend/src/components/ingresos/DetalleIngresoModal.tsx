@@ -32,7 +32,9 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
         queryFn: async () => {
             const res = await api.get(`/consumos?ingreso_id=${ingresoId}`);
             return res.data.data;
-        }
+        },
+        enabled: isOpen,
+        refetchInterval: 5000,
     });
 
     // 2. Obtener Info del Ingreso (Estado de llaves)
@@ -42,7 +44,6 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
             const res = await api.get('/ingresos/activos');
             return res.data.data;
         },
-        refetchInterval: 5000
     });
 
     const ingreso=cuentas?.find((i: {id:number})=>i.id===ingresoId);
@@ -53,7 +54,10 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
         mutationFn: (data: { id: number, estado: string }) =>
             api.post('/consumos/devolver', { consumo_id: data.id, estado: data.estado }),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['consumos'] });
+            queryClient.invalidateQueries({ queryKey: ['consumos', ingresoId] });
+            queryClient.invalidateQueries({ queryKey: ['activos'] });
+            queryClient.invalidateQueries({ queryKey: ['productos'] });
+            queryClient.invalidateQueries({ queryKey: ['low-stock-alerts'] });
             toast.success('Item actualizado');
         },
         onError: () => toast.error('Error al actualizar item')
@@ -63,6 +67,8 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
         mutationFn: (id: number) => api.delete(`/consumos/${id}`),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['consumos', ingresoId] });
+            queryClient.invalidateQueries({ queryKey: ['productos'] });
+            queryClient.invalidateQueries({ queryKey: ['low-stock-alerts'] });
             queryClient.invalidateQueries({ queryKey: ['activos'] });
             refreshTimers();
             toast.success('Consumo eliminado correctamente');

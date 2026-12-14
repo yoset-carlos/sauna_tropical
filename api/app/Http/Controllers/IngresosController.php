@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\ApiException;
 use App\Support\Actor;
+use App\Support\InventarioService;
 use App\Support\ControlLlaves;
 use App\Support\Db;
 use App\Support\Legacy;
@@ -267,7 +268,7 @@ final class IngresosController extends Controller
         foreach (($input['consumos'] ?? []) as $item) {
             $id = filter_var($item['producto_id'] ?? null, FILTER_VALIDATE_INT);
             $cantidad = filter_var($item['cantidad'] ?? null, FILTER_VALIDATE_INT);
-            if (!$id || !$cantidad || $id < 1 || $cantidad < 1 || $cantidad > 10000) throw ApiException::make('Producto o cantidad inválidos',422);
+            if (is_bool($item['producto_id'] ?? null) || is_bool($item['cantidad'] ?? null) || !$id || !$cantidad || $id < 1 || $cantidad < 1 || $cantidad > 10000) throw ApiException::make('Producto o cantidad inválidos',422);
             $agrupados[$id] = ($agrupados[$id] ?? 0) + $cantidad;
             if ($agrupados[$id] > 10000) throw ApiException::make('Cantidad fuera del límite',422);
         }
@@ -276,7 +277,7 @@ final class IngresosController extends Controller
         if ($agrupados) {
             $ids = array_keys($agrupados);
             $marks = implode(',',array_fill(0,count($ids),'?'));
-            foreach (Db::all("SELECT id,tipo,stock,controla_stock,nombre,precio_venta,precio_alquiler FROM productos WHERE id IN ($marks) ORDER BY id FOR UPDATE",$ids) as $p) $productos[(int)$p['id']]=$p;
+            foreach (Db::all("SELECT id,tipo,stock,controla_stock,nombre,precio_venta,precio_alquiler,duracion_minutos FROM productos WHERE activo=1 AND id IN ($marks) ORDER BY id FOR UPDATE",$ids) as $p) $productos[(int)$p['id']]=$p;
             foreach ($agrupados as $id=>$cantidad) {
                 $p=$productos[$id] ?? null;
                 if (!$p) throw ApiException::make('Producto no encontrado',422);
@@ -352,6 +353,7 @@ final class IngresosController extends Controller
 
         // El adelanto de la reserva cuenta como ya pagado, y por sí solo marca la
         // cuenta como pagada por anticipado aunque no se haya cobrado nada más.
+        $adelantoReserva=0;
         if (!empty($input['reserva_id'])) {
             $adelantoReserva = (float) Db::col('SELECT adelanto FROM reservas WHERE id = ?', [$input['reserva_id']]);
             if ($adelantoReserva > 0) {
@@ -416,32 +418,22 @@ final class IngresosController extends Controller
 
             $precio = ($prod['tipo'] === 'ALQUILER') ? (float) $prod['precio_alquiler'] : (float) $prod['precio_venta'];
 
-            Db::insert('
-                INSERT INTO consumos (ingreso_id, producto_id, cantidad, precio_unitario, tipo, estado_alquiler, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, NOW())
-            ', [
-                $ingresoId,
-                $item['producto_id'],
-                $item['cantidad'],
-                $precio,
-                $prod['tipo'],
-                ($prod['tipo'] === 'ALQUILER') ? 'EN_USO' : null,
-            ]);
-
-            // Aquí el descuento de stock NO mira ni ubicación ni categoría: es la
-            // cuarta variante de las reglas de D-4, distinta de las tres de
-            // ConsumosController.
-            if ((bool) $prod['controla_stock']) {
-                Db::run('UPDATE productos SET stock = stock - ? WHERE id = ?',
-                    [(int) $item['cantidad'], $item['producto_id']]);
+            if ($prod['tipo']==='SERVICIO') {
+                InventarioService::sesiones((int)$ingresoId,$prod,(int)$item['cantidad'],(string)($prod['precio_venta'] ?? '0.00'),(int)($prod['duracion_minutos'] ?? 60),Actor::autenticado());
+            } else {
+                $consumoId=Db::insert('INSERT INTO consumos (ingreso_id, producto_id, cantidad, precio_unitario, tipo, estado_alquiler, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())',[$ingresoId,$item['producto_id'],$item['cantidad'],$precio,$prod['tipo'],$prod['tipo']==='ALQUILER'?'EN_USO':null]);
+                InventarioService::salida((int)$consumoId,(int)$ingresoId,$prod,(int)$item['cantidad'],Actor::autenticado());
             }
         }
 
         // 6. Vínculo con la reserva: la pone EN_USO, crea el consumo de servicio
         // y deja el temporizador listo para arrancar.
         if (!empty($input['reserva_id'])) {
-            $this->vincularReserva($input['reserva_id'], $ingresoId);
+            $this->vincularReserva($input['reserva_id'], $ingresoId, (float)$adelantoReserva);
         }
+
+        // Clasifica todos los consumos iniciales y el servicio de reserva con la misma suma exacta.
+        (new ConsumosController())->updateIngresoTotals((int)$ingresoId);
 
         // 7. Boleta, si hubo pago anticipado.
         if ($pagosSeparados && $pagoAnticipado && $montoPagadoInicio > 0) {
@@ -465,12 +457,18 @@ final class IngresosController extends Controller
     }
 
     /** Enlaza una reserva con la cuenta recién abierta. */
-    private function vincularReserva(mixed $reservaId, mixed $ingresoId): void
+    private function vincularReserva(mixed $reservaId, mixed $ingresoId, float $adelantoEsperado): void
     {
         $reserva = Db::one('SELECT * FROM reservas WHERE id = ?', [$reservaId]);
         if (!$reserva) {
             return;
         }
+        $recursoBloqueado=Db::one('SELECT id,gestionado_servicio FROM recursos WHERE id=? FOR UPDATE',[$reserva['recurso_id']]);
+        if (!$recursoBloqueado) throw ApiException::make('Recurso no encontrado',409);
+        $actual=Db::one('SELECT * FROM reservas WHERE id=? FOR UPDATE',[$reservaId]);
+        if (!$actual || (int)$actual['recurso_id']!==(int)$reserva['recurso_id'] || !in_array($actual['estado'],['PENDIENTE','CONFIRMADA'],true) || $actual['ingreso_id']!==null) throw ApiException::make('La reserva ya fue utilizada o cambió',409);
+        if (abs((float)$actual['adelanto']-$adelantoEsperado)>0.001) throw ApiException::make('El adelanto de la reserva cambió; actualice',409);
+        $reserva=$actual;
 
         // Aforo del recurso. Ojo: cuenta servicios activos SIN filtrar por fecha,
         // así que un servicio no finalizado de otro día también ocupa plaza.
@@ -478,16 +476,19 @@ final class IngresosController extends Controller
         $capacidad = (int) ($recursoData['capacidad_maxima'] ?? 1);
         $nombreRecurso = $recursoData['nombre'] ?? 'Recurso';
 
-        $ocupado = (int) Db::col("
-            SELECT COUNT(*) FROM servicios_activos
-            WHERE recurso_id = ? AND estado != 'FINALIZADO'
-        ", [$reserva['recurso_id']]);
+        $gestionado=(bool)$recursoBloqueado['gestionado_servicio'];
+        if ($gestionado) {
+            $capacidad=1;
+            $ocupado=count(Db::all("SELECT id FROM servicios_activos WHERE recurso_id=? AND estado NOT IN ('PENDIENTE','FINALIZADO') AND hora_fin_estimada>NOW() FOR UPDATE",[$reserva['recurso_id']]));
+        } else {
+            $ocupado=(int)Db::col("SELECT COUNT(*) FROM servicios_activos WHERE recurso_id=? AND estado!='FINALIZADO'",[$reserva['recurso_id']]);
+        }
 
         if ($ocupado >= $capacidad) {
             throw new \Exception("El servicio '$nombreRecurso' ya alcanzó su CAPACIDAD MÁXIMA ($capacidad). No puede iniciar otra estadía hasta que se libere un espacio.");
         }
 
-        Db::run("UPDATE reservas SET estado = 'EN_USO', ingreso_id = ? WHERE id = ?", [$ingresoId, $reservaId]);
+        if (Db::run("UPDATE reservas SET estado='EN_USO',ingreso_id=? WHERE id=? AND ingreso_id IS NULL AND estado IN ('PENDIENTE','CONFIRMADA')",[$ingresoId,$reservaId])!==1) throw ApiException::make('La reserva ya fue utilizada',409);
 
         // Producto de servicio cableado por id: 26 para jacuzzi, 25 para todo lo
         // demás. Si alguien borra o renumera esos productos, el consumo apunta a
@@ -496,14 +497,14 @@ final class IngresosController extends Controller
         $productoId = (strpos(strtoupper((string) $tipoRecurso), 'JACUZZI') !== false) ? 26 : 25;
 
         $consumoId = Db::insert("
-            INSERT INTO consumos (ingreso_id, producto_id, tipo, cantidad, precio_unitario)
-            VALUES (?, ?, 'SERVICIO', 1, ?)
+            INSERT INTO consumos (ingreso_id, producto_id, tipo, cantidad, precio_unitario, stock_origen)
+            VALUES (?, ?, 'SERVICIO', 1, ?, 'SIN_CONTROL')
         ", [$ingresoId, $productoId, $reserva['precio_total']]);
 
         Db::insert("
-            INSERT INTO servicios_activos (consumo_id, recurso_id, ingreso_id, hora_inicio, hora_fin_estimada, duracion_original, estado)
-            VALUES (?, ?, ?, NULL, NULL, ?, 'PENDIENTE')
-        ", [$consumoId, $reserva['recurso_id'], $ingresoId, $reserva['duracion_minutos']]);
+            INSERT INTO servicios_activos (consumo_id, recurso_id, ingreso_id, hora_inicio, hora_fin_estimada, duracion_original, estado, reserva_origen_id)
+            VALUES (?, ?, ?, NULL, NULL, ?, 'PENDIENTE', ?)
+        ", [$consumoId, $reserva['recurso_id'], $ingresoId, $reserva['duracion_minutos'], $reservaId]);
 
         Db::run('UPDATE ingresos SET subtotal_servicios = ? WHERE id = ?',
             [(float) $reserva['precio_total'], $ingresoId]);
@@ -861,23 +862,25 @@ final class IngresosController extends Controller
                     throw ApiException::make('Esta cuenta tiene pagos registrados. La anulación con devolución aún no está disponible.', 409);
                 }
 
+                // Los productos se bloquean en orden estable y cada reversión exige su salida original.
+                $refs=Db::all('SELECT id,producto_id FROM consumos WHERE ingreso_id=? ORDER BY producto_id,id',[$id]);
+                $ids=array_values(array_unique(array_map(fn($r)=>(int)$r['producto_id'],$refs)));
+                $productos=[];
+                if($ids){$marks=implode(',',array_fill(0,count($ids),'?'));foreach(Db::all("SELECT * FROM productos WHERE id IN ($marks) ORDER BY id FOR UPDATE",$ids) as $p)$productos[(int)$p['id']]=$p;}
+                $consumos=Db::all('SELECT * FROM consumos WHERE ingreso_id=? ORDER BY producto_id,id FOR UPDATE',[$id]);
+                foreach($consumos as $con){
+                    if($con['tipo']==='ALQUILER' && $con['estado_alquiler']==='EN_USO') throw ApiException::make('Reciba o registre la pérdida de los alquileres antes de anular',409);
+                    if($con['tipo']==='ALQUILER' && in_array($con['estado_alquiler'],['DEVUELTO','PERDIDO'],true)) continue;
+                    if(!isset($productos[(int)$con['producto_id']])) throw ApiException::make('Producto de consumo no encontrado',409);
+                    InventarioService::reponer($con,$productos[(int)$con['producto_id']],$responsable,'ANULACION');
+                    // Releer saldo después de cada movimiento bajo el mismo bloqueo.
+                    if($con['stock_origen']==='DESCONTADO') $productos[(int)$con['producto_id']]['stock']+=(int)$con['cantidad'];
+                }
+
                 Db::run(
                     'UPDATE boletas SET anulada = 1, motivo_anulacion = ?, anulada_por = ?, anulada_at = NOW() WHERE ingreso_id = ?',
                     [$motivo, $responsable, $id]
                 );
-
-                // Reposición de stock: aquí las categorías exentas son {3, 13, 4},
-                // otra combinación distinta de las de ConsumosController. Y esta
-                // sí consulta `productos.categoria_id`, que existe, así que a
-                // diferencia de `destroy()` no emite ningún aviso.
-                foreach (Db::all('SELECT producto_id, cantidad, tipo FROM consumos WHERE ingreso_id = ?', [$id]) as $con) {
-                    $prod = Db::one('SELECT controla_stock FROM productos WHERE id = ?', [$con['producto_id']]);
-
-                    if ($prod && (bool) $prod['controla_stock']) {
-                        Db::run('UPDATE productos SET stock = stock + ? WHERE id = ?',
-                            [(int) $con['cantidad'], $con['producto_id']]);
-                    }
-                }
 
                 Db::run("UPDATE servicios_activos SET estado = 'FINALIZADO' WHERE ingreso_id = ?", [$id]);
 

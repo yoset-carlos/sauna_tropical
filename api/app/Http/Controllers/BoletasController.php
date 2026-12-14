@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\ApiException;
 use App\Support\Actor;
+use App\Support\InventarioService;
 use App\Support\ControlLlaves;
 use App\Support\Db;
 use App\Support\Legacy;
@@ -73,6 +74,9 @@ final class BoletasController extends Controller
             throw ApiException::make('Datos de cobro incompletos', 422);
         }
 
+        if(array_key_exists('devolver_todo',$input) && !is_bool($input['devolver_todo'])) throw ApiException::make('La confirmación de devolución debe ser booleana',422);
+        if (!empty($input['devolver_todo']) && isset($input['prendas_confirmadas']) && !is_array($input['prendas_confirmadas'])) throw ApiException::make('Lista de prendas confirmadas inválida',422);
+
         /*
          * El interruptor de comprobante del modal de cobro.
          *
@@ -118,7 +122,7 @@ final class BoletasController extends Controller
                     throw ApiException::make('Ingreso no encontrado', 404);
                 }
 
-                if ($ingreso['estado'] === 'FINALIZADO' || $ingreso['estado'] === 'CERRADO') {
+                if (!in_array($ingreso['estado'], ['ACTIVO', 'PENDIENTE_PAGO', 'PENDIENTE_DEVOLUCION'], true)) {
                     throw ApiException::make('Este ingreso ya fue procesado anteriormente', 400);
                 }
 
@@ -126,10 +130,9 @@ final class BoletasController extends Controller
                 // validar pendientes, y se relee el ingreso para que el recuento
                 // de llaves de más abajo vea los valores nuevos.
                 if (!empty($input['devolver_todo']) && $ingreso['modalidad_llaves']==='NUMERACION') throw ApiException::make('Las llaves numeradas deben devolverse físicamente por asignación',422);
+                if (!empty($input['devolver_todo'])) InventarioService::devolverTodos((int)$ingreso['id'],Actor::autenticado(),$input['prendas_confirmadas']??[]);
                 if (!empty($input['devolver_todo'])) {
                     Db::run('UPDATE ingresos SET llaves_devueltas = llaves_entregadas WHERE id = ?', [$ingreso['id']]);
-                    Db::run("UPDATE consumos SET estado_alquiler = 'DEVUELTO' WHERE ingreso_id = ? AND tipo = 'ALQUILER' AND estado_alquiler = 'EN_USO'",
-                        [$ingreso['id']]);
 
                     $ingreso = Db::one('SELECT * FROM ingresos WHERE id = ?', [$input['ingreso_id']]);
                 }
@@ -146,9 +149,7 @@ final class BoletasController extends Controller
                 ", [$ingreso['id']]);
                 $hayPendientesAlquiler = $pendientesAlquiler > 0;
 
-                $permitirPendientes = !empty($input['permitir_pendientes']);
-
-                if ($hayPendientesAlquiler && !$permitirPendientes && empty($input['devolver_todo'])) {
+                if ($hayPendientesAlquiler) {
                     $msg = 'No se puede cobrar: ';
                     if ($hayPendientesKeys) {
                         $msg .= "$pendientesKeys llave(s) pendiente(s). ";
@@ -255,6 +256,17 @@ final class BoletasController extends Controller
                  */
                 $totalPagar = max(0, $totalBruto - (float) $ingreso['monto_pagado_inicio']);
 
+                // Una cuenta ya cobrada solo resuelve pendientes; no es un nuevo cobro.
+                if ($ingreso['estado'] === 'PENDIENTE_DEVOLUCION') {
+                    foreach (['monto_efectivo','monto_yape','monto_plin','monto_transferencia','monto_tarjeta'] as $campo) {
+                        if (!is_numeric($input[$campo] ?? 0) || (float)($input[$campo] ?? 0) != 0.0) throw ApiException::make('La cuenta ya fue cobrada; no se admite otro pago.',409);
+                    }
+                    if ($totalPagar > 0.005) throw ApiException::make('La cuenta ya tiene un comprobante y presenta un saldo nuevo. Se requiere una corrección antes de continuar.',409);
+                    ControlLlaves::finalizarSiCorresponde((int)$ingreso['id']);
+                    $estadoActual=Db::col('SELECT estado FROM ingresos WHERE id=?',[$ingreso['id']]);
+                    return ['boleta_id'=>null,'numero'=>null,'total'=>0,'boleta_generada'=>false,'estado'=>$estadoActual];
+                }
+
                 /*
                  * [A3] Quién cobra sale del token, no del cuerpo.
                  *
@@ -306,6 +318,7 @@ final class BoletasController extends Controller
 
                 $montoEfectivoInput = (float) ($input['monto_efectivo'] ?? 0);
                 $montoYape = (float) ($input['monto_yape'] ?? 0);
+                if ($ingreso['estado'] === 'PENDIENTE_DEVOLUCION' && ($montoEfectivoInput != 0 || $montoYape != 0)) throw ApiException::make('La cuenta ya fue cobrada; no se admite otro pago.',409);
                 if ($montoEfectivoInput < 0 || $montoYape < 0 || $montoYape > $totalPagar + 0.005) {
                     throw ApiException::make('Revise los importes: no pueden ser negativos ni pagar por Yape más que el saldo.', 422);
                 }
@@ -512,8 +525,6 @@ final class BoletasController extends Controller
                 Db::run("UPDATE servicios_activos SET estado = 'FINALIZADO' WHERE ingreso_id = ?", [$ingreso['id']]);
 
                 if ($nuevoEstado === 'FINALIZADO') {
-                    Db::run("UPDATE consumos SET estado_alquiler = 'DEVUELTO' WHERE ingreso_id = ? AND tipo = 'ALQUILER' AND estado_alquiler = 'EN_USO'",
-                        [$ingreso['id']]);
 
                     if (!empty($ingreso['reserva_id'])) {
                         Db::run("UPDATE reservas SET estado = 'COMPLETADA' WHERE id = ?", [$ingreso['reserva_id']]);
@@ -526,6 +537,7 @@ final class BoletasController extends Controller
                     'numero'          => null,
                     'total'           => $totalPagar,
                     'boleta_generada' => (bool) $boletaId,
+                    'estado'          => $nuevoEstado,
                 ];
             });
 
@@ -889,13 +901,14 @@ final class BoletasController extends Controller
                     WHEN co.tipo = 'SERVICIO' THEN CONCAT(p.nombre, ' (Servicio)')
                     ELSE p.nombre
                 END as descripcion,
-                co.cantidad,
+                co.*,
                 co.precio_unitario as precio
             FROM consumos co
             JOIN productos p ON co.producto_id = p.id
-            WHERE co.ingreso_id = ?
+            WHERE co.ingreso_id = ? ORDER BY co.id
         ", [$boleta['ingreso_id']]);
 
+        $otrosItems=array_map(static fn($row)=>['descripcion'=>$row['descripcion'],'cantidad'=>$row['cantidad'],'precio'=>$row['precio']], \App\Support\AgrupadorConsumos::agrupar($otrosItems));
         $items = array_merge($items, $otrosItems);
 
         if (!empty($boleta['detalle_perdidas'])) {
@@ -1168,6 +1181,24 @@ final class BoletasController extends Controller
             $this->exigirAdminSiLaCajaEstaCerrada($id);
 
             $nuevoTotal = \Illuminate\Support\Facades\DB::transaction(function () use ($id, $counts, $consumos) {
+                ControlLlaves::configuracion(true,true);
+                if(!Db::one('SELECT id FROM ingresos WHERE id=? FOR UPDATE',[$id])) throw ApiException::make('Ingreso no encontrado',404);
+                if(Db::col("SELECT COUNT(*) FROM consumos WHERE ingreso_id=? AND (stock_origen IS NOT NULL OR tipo='ALQUILER')",[$id])) throw ApiException::make('La edición de boleta no admite reemplazar consumos con historial de inventario',409);
+                $idsProductos = [];
+                foreach ($consumos as $item) {
+                    if (!is_array($item) || is_bool($item['producto_id'] ?? null) || filter_var($item['producto_id'] ?? null, FILTER_VALIDATE_INT) === false || (int)$item['producto_id'] < 1) throw ApiException::make('Consumo inválido',422);
+                    $idsProductos[] = (int)$item['producto_id'];
+                }
+                $idsProductos = array_values(array_unique($idsProductos)); sort($idsProductos);
+                $productosAjuste = [];
+                if ($idsProductos) {
+                    $marks = implode(',', array_fill(0, count($idsProductos), '?'));
+                    foreach (Db::all("SELECT id,tipo,controla_stock FROM productos WHERE id IN ($marks) ORDER BY id FOR UPDATE", $idsProductos) as $producto) $productosAjuste[(int)$producto['id']] = $producto;
+                }
+                foreach ($consumos as $item) {
+                    $producto = $productosAjuste[(int)$item['producto_id']] ?? null;
+                    if (!$producto || $producto['tipo'] === 'ALQUILER' || ($item['tipo'] ?? 'VENTA') === 'ALQUILER' || (bool)$producto['controla_stock']) throw ApiException::make('El editor no admite crear consumos con inventario o alquileres',409);
+                }
                 foreach (\App\Support\TarifasIngreso::catalogo() as $t) {
                     if (!$t['columna_legacy'] && !empty($counts[$t['clave']])) throw ApiException::make('Esta tarifa nueva solo se puede usar en cuentas nuevas.',409);
                 }

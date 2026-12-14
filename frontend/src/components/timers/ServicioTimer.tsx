@@ -31,7 +31,7 @@ export function ServicioTimer({ consumoId, showLabel = true, onExpire, onClick, 
             toast.success('Servicio iniciado');
             await refreshTimers();
         } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Error al iniciar servicio');
+            toast.error(error.response?.data?.error?.message || 'Error al iniciar servicio');
         } finally {
             setIsStarting(false);
         }

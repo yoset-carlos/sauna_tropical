@@ -1,0 +1,1814 @@
+--- a/api/app/Http/Controllers/IngresosController.php
++++ b/api/app/Http/Controllers/IngresosController.php
+@@ -9,28 +9,14 @@
+ use App\Support\Db;
+ use App\Support\Legacy;
+ use App\Support\TarifaColumnas;
++use App\Support\TarifasIngreso;
+ use Illuminate\Http\JsonResponse;
+ use Illuminate\Http\Request;
+ use Throwable;
+ 
+ /**
+- * Tarifas y cuentas de ingreso. El dominio de mayor riesgo de la migración.
+- *
+- * Tres cosas que hay que tener presentes antes de tocar nada:
+- *
+- * 1. **DDL en caliente.** Crear o editar una tarifa altera la tabla `ingresos`
+- *    en producción: añade columnas y reescribe la expresión GENERATED de
+- *    `total_personas`. Vive en `TarifaColumnas::sincronizar()` y nunca puede
+- *    ejecutarse dentro de una transacción (el DDL hace commit implícito).
+- *
+- * 2. **Columnas GENERATED.** `ingresos.total` y `ingresos.total_personas` no
+- *    aceptan escritura: incluirlas en un INSERT o UPDATE da error 3105.
+- *
+- * 3. **[D-0] El correlativo.** `ING-AAAA-NNNNN` se deriva de MAX, no de COUNT.
+- *    Es el único defecto que se corrigió durante la migración, con aprobación
+- *    explícita: con `COUNT(*)+1`, borrar un ingreso que no fuera el último
+- *    bloqueaba TODAS las aperturas de cuenta con un 1062. El detalle está en
+- *    `siguienteCodigoIngreso()`.
++ * Ingresos transaccionales con tarifas históricas y correlativos anuales.
++ * Las cuentas anteriores conservan sus columnas y valores originales.
+  */
+ final class IngresosController extends Controller
+ {
+@@ -39,7 +25,7 @@
+     /** GET /tarifas */
+     public function getTarifas(): JsonResponse
+     {
+-        return Legacy::success(Db::all('SELECT * FROM tarifas WHERE activo = 1'));
++        return Legacy::success(TarifasIngreso::catalogo());
+     }
+ 
+     /** POST /tarifas */
+@@ -51,6 +37,7 @@
+             throw ApiException::make('Categoría y precio son obligatorios', 422);
+         }
+ 
++        $this->validarTarifa($input);
+         try {
+             Db::insert('
+                 INSERT INTO tarifas (categoria, descripcion, precio, edad_minima, edad_maxima, activo)
+@@ -63,22 +50,7 @@
+                 isset($input['edad_maxima']) && $input['edad_maxima'] !== '' ? (int) $input['edad_maxima'] : null,
+             ]);
+ 
+-            // Fuera de cualquier transacción, siempre.
+-            TarifaColumnas::sincronizar();
+-
+-            /*
+-             * El `id` que devuelve este endpoint es SIEMPRE "0", y hay que
+-             * conservarlo.
+-             *
+-             * El legacy lee `lastInsertId()` aquí, después de `sincronizar()`, y
+-             * MySQL ya ha reseteado `mysql_insert_id()` a cero: basta con que la
+-             * conexión ejecute una sentencia que no genere AUTO_INCREMENT —el
+-             * `SELECT categoria FROM tarifas` de sincronizar, sin ir más lejos—
+-             * para perderlo. Ocurre incluso cuando no hay ningún ALTER.
+-             *
+-             * Capturar el id justo tras el INSERT devolvería el valor correcto y
+-             * ROMPERÍA el contrato, así que se lee tarde, igual que el original.
+-             */
++            // Alta de datos: no se modifica el esquema de ingresos.
+             return Legacy::success(['message' => 'Tarifa creada correctamente', 'id' => Db::ultimoId()]);
+         } catch (Throwable $e) {
+             throw $this->errorDeTarifa($e, 'Error al crear tarifa: ');
+@@ -94,6 +66,7 @@
+             throw ApiException::make('ID, categoría y precio son obligatorios', 422);
+         }
+ 
++        $this->validarTarifa($input);
+         try {
+             Db::run('
+                 UPDATE tarifas
+@@ -109,7 +82,7 @@
+                 (int) $input['id'],
+             ]);
+ 
+-            TarifaColumnas::sincronizar();
++
+ 
+             return Legacy::success(['message' => 'Tarifa actualizada correctamente']);
+         } catch (Throwable $e) {
+@@ -117,13 +90,7 @@
+         }
+     }
+ 
+-    /**
+-     * POST /tarifas/delete
+-     *
+-     * Borra la fila pero **no** la columna: `sincronizar()` solo añade. La
+-     * columna huérfana sigue sumando en `total_personas` con los valores
+-     * históricos, que es lo que evita que las cuentas antiguas cambien de cifra.
+-     */
++    /** Desactiva la tarifa, conservando su identidad para los históricos. */
+     public function deleteTarifa(Request $request): JsonResponse
+     {
+         $input = json_decode($request->getContent(), true);
+@@ -133,9 +100,9 @@
+         }
+ 
+         try {
+-            Db::run('DELETE FROM tarifas WHERE id = ?', [(int) $input['id']]);
+-
+-            TarifaColumnas::sincronizar();
++            Db::run('UPDATE tarifas SET activo=0 WHERE id = ?', [(int) $input['id']]);
++
++
+ 
+             return Legacy::success(['message' => 'Tarifa eliminada correctamente']);
+         } catch (Throwable $e) {
+@@ -152,6 +119,14 @@
+      * el original: Laravel envuelve la PDOException y el código puede llegar
+      * distinto, pero «Duplicate entry» sigue estando en el mensaje.
+      */
++    private function validarTarifa(array $input): void
++    {
++        $precio=$input['precio'] ?? null;
++        if (!is_numeric($precio) || !is_finite((float)$precio) || (float)$precio<0 || (float)$precio>99999999.99 || mb_strlen(trim((string)($input['categoria']??'')))>50) {
++            throw ApiException::make('Revise la categoría y el precio de la tarifa',422);
++        }
++    }
++
+     private function errorDeTarifa(Throwable $e, string $prefijo): ApiException
+     {
+         if ($e instanceof ApiException) {
+@@ -169,45 +144,31 @@
+ 
+     // ─────────────────────────────── Ingresos ───────────────────────────────
+ 
+-    /**
+-     * POST /ingresos — apertura de cuenta.
+-     *
+-     * El método más largo del sistema. Orden de operaciones, que importa:
+-     * cliente (busca o crea) → comprobación de cuenta activa → **transacción**
+-     * → tarifas y subtotal → correlativo → INSERT con reintento → consumos
+-     * iniciales → vínculo con la reserva → boleta si hubo pago anticipado.
+-     *
+-     * La comprobación de cuenta activa ocurre ANTES de abrir la transacción,
+-     * igual que en el legacy.
+-     */
++    /** Identidad, exclusión de cuenta activa y escrituras se confirman juntas. */
+     public function store(Request $request): JsonResponse
+     {
+         $input = json_decode($request->getContent(), true);
+ 
+         try {
+-            $clienteId = $this->resolverCliente($input);
+-
+-            // Un cliente no puede tener dos cuentas abiertas a la vez.
+-            if ($clienteId) {
+-                $activo = Db::one("SELECT id FROM ingresos WHERE cliente_id = ? AND estado = 'ACTIVO'", [$clienteId]);
+-                if ($activo) {
+-                    $nombreCliente = Db::col('SELECT nombre_completo FROM clientes WHERE id = ?', [$clienteId])
+-                        ?: 'El cliente';
+-                    throw ApiException::make(
+-                        "$nombreCliente ya tiene una cuenta ACTIVA. Debe cerrar la cuenta anterior antes de abrir una nueva.",
+-                        400
+-                    );
+-                }
+-            }
+-
+-            $resultado = \Illuminate\Support\Facades\DB::transaction(
+-                fn () => $this->crearIngreso($input, $clienteId),
+-                1 // reintentar duplicaría correlativos y boletas
+-            );
++            $resultado = \Illuminate\Support\Facades\DB::transaction(function () use ($input) {
++                if (!empty($input['cliente_nombre']) && empty($input['cliente_id'])) {
++                    $identidad = !empty($input['cliente_dni']) ? 'dni:'.trim($input['cliente_dni']) : 'nombre:'.mb_strtolower(trim($input['cliente_nombre']));
++                    Db::run('INSERT INTO ingreso_identidades (clave) VALUES (?) ON DUPLICATE KEY UPDATE clave=clave', [hash('sha256',$identidad)]);
++                }
++                $clienteId = $this->resolverCliente($input);
++                if ($clienteId) {
++                    $cliente = Db::one('SELECT id, nombre_completo FROM clientes WHERE id = ? FOR UPDATE',[$clienteId]);
++                    if (!$cliente) throw ApiException::make('Cliente no encontrado',404);
++                    $activo = Db::one("SELECT id FROM ingresos WHERE cliente_activo = ? LIMIT 1 FOR UPDATE",[$clienteId]);
++                    if ($activo) throw ApiException::make('El cliente ya tiene una cuenta ACTIVA. Cierre la cuenta anterior antes de abrir otra.',409);
++                }
++                return $this->crearIngreso($input,$clienteId);
++            }, 3);
+         } catch (ApiException $e) {
+             throw $e;
+         } catch (Throwable $e) {
+             report($e);
++            if (Db::codigoDriver($e) === 1062) throw ApiException::make('El registro ya existe. Actualice la cuenta e intente nuevamente.',409);
+             throw ApiException::make('Error al registrar ingreso: ' . Db::mensajeDriver($e), 500);
+         }
+ 
+@@ -258,13 +219,12 @@
+     /** Cuerpo transaccional de `store()`. */
+     private function crearIngreso(mixed $input, mixed $clienteId): array
+     {
+-        // 1. Tarifas vigentes y subtotal de acceso, columna a columna.
+-        $tarifaColMap = TarifaColumnas::mapaDePrecios();
+-
+-        $subtotalAcceso = 0;
+-        foreach ($tarifaColMap as $col => $precio) {
+-            $subtotalAcceso += (int) ($input[$col] ?? 0) * $precio;
+-        }
++        $llaves=filter_var($input['llaves_entregadas']??1,FILTER_VALIDATE_INT);
++        if ($llaves===false || $llaves<0 || $llaves>10000) throw ApiException::make('Cantidad de llaves inválida',422);
++        $detalleTarifas=TarifasIngreso::entrada($input);
++        $subtotalAcceso=0.0;
++        foreach ($detalleTarifas as $l) $subtotalAcceso+=(int)$l['cantidad']*(float)$l['precio_unitario'];
++        $subtotalAcceso=round($subtotalAcceso,2);
+ 
+         $pagoAnticipado = !empty($input['pago_anticipado']);
+         $sesionCajaId = null;
+@@ -296,18 +256,33 @@
+         }
+ 
+         // 2. Consumos iniciales: primero solo para calcular el total.
+-        $items = $input['consumos'] ?? [];
+-        $subtotalConsumos = 0;
+-        foreach ($items as $item) {
+-            $p = Db::one('SELECT precio_venta, precio_alquiler, tipo FROM productos WHERE id = ?',
+-                [$item['producto_id']]);
+-            if ($p) {
+-                $precio = ($p['tipo'] === 'ALQUILER') ? (float) $p['precio_alquiler'] : (float) $p['precio_venta'];
+-                $subtotalConsumos += $precio * (int) $item['cantidad'];
++        $agrupados = [];
++        foreach (($input['consumos'] ?? []) as $item) {
++            $id = filter_var($item['producto_id'] ?? null, FILTER_VALIDATE_INT);
++            $cantidad = filter_var($item['cantidad'] ?? null, FILTER_VALIDATE_INT);
++            if (!$id || !$cantidad || $id < 1 || $cantidad < 1 || $cantidad > 10000) throw ApiException::make('Producto o cantidad inválidos',422);
++            $agrupados[$id] = ($agrupados[$id] ?? 0) + $cantidad;
++            if ($agrupados[$id] > 10000) throw ApiException::make('Cantidad fuera del límite',422);
++        }
++        ksort($agrupados);
++        $items = []; $productos = []; $subtotalConsumos = 0;
++        if ($agrupados) {
++            $ids = array_keys($agrupados);
++            $marks = implode(',',array_fill(0,count($ids),'?'));
++            foreach (Db::all("SELECT id,tipo,stock,controla_stock,nombre,precio_venta,precio_alquiler FROM productos WHERE id IN ($marks) ORDER BY id FOR UPDATE",$ids) as $p) $productos[(int)$p['id']]=$p;
++            foreach ($agrupados as $id=>$cantidad) {
++                $p=$productos[$id] ?? null;
++                if (!$p) throw ApiException::make('Producto no encontrado',422);
++                if ($p['controla_stock'] && (int)$p['stock'] < $cantidad) throw ApiException::make("Stock insuficiente para '{$p['nombre']}'",422);
++                $precio=(float)($p['tipo']==='ALQUILER' ? $p['precio_alquiler'] : $p['precio_venta']);
++                $subtotalConsumos += $precio * $cantidad;
++                $items[]=['producto_id'=>$id,'cantidad'=>$cantidad];
+             }
+         }
+ 
++        $subtotalConsumos=round($subtotalConsumos,2);
+         $totalGeneral = $subtotalAcceso + $subtotalConsumos;
++        if (!is_finite($totalGeneral) || $totalGeneral > 99999999.99) throw ApiException::make('El importe supera el límite de la cuenta',422);
+ 
+         // 3. Reparto del pago. El vuelto se descuenta SOLO del efectivo, así que
+         // pagar de más en digital deja el excedente registrado como cobrado.
+@@ -378,29 +353,19 @@
+             }
+         }
+ 
+-        // 4. INSERT con la lista de columnas `cantidad_*` construida al vuelo a
+-        // partir de las tarifas activas.
+-        $cantidadCols = array_keys($tarifaColMap);
+-        $cantidadValues = array_map(
+-            static fn (string $col): int => (int) ($input[$col] ?? 0),
+-            $cantidadCols
+-        );
+-
+-        $colSql = implode(', ', array_map(static fn (string $c): string => "`$c`", $cantidadCols));
+-        $placeholders = implode(', ', array_fill(0, count($cantidadCols), '?'));
++        $cantidadValues = []; // Compatibilidad con la lista de argumentos del INSERT.
+ 
+         $codigo = $this->siguienteCodigoIngreso();
+ 
+         $sql = "
+             INSERT INTO ingresos (
+                 codigo, cliente_id, reserva_id,
+-                $colSql,
+                 llaves_entregadas, subtotal_acceso, subtotal_consumos,
+                 usuario_id, estado,
+                 pagado_inicio, monto_pagado_inicio, pagos_separados,
+                 monto_efectivo, monto_yape, monto_plin, monto_transferencia, monto_tarjeta,
+                 created_at, fecha_ingreso
+-            ) VALUES (?, ?, ?, $placeholders, ?, ?, ?, ?, 'ACTIVO', ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
++            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVO', ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+         ";
+ 
+         /*
+@@ -419,7 +384,7 @@
+                     [$codigo, $clienteId, $input['reserva_id'] ?? null],
+                     $cantidadValues,
+                     [
+-                        $input['llaves_entregadas'] ?? 1, $subtotalAcceso, $subtotalConsumos,
++                        $llaves, $subtotalAcceso, $subtotalConsumos,
+                         $input['usuario_id'] ?? 1,
+                         $pagoAnticipado ? 1 : 0, $montoPagadoInicio, $pagosSeparados ? 1 : 0,
+                         $montoEfectivo, $montoYape, $montoPlin, $montoTransferencia, $montoTarjeta,
+@@ -434,39 +399,11 @@
+             }
+         }
+ 
+-        if ($pagosSeparados) {
+-            $categorias = [];
+-            foreach (Db::all('SELECT categoria FROM tarifas WHERE activo = 1') as $tarifa) {
+-                $categorias[TarifaColumnas::paraCategoria($tarifa['categoria'])] = $tarifa['categoria'];
+-            }
+-            foreach ($tarifaColMap as $col => $precio) {
+-                $cantidad = (int) ($input[$col] ?? 0);
+-                if ($cantidad > 0) {
+-                    Db::insert('INSERT INTO ingreso_acceso_detalles (ingreso_id, descripcion, cantidad, precio) VALUES (?, ?, ?, ?)',
+-                        [$ingresoId, 'ACCESO ' . strtoupper($categorias[$col]), $cantidad, $precio]);
+-                }
+-            }
+-        }
++        TarifasIngreso::guardar((int)$ingresoId,$detalleTarifas);
+ 
+         // 5. Consumos iniciales, ahora de verdad.
+         foreach ($items as $item) {
+-            // `FOR UPDATE` bloquea la fila del producto: es el ÚNICO sitio del
+-            // sistema que serializa la lectura de stock.
+-            $prod = Db::one(
+-                'SELECT id, tipo, stock, controla_stock, nombre, precio_venta, precio_alquiler FROM productos WHERE id = ? FOR UPDATE',
+-                [$item['producto_id']]
+-            );
+-
+-            if (!$prod) {
+-                continue;
+-            }
+-
+-            if ((bool) $prod['controla_stock'] && (int) $prod['stock'] < (int) $item['cantidad']) {
+-                throw ApiException::make(
+-                    "Stock insuficiente para '{$prod['nombre']}'. Disponibles: {$prod['stock']}",
+-                    422
+-                );
+-            }
++            $prod = $productos[(int) $item['producto_id']];
+ 
+             $precio = ($prod['tipo'] === 'ALQUILER') ? (float) $prod['precio_alquiler'] : (float) $prod['precio_venta'];
+ 
+@@ -667,6 +604,16 @@
+                 $ingreso = Db::one('SELECT * FROM ingresos WHERE id = ? FOR UPDATE', [$ingresoId]);
+                 if (!$ingreso) {
+                     throw ApiException::make('Ingreso no encontrado', 404);
++                }
++
++                if (!empty($ingreso['tarifas_normalizadas'])) {
++                    if (!in_array($ingreso['estado'],['ACTIVO','PENDIENTE_PAGO'],true)) throw ApiException::make('La cuenta ya no admite cambios de entradas',409);
++                    return TarifasIngreso::ajustar($ingreso,$input);
++                }
++                foreach (TarifasIngreso::catalogo() as $t) {
++                    if (!isset($input[$t['clave']])) continue;
++                    if (!$t['columna_legacy'] && (float)$input[$t['clave']]!==0.0) throw ApiException::make('Esta tarifa nueva solo se puede añadir a cuentas nuevas.',409);
++                    $input[$t['clave_legacy']]=$input[$t['clave']];
+                 }
+ 
+                 $tarifaColMap = TarifaColumnas::mapaDePrecios();
+@@ -767,7 +714,7 @@
+      */
+     public function getActivos(): JsonResponse
+     {
+-        return Legacy::success(Db::all("
++        return Legacy::success(TarifasIngreso::hidratar(Db::all("
+             SELECT
+                 i.*,
+                 COALESCE(c.nombre_completo, r.nombre_temporal, 'Cliente General') as cliente_nombre,
+@@ -785,7 +732,7 @@
+             WHERE i.fecha_ingreso >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+             AND i.estado IN ('ACTIVO', 'PENDIENTE_PAGO', 'PENDIENTE_DEVOLUCION')
+             ORDER BY i.fecha_ingreso DESC, i.id DESC
+-        "));
++        ")));
+     }
+ 
+     /** POST /ingresos/devolver-llaves */
+@@ -797,18 +744,29 @@
+             throw ApiException::make('Datos incompletos', 422);
+         }
+ 
+-        $cantidad = (int) $input['cantidad'];
++        $validada = filter_var($input['cantidad'], FILTER_VALIDATE_INT);
++        $cantidad = $validada === false ? 0 : (int) $validada;
+         if ($cantidad <= 0) {
+             throw ApiException::make('La cantidad debe ser mayor a 0', 400);
+         }
+ 
+         try {
+             $devueltas = \Illuminate\Support\Facades\DB::transaction(function () use ($input, $cantidad) {
+-                $ingreso = Db::one('SELECT * FROM ingresos WHERE id = ?', [$input['ingreso_id']]);
++                $ingreso = Db::one('SELECT * FROM ingresos WHERE id = ? FOR UPDATE', [$input['ingreso_id']]);
+                 if (!$ingreso) {
+                     throw ApiException::make('Ingreso no encontrado', 404);
+                 }
+ 
++                if (!in_array($ingreso['estado'],['ACTIVO','PENDIENTE_PAGO','PENDIENTE_DEVOLUCION'],true)) throw ApiException::make('La cuenta no admite devoluciones de llaves',409);
++                $clave=$input['operacion_id'] ?? null;
++                if ($clave !== null) {
++                    if (!is_string($clave) || !preg_match('/^[a-zA-Z0-9-]{8,64}$/',$clave)) throw ApiException::make('Identificador de devolución inválido',422);
++                    $previa=Db::one('SELECT cantidad,resultado FROM ingreso_operaciones WHERE ingreso_id=? AND clave=? AND tipo=?',[$ingreso['id'],$clave,'LLAVES']);
++                    if ($previa) {
++                        if ((int)$previa['cantidad'] !== $cantidad) throw ApiException::make('La operación ya existe con otra cantidad',409);
++                        return (int)$previa['resultado'];
++                    }
++                }
+                 $currentDevueltas = (int) $ingreso['llaves_devueltas'];
+                 $totalEntregadas = (int) $ingreso['llaves_entregadas'];
+ 
+@@ -819,6 +777,7 @@
+                 $newDevueltas = $currentDevueltas + $cantidad;
+                 Db::run('UPDATE ingresos SET llaves_devueltas = ? WHERE id = ?', [$newDevueltas, $ingreso['id']]);
+ 
++                if ($clave !== null) Db::insert('INSERT INTO ingreso_operaciones (ingreso_id,clave,tipo,cantidad,resultado) VALUES (?,?,?,?,?)',[$ingreso['id'],$clave,'LLAVES',$cantidad,$newDevueltas]);
+                 return $newDevueltas;
+             }, 1);
+         } catch (ApiException $e) {
+@@ -1007,6 +966,21 @@
+         ]);
+     }
+ 
++    /** Identidad mínima autorizada y estado ACTIVO en una sola consulta. */
++    public function identificar(Request $request): JsonResponse
++    {
++        $dni=(string)$request->query('dni','');
++        if (!preg_match('/^[0-9]{8}$/',$dni)) throw ApiException::make('DNI debe tener 8 dígitos',422);
++        $fila=Db::one("SELECT c.id,c.dni,c.nombre_completo,c.es_academia,i.id AS ingreso_id,i.codigo,i.fecha_ingreso
++            FROM clientes c LEFT JOIN ingresos i ON i.cliente_activo=c.id
++            WHERE c.dni=? LIMIT 1",[$dni]);
++        if (!$fila) return Legacy::success(['cliente'=>null,'ingreso'=>null]);
++        return Legacy::success([
++            'cliente'=>array_intersect_key($fila,array_flip(['id','dni','nombre_completo','es_academia'])),
++            'ingreso'=>$fila['ingreso_id'] ? ['id'=>$fila['ingreso_id'],'codigo'=>$fila['codigo'],'fecha_ingreso'=>$fila['fecha_ingreso']] : null,
++        ]);
++    }
++
+     /** GET /ingresos/check-status?cliente_id=N */
+     public function checkStatus(Request $request): JsonResponse
+     {
+@@ -1028,36 +1002,9 @@
+         ]);
+     }
+ 
+-    /**
+-     * Siguiente código correlativo de ingreso (ING-AAAA-NNNNN).
+-     *
+-     * [D-0] Sustituye a `COUNT(*)+1`, que era una bomba de relojería: la columna
+-     * `codigo` es UNIQUE, así que en cuanto se borraba un ingreso que no fuera el
+-     * último, el siguiente COUNT+1 apuntaba a un código ya existente y TODA
+-     * apertura de cuenta fallaba con «1062 Duplicate entry». Recepción quedaba
+-     * bloqueada sin poder registrar a nadie.
+-     *
+-     * SOBRE EL AÑO: el MAX se toma sobre TODOS los ingresos, no por año, para
+-     * conservar exactamente la semántica actual. El código original contaba
+-     * globalmente y solo estampaba `date('Y')` como prefijo, de modo que el 1 de
+-     * enero la numeración continúa (…-01710 pasa a ING-2027-01711) en vez de
+-     * reiniciarse. Filtrar por año cambiaría ese comportamiento sin que nadie lo
+-     * haya pedido.
+-     *
+-     * El REGEXP descarta códigos con formato inesperado: uno solo malformado
+-     * podría disparar el MAX y saltarse miles de números.
+-     *
+-     * Idéntico byte a byte al parche ya aplicado en el legacy, que es lo que
+-     * permite al harness comparar los dos lados.
+-     */
++    /** Serie ING por año de America/Lima; contador transaccional. */
+     private function siguienteCodigoIngreso(): string
+     {
+-        $siguiente = (int) Db::col(
+-            "SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(codigo, '-', -1) AS UNSIGNED)), 0) + 1
+-             FROM ingresos
+-             WHERE codigo REGEXP '^ING-[0-9]{4}-[0-9]+$'"
+-        );
+-
+-        return 'ING-' . date('Y') . '-' . str_pad((string) $siguiente, 5, '0', STR_PAD_LEFT);
++        return \App\Support\CorrelativoIngreso::siguiente();
+     }
+ }
+--- a/api/app/Http/Controllers/ConsumosController.php
++++ b/api/app/Http/Controllers/ConsumosController.php
+@@ -35,10 +35,16 @@
+             throw ApiException::make('Datos incompletos para el consumo (requiere ingreso_id o reserva_id)', 422);
+         }
+ 
++        if (filter_var($input['cantidad'], FILTER_VALIDATE_INT) === false || (int)$input['cantidad'] < 1 || (int)$input['cantidad'] > 10000) throw ApiException::make('Cantidad inválida',422);
++
+         try {
+             $consumoId = \Illuminate\Support\Facades\DB::transaction(function () use ($input) {
++                if (!empty($input['ingreso_id'])) {
++                    $cuenta=Db::one('SELECT estado FROM ingresos WHERE id=? FOR UPDATE',[$input['ingreso_id']]);
++                    if (!$cuenta || !in_array($cuenta['estado'],['ACTIVO','PENDIENTE_PAGO'],true)) throw ApiException::make('La cuenta no admite consumos nuevos',409);
++                }
+                 // 1. Obtener datos del producto
+-                $producto = Db::one('SELECT * FROM productos WHERE id = ?', [$input['producto_id']]);
++                $producto = Db::one('SELECT * FROM productos WHERE id = ? FOR UPDATE', [$input['producto_id']]);
+ 
+                 if (!$producto) {
+                     throw ApiException::make('Producto no encontrado', 404);
+--- a/api/app/Http/Controllers/BoletasController.php
++++ b/api/app/Http/Controllers/BoletasController.php
+@@ -836,8 +836,13 @@
+         $items = [];
+         $accessItems = [];
+ 
+-        if (!empty($boleta['pagos_separados'])) {
++        if (!empty($boleta['tarifas_normalizadas'])) {
++            $accessItems=\App\Support\TarifasIngreso::lineas((int)$boleta['ingreso_id']);
++        } elseif (!empty($boleta['pagos_separados'])) {
+             $accessItems = Db::all('SELECT descripcion, cantidad, precio FROM ingreso_acceso_detalles WHERE ingreso_id = ? ORDER BY id', [$boleta['ingreso_id']]);
++        } elseif (array_key_exists('tarifas_normalizadas',$boleta)) {
++            // El total antiguo sí se conoce; sus precios unitarios no se inventan.
++            $accessItems=[];
+         } else foreach ($tarifasList as $t) {
+             $key = TarifaColumnas::paraCategoria($t['categoria']);
+             $qty = (int) ($boleta[$key] ?? 0);
+@@ -1104,8 +1109,8 @@
+         }
+ 
+         $counts = [];
+-        foreach (Db::all('SELECT categoria FROM tarifas WHERE activo = 1') as $t) {
+-            $key = TarifaColumnas::paraCategoria($t['categoria']);
++        foreach (\App\Support\TarifasIngreso::catalogo() as $t) {
++            $key = $t['clave_legacy'];
+             $counts[$key] = (int) ($ingreso[$key] ?? 0);
+         }
+ 
+@@ -1145,6 +1150,9 @@
+             $this->exigirAdminSiLaCajaEstaCerrada($id);
+ 
+             $nuevoTotal = \Illuminate\Support\Facades\DB::transaction(function () use ($id, $counts, $consumos) {
++                foreach (\App\Support\TarifasIngreso::catalogo() as $t) {
++                    if (!$t['columna_legacy'] && !empty($counts[$t['clave']])) throw ApiException::make('Esta tarifa nueva solo se puede usar en cuentas nuevas.',409);
++                }
+                 $tarifaColMap = TarifaColumnas::mapaDePrecios();
+ 
+                 $newAcceso = 0;
+@@ -1288,7 +1296,8 @@
+      */
+     private function exigirAdminSiLaCajaEstaCerrada(mixed $ingresoId): void
+     {
+-        $separados = Db::one('SELECT pagos_separados, monto_pagado_inicio FROM ingresos WHERE id = ?', [$ingresoId]);
++        $separados = Db::one('SELECT pagos_separados, monto_pagado_inicio, tarifas_normalizadas FROM ingresos WHERE id = ?', [$ingresoId]);
++        if (!empty($separados['tarifas_normalizadas'])) throw ApiException::make('Esta cuenta utiliza tarifas históricas. La corrección de comprobantes requiere conciliación de pagos.',409);
+         if (!empty($separados['pagos_separados']) && (float) $separados['monto_pagado_inicio'] > 0) {
+             throw ApiException::make('Esta cuenta tiene pagos registrados. La corrección y devolución de estos pagos aún no está disponible.', 409);
+         }
+--- a/api/app/Http/Controllers/DashboardController.php
++++ b/api/app/Http/Controllers/DashboardController.php
+@@ -73,7 +73,7 @@
+         $cuentas = Db::one("
+             SELECT
+                 COUNT(*) as cuentas,
+-                SUM(total_personas) as personas
++                SUM(COALESCE(personas_detalle,total_personas)) as personas
+             FROM ingresos
+             WHERE estado = 'ACTIVO'
+             AND fecha_ingreso >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+--- a/api/app/Http/Controllers/ProductoController.php
++++ b/api/app/Http/Controllers/ProductoController.php
+@@ -37,6 +37,12 @@
+             WHERE p.activo = 1
+             ORDER BY p.nombre ASC
+         "));
++    }
++
++    /** Catálogo mínimo del formulario de ingreso; los demás consumidores conservan /productos. */
++    public function paraIngreso(): JsonResponse
++    {
++        return Legacy::success(Db::all('SELECT id,nombre,tipo,precio_venta,precio_alquiler,stock,controla_stock FROM productos WHERE activo=1 ORDER BY nombre'));
+     }
+ 
+     /** GET /productos/alertas */
+--- a/api/app/Support/Sunat/ArmadorBoleta.php
++++ b/api/app/Support/Sunat/ArmadorBoleta.php
+@@ -202,7 +202,18 @@
+         $tarifas = Db::all('SELECT categoria, precio FROM tarifas WHERE activo = 1');
+         $accesos = [];
+ 
+-        foreach ($tarifas as $tarifa) {
++        if (!empty($ingreso['tarifas_normalizadas'])) {
++            foreach (\App\Support\TarifasIngreso::lineas((int)$ingreso['id']) as $linea) {
++                $accesos[]=['codigo'=>'ACC-'.$linea['tarifa_id'],'descripcion'=>$linea['descripcion'],'unidad'=>'ZZ','cantidad'=>(int)$linea['cantidad'],'precio_unitario'=>(float)$linea['precio_unitario']];
++            }
++        } elseif (array_key_exists('tarifas_normalizadas',$ingreso)) {
++            // Los históricos sin precio unitario conservan su subtotal conocido.
++            if (!empty($ingreso['pagos_separados'])) {
++                foreach (Db::all('SELECT descripcion,cantidad,precio FROM ingreso_acceso_detalles WHERE ingreso_id=? ORDER BY id',[$ingreso['id']]) as $linea) {
++                    $accesos[]=['codigo'=>'ACCESO','descripcion'=>$linea['descripcion'],'unidad'=>'ZZ','cantidad'=>(int)$linea['cantidad'],'precio_unitario'=>(float)$linea['precio']];
++                }
++            }
++        } else foreach ($tarifas as $tarifa) {
+             $columna = TarifaColumnas::paraCategoria($tarifa['categoria']);
+             $cantidad = (int) ($ingreso[$columna] ?? 0);
+ 
+--- a/api/app/Support/TarifaColumnas.php
++++ b/api/app/Support/TarifaColumnas.php
+@@ -184,8 +184,8 @@
+     public static function mapaDePrecios(): array
+     {
+         $mapa = [];
+-        foreach (Db::all('SELECT categoria, precio FROM tarifas WHERE activo = 1') as $t) {
+-            $mapa[self::paraCategoria((string) $t['categoria'])] = (float) $t['precio'];
++        foreach (Db::all('SELECT m.columna, t.precio FROM tarifas t JOIN tarifa_claves_legacy m ON m.tarifa_id=t.id WHERE t.activo=1') as $t) {
++            $mapa[$t['columna']] = (float) $t['precio'];
+         }
+ 
+         return $mapa;
+--- a/api/routes/api.php
++++ b/api/routes/api.php
+@@ -114,6 +114,7 @@
+  * consulta que viola ONLY_FULL_GROUP_BY y la creación de usuarios con bcrypt.
+  */
+ Route::get('/productos', [ProductoController::class, 'index']);
++Route::get('/productos/ingreso', [ProductoController::class, 'paraIngreso'])->middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA');
+ Route::get('/productos/alertas', [ProductoController::class, 'alertas'])->middleware(RequiereRol::class . ':ADMINISTRADOR,GERENTE,RECEPCIONISTA');
+ Route::post('/productos', [ProductoController::class, 'store']);
+ Route::post('/productos/update', [ProductoController::class, 'update']);
+@@ -261,6 +262,7 @@
+ });
+ 
+ Route::get('/ingresos/activos', [IngresosController::class, 'getActivos']);
++Route::get('/ingresos/identificar', [IngresosController::class, 'identificar'])->middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA');
+ Route::get('/ingresos/check-status', [IngresosController::class, 'checkStatus']);
+ Route::post('/ingresos', [IngresosController::class, 'store']);
+ Route::post('/ingresos/agregar-personas', [IngresosController::class, 'addPersonas']);
+--- a/frontend/src/pages/ingresos/NewIngresoPage.tsx
++++ b/frontend/src/pages/ingresos/NewIngresoPage.tsx
+@@ -477,9 +477,9 @@
+     });
+ 
+     const { data: productos } = useQuery({
+-        queryKey: ['productos'],
++        queryKey: ['productos', 'ingreso'],
+         queryFn: async () => {
+-            const res = await api.get('/productos');
++            const res = await api.get('/productos/ingreso');
+             return res.data.data || [];
+         },
+     });
+@@ -490,7 +490,7 @@
+         setCantidades(prev => {
+             if (Object.keys(prev).length) return prev;
+             const init: Record<string, number> = {};
+-            tarifas.forEach((t: any) => { init[tarifaToKey(t.categoria)] = 0; });
++            tarifas.forEach((t: any) => { init[(t.clave || tarifaToKey(t.categoria))] = 0; });
+             return init;
+         });
+     }, [tarifas]);
+@@ -520,35 +520,35 @@
+         nombreRef.current?.select();
+     }, []);
+ 
+-    const verificarCuentaAbierta = useCallback(async (id: number) => {
+-        try {
+-            const { data } = await api.get(`/ingresos/check-status?cliente_id=${id}`);
+-            setCuentaPrevia(data.data?.has_active ? data.data.ingreso : null);
+-        } catch {
+-            /* Backend revalida al registrar */
+-        }
+-    }, []);
+-
+     const resolverDni = useCallback(async (valor: string) => {
+         const token = ++dniToken.current;
+         setDniEstado('buscando');
++        setClienteId(null);
++        setNombre('');
+         setCuentaPrevia(null);
+ 
+         try {
+-            const local = await api.get(`/clientes/search?q=${valor}`);
++            const local = await api.get(`/ingresos/identificar?dni=${valor}`);
+             if (token !== dniToken.current) return;
+ 
+-            const exacto = (local.data.data || []).find((c: any) => c.dni === valor);
++            const exacto = local.data.data?.cliente;
+             if (exacto) {
+                 setClienteId(exacto.id);
+                 setNombre(exacto.nombre_completo || '');
+                 setDniEstado('ok');
+ 
+                 if (exacto.es_academia) {
+-                    setCantidades(prev => ({ ...prev, cantidad_adultos: 0, cantidad_academia: 1 }));
++                    setCantidades(prev => {
++                        const next = { ...prev };
++                        (tarifas || []).forEach((t: any) => {
++                            if (t.clave_legacy === 'cantidad_adultos') next[t.clave] = 0;
++                            if (t.clave_legacy === 'cantidad_academia') next[t.clave] = 1;
++                        });
++                        return next;
++                    });
+                     toast.success('Cliente de academia: tarifa ajustada');
+                 }
+-                verificarCuentaAbierta(exacto.id);
++                setCuentaPrevia(local.data.data?.ingreso || null);
+                 return;
+             }
+ 
+@@ -566,7 +566,7 @@
+             setDniEstado('sin_datos');
+             enfocarNombre();
+         }
+-    }, [verificarCuentaAbierta, enfocarNombre]);
++    }, [enfocarNombre, tarifas]);
+ 
+     const onDniChange = (valor: string) => {
+         const limpio = valor.replace(/\D/g, '').slice(0, 8);
+@@ -629,7 +629,7 @@
+ 
+     // --- Totales -------------------------------------------------------------
+     const totalPersonas = useMemo(() => (tarifas || []).reduce((sum: number, t: any) => {
+-        const qty = cantidades[tarifaToKey(t.categoria)] || 0;
++        const qty = cantidades[(t.clave || tarifaToKey(t.categoria))] || 0;
+         return sum + qty * (parseFloat(t.precio) || 0);
+     }, 0), [tarifas, cantidades]);
+ 
+@@ -652,6 +652,7 @@
+     // --- Registro ------------------------------------------------------------
+     const registrar = useCallback(async () => {
+         if (enviando) return;
++        if (dniEstado === 'buscando') { toast.error('Espera a que termine la búsqueda del DNI'); return; }
+ 
+         if (totalPax === 0 && consumos.length === 0) {
+             toast.error('Agrega al menos una persona o un consumo');
+@@ -706,7 +707,7 @@
+         }
+     }, [
+         enviando, totalPax, consumos, cantidades, clienteId, nombre, dni, reservaId,
+-        llaves, pagaAhora, metodo, adelanto, user, navigate, queryClient,
++        llaves, pagaAhora, metodo, adelanto, user, navigate, queryClient, dniEstado, dniEstado,
+     ]);
+ 
+     // --- Teclado -------------------------------------------------------------
+@@ -743,7 +744,7 @@
+ 
+                     // Para restar (Shift/Alt/Numpad) o si no está enfocado en input, ejecutar cambio de tarifa
+                     e.preventDefault();
+-                    cambiarCantidad(tarifaToKey(tarifas[index].categoria), delta);
++                    cambiarCantidad((tarifas[index].clave || tarifaToKey(tarifas[index].categoria)), delta);
+                     return;
+                 }
+             }
+@@ -965,7 +966,7 @@
+                     }`}
+                 >
+                     {(tarifas || []).map((t: any, i: number) => {
+-                        const key = tarifaToKey(t.categoria);
++                        const key = (t.clave || tarifaToKey(t.categoria));
+                         return (
+                             <ContadorTarifa
+                                 key={t.id}
+--- a/frontend/src/components/ingresos/AddPersonasModal.tsx
++++ b/frontend/src/components/ingresos/AddPersonasModal.tsx
+@@ -41,7 +41,7 @@
+         if (isOpen && currentData && tarifas) {
+             const initial: Record<string, number> = {};
+             tarifas.forEach((t: any) => {
+-                const key = tarifaToKey(t.categoria);
++                const key = (t.clave || tarifaToKey(t.categoria));
+                 initial[key] = parseInt(currentData[key] || 0);
+             });
+             initial['cantidad_candados'] = parseInt(currentData.llaves_entregadas || 0);
+@@ -62,7 +62,7 @@
+ 
+         const deltas: Record<string, number> = {};
+         tarifas.forEach((t: any) => {
+-            const key = tarifaToKey(t.categoria);
++            const key = (t.clave || tarifaToKey(t.categoria));
+             const current = parseInt(currentData[key] || 0);
+             const delta = (counts[key] || 0) - current;
+             if (delta !== 0) deltas[key] = delta;
+@@ -94,7 +94,7 @@
+     };
+ 
+     const dynamicCategories = (tarifas || []).map((t: any) => ({
+-        key: tarifaToKey(t.categoria),
++        key: (t.clave || tarifaToKey(t.categoria)),
+         label: t.categoria,
+         sub: `S/ ${Number(t.precio).toFixed(2)}`
+     }));
+--- a/frontend/src/components/cuentas/CheckoutModal.tsx
++++ b/frontend/src/components/cuentas/CheckoutModal.tsx
+@@ -94,7 +94,7 @@
+             const res = await api.get('/ingresos/activos');
+             return res.data.data.find((i: any) => i.id === initialIngreso.id) || initialIngreso;
+         },
+-        refetchInterval: 2000,
++        refetchInterval: 5000,
+     });
+ 
+     const { data: consumos } = useQuery({
+@@ -180,6 +180,7 @@
+             queryClient.invalidateQueries({ queryKey: ['inicio-graficos'] });
+             queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
+             queryClient.invalidateQueries({ queryKey: ['low-stock-alerts'] });
++            queryClient.invalidateQueries({ queryKey: ['productos'] });
+ 
+             if (res.data.data.boleta_id) {
+                 setBoletaEmitida(res.data.data.boleta_id);
+@@ -196,13 +197,18 @@
+         },
+     });
+ 
++    const keyReturnOperation = useRef<{ ingreso: number; id: string } | null>(null);
+     const returnKeyMutation = useMutation({
+-        mutationFn: () =>
+-            api.post('/ingresos/devolver-llaves', {
+-                ingreso_id: ingreso.id,
+-                cantidad: 1,
+-            }),
++        mutationFn: () => {
++            if (!keyReturnOperation.current || keyReturnOperation.current.ingreso !== initialIngreso.id) {
++                keyReturnOperation.current = { ingreso: initialIngreso.id, id: (globalThis.crypto?.randomUUID?.() || 'llave-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)) };
++            }
++            return api.post('/ingresos/devolver-llaves', {
++                ingreso_id: initialIngreso.id, cantidad: 1, operacion_id: keyReturnOperation.current.id,
++            });
++        },
+         onSuccess: () => {
++            keyReturnOperation.current = null;
+             queryClient.invalidateQueries({ queryKey: ['ingreso_checkout'] });
+             queryClient.invalidateQueries({ queryKey: ['activos'] });
+             toast.success('Llave devuelta');
+@@ -226,6 +232,7 @@
+             queryClient.invalidateQueries({ queryKey: ['consumos_checkout'] });
+             queryClient.invalidateQueries({ queryKey: ['timers', 'operativos'] });
+             queryClient.invalidateQueries({ queryKey: ['low-stock-alerts'] });
++            queryClient.invalidateQueries({ queryKey: ['productos'] });
+             queryClient.invalidateQueries({ queryKey: ['activos'] });
+             queryClient.invalidateQueries({ queryKey: ['ingreso_checkout'] });
+             toast.success('Item eliminado de la cuenta');
+@@ -681,17 +688,20 @@
+                             </div>
+ 
+                             <div className="p-2.5 max-h-[260px] overflow-y-auto custom-scrollbar space-y-1">
+-                                {(tarifas || [])
+-                                    .map((t: any) => ({
+-                                        l: t.categoria,
+-                                        k: tarifaToKey(t.categoria),
++                                {(ingreso.tarifas_normalizadas
++                                    ? (ingreso.tarifas_aplicadas || []).map((t: any) => ({
++                                        l: t.descripcion, k: 'tarifa_' + t.tarifa_id,
++                                        p: Number(t.precio_unitario), c: Number(t.cantidad),
++                                    }))
++                                    : (tarifas || []).map((t: any) => ({
++                                        l: t.categoria, k: (t.clave || tarifaToKey(t.categoria)),
+                                         p: parseFloat(t.precio) || 0,
+-                                        c: parseInt(ingreso[tarifaToKey(t.categoria)] || 0),
+-                                    }))
++                                        c: parseInt(ingreso[(t.clave || tarifaToKey(t.categoria))] || 0),
++                                    })))
+                                     .filter((x: LineaPersonas) => x.c > 0)
+-                                    .map((item: LineaPersonas) => (
++                                    .map((item: LineaPersonas, indice: number) => (
+                                         <div
+-                                            key={item.k}
++                                            key={item.k + '-' + indice}
+                                             className="px-2.5 py-1.5 flex justify-between items-center gap-3 rounded-xl hover:bg-sauna-control transition-colors text-xs"
+                                         >
+                                             <div className="flex items-center gap-2.5 min-w-0">
+--- a/frontend/src/components/ingresos/DetalleIngresoModal.tsx
++++ b/frontend/src/components/ingresos/DetalleIngresoModal.tsx
+@@ -1,3 +1,4 @@
++import { useRef } from 'react';
+ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+ import { useState } from 'react';
+ import { Modal, Button, Badge, Spinner } from '../ui';
+@@ -47,12 +48,18 @@
+     // 3. Obtener Timers de este ingreso
+     const timers = timersPorIngreso.get(Number(ingresoId)) ?? [];
+ 
++    const keyReturnOperation = useRef<{ ingreso: number; id: string } | null>(null);
+     const returnKeyMutation = useMutation({
+-        mutationFn: () => api.post('/ingresos/devolver-llaves', {
+-            ingreso_id: ingresoId,
+-            cantidad: 1
+-        }),
++        mutationFn: () => {
++            if (!keyReturnOperation.current || keyReturnOperation.current.ingreso !== ingresoId) {
++                keyReturnOperation.current = { ingreso: ingresoId, id: (globalThis.crypto?.randomUUID?.() || 'llave-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)) };
++            }
++            return api.post('/ingresos/devolver-llaves', {
++                ingreso_id: ingresoId, cantidad: 1, operacion_id: keyReturnOperation.current.id,
++            });
++        },
+         onSuccess: () => {
++            keyReturnOperation.current = null;
+             queryClient.invalidateQueries({ queryKey: ['ingreso'] });
+             queryClient.invalidateQueries({ queryKey: ['activos'] });
+             toast.success('Llave devuelta');
+--- a/frontend/src/components/cuentas/ConsumoModal.tsx
++++ b/frontend/src/components/cuentas/ConsumoModal.tsx
+@@ -71,6 +71,7 @@
+             queryClient.invalidateQueries({ queryKey: ['activos'] });
+             queryClient.invalidateQueries({ queryKey: ['timers', 'operativos'] });
+             queryClient.invalidateQueries({ queryKey: ['low-stock-alerts'] });
++            queryClient.invalidateQueries({ queryKey: ['productos'] });
+ 
+             // Store the created ID for potential deletion
+             const newId = res.data?.data?.id;
+@@ -112,6 +113,7 @@
+             queryClient.invalidateQueries({ queryKey: ['activos'] });
+             queryClient.invalidateQueries({ queryKey: ['timers', 'operativos'] });
+             queryClient.invalidateQueries({ queryKey: ['low-stock-alerts'] });
++            queryClient.invalidateQueries({ queryKey: ['productos'] });
+             toast.success('Consumo eliminado', { icon: '🗑️' });
+             setIsAdding(false);
+         },
+--- a/frontend/src/components/reportes/AjusteAdminModal.tsx
++++ b/frontend/src/components/reportes/AjusteAdminModal.tsx
+@@ -649,7 +649,7 @@
+ 
+                                         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                                             {(tarifas || []).map((t: any) => {
+-                                                const key = tarifaToKey(t.categoria);
++                                                const key = (t.clave_legacy || tarifaToKey(t.categoria));
+                                                 const val = counts[key] || 0;
+                                                 const configs: Record<string, any> = {
+                                                     cantidad_ninos: { label: 'Niños', icon: Baby, color: 'text-sky-600' },
+--- /dev/null
++++ b/api/app/Support/TarifasIngreso.php
+@@ -0,0 +1,193 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Support;
++
++use App\Exceptions\ApiException;
++
++/** Una tarifa conserva su identidad aunque cambie su nombre o precio. */
++final class TarifasIngreso
++{
++    public static function catalogo(): array
++    {
++        return array_map(static function (array $t): array {
++            $t['clave'] = 'tarifa_'.$t['id'];
++            $t['clave_legacy'] = $t['columna_legacy'] ?? $t['clave'];
++
++            return $t;
++        }, Db::all('SELECT t.id,t.categoria,t.descripcion,t.precio,t.edad_minima,t.edad_maxima,t.activo,m.columna AS columna_legacy FROM tarifas t LEFT JOIN tarifa_claves_legacy m ON m.tarifa_id=t.id WHERE t.activo=1 ORDER BY t.id'));
++    }
++
++    public static function entrada(array $input): array
++    {
++        $catalogo = self::catalogo();
++        $lines = [];
++        $seen = [];
++        foreach ($catalogo as $t) {
++            $seen[$t['clave_legacy']] = ($seen[$t['clave_legacy']] ?? 0) + 1;
++        }
++        foreach ($catalogo as $t) {
++            $key = $t['clave'];
++            $old = $t['clave_legacy'];
++            $raw = $input[$key] ?? $input[$old] ?? 0;
++            $qty = filter_var($raw, FILTER_VALIDATE_INT);
++            if ($qty === false || $qty < 0 || $qty > 10000) {
++                throw ApiException::make('Cantidad de entradas inválida', 422);
++            }
++            if (! isset($input[$key]) && $qty > 0 && $seen[$old] > 1) {
++                throw ApiException::make('Seleccione la tarifa por su identificador', 422);
++            }
++            if ($qty > 0) {
++                $lines[] = ['tarifa_id' => (int) $t['id'], 'descripcion' => 'ACCESO '.mb_strtoupper($t['categoria']), 'cantidad' => $qty, 'precio_unitario' => $t['precio']];
++            }
++        }
++        $valid = array_column($catalogo, 'clave');
++        foreach ($input as $key => $value) {
++            if (str_starts_with((string) $key, 'tarifa_') && ! in_array($key, $valid, true) && (float) $value !== 0.0) {
++                throw ApiException::make('La tarifa ya no está disponible', 422);
++            }
++        }
++
++        return $lines;
++    }
++
++    public static function guardar(int $id, array $lines): void
++    {
++        foreach ($lines as $l) {
++            Db::insert('INSERT INTO ingreso_detalles_tarifas (ingreso_id,tarifa_id,descripcion,cantidad,precio_unitario) VALUES (?,?,?,?,?)',
++                [$id, $l['tarifa_id'], $l['descripcion'], $l['cantidad'], $l['precio_unitario']]);
++        }
++        Db::run('UPDATE ingresos SET tarifas_normalizadas=1, personas_detalle=? WHERE id=?', [array_sum(array_column($lines, 'cantidad')), $id]);
++    }
++
++    public static function lineas(int $id): array
++    {
++        return Db::all('SELECT id,tarifa_id,descripcion,cantidad,precio_unitario,precio_unitario AS precio FROM ingreso_detalles_tarifas WHERE ingreso_id=? ORDER BY id', [$id]);
++    }
++
++    public static function hidratar(array $cuentas): array
++    {
++        if (! $cuentas) {
++            return [];
++        }
++        $ids = array_column(array_filter($cuentas, static fn ($i) => ! empty($i['tarifas_normalizadas'])), 'id');
++        $by = [];
++        if ($ids) {
++            $marks = implode(',', array_fill(0, count($ids), '?'));
++            foreach (Db::all("SELECT id,ingreso_id,tarifa_id,descripcion,cantidad,precio_unitario FROM ingreso_detalles_tarifas WHERE ingreso_id IN ($marks) ORDER BY id", $ids) as $l) {
++                $by[$l['ingreso_id']][] = $l;
++            }
++        }
++        $cat = self::catalogo();
++        foreach ($cuentas as &$i) {
++            foreach ($cat as $t) {
++                $i[$t['clave']] = empty($i['tarifas_normalizadas']) ? (int) ($i[$t['clave_legacy']] ?? 0) : 0;
++            }
++            if (! empty($i['tarifas_normalizadas'])) {
++                $i['total_personas'] = (int) $i['personas_detalle'];
++                $i['tarifas_aplicadas'] = $by[$i['id']] ?? [];
++                foreach ($i['tarifas_aplicadas'] as $l) {
++                    $i['tarifa_'.$l['tarifa_id']] = ($i['tarifa_'.$l['tarifa_id']] ?? 0) + (int) $l['cantidad'];
++                }
++            }
++        }
++        unset($i);
++
++        return $cuentas;
++    }
++
++    /** Se llama con el ingreso bloqueado y dentro de su transacción. */
++    public static function ajustar(array $i, array $input): array
++    {
++        $catalogo = self::catalogo();
++        $by = [];
++        foreach ($catalogo as $t) {
++            $by[$t['clave']] = $t;
++            if (! isset($by[$t['clave_legacy']])) {
++                $by[$t['clave_legacy']] = $t;
++            }
++        }
++        $lines = self::lineas((int) $i['id']);
++        foreach ($lines as $l) {
++            $key = 'tarifa_'.$l['tarifa_id'];
++            if (! isset($by[$key])) {
++                $by[$key] = ['id' => $l['tarifa_id'], 'activo' => 0];
++            }
++        }
++        $cambiadas = [];
++        foreach ($input as $key => $raw) {
++            if (! str_starts_with((string) $key, 'tarifa_') && ! str_starts_with((string) $key, 'cantidad_')) {
++                continue;
++            }
++            if ($key === 'cantidad_candados') {
++                continue;
++            }
++            $delta = filter_var($raw, FILTER_VALIDATE_INT);
++            if ($delta === false || abs($delta) > 10000) {
++                throw ApiException::make('Cantidad de entradas inválida', 422);
++            }
++            if ($delta === 0) {
++                continue;
++            }
++            $t = $by[$key] ?? null;
++            if (! $t) {
++                throw ApiException::make('Tarifa no encontrada', 422);
++            }
++            if (isset($cambiadas[$t['id']])) {
++                throw ApiException::make('Tarifa repetida en el ajuste', 422);
++            }
++            $cambiadas[$t['id']] = true;
++            if ($delta > 0) {
++                if (empty($t['activo'])) {
++                    throw ApiException::make('La tarifa está desactivada', 422);
++                }
++                self::guardarLinea((int) $i['id'], $t, $delta);
++            } else {
++                $restantes = -$delta;
++                foreach (array_reverse($lines) as $l) {
++                    if ((int) $l['tarifa_id'] !== (int) $t['id']) {
++                        continue;
++                    }
++                    $n = min($restantes, (int) $l['cantidad']);
++                    if ($n === (int) $l['cantidad']) {
++                        Db::run('DELETE FROM ingreso_detalles_tarifas WHERE id=?', [$l['id']]);
++                    } else {
++                        Db::run('UPDATE ingreso_detalles_tarifas SET cantidad=cantidad-? WHERE id=?', [$n, $l['id']]);
++                    }
++                    $restantes -= $n;
++                    if ($restantes === 0) {
++                        break;
++                    }
++                }
++                if ($restantes > 0) {
++                    throw ApiException::make('No se pueden quitar más entradas de las registradas', 422);
++                }
++            }
++        }
++        $tot = Db::one('SELECT COALESCE(SUM(cantidad),0) personas,COALESCE(SUM(cantidad*precio_unitario),0) acceso FROM ingreso_detalles_tarifas WHERE ingreso_id=?', [$i['id']]);
++        if ((float) $tot['acceso'] > 99999999.99) {
++            throw ApiException::make('El acceso supera el importe permitido', 422);
++        }
++        $nuevo = (float) $tot['acceso'] + (float) $i['subtotal_consumos'] + (float) $i['subtotal_servicios'] - (float) $i['descuento'] + (float) $i['penalidad'];
++        if ($nuevo < (float) $i['monto_pagado_inicio'] - 0.005) {
++            throw ApiException::make('El cambio deja un importe por devolver; revise los pagos antes de quitar entradas.', 409);
++        }
++        $deltaLlaves = filter_var($input['cantidad_candados'] ?? 0, FILTER_VALIDATE_INT);
++        if ($deltaLlaves === false || abs($deltaLlaves) > 10000) {
++            throw ApiException::make('Cantidad de llaves inválida', 422);
++        }
++        $llaves = (int) $i['llaves_entregadas'] + $deltaLlaves;
++        if ($llaves < (int) $i['llaves_devueltas']) {
++            throw ApiException::make('Las llaves entregadas no pueden ser menos que las devueltas', 422);
++        }
++        Db::run('UPDATE ingresos SET personas_detalle=?,subtotal_acceso=?,llaves_entregadas=? WHERE id=?', [$tot['personas'], $tot['acceso'], $llaves, $i['id']]);
++
++        return ['id' => $i['id'], 'costo_adicional' => (float) $tot['acceso'] - (float) $i['subtotal_acceso']];
++    }
++
++    private static function guardarLinea(int $id, array $t, int $cantidad): void
++    {
++        Db::insert('INSERT INTO ingreso_detalles_tarifas (ingreso_id,tarifa_id,descripcion,cantidad,precio_unitario) VALUES (?,?,?,?,?)',[$id, $t['id'], 'ACCESO '.mb_strtoupper($t['categoria']), $cantidad, $t['precio']]);
++    }
++}
+--- /dev/null
++++ b/api/app/Support/CorrelativoIngreso.php
+@@ -0,0 +1,21 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Support;
++
++final class CorrelativoIngreso
++{
++    public static function siguiente(?int $anio = null): string
++    {
++        $anio ??= (int) now('America/Lima')->format('Y');
++        Db::run("INSERT INTO ingreso_correlativos (serie,anio,ultimo) VALUES ('ING',?,0) ON DUPLICATE KEY UPDATE ultimo=ultimo", [$anio]);
++        $ultimo = (int) Db::col("SELECT ultimo FROM ingreso_correlativos WHERE serie='ING' AND anio=? FOR UPDATE", [$anio]);
++        if ($ultimo >= 9999999999) {
++            throw new \RuntimeException('Correlativo fuera del formato admitido');
++        }
++        Db::run("UPDATE ingreso_correlativos SET ultimo=? WHERE serie='ING' AND anio=?", [$ultimo + 1, $anio]);
++
++        return 'ING-'.$anio.'-'.str_pad((string) ($ultimo + 1), 5, '0', STR_PAD_LEFT);
++    }
++}
+--- /dev/null
++++ b/api/database/migrations/2026_12_09_010000_modulo03_ingresos.php
+@@ -0,0 +1,85 @@
++<?php
++
++declare(strict_types=1);
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        $db = DB::connection();
++        if ($db->selectOne("SELECT cliente_id FROM ingresos WHERE estado='ACTIVO' AND cliente_id IS NOT NULL GROUP BY cliente_id HAVING COUNT(*)>1 LIMIT 1")) {
++            throw new RuntimeException('Existen cuentas ACTIVAS duplicadas; conciliar antes de migrar.');
++        }
++        if (! Schema::hasColumn('ingresos', 'tarifas_normalizadas')) {
++            Schema::table('ingresos', static function (Blueprint $t): void {
++                $t->boolean('tarifas_normalizadas')->default(false);
++                $t->unsignedInteger('personas_detalle')->nullable();
++                $t->integer('cliente_activo')->nullable()->storedAs("CASE WHEN estado = 'ACTIVO' THEN cliente_id ELSE NULL END");
++                $t->unique('cliente_activo', 'uq_ingreso_cliente_activo');
++            });
++        }
++        if (! Schema::hasTable('ingreso_detalles_tarifas')) {
++            Schema::create('ingreso_detalles_tarifas', static function (Blueprint $t): void {
++                $t->bigIncrements('id');
++                $t->integer('ingreso_id');
++                $t->integer('tarifa_id')->nullable();
++                $t->string('descripcion', 255);
++                $t->unsignedInteger('cantidad');
++                $t->decimal('precio_unitario', 10, 2);
++                $t->index(['ingreso_id', 'tarifa_id']);
++                $t->foreign('ingreso_id')->references('id')->on('ingresos')->restrictOnDelete();
++                $t->foreign('tarifa_id')->references('id')->on('tarifas')->restrictOnDelete();
++            });
++        }
++        if (! Schema::hasTable('tarifa_claves_legacy')) {
++            Schema::create('tarifa_claves_legacy', static function (Blueprint $t): void {
++                $t->integer('tarifa_id')->primary();
++                $t->string('columna', 100);
++                $t->foreign('tarifa_id')->references('id')->on('tarifas')->restrictOnDelete();
++            });
++            foreach ($db->select('SELECT id,categoria FROM tarifas') as $tarifa) {
++                $db->insert('INSERT INTO tarifa_claves_legacy (tarifa_id,columna) VALUES (?,?)', [
++                    $tarifa->id, \App\Support\TarifaColumnas::paraCategoria($tarifa->categoria),
++                ]);
++            }
++        }
++
++        if (! Schema::hasTable('ingreso_identidades')) {
++            Schema::create('ingreso_identidades', static function (Blueprint $t): void {
++                $t->string('clave', 64)->primary();
++            });
++        }
++        if (! Schema::hasTable('ingreso_operaciones')) {
++            Schema::create('ingreso_operaciones', static function (Blueprint $t): void {
++                $t->bigIncrements('id');
++                $t->integer('ingreso_id');
++                $t->string('clave', 64);
++                $t->string('tipo', 20);
++                $t->unsignedInteger('cantidad');
++                $t->unsignedInteger('resultado');
++                $t->timestamp('created_at')->useCurrent();
++                $t->unique(['ingreso_id', 'clave']);
++            });
++        }
++        if (! Schema::hasTable('ingreso_correlativos')) {
++            Schema::create('ingreso_correlativos', static function (Blueprint $t): void {
++                $t->string('serie', 8);
++                $t->unsignedSmallInteger('anio');
++                $t->unsignedBigInteger('ultimo')->default(0);
++                $t->primary(['serie', 'anio']);
++            });
++            $db->statement("INSERT INTO ingreso_correlativos (serie,anio,ultimo)
++                SELECT 'ING', CAST(SUBSTRING(codigo,5,4) AS UNSIGNED), MAX(CAST(SUBSTRING_INDEX(codigo,'-',-1) AS UNSIGNED))
++                FROM ingresos WHERE codigo REGEXP '^ING-[0-9]{4}-[0-9]+$' GROUP BY SUBSTRING(codigo,5,4)");
++        }
++    }
++
++    public function down(): void
++    {
++        throw new RuntimeException('Se conservan los datos. Revertir requiere exportar y conciliar las cuentas nuevas; usar el procedimiento documentado.');
++    }
++};
+--- /dev/null
++++ b/api/tests/Feature/IdentificacionIngresoTest.php
+@@ -0,0 +1,67 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Tests\Feature;
++
++use App\Models\Usuario;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Http;
++use Tests\TestCase;
++
++final class IdentificacionIngresoTest extends TestCase
++{
++    protected function setUp(): void
++    {
++        parent::setUp();
++        DB::statement('CREATE TABLE roles (id INTEGER PRIMARY KEY,nombre TEXT,activo INTEGER)');
++        DB::statement('CREATE TABLE usuario_roles (usuario_id INTEGER,rol_id INTEGER)');
++        DB::statement('CREATE TABLE clientes (id INTEGER PRIMARY KEY,dni TEXT,nombre_completo TEXT,es_academia INTEGER,telefono TEXT)');
++        DB::statement('CREATE TABLE ingresos (id INTEGER PRIMARY KEY,cliente_activo INTEGER,codigo TEXT,fecha_ingreso TEXT)');
++        DB::insert("INSERT INTO roles VALUES(1,'RECEPCIONISTA',1),(2,'COCINA',1)");
++        DB::insert('INSERT INTO usuario_roles VALUES(9701,1),(9702,2)');
++        DB::insert("INSERT INTO clientes VALUES(1,'91919191','Cliente QA',0,'privado')");
++        Http::preventStrayRequests();
++    }
++
++    private function usuario(int $id): void
++    {
++        $u = new Usuario;
++        $u->id = $id;
++        $this->actingAs($u, 'api');
++    }
++
++    public function test_identificar_exige_sesion_y_rol_de_recepcion(): void
++    {
++        $this->getJson('/ingresos/identificar?dni=91919191')->assertStatus(401);
++        $this->usuario(9702);
++        $this->getJson('/ingresos/identificar?dni=91919191')->assertStatus(403);
++        $this->getJson('/productos/ingreso')->assertStatus(403);
++        Http::assertNothingSent();
++    }
++
++    public function test_una_respuesta_local_entrega_cliente_y_cuenta_sin_proveedor_externo(): void
++    {
++        $this->usuario(9701);
++        DB::insert("INSERT INTO ingresos VALUES(8,1,'ING-2026-00008','2026-12-09 00:00:00')");
++        $res = $this->getJson('/ingresos/identificar?dni=91919191')->assertOk()->assertJsonPath('data.ingreso.id', 8);
++        $this->assertSame(['id', 'dni', 'nombre_completo', 'es_academia'], array_keys($res->json('data.cliente')));
++        $this->assertArrayNotHasKey('telefono', $res->json('data.cliente'));
++        Http::assertNothingSent();
++    }
++
++    public function test_cliente_sin_cuenta_y_dni_desconocido(): void
++    {
++        $this->usuario(9701);
++        $this->getJson('/ingresos/identificar?dni=91919191')->assertOk()->assertJsonPath('data.ingreso', null)->assertJsonPath('data.cliente.id', 1);
++        $this->getJson('/ingresos/identificar?dni=91919192')->assertOk()->assertJsonPath('data.cliente', null);
++        Http::assertNothingSent();
++    }
++
++    public function test_rechaza_dni_invalido(): void
++    {
++        $this->usuario(9701);
++        $this->getJson('/ingresos/identificar?dni=abc')->assertStatus(422);
++        Http::assertNothingSent();
++    }
++}
+--- /dev/null
++++ b/api/tools/contract/modulo03_concurrencia.py
+@@ -0,0 +1,61 @@
++"""Pruebas reales con procesos PHP independientes contra sauna_m03_qa solamente."""
++import subprocess, json, base64, time, os, pathlib, statistics
++ROOT=pathlib.Path(__file__).resolve().parents[2]
++MYSQL=r"C:\laragon\bin\mysql\mariadb-10.11.18-winx64\bin\mysql.exe"
++def sql(q):
++    p=subprocess.run([MYSQL,"--host=127.0.0.1","--port=3306","--user=root","--database=sauna_m03_qa","--batch","--skip-column-names","--raw","-e",q],capture_output=True,text=True,check=True)
++    return p.stdout.strip()
++assert sql("SELECT DATABASE()")=="sauna_m03_qa"
++def call(action,payload,target=0):
++    encoded=base64.b64encode(json.dumps(payload).encode()).decode()
++    return subprocess.Popen(["php","tools/contract/modulo03_worker.php",action,encoded,str(target)],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
++def collect(p):
++    out,err=p.communicate(timeout=45)
++    if p.returncode or err: raise RuntimeError(err or out)
++    return json.loads(out)
++def parallel(jobs):
++    target=time.time()+5
++    ps=[call(a,p,target)for a,p in jobs]
++    return [collect(p)for p in ps]
++def single(a,p): return collect(call(a,p))
++results={}
++# Last-unit race uses both writers: initial account and later kitchen consumption.
++sql("UPDATE productos SET controla_stock=1,stock=1 WHERE id=1")
++existing=single("ingreso",{"cantidad_adultos":1,"llaves_entregadas":2})
++assert existing["status"]==201,existing
++ing=existing["body"]["data"]["id"]
++rows=parallel([("ingreso",{"cantidad_adultos":1,"consumos":[{"producto_id":1,"cantidad":1}]}),("consumo",{"ingreso_id":ing,"producto_id":1,"cantidad":1})])
++assert sorted(x["status"]for x in rows)==[201,422],rows
++assert sql("SELECT stock FROM productos WHERE id=1")=="0"
++results["M03-T01"]={"statuses":[x["status"]for x in rows],"stock":0}
++# Same customer simultaneous and distinct clients.
++cliente=int(sql("INSERT INTO clientes(dni,nombre_completo) VALUES(NULL,'M03 QA simultaneo'); SELECT LAST_INSERT_ID()"))
++rows=parallel([("ingreso",{"cliente_id":cliente,"cantidad_adultos":1})]*2)
++assert sorted(x["status"]for x in rows)==[201,409],rows
++assert sql(f"SELECT COUNT(*) FROM ingresos WHERE cliente_id={cliente} AND estado='ACTIVO'")=="1"
++# New identity/DNI created concurrently must not create two clients.
++dni="93"+str(time.time_ns()%1000000).zfill(6)
++rows=parallel([("ingreso",{"cliente_nombre":"M03 QA identidad nueva","cliente_dni":dni,"cantidad_adultos":1})]*2)
++assert sorted(x["status"]for x in rows)==[201,409],rows
++assert sql(f"SELECT COUNT(*) FROM clientes WHERE dni='{dni}'")=="1"
++results["M03-T02"]={"same_client":[201,409],"new_dni":[201,409]}
++rows=parallel([("ingreso",{"cantidad_adultos":1,"llaves_entregadas":0})for _ in range(20)])
++assert all(x["status"]==201 for x in rows),rows
++codes=[x["body"]["data"]["codigo"]for x in rows]
++assert len(set(codes))==20
++results["M03-T03"]={"successful":20,"unique_codes":20,"codes":codes,"p50_ms":statistics.median(x["ms"]for x in rows),"p95_ms":sorted(x["ms"]for x in rows)[18]}
++rows=parallel([("llaves",{"ingreso_id":ing,"cantidad":1,"operacion_id":"m03-llave-uno"}),("llaves",{"ingreso_id":ing,"cantidad":1,"operacion_id":"m03-llave-dos"})])
++assert all(x["status"]==200 for x in rows),rows
++assert sql(f"SELECT llaves_devueltas FROM ingresos WHERE id={ing}")=="2"
++extra=single("llaves",{"ingreso_id":ing,"cantidad":1})
++assert extra["status"]==400,extra
++results["M03-T04"]={"valid_returns":2,"extra_status":400}
++# Warm measurements, same operation and products as baseline. Every measured write is rolled back.
++sql("UPDATE productos SET stock=100 WHERE id IN (1,2,3,4,5,6,7,397,405,406)")
++for n in [1,10]:
++    ids=[1,2,3,4,5,6,7,397,405,406][:n]
++    samples=[single("medir-ingreso",{"cantidad_adultos":1,"consumos":[{"producto_id":i,"cantidad":1}for i in ids]})for _ in range(20)]
++    assert all(x["status"]==201 and x["product_reads"]==1 for x in samples),samples
++    results[f"performance_{n}"]={"samples":20,"p50_ms":statistics.median(x["ms"]for x in samples),"p95_ms":sorted(x["ms"]for x in samples)[18],"product_reads":1,"sql_statements":samples[-1]["queries"],"writes":samples[-1]["writes"]}
++print(json.dumps(results,ensure_ascii=False,indent=2))
++(ROOT/"tools/contract/modulo03_resultados.json").write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding="utf-8")
+--- /dev/null
++++ b/api/tools/contract/modulo03_mediciones.json
+@@ -0,0 +1,122 @@
++{
++  "antes_1": {
++    "muestras": 20,
++    "p50_ms": 30.323999999999998,
++    "p95_ms": 39.222,
++    "lecturas_productos": 2,
++    "sql_total": 9,
++    "escrituras": 4,
++    "latencias_ms": [
++      187.942,
++      27.614,
++      31.567,
++      29.69,
++      26.317,
++      30.033,
++      29.219,
++      32.906,
++      38.794,
++      28.507,
++      36.684,
++      39.222,
++      23.763,
++      28.12,
++      27.567,
++      30.81,
++      29.305,
++      35.421,
++      32.357,
++      30.615
++    ]
++  },
++  "antes_10": {
++    "muestras": 20,
++    "p50_ms": 38.2235,
++    "p95_ms": 47.796,
++    "lecturas_productos": 20,
++    "sql_total": 44,
++    "escrituras": 21,
++    "latencias_ms": [
++      33.927,
++      46.976,
++      41.471,
++      47.796,
++      71.855,
++      34.173,
++      44.392,
++      39.72,
++      37.384,
++      47.141,
++      34.316,
++      38.535,
++      35.542,
++      37.912,
++      39.058,
++      36.358,
++      40.831,
++      35.908,
++      37.677,
++      35.605
++    ]
++  },
++  "despues_1": {
++    "muestras": 20,
++    "p50_ms": 26.668,
++    "p95_ms": 41.977,
++    "lecturas_productos": 1,
++    "sql_total": 10,
++    "escrituras": 7,
++    "latencias_ms": [
++      26.869,
++      25.751,
++      24.859,
++      28.239,
++      24.634,
++      23.085,
++      26.55,
++      24.488,
++      24.09,
++      25.531,
++      25.878,
++      26.953,
++      25.198,
++      52.28,
++      31.901,
++      27.536,
++      26.786,
++      31.315,
++      37.4,
++      41.977
++    ]
++  },
++  "despues_10": {
++    "muestras": 20,
++    "p50_ms": 31.6955,
++    "p95_ms": 39.203,
++    "lecturas_productos": 1,
++    "sql_total": 27,
++    "escrituras": 24,
++    "latencias_ms": [
++      46.319,
++      39.203,
++      35.883,
++      29.002,
++      29.408,
++      28.362,
++      31.708,
++      31.433,
++      31.85,
++      30.057,
++      31.904,
++      32.011,
++      39.136,
++      32.13,
++      31.683,
++      29.065,
++      30.375,
++      30.877,
++      31.266,
++      31.866
++    ]
++  }
++}--- /dev/null
++++ b/api/tools/contract/modulo03_qa_login.php
+@@ -0,0 +1,8 @@
++<?php
++if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
++require __DIR__.'/../../vendor/autoload.php';
++$app=require __DIR__.'/../../bootstrap/app.php';$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
++config(['database.connections.mysql.database'=>'sauna_m03_qa']);Illuminate\Support\Facades\DB::purge('mysql');
++if (Illuminate\Support\Facades\DB::selectOne('SELECT DATABASE() n')->n!=='sauna_m03_qa') throw new RuntimeException('Solo QA');
++Illuminate\Support\Facades\DB::update('UPDATE usuarios SET password_hash=? WHERE id=1',[password_hash('M03Local-QA!',PASSWORD_BCRYPT)]);
++echo "Clave QA preparada para usuario 1\n";
+--- /dev/null
++++ b/api/tools/contract/modulo03_recuperacion.php
+@@ -0,0 +1,12 @@
++<?php
++declare(strict_types=1);
++if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
++require __DIR__.'/../../vendor/autoload.php';
++$app=require __DIR__.'/../../bootstrap/app.php';$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
++config(['database.connections.mysql.database'=>'sauna_m03_restore']);Illuminate\Support\Facades\DB::purge('mysql');
++$db=Illuminate\Support\Facades\DB::connection();
++if ($db->selectOne('SELECT DATABASE() n')->n!=='sauna_m03_restore') throw new RuntimeException('Solo base temporal de restauración');
++$fallar=($argv[1]??'')==='fallar';
++if($fallar)$db->listen(static function($q)use(&$fallar){if($fallar && str_contains($q->sql,'create table') && str_contains($q->sql,'ingreso_identidades')){$fallar=false;throw new RuntimeException('Interrupción de migración QA');}});
++$m=require __DIR__.'/../../database/migrations/2026_12_09_010000_modulo03_ingresos.php';
++try{$m->up();echo "Migración completada\n";}catch(Throwable $e){if(($argv[1]??'')!=='fallar')throw $e;echo "Interrupción ensayada después de DDL parcial\n";}
+--- /dev/null
++++ b/api/tools/contract/modulo03_recuperacion.py
+@@ -0,0 +1,30 @@
++"""Restauración e interrupción real de migración. Solo sauna_m03_restore."""
++import subprocess, pathlib, hashlib, json, argparse
++p=argparse.ArgumentParser();p.add_argument("--backup",required=True);args=p.parse_args()
++backup=pathlib.Path(args.backup);assert backup.is_file()
++root=pathlib.Path(__file__).resolve().parents[2]
++mysql=r"C:\laragon\bin\mysql\mariadb-10.11.18-winx64\bin\mysql.exe"
++def run(q,db=None):
++    cmd=[mysql,"--host=127.0.0.1","--port=3306","--user=root","--batch","--skip-column-names","--raw"]
++    if db:cmd+=["--database="+db]
++    return subprocess.run(cmd+["-e",q],capture_output=True,check=True).stdout
++def restore():
++    with backup.open("rb")as f:
++        subprocess.run([mysql,"--host=127.0.0.1","--port=3306","--user=root","--database=sauna_m03_restore"],stdin=f,capture_output=True,check=True)
++run("CREATE DATABASE sauna_m03_restore CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
++restore()
++columns=[x.split(b"\t")[0].decode()for x in run("SHOW COLUMNS FROM ingresos","sauna_m03_restore").splitlines()]
++select="SELECT "+",".join(chr(96)+c+chr(96)for c in columns)+" FROM ingresos"
++before=run(select+" ORDER BY id","sauna_m03_restore")
++for stage in ["fallar","reanudar","repetir"]:
++    a=subprocess.run(["php","tools/contract/modulo03_recuperacion.php",stage],cwd=root,capture_output=True,text=True,check=True)
++    print(stage+": "+a.stdout.strip(),flush=True)
++    assert before==run(select+" WHERE tarifas_normalizadas=0 ORDER BY id","sauna_m03_restore"),"Histórico cambió durante migración"
++assert run("SELECT DATABASE()","sauna_m03_restore").strip()==b"sauna_m03_restore"
++run("DROP DATABASE sauna_m03_restore")
++run("CREATE DATABASE sauna_m03_restore CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
++restore()
++assert before==run(select+" ORDER BY id","sauna_m03_restore")
++out={"M03-T06":"PASS","historicos":len(before.splitlines()),"sha256_logical_rows":hashlib.sha256(before).hexdigest(),"interrupcion":"ensayada tras DDL parcial","reanudacion":"PASS","repeticion":"PASS","restauracion":"PASS"}
++(root/"tools/contract/modulo03_recuperacion_resultados.json").write_text(json.dumps(out,indent=2),encoding="utf-8")
++print(json.dumps(out,indent=2))
+--- /dev/null
++++ b/api/tools/contract/modulo03_recuperacion_resultados.json
+@@ -0,0 +1,9 @@
++{
++  "M03-T06": "PASS",
++  "historicos": 1750,
++  "sha256_logical_rows": "82c82b192171c0bca6233567379850998be50512d28db666b755af81b1cb35b3",
++  "interrupcion": "ensayada tras DDL parcial",
++  "reanudacion": "PASS",
++  "repeticion": "PASS",
++  "restauracion": "PASS"
++}--- /dev/null
++++ b/api/tools/contract/modulo03_regresion.php
+@@ -0,0 +1,126 @@
++<?php
++declare(strict_types=1);
++if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
++require __DIR__.'/../../vendor/autoload.php';
++$app=require __DIR__.'/../../bootstrap/app.php';
++$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
++config(['database.connections.mysql.database'=>'sauna_m03_qa','facturacion.habilitado'=>false]);
++Illuminate\Support\Facades\DB::purge('mysql');
++$db=Illuminate\Support\Facades\DB::connection('mysql');
++if ($db->selectOne('SELECT DATABASE() n')->n!=='sauna_m03_qa') throw new RuntimeException('Solo QA');
++$user=new App\Models\Usuario(); $user->id=1; auth('api')->setUser($user);
++$c=new App\Http\Controllers\IngresosController();
++$b=new App\Http\Controllers\BoletasController();
++$req=static fn(array $p)=>Illuminate\Http\Request::create('/','POST',[],[],[],['CONTENT_TYPE'=>'application/json'],json_encode($p));
++$ok=static function(bool $v,string $m):void { if(!$v) throw new RuntimeException($m); };
++$crear=static fn(array $p)=>$c->store($req($p))->getData(true)['data']['id'];
++$db->beginTransaction();
++try {
++    $old=$db->select('SELECT id,codigo,total_personas,subtotal_acceso FROM ingresos WHERE tarifas_normalizadas=0 ORDER BY id');
++    $tarifas=App\Support\TarifasIngreso::catalogo();
++    $adulto=array_values(array_filter($tarifas,static fn($t)=>$t['clave_legacy']==='cantidad_adultos'))[0];
++    $nino=array_values(array_filter($tarifas,static fn($t)=>$t['clave_legacy']==='cantidad_ninos'))[0];
++    $base=[$adulto['clave']=>2,$nino['clave']=>1,'llaves_entregadas'=>2];
++    $id=$crear($base);
++    $esperado=2*(float)$adulto['precio']+(float)$nino['precio'];
++    $db->update('UPDATE tarifas SET precio=precio+7,categoria=CONCAT(categoria, ?) WHERE id=?',[' QA',$adulto['id']]);
++    $c->addPersonas($req(['ingreso_id'=>$id,$adulto['clave']=>1]));
++    $c->addPersonas($req(['ingreso_id'=>$id,$adulto['clave']=>-1]));
++    $actual=$db->selectOne('SELECT subtotal_acceso,personas_detalle FROM ingresos WHERE id=?',[$id]);
++    $ok((float)$actual->subtotal_acceso===$esperado && (int)$actual->personas_detalle===3,'Precio original alterado al cambiar cantidades');
++    $db->update('UPDATE tarifas SET activo=0 WHERE id=?',[$adulto['id']]);
++    $cuentas=$c->getActivos()->getData(true)['data'];
++    $cuenta=array_values(array_filter($cuentas,static fn($i)=>(int)$i['id']===(int)$id))[0];
++    $ok((int)$cuenta['total_personas']===3 && count($cuenta['tarifas_aplicadas'])===2,'Tarifa desactivada desapareció del ingreso');
++    $before=$db->selectOne('SHOW CREATE TABLE ingresos')->{'Create Table'};
++    $events=[];$enabled=true;
++    $db->listen(static function($q)use(&$events,&$enabled){if($enabled)$events[]=$q->sql;});
++    $new=$c->storeTarifa($req(['categoria'=>'Categoria QA sin DDL','precio'=>4.25]))->getData(true)['data']['id'];
++    $enabled=false;
++    $after=$db->selectOne('SHOW CREATE TABLE ingresos')->{'Create Table'};
++    $ok($before===$after && !array_filter($events,static fn($sql)=>preg_match('/^(alter|create|drop)/i',trim($sql))),'Alta de tarifa ejecutó DDL');
++    $newid=$crear(['tarifa_'.$new=>2,'llaves_entregadas'=>0]);
++    $ok((float)$db->selectOne('SELECT subtotal_acceso FROM ingresos WHERE id=?',[$newid])->subtotal_acceso===8.5,'Nueva categoría no registrada');
++    $db->update("UPDATE sesiones_caja SET estado='CERRADA' WHERE estado='ABIERTA'");
++    $db->insert("INSERT INTO sesiones_caja (usuario_id,monto_inicial,estado,fecha_apertura) VALUES (1,0,'ABIERTA',NOW())");
++    $c->devolverLlaves($req(['ingreso_id'=>$id,'cantidad'=>2,'operacion_id'=>'qa-llaves-unica']));
++    $r2=$c->devolverLlaves($req(['ingreso_id'=>$id,'cantidad'=>2,'operacion_id'=>'qa-llaves-unica']))->getData(true)['data'];
++    $ok((int)$r2['llaves_devueltas']===2,'Reintento duplicó devolución');
++    try { $c->devolverLlaves($req(['ingreso_id'=>$id,'cantidad'=>1])); throw new RuntimeException('Aceptó exceso'); }
++    catch(App\Exceptions\ApiException $e){$ok($e->status===400,'Estado incorrecto al devolver exceso');}
++    $cierre=$b->processCheckout($req(['ingreso_id'=>$id,'monto_efectivo'=>$esperado,'monto_yape'=>0,'emitir_boleta'=>false]))->getData(true)['data'];
++    $boleta=(array)$db->selectOne('SELECT * FROM boletas WHERE id=?',[$cierre['boleta_id']]);
++    $ticket=$b->getBoletaDetail(Illuminate\Http\Request::create('/','GET',['id'=>$boleta['id']]))->getData(true)['data'];
++    $payload=(new App\Support\Sunat\ArmadorBoleta())->armar($boleta);
++    $suma=static fn($items)=>array_sum(array_map(static fn($x)=>(float)$x['cantidad']*(float)($x['precio_unitario']??$x['precio']),$items));
++    $ok(abs($suma($ticket['items'])-$esperado)<0.005 && abs($suma($payload['items'])-$esperado)<0.005,'Ticket y payload electrónico no preservaron precio');
++    echo "M03-T05: tarifas nuevas, rename/desactivación, cambios de personas, precio histórico, ticket y payload electrónico OK\n";
++    echo "M03-T04: reintento de devolución y exceso OK\n";
++    // Pago anticipado y cierre: comprueba el ledger sin emitir nada fuera de QA.
++    $anticipado=$crear(['tarifa_'.$new=>2,'pago_anticipado'=>true,'monto_efectivo'=>20,'monto_yape'=>0,'llaves_entregadas'=>0]);
++    $ok((float)$db->selectOne('SELECT efectivo FROM ingreso_anticipos WHERE ingreso_id=?',[$anticipado])->efectivo===8.5,'Vuelto registrado como cobrado');
++    $final=$b->processCheckout($req(['ingreso_id'=>$anticipado,'monto_efectivo'=>0,'monto_yape'=>0,'emitir_boleta'=>false]))->getData(true)['data'];
++    $ok($final['boleta_id'] && (float)$final['total']===0.0,'Adelanto no conservado');
++    echo "Regresión de adelantos, saldo cero y boleta final OK\n";
++    // Reserva y alquiler conservan sus reglas de cobro y devolución.
++    $db->update("UPDATE servicios_activos SET estado='FINALIZADO' WHERE recurso_id=1");
++    $db->insert("INSERT INTO reservas (codigo,recurso_id,fecha,hora_inicio,hora_fin,duracion_minutos,precio_total,creado_por) VALUES ('M03-QA-RESERVA',1,CURDATE(),'12:00:00','13:00:00',60,8,1)");
++    $reserva=(int)$db->getPdo()->lastInsertId();
++    $cuentaReserva=$crear(['reserva_id'=>$reserva,'llaves_entregadas'=>0]);
++    $ok((float)$db->selectOne('SELECT subtotal_servicios FROM ingresos WHERE id=?',[$cuentaReserva])->subtotal_servicios===8.0,'Precio de reserva alterado');
++    $b->processCheckout($req(['ingreso_id'=>$cuentaReserva,'monto_efectivo'=>8,'monto_yape'=>0,'emitir_boleta'=>false]));
++    $ok($db->selectOne('SELECT estado FROM reservas WHERE id=?',[$reserva])->estado==='COMPLETADA','Reserva no cerrada');
++    $alquiler=$crear(['tarifa_'.$new=>1,'llaves_entregadas'=>0,'consumos'=>[['producto_id'=>8,'cantidad'=>1]]]);
++    $pagar=(float)$db->selectOne('SELECT total FROM ingresos WHERE id=?',[$alquiler])->total;
++    $b->processCheckout($req(['ingreso_id'=>$alquiler,'monto_efectivo'=>$pagar,'monto_yape'=>0,'devolver_todo'=>true,'emitir_boleta'=>false]));
++    $ok($db->selectOne('SELECT estado_alquiler FROM consumos WHERE ingreso_id=? AND producto_id=8',[$alquiler])->estado_alquiler==='DEVUELTO','Alquiler no devuelto');
++    echo "Regresión de reservas, servicios y cierre con alquiler OK\n";
++    // Fallo tras INSERT de detalle: debe deshacer también el ingreso.
++    $totalAntes=(int)$db->selectOne('SELECT COUNT(*) n FROM ingresos')->n;
++    $fallar=true;
++    $db->listen(static function($q)use(&$fallar){if($fallar && str_starts_with(strtolower(trim($q->sql)),'insert into ingreso_detalles_tarifas')){ $fallar=false; throw new RuntimeException('Fallo QA después de detalle'); }});
++    try{$crear(['tarifa_'.$new=>1]);throw new RuntimeException('Fallo no inyectado');}
++    catch(App\Exceptions\ApiException $e){$ok($e->status===500,'Fallo no reportado');}
++    $ok((int)$db->selectOne('SELECT COUNT(*) n FROM ingresos')->n===$totalAntes,'Rollback dejó ingreso parcial');
++    $stockAntes=(int)$db->selectOne('SELECT stock FROM productos WHERE id=1')->stock;
++    $fallarStock=true;
++    $db->listen(static function($q)use(&$fallarStock){if($fallarStock && preg_match('/update productos set stock = stock -/i',$q->sql)){ $fallarStock=false; throw new RuntimeException('Fallo QA tras descuento de stock'); }});
++    try{$crear(['tarifa_'.$new=>1,'consumos'=>[['producto_id'=>1,'cantidad'=>1]]]);throw new RuntimeException('No se inyectó fallo de stock');}
++    catch(App\Exceptions\ApiException $e){$ok($e->status===500,'Fallo de stock sin rollback');}
++    $ok((int)$db->selectOne('SELECT stock FROM productos WHERE id=1')->stock===$stockAntes && (int)$db->selectOne('SELECT COUNT(*) n FROM ingresos')->n===$totalAntes,'Fallo dejó stock o ingreso parcial');
++    foreach([0,-1,1.5]as$cantidad){
++        try{$crear(['tarifa_'.$new=>1,'consumos'=>[['producto_id'=>1,'cantidad'=>$cantidad]]]);throw new RuntimeException('Aceptó cantidad inválida');}
++        catch(App\Exceptions\ApiException $e){$ok($e->status===422,'Cantidad inválida sin error controlado');}
++    }
++    $antesProducto=(int)$db->selectOne('SELECT stock FROM productos WHERE id=1')->stock;
++    $repetido=$crear(['tarifa_'.$new=>1,'consumos'=>[['producto_id'=>1,'cantidad'=>2],['producto_id'=>1,'cantidad'=>3]]]);
++    $consumo=$db->selectOne('SELECT COUNT(*) n,SUM(cantidad) cantidad FROM consumos WHERE ingreso_id=?',[$repetido]);
++    $ok((int)$consumo->n===1 && (int)$consumo->cantidad===5 && (int)$db->selectOne('SELECT stock FROM productos WHERE id=1')->stock===$antesProducto-5,'Productos repetidos no se agruparon');
++    $db->update('UPDATE productos SET controla_stock=0,stock=0 WHERE id=1');
++    $sinControl=$crear(['tarifa_'.$new=>1,'consumos'=>[['producto_id'=>1,'cantidad'=>2]]]);
++    $ok((int)$db->selectOne('SELECT stock FROM productos WHERE id=1')->stock===0,'Producto sin control descontó inventario');
++    echo "M03-T01: productos repetidos y controla_stock=0 OK\n";
++    $ok($old==$db->select('SELECT id,codigo,total_personas,subtotal_acceso FROM ingresos WHERE tarifas_normalizadas=0 ORDER BY id'),'Histórico modificado');
++    echo "M03-T01/T06: cantidades inválidas, rollback tras escritura y conservación de los 1750 históricos OK\n";
++    // DNI: una consulta SQL local y datos mínimos; sin proveedor externo.
++    $db->insert("INSERT INTO clientes(dni,nombre_completo) VALUES ('91919191','QA identidad mínima')");
++    $cliente=(int)$db->getPdo()->lastInsertId();
++    $query=Illuminate\Http\Request::create('/','GET',['dni'=>'91919191']);
++    $datos=$c->identificar($query)->getData(true)['data'];
++    $ok($datos['cliente']['id']===$cliente && $datos['ingreso']===null && count($datos['cliente'])===4,'Identificación sin cuenta incorrecta');
++    $eid=$crear(['cliente_id'=>$cliente,'tarifa_'.$new=>1]);
++    $datos=$c->identificar($query)->getData(true)['data'];
++    $ok((int)$datos['ingreso']['id']===(int)$eid,'Identificación no encontró cuenta activa');
++    $datos=$c->identificar(Illuminate\Http\Request::create('/','GET',['dni'=>'99999998']))->getData(true)['data'];
++    $ok($datos['cliente']===null,'DNI inexistente no es nulo');
++    $b->processCheckout($req(['ingreso_id'=>$eid,'monto_efectivo'=>4.25,'monto_yape'=>0,'devolver_todo'=>true,'emitir_boleta'=>false]));
++    $reingreso=$crear(['cliente_id'=>$cliente,'tarifa_'.$new=>1]);
++    $ok($reingreso!=$eid,'Cliente no pudo reingresar tras cierre');
++    echo "M03-T02: reingreso del cliente tras cierre real OK\n";
++    echo "M03-T07: DNI existente con/sin cuenta e inexistente OK\n";
++    $db->beginTransaction();
++    $c1=App\Support\CorrelativoIngreso::siguiente(2098);$c2=App\Support\CorrelativoIngreso::siguiente(2099);
++    $ok($c1==='ING-2098-00001' && $c2==='ING-2099-00001','Reinicio anual incorrecto');
++    $db->rollBack();
++    echo "M03-T03: periodos nuevos empiezan en 00001 OK\n";
++} finally { $db->rollBack(); }
+--- /dev/null
++++ b/api/tools/contract/modulo03_resultados.json
+@@ -0,0 +1,67 @@
++{
++  "M03-T01": {
++    "statuses": [
++      422,
++      201
++    ],
++    "stock": 0
++  },
++  "M03-T02": {
++    "same_client": [
++      201,
++      409
++    ],
++    "new_dni": [
++      201,
++      409
++    ]
++  },
++  "M03-T03": {
++    "successful": 20,
++    "unique_codes": 20,
++    "codes": [
++      "ING-2026-01761",
++      "ING-2026-01765",
++      "ING-2026-01768",
++      "ING-2026-01756",
++      "ING-2026-01767",
++      "ING-2026-01772",
++      "ING-2026-01754",
++      "ING-2026-01757",
++      "ING-2026-01773",
++      "ING-2026-01762",
++      "ING-2026-01770",
++      "ING-2026-01766",
++      "ING-2026-01759",
++      "ING-2026-01769",
++      "ING-2026-01760",
++      "ING-2026-01755",
++      "ING-2026-01763",
++      "ING-2026-01758",
++      "ING-2026-01771",
++      "ING-2026-01764"
++    ],
++    "p50_ms": 1944.7865000000002,
++    "p95_ms": 2025.482
++  },
++  "M03-T04": {
++    "valid_returns": 2,
++    "extra_status": 400
++  },
++  "performance_1": {
++    "samples": 20,
++    "p50_ms": 26.864,
++    "p95_ms": 35.844,
++    "product_reads": 1,
++    "sql_statements": 10,
++    "writes": 7
++  },
++  "performance_10": {
++    "samples": 20,
++    "p50_ms": 31.893,
++    "p95_ms": 36.675,
++    "product_reads": 1,
++    "sql_statements": 27,
++    "writes": 24
++  }
++}--- /dev/null
++++ b/api/tools/contract/modulo03_router.php
+@@ -0,0 +1,14 @@
++<?php
++declare(strict_types=1);
++if (PHP_SAPI !== 'cli-server') { http_response_code(403); exit; }
++// Servidor de pruebas exclusivo: no usar este router en producción.
++foreach (['DB_DATABASE'=>'sauna_m03_qa','DB_CONNECTION'=>'mysql','DB_HOST'=>'127.0.0.1','DB_PORT'=>'3306','DB_USERNAME'=>'root','DB_PASSWORD'=>'','FACTURACION_HABILITADO'=>'false','FACTILIZA_API_KEY'=>''] as $k=>$v) { $_ENV[$k]=$v; $_SERVER[$k]=$v; }
++require __DIR__.'/../../vendor/autoload.php';
++$app=require __DIR__.'/../../bootstrap/app.php';
++$kernel=$app->make(Illuminate\Contracts\Http\Kernel::class);
++$kernel->bootstrap();
++config(['facturacion.habilitado'=>false,'legacy.factiliza.api_key'=>null]);
++if (Illuminate\Support\Facades\DB::selectOne('SELECT DATABASE() n')->n!=='sauna_m03_qa') { http_response_code(500); exit('BASE QA INCORRECTA'); }
++if (parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)==='/_qa') { header('Content-Type: application/json'); echo json_encode(['database'=>'sauna_m03_qa','external_billing'=>false]); exit; }
++$response=$kernel->handle($request=Illuminate\Http\Request::capture());
++$response->send();$kernel->terminate($request,$response);
+--- /dev/null
++++ b/api/tools/contract/modulo03_worker.php
+@@ -0,0 +1,42 @@
++<?php
++declare(strict_types=1);
++if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
++require __DIR__ . '/../../vendor/autoload.php';
++$app = require __DIR__ . '/../../bootstrap/app.php';
++$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
++config(['database.connections.mysql.database'=>'sauna_m03_qa', 'facturacion.habilitado'=>false]);
++Illuminate\Support\Facades\DB::purge('mysql');
++$db=Illuminate\Support\Facades\DB::connection('mysql');
++$who=$db->selectOne('SELECT DATABASE() nombre');
++if ($who->nombre !== 'sauna_m03_qa') throw new RuntimeException('Solo QA modulo 03');
++$user=new App\Models\Usuario(); $user->id=1; auth('api')->setUser($user);
++$payload=json_decode(base64_decode($argv[2]??'e30='),true);
++$target=(float)($argv[3]??0);
++while (microtime(true)<$target) usleep(1000);
++$queries=[];
++$db->listen(static function($q) use (&$queries) { $queries[]=['sql'=>$q->sql,'ms'=>$q->time]; });
++$request=Illuminate\Http\Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE'=>'application/json'],json_encode($payload));
++$measure=str_starts_with($argv[1], 'medir');
++if ($measure) $db->beginTransaction();
++$start=microtime(true);
++try {
++    $controller=new App\Http\Controllers\IngresosController();
++    $result=match($argv[1]) {
++        'ingreso','medir-ingreso'=>$controller->store($request),
++        'llaves'=>$controller->devolverLlaves($request),
++        'consumo'=>(new App\Http\Controllers\ConsumosController())->store($request),
++        default=>throw new RuntimeException('Acción desconocida')
++    };
++    $out=['status'=>$result->getStatusCode(),'body'=>$result->getData(true)];
++} catch (App\Exceptions\ApiException $e) {
++    $out=['status'=>$e->status,'error'=>$e->getMessage()];
++} catch (Throwable $e) {
++    $out=['status'=>500,'error'=>$e->getMessage()];
++} finally {
++    if ($measure) $db->rollBack();
++}
++$out['ms']=round((microtime(true)-$start)*1000,3);
++$out['queries']=count($queries);
++$out['product_reads']=count(array_filter($queries,static fn($q)=>preg_match('/^select.*from productos/i',trim($q['sql']))));
++$out['writes']=count(array_filter($queries,static fn($q)=>preg_match('/^(insert|update|delete)/i',trim($q['sql']))));
++echo json_encode($out,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE);

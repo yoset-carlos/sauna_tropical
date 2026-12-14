@@ -1,3 +1,4 @@
+import { RecursosServicioSettings } from '../../components/admin/RecursosServicioSettings';
 import { ControlLlavesSettings } from '../../components/admin/ControlLlavesSettings';
 // frontend/src/pages/admin/ConfiguracionPage.tsx
 import { useState, useEffect, useMemo } from 'react';
@@ -352,6 +353,7 @@ export default function ConfiguracionPage() {
                 })}
             </div>
 
+            <RecursosServicioSettings/>
             <ControlLlavesSettings/>
 
             {/* CONTENIDO DE PESTAÑAS */}

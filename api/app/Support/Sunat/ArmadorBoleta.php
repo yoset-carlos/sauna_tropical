@@ -247,14 +247,14 @@ final class ArmadorBoleta
 
         /* ── Consumos: bebidas, alquileres y servicios ──────────────────── */
         $consumos = Db::all('
-            SELECT co.tipo, co.cantidad, co.precio_unitario, p.id AS producto_id, p.nombre
+            SELECT co.*, p.nombre
             FROM consumos co
             JOIN productos p ON co.producto_id = p.id
             WHERE co.ingreso_id = ?
             ORDER BY co.id
         ', [$ingreso['id']]);
 
-        foreach ($consumos as $consumo) {
+        foreach (\App\Support\AgrupadorConsumos::agrupar($consumos) as $consumo) {
             $items[] = [
                 'codigo'      => $this->codigo('P', (string) $consumo['producto_id']),
                 'descripcion' => mb_substr((string) $consumo['nombre'], 0, 500),

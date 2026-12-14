@@ -30,7 +30,7 @@ import {
     Zap,
     Tag,
 } from 'lucide-react';
-import { Button, Input, Spinner, Badge } from '../../components/ui';
+import { Button, Input, Spinner, Badge, useConfirmacion } from '../../components/ui';
 import api from '../../api/axios.config';
 import { useAuthStore } from '../../store/useAuthStore';
 import toast from 'react-hot-toast';
@@ -104,7 +104,7 @@ function resolverAtajoTarifa(e: KeyboardEvent): { index: number; delta: number }
     return null;
 }
 
-type ItemCarrito = { producto_id: number; cantidad: number; nombre: string; precio: number };
+type ItemCarrito = { producto_id: number; cantidad: number; nombre: string; precio: number; tipo: string };
 
 /*
  * Solo efectivo y Yape.
@@ -433,6 +433,9 @@ function ContadorTarifa({
 
 export default function NewIngresoPage() {
     const navigate = useNavigate();
+    const confirmar = useConfirmacion();
+    const registrandoRef = useRef(false);
+    const confirmandoRef = useRef(false);
     const queryClient = useQueryClient();
     const [searchParams] = useSearchParams();
     const reservaId = searchParams.get('reserva_id');
@@ -600,7 +603,7 @@ export default function NewIngresoPage() {
             if (yaEsta) {
                 return prev.map(c => c.producto_id === p.id ? { ...c, cantidad: c.cantidad + 1 } : c);
             }
-            return [...prev, { producto_id: p.id, cantidad: 1, nombre: p.nombre, precio: precioDe(p) }];
+            return [...prev, { producto_id: p.id, cantidad: 1, nombre: p.nombre, precio: precioDe(p), tipo: p.tipo }];
         });
         setBusqueda('');
         setResaltado(0);
@@ -655,7 +658,7 @@ export default function NewIngresoPage() {
 
     // --- Registro ------------------------------------------------------------
     const registrar = useCallback(async () => {
-        if (enviando) return;
+        if (enviando || registrandoRef.current) return;
         if (dniEstado === 'buscando') { toast.error('Espera a que termine la búsqueda del DNI'); return; }
 
         if (totalPax === 0 && consumos.length === 0) {
@@ -664,8 +667,23 @@ export default function NewIngresoPage() {
             return;
         }
 
+        registrandoRef.current = true;
         setEnviando(true);
         try {
+            const alquileres = consumos.filter(c => c.tipo === 'ALQUILER');
+            if (alquileres.length > 0) {
+                confirmandoRef.current = true;
+                const { ok } = await confirmar({
+                    titulo: 'Confirmar entrega de alquileres',
+                    descripcion: `¿Entregaste al cliente ${alquileres.map(c => `${c.cantidad} × ${c.nombre}`).join(', ')}? Al confirmar se abrirá la cuenta y se registrarán los alquileres.`,
+                    textoConfirmar: 'Sí, entregar y abrir cuenta',
+                });
+                confirmandoRef.current = false;
+                if (!ok) {
+                    setEnviando(false);
+                    return;
+                }
+            }
             const payload: Record<string, any> = {
                 ...cantidades,
                 cliente_id: clienteId,
@@ -686,6 +704,8 @@ export default function NewIngresoPage() {
             const { data } = await api.post('/ingresos', payload);
 
             queryClient.invalidateQueries({ queryKey: ['activos'] });
+            queryClient.invalidateQueries({ queryKey: ['productos'] });
+            queryClient.invalidateQueries({ queryKey: ['low-stock-alerts'] });
             queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
             queryClient.invalidateQueries({ queryKey: ['inicio-ventas'] });
             queryClient.invalidateQueries({ queryKey: ['inicio-graficos'] });
@@ -710,15 +730,19 @@ export default function NewIngresoPage() {
                 || 'No se pudo abrir la cuenta'
             );
             setEnviando(false);
+        } finally {
+            confirmandoRef.current = false;
+            registrandoRef.current = false;
         }
     }, [
         enviando, totalPax, consumos, cantidades, clienteId, nombre, dni, reservaId,
-        llaves, llaveIds, controlLlaves, pagaAhora, metodo, adelanto, user, navigate, queryClient, dniEstado, dniEstado,
+        llaves, llaveIds, controlLlaves, pagaAhora, metodo, adelanto, user, navigate, queryClient, dniEstado, confirmar,
     ]);
 
     // --- Teclado -------------------------------------------------------------
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
+            if (confirmandoRef.current) return;
             const el = document.activeElement as HTMLElement | null;
             const enInput = !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
 

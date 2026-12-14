@@ -73,6 +73,8 @@ Route::get('/recursos/disponibilidad', [CatalogoController::class, 'disponibilid
 // Solo las consultan las pantallas de administración, así que van protegidas
 // igual que sus hermanas de escritura (ver el bloque de la fase A5).
 Route::middleware(RequiereRol::class . ':ADMINISTRADOR')->group(function (): void {
+    Route::get('/admin/recursos-servicio', [\App\Http\Controllers\RecursosServicioController::class, 'index'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
+    Route::post('/admin/recursos-servicio', [\App\Http\Controllers\RecursosServicioController::class, 'guardar'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
     Route::get('/admin/roles', [CatalogoController::class, 'roles']);
     Route::get('/admin/config', [CatalogoController::class, 'configuracion']);
 });
@@ -227,6 +229,7 @@ Route::middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA,COCINA')->g
  */
 Route::middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA')->group(function (): void {
     Route::post('/consumos/devolver', [ConsumosController::class, 'devolver'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
+    Route::post('/consumos/devolver-todos', [ConsumosController::class, 'devolverTodos'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
 });
 
 /*
@@ -335,7 +338,8 @@ Route::post('/caja/reabrir-conteo', [SesionCajaController::class, 'reabrirConteo
  * graba en la boleta: ver `processCheckout()`.
  */
 Route::post('/checkout', [BoletasController::class, 'processCheckout'])
-    ->middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA');
+    ->middleware(RequiereRol::class . ':ADMINISTRADOR,RECEPCIONISTA')
+    ->middleware(\App\Http\Middleware\UsuarioActivo::class);
 Route::get('/boletas/detalle', [BoletasController::class, 'getBoletaDetail']);
 Route::get('/boletas/items', [BoletasController::class, 'getAjusteItems']);
 Route::post('/boletas/items/update', [BoletasController::class, 'updateAjusteItems']);

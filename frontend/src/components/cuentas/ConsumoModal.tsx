@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useId } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ShoppingCart, Timer, X, Search, Check, Plus, CheckCircle2, Minus } from 'lucide-react';
-import { Badge, Spinner, Input, Button, BusquedaDiferida } from '../ui';
+import { Badge, Spinner, Input, Button, BusquedaDiferida, useConfirmacion } from '../ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -31,13 +31,17 @@ function tonoCategoriaConsumo(nombre: string): string {
 
 export function ConsumoModal({ ingresoId, onClose }: Props) {
     const [busqueda, setBusqueda] = useState('');
+    const confirmar = useConfirmacion();
+    const agregandoRef = useRef(false);
+    const confirmandoRef = useRef(false);
 
     // Foco atrapado, scroll de fondo bloqueado y Escape. Esta pantalla es la
     // que mas veces se abre en una jornada y no tenia ninguna de las tres.
     const dialogoRef = useRef<HTMLDivElement>(null);
     const tituloId = useId();
-    useDialogoModal({ abierto: true, onCerrar: onClose, ref: dialogoRef });
+    useDialogoModal({ abierto: true, onCerrar: onClose, ref: dialogoRef, suspendido: confirmandoRef });
     const [consumosAgregados, setConsumosAgregados] = useState<ConsumoAgregado[]>([]);
+    const [cantidadesAlquiler, setCantidadesAlquiler] = useState<Record<number, number>>({});
 
     // States for functional logic
     const [sessionIds, setSessionIds] = useState<Record<number, number[]>>({});
@@ -91,19 +95,21 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                     if (existing) {
                         return prev.map(c =>
                             c.id === prod.id
-                                ? { ...c, cantidad: c.cantidad + 1 }
+                                ? { ...c, cantidad: c.cantidad + variables.cantidad }
                                 : c
                         );
                     }
-                    return [...prev, { id: prod.id, nombre: prod.nombre, precio, cantidad: 1 }];
+                    return [...prev, { id: prod.id, nombre: prod.nombre, precio, cantidad: variables.cantidad }];
                 });
             }
             toast.success(`✓ ${prod?.nombre || 'Consumo'} agregado`);
             setIsAdding(false);
+            agregandoRef.current = false;
         },
-        onError: () => {
-            toast.error('Error al registrar consumo');
+        onError: (error: any) => {
+            toast.error(error.response?.data?.error?.message || 'Error al registrar consumo');
             setIsAdding(false);
+            agregandoRef.current = false;
         }
     });
 
@@ -123,43 +129,43 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
         }
     });
 
-    const getRecursoId = (prod: any) => {
-        if (prod.tipo !== 'SERVICIO') return null;
-
-        const name = prod.nombre.toLowerCase();
-        // ID 9 is "Ducha Simple" (Created for showers)
-        if (name.includes('ducha')) return 9;
-
-        // ID 5 is "Jacuzzi Principal"
-        if (name.includes('jacuzzi')) return 5;
-
-        // ID 3 is "Sauna Pareja 1"
-        if (name.includes('pareja')) return 3;
-
-        // ID 11 is "Sillón Masajeador"
-        if (name.includes('sillón') || name.includes('sillon')) return 11;
-
-        // Default to ID 1 "Sauna Familiar 1" for standard Sauna or other services
-        return 1;
-    };
-
     const isInfiniteStock = (prod: any) => !Boolean(Number(prod.controla_stock));
 
-    const handleAddConsumo = (prod: any) => {
-        if (isAdding) return; // Evitar doble click
+    const handleAddConsumo = async (prod: any) => {
+        if (isAdding || agregandoRef.current) return;
+        const cantidad = prod.tipo === 'ALQUILER' ? (cantidadesAlquiler[prod.id] ?? 1) : 1;
 
-        // Validar Stock localmente (Solo si NO es infinito y stock <= 0)
-        if (!isInfiniteStock(prod) && prod.stock <= 0) {
-            toast.error(`'${prod.nombre}' está agotado`);
+        if (!Number.isSafeInteger(cantidad) || cantidad < 1) {
+            toast.error('Indica una cantidad entera mayor que cero');
             return;
         }
 
+        // Validar Stock localmente (Solo si NO es infinito y stock <= 0)
+        if (!isInfiniteStock(prod) && Number(prod.stock) < cantidad) {
+            toast.error(`No hay suficiente stock de ${prod.nombre}`);
+            return;
+        }
+
+        agregandoRef.current = true;
         setIsAdding(true);
+        if (prod.tipo === 'ALQUILER') {
+            confirmandoRef.current = true;
+            const { ok } = await confirmar({
+                titulo: 'Confirmar entrega',
+                descripcion: `¿Entregaste ${cantidad} × ${prod.nombre} al cliente? Al confirmar se registrará el alquiler.`,
+                textoConfirmar: 'Sí, entregar y registrar',
+            });
+            confirmandoRef.current = false;
+            if (!ok) {
+                agregandoRef.current = false;
+                setIsAdding(false);
+                return;
+            }
+        }
         mutation.mutate({
             ingreso_id: ingresoId,
             producto_id: prod.id,
-            cantidad: 1,
-            recurso_id: getRecursoId(prod)
+            cantidad
         });
     };
 
@@ -323,7 +329,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                 // el nombre y la linea de stock. Sin el mide sus 170px.
                                 <div
                                     key={prod.id}
-                                    onClick={() => handleAddConsumo(prod)}
+                                    onClick={() => { if (prod.tipo !== 'ALQUILER') handleAddConsumo(prod); }}
                                     className={`relative flex flex-col gap-3 p-4 md:p-6 rounded-modal border bg-sauna-surface group transition-colors
                                         ${agregado ? 'ring-2 ring-sauna-green border-sauna-green' : 'border-sauna-border'}
                                         ${!isInfiniteStock(prod) && prod.stock <= 0
@@ -339,7 +345,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                     )}
 
                                     {/* Remove Button (Undo) */}
-                                    {agregado && sessionIds[prod.id]?.length > 0 && (
+                                    {prod.tipo !== 'ALQUILER' && agregado && sessionIds[prod.id]?.length > 0 && (
                                         <button
                                             onClick={(e) => {
                                                 e.stopPropagation(); // Prevent Adding
@@ -361,6 +367,17 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                                     <h3 className="font-bold text-sauna-ink text-base group-hover:text-sauna-green transition-colors line-clamp-2">
                                         {prod.nombre}
                                     </h3>
+
+                                    {prod.tipo === 'ALQUILER' && (
+                                        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                                            <label htmlFor={`cantidad-alquiler-${prod.id}`} className="text-sm">Cantidad</label>
+                                            <input id={`cantidad-alquiler-${prod.id}`} type="number" min="1" step="1"
+                                                value={cantidadesAlquiler[prod.id] ?? 1}
+                                                onChange={(e) => setCantidadesAlquiler(prev => ({ ...prev, [prod.id]: Number(e.target.value) }))}
+                                                className="w-20 rounded-control border border-sauna-border bg-sauna-surface px-2 py-1" />
+                                            <Button type="button" disabled={isAdding} onClick={() => handleAddConsumo(prod)}>Entregar</Button>
+                                        </div>
+                                    )}
 
                                     <div className="mt-auto pt-3 border-t border-sauna-border flex justify-between items-center text-xs text-sauna-ink-muted font-medium uppercase tracking-wider">
                                         <span className={!isInfiniteStock(prod) && prod.stock <= 0 ? 'text-sauna-danger font-bold' : ''}>

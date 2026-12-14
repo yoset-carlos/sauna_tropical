@@ -257,3 +257,4 @@ Esta matriz resume controles expresos; una celda «sin middleware de rol» no ga
 - **Datos y estados:** nombres de tarifas, medios, recurso y reservas dependen de configuración y datos. Las ramas que dependen de estados concretos requieren datos adecuados para probarse.
 - **Documentación anterior:** usarla como referencia histórica y contrastarla con código. Por ejemplo, las notas antiguas sobre usuario 1 en caja y sobre métodos de pago discrepan de controles posteriores.
 - **Cambios no realizados:** esta revisión documenta el sistema; no modifica reglas de negocio, permisos ni datos.
+

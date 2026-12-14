@@ -52,6 +52,7 @@ final class SetupController extends Controller
     /** GET /setup/fix-schema */
     public function fixSchema(): JsonResponse
     {
+        if (\Illuminate\Support\Facades\Schema::hasTable('servicio_recursos')) throw \App\Exceptions\ApiException::make('La reparación heredada no está disponible con recursos de servicio configurados.',409);
         $results = [];
 
         $updates = [
