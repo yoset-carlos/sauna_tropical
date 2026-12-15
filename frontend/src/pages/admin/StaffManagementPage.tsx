@@ -55,7 +55,7 @@ export default function StaffManagementPage() {
             queryClient.invalidateQueries({ queryKey: ['users'] });
             toast.success('Usuario eliminado');
         },
-        onError: (error: any) => {
+        onError: (error: import('axios').AxiosError<{error?: {message?: string;details?:{historial?:Record<string,number>}}; message?: string}>) => {
             // El 409 con historial trae el detalle de en qué tablas hay rastro.
             // Se resume en el aviso para que no haya que adivinar por qué.
             const sobre = error.response?.data?.error;
@@ -187,7 +187,7 @@ export default function StaffManagementPage() {
                     ))}
 
                     {filteredUsers?.length === 0 && (
-                        <EstadoVacio titulo="No se encontraron usuarios" descripcion="Prueba con otro nombre o usuario." />
+                        <EstadoVacio titulo="No se encontraron usuarios" explicacion="Prueba con otro nombre o usuario." />
                     )}
                 </div>
             )}

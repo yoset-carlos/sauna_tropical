@@ -14,11 +14,12 @@ declare(strict_types=1);
 
 return [
 
-    'paths' => ['*'],
+    // En multitenancy el preflight debe esperar a la resolución del dominio.
+    'paths' => env('TENANCY_ENABLED', false) ? [] : ['*'],
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
 
-    'allowed_origins' => ['*'],
+    'allowed_origins' => env('TENANCY_ENABLED', false) ? [] : ['*'],
 
     'allowed_origins_patterns' => [],
 

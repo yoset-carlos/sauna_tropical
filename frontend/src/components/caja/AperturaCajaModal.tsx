@@ -19,19 +19,19 @@ export function AperturaCajaModal({ isOpen, onClose, onSuccess }: Props) {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         const normalizedMonto = monto.replace(',', '.');
-        if (!normalizedMonto || parseFloat(normalizedMonto) < 0) return;
+        if (!normalizedMonto || parseFloat(String(normalizedMonto)) < 0) return;
 
         setIsLoading(true);
         try {
             await api.post('/caja/abrir', {
-                monto_inicial: parseFloat(normalizedMonto),
+                monto_inicial: parseFloat(String(normalizedMonto)),
                 notas_apertura: notas
             });
             onSuccess();
             onClose();
         } catch (error) {
             console.error('Error al abrir caja:', error);
-            const msg = (error as any).response?.data?.error?.message || (error as any).message || 'Error desconocido';
+            const msg = (error as import('axios').AxiosError<{error?: {message?: string}}>).response?.data?.error?.message || (error as import('axios').AxiosError<{error?: {message?: string}}>).message || 'Error desconocido';
             toast.error(`No se pudo abrir la caja. ${msg}`);
         } finally {
             setIsLoading(false);

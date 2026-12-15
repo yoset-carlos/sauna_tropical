@@ -1,3 +1,4 @@
+import type { ErrorApi } from '../../api/error';
 // frontend/src/components/reportes/AjusteAdminModal.tsx
 import { useState, useEffect, useMemo } from 'react';
 import { Modal, BusquedaDiferida, Button, Badge } from '../ui';
@@ -16,8 +17,8 @@ import {
     Baby,
     User,
     Star,
-    Coffee,
-    Apple,
+
+
     Printer,
     ArrowLeft,
     CheckCircle2,
@@ -25,10 +26,10 @@ import {
     QrCode,
     Receipt,
     Wallet,
-    Percent,
-    X,
-    Sparkles,
-    ShieldAlert,
+
+
+
+
     Package,
 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -38,7 +39,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 interface AjusteAdminModalProps {
     isOpen: boolean;
     onClose: () => void;
-    boleta: any;
+    boleta: { id: number; total: number; boleta_id: number; comprobante: string; pagado_inicio?: string; monto_pagado_inicio?: number };
 }
 
 export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdminModalProps) {
@@ -51,8 +52,8 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
     const [nuevoMetodo, setNuevoMetodo] = useState('EFECTIVO');
     const [motivoAnulacion, setMotivoAnulacion] = useState('');
     const [nuevoMonto, setNuevoMonto] = useState('');
-    const [counts, setCounts] = useState<any>({});
-    const [consumosEdit, setConsumosEdit] = useState<any[]>([]);
+    const [counts, setCounts] = useState<Record<string, number>>({});
+    const [consumosEdit, setConsumosEdit] = useState<{id?:number;producto_id:number;nombre:string;precio_unitario:number;cantidad:number;tipo:string}[]>([]);
     const [busqueda, setBusqueda] = useState('');
     const [showSelector, setShowSelector] = useState(false);
 
@@ -83,7 +84,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
 
     const productosFiltrados = useMemo(() => {
         const termino = busqueda.toLowerCase().trim();
-        return productos?.filter((p: any) =>
+        return productos?.filter((p: { nombre: string; ubicacion: string }) =>
             (p.nombre || '').toLowerCase().includes(termino) && p.ubicacion !== 'COCINA'
         );
     }, [productos, busqueda]);
@@ -152,7 +153,8 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
             }
 
             onClose();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             const errData = error.response?.data?.error;
             const errMsg = errData?.message || errData || 'Error al procesar el ajuste';
             toast.error(typeof errMsg === 'string' ? errMsg : 'Error al procesar el ajuste');
@@ -452,7 +454,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                         {/* Comparación y diferencia en vivo */}
                                         {(() => {
                                             const current = parseFloat(nuevoMonto.replace(',', '.'));
-                                            const original = parseFloat(boleta?.total || 0);
+                                            const original = parseFloat(String(boleta?.total || 0));
 
                                             if (!isNaN(current) && !isNaN(original)) {
                                                 const diff = original - current;
@@ -612,8 +614,8 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                             <p className="mt-1 font-mono text-2xl font-black">
                                                 {(() => {
                                                     let total = 0;
-                                                    const tarMap: any = {};
-                                                    tarifas?.forEach((t: any) => {
+                                                    const tarMap: Record<string, number> = {};
+                                                    tarifas?.forEach((t: { categoria: string; precio: number }) => {
                                                         if (!t.categoria) return;
                                                         let cat = t.categoria.toUpperCase();
                                                         if (cat.startsWith('NI') && !cat.startsWith('NIVEL')) cat = 'NINO';
@@ -648,10 +650,10 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                         </span>
 
                                         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                                            {(tarifas || []).map((t: any) => {
+                                            {(tarifas || []).map((t: { clave_legacy: string; categoria: string }) => {
                                                 const key = (t.clave_legacy || tarifaToKey(t.categoria));
                                                 const val = counts[key] || 0;
-                                                const configs: Record<string, any> = {
+                                                const configs: Record<string, {icon:import('lucide-react').LucideIcon;color:string;label:string}> = {
                                                     cantidad_ninos: { label: 'Niños', icon: Baby, color: 'text-sky-600' },
                                                     cantidad_adolescentes: { label: 'Adolescentes', icon: User, color: 'text-emerald-600' },
                                                     cantidad_adultos: { label: 'Adultos', icon: Users, color: 'text-emerald-600' },
@@ -674,14 +676,14 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                                                             <div className="flex items-center gap-1">
                                                                 <button
                                                                     type="button"
-                                                                    onClick={() => setCounts((prev: any) => ({ ...prev, [key]: Math.max(0, val - 1) }))}
+                                                                    onClick={() => setCounts((prev) => ({ ...prev, [key]: Math.max(0, val - 1) }))}
                                                                     className="flex h-7 w-7 items-center justify-center rounded-lg bg-sauna-control text-sauna-ink hover:bg-sauna-border"
                                                                 >
                                                                     <Minus className="h-3 w-3" />
                                                                 </button>
                                                                 <button
                                                                     type="button"
-                                                                    onClick={() => setCounts((prev: any) => ({ ...prev, [key]: val + 1 }))}
+                                                                    onClick={() => setCounts((prev) => ({ ...prev, [key]: val + 1 }))}
                                                                     className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
                                                                 >
                                                                     <Plus className="h-3 w-3" />
@@ -828,7 +830,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
                         {/* Grid de productos */}
                         <div className="flex-1 overflow-y-auto pr-1">
                             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
-                                {productosFiltrados?.map((p: any) => (
+                                {productosFiltrados?.map((p: { id: number; nombre: string; precio_venta: number; precio_alquiler: number; tipo: string }) => (
                                     <button
                                         key={p.id}
                                         type="button"

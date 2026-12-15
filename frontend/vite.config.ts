@@ -22,6 +22,7 @@ const compilacion = [
 
 // https://vite.dev/config/
 export default defineConfig({
+  server: { allowedHosts: ['.sauna.test'] },
   plugins: [react(), tailwindcss()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),

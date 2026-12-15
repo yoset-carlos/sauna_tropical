@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
+import type { ErrorApi } from '../../api/error';
+import { useCallback, useState, useEffect, useMemo } from 'react';
 import { Modal, Button, Badge, Card, Input, BusquedaDiferida } from '../ui';
 import {
     Calendar,
@@ -26,7 +27,7 @@ import { useConfirmacion } from '../ui';
 interface Props {
     isOpen: boolean;
     onClose: () => void;
-    reserva: any;
+    reserva: { id: number; precio_total: number; adelanto: string; cliente_id: number; fecha: string; estado: string; codigo: string; cliente_nombre: string; telefono_contacto: string; hora_inicio: string; hora_fin: string; recurso_nombre: string; recurso_tipo: string; adelanto_metodo: string; notas: string };
     onSuccess: () => void;
 }
 
@@ -48,16 +49,16 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
     const [pagarSaldo, setPagarSaldo] = useState(false);
     const [saldoEfectivo, setSaldoEfectivo] = useState('');
     const [saldoYape, setSaldoYape] = useState('');
-    const [consumos, setConsumos] = useState<any[]>([]);
+    const [consumos, setConsumos] = useState<{id:number;cantidad:number;precio_unitario:number;producto_nombre:string;tipo:string}[]>([]);
 
     // Para añadir más consumos
-    const [productos, setProductos] = useState<any[]>([]);
-    const [categorias, setCategorias] = useState<any[]>([]);
+    const [productos, setProductos] = useState<{id:number;nombre:string;precio_venta:number;precio_alquiler:number;tipo:string;categoria_id:number;stock:number;controla_stock:number}[]>([]);
+    const [categorias, setCategorias] = useState<{id:number;nombre:string}[]>([]);
     const [selectedCategory, setSelectedCategory] = useState<number | 'ALL'>('ALL');
     const [busqueda, setBusqueda] = useState('');
     const [isAdding, setIsAdding] = useState(false);
 
-    const fetchConsumos = async () => {
+    const fetchConsumos = useCallback(async () => {
         if (!reserva?.id) return;
         try {
             const res = await api.get(`/consumos/reserva?reserva_id=${reserva.id}`);
@@ -65,7 +66,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
         } catch (err) {
             console.error('Error al cargar consumos:', err);
         }
-    };
+    }, [reserva?.id]);
 
     const fetchCatalog = async () => {
         try {
@@ -85,9 +86,9 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
             fetchConsumos();
             fetchCatalog();
         }
-    }, [isOpen, reserva?.id]);
+    }, [isOpen, reserva?.id, fetchConsumos]);
 
-    const handleQuickAdd = async (prod: any) => {
+    const handleQuickAdd = async (prod: { id: number; nombre: string }) => {
         setIsLoading(true);
         try {
             await api.post('/consumos', {
@@ -97,7 +98,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
             });
             await fetchConsumos();
             toast.success(`${prod.nombre} añadido`);
-        } catch (error: any) {
+        } catch {
             toast.error('Error al añadir consumo');
         } finally {
             setIsLoading(false);
@@ -114,9 +115,9 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
         }).slice(0, 8);
     }, [productos, busqueda, selectedCategory]);
 
-    const totalConsumos = consumos.reduce((sum, c) => sum + (c.cantidad * parseFloat(c.precio_unitario)), 0);
-    const totalGeneral = parseFloat(reserva?.precio_total || '0') + totalConsumos;
-    const saldoPendiente = Math.max(0, totalGeneral - parseFloat(reserva?.adelanto || '0'));
+    const totalConsumos = consumos.reduce((sum, c) => sum + (c.cantidad * parseFloat(String(c.precio_unitario))), 0);
+    const totalGeneral = parseFloat(String(reserva?.precio_total || '0')) + totalConsumos;
+    const saldoPendiente = Math.max(0, totalGeneral - parseFloat(String(reserva?.adelanto || '0')));
 
     const updateStatus = async (newStatus: string) => {
         setIsLoading(true);
@@ -126,7 +127,8 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                 estado: newStatus
             });
             onSuccess();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             console.error('Error al actualizar estado:', error);
             const msg = error.response?.data?.error?.message || error.message || 'Error al actualizar estado';
             toast.error(msg);
@@ -138,13 +140,13 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
     const handleConfirm = () => updateStatus('CONFIRMADA');
 
     const handleIngresoDirecto = async () => {
-        if (!llaves || parseInt(llaves) < 0) {
+        if (!llaves || parseInt(String(llaves)) < 0) {
             toast.error('Ingrese un número de llaves válido');
             return;
         }
 
-        const mEfectivo = parseFloat(saldoEfectivo || '0');
-        const mYape = parseFloat(saldoYape || '0');
+        const mEfectivo = parseFloat(String(saldoEfectivo || '0'));
+        const mYape = parseFloat(String(saldoYape || '0'));
 
         if (pagarSaldo && (mEfectivo + mYape) === 0) {
             toast.error('Debe ingresar un monto si desea cobrar el saldo');
@@ -159,7 +161,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                 cantidad_adultos: 0,
                 cantidad_ninos: 0,
                 cantidad_adolescentes: 0,
-                llaves_entregadas: parseInt(llaves),
+                llaves_entregadas: parseInt(String(llaves)),
                 monto_efectivo: mEfectivo,
                 monto_yape: mYape,
                 pago_anticipado: pagarSaldo
@@ -168,7 +170,8 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
             toast.success('¡Ingreso registrado y estadía iniciada!');
             onSuccess();
             onClose();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             console.error('Error al realizar check-in:', error);
             const msg = error.response?.data?.error?.message || error.message || 'Error al procesar el ingreso';
             toast.error(msg);
@@ -204,7 +207,8 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
             toast.success('Reserva eliminada');
             onSuccess();
             onClose();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             console.error('Error al eliminar reserva:', error);
             toast.error('Error al eliminar la reserva');
         } finally {
@@ -271,7 +275,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                         const d = new Date(reserva.fecha + 'T12:00:00');
                                         if (isNaN(d.getTime())) return 'Fecha inválida';
                                         return format(d, "EEEE, d MMM", { locale: es });
-                                    } catch (e) {
+                                    } catch {
                                         return 'Fecha inválida';
                                     }
                                 })()
@@ -303,7 +307,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                             </div>
                         </div>
                         <div className="text-right">
-                            <p className="text-2xl font-black text-sauna-green">S/ {parseFloat(reserva?.adelanto || '0').toFixed(2)}</p>
+                            <p className="text-2xl font-black text-sauna-green">S/ {parseFloat(String(reserva?.adelanto || '0')).toFixed(2)}</p>
                             <p className="text-xs font-bold text-sauna-green uppercase">A cuenta de S/ {totalGeneral.toFixed(2)} {totalConsumos > 0 && `(Total con consumos)`}</p>
                         </div>
                     </div>
@@ -382,7 +386,7 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
                                     >
                                         <div className="pr-4">
                                             <p className="text-sm font-bold text-sauna-ink-secondary truncate">{p.nombre}</p>
-                                            <p className="text-sm text-sauna-green font-black">S/ {p.tipo === 'ALQUILER' ? parseFloat(p.precio_alquiler).toFixed(2) : parseFloat(p.precio_venta).toFixed(2)}</p>
+                                            <p className="text-sm text-sauna-green font-black">S/ {p.tipo === 'ALQUILER' ? parseFloat(String(p.precio_alquiler)).toFixed(2) : parseFloat(String(p.precio_venta)).toFixed(2)}</p>
                                         </div>
                                         <Plus className="w-3 h-3 text-sauna-green absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity" />
                                     </button>
@@ -393,13 +397,13 @@ export function DetalleReservaModal({ isOpen, onClose, reserva, onSuccess }: Pro
 
                     {consumos.length > 0 ? (
                         <div className="space-y-2">
-                            {consumos.map((c: any) => (
+                            {consumos.map((c: { id: number; producto_nombre: string; cantidad: number; precio_unitario: number }) => (
                                 <div key={c.id} className="flex items-center justify-between p-3 bg-sauna-surface rounded-card border border-sauna-border shadow-sm">
                                     <div>
                                         <p className="text-sm font-bold text-sauna-ink">{c.producto_nombre}</p>
-                                        <p className="text-sm text-sauna-ink-muted font-bold uppercase">{c.cantidad} unidades • S/ {parseFloat(c.precio_unitario).toFixed(2)}</p>
+                                        <p className="text-sm text-sauna-ink-muted font-bold uppercase">{c.cantidad} unidades • S/ {parseFloat(String(c.precio_unitario)).toFixed(2)}</p>
                                     </div>
-                                    <span className="font-black text-sauna-ink-secondary">S/ {(c.cantidad * parseFloat(c.precio_unitario)).toFixed(2)}</span>
+                                    <span className="font-black text-sauna-ink-secondary">S/ {(c.cantidad * parseFloat(String(c.precio_unitario))).toFixed(2)}</span>
                                 </div>
                             ))}
                         </div>

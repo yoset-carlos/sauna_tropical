@@ -414,6 +414,20 @@ Route::post('/solicitudes-ajuste/{id}/rechazar', [SolicitudAjusteController::cla
 
 /* Fase A11 — auth y setup: las últimas rutas que quedaban en el puente. */
 Route::post('/auth/login', [AuthController::class, 'login']);
+Route::post('/auth/primer-acceso', [AuthController::class, 'primerAcceso']);
+Route::prefix('central')->controller(\App\Http\Controllers\CentralController::class)->group(function () {
+    Route::post('login', 'login')->middleware('throttle:8,1');
+    Route::post('logout', 'logout');
+    Route::get('locales', 'index');
+    Route::post('locales/{local}/ciclo', 'ciclo');
+    Route::post('locales/{local}/exportar', 'exportar')->middleware('throttle:6,1');
+    Route::get('locales/{local}/historial', 'historial');
+    Route::post('locales', 'crear');
+    Route::post('locales/{local}/preparar', 'preparar');
+    Route::post('locales/{local}/reintentar', 'reintentar');
+    Route::match(['get','post'], 'locales/{local}/acceso', 'emitir');
+    Route::post('locales/{local}/logo', 'logo');
+});
 
 /*
  * [D-16] CERRADO CON ROL DE ADMINISTRADOR — primera divergencia deliberada

@@ -24,7 +24,18 @@ import { ProveedorConfirmacion } from './components/ui';
  * es independiente de `staleTime`. Y las mutaciones invalidan sus consultas con
  * `invalidateQueries`, que fuerza la recarga sin importar este valor.
  */
+import { lazy, Suspense } from 'react';
+const Central = lazy(() => import('./pages/Central'));
+
+const SuspensionDemo = lazy(() => import('./pages/SuspensionDemo'));
+
 function App() {
+  if (import.meta.env.DEV && window.location.pathname === '/demo/suspension') {
+    return <Suspense fallback="Cargando vista previa…"><SuspensionDemo /></Suspense>;
+  }
+  if (/^\/central\/?$/.test(window.location.pathname)) {
+    return <Suspense fallback="Cargando panel…"><Central /></Suspense>;
+  }
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>

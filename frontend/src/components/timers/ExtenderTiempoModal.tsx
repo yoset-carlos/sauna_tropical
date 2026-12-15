@@ -1,3 +1,4 @@
+import type { ErrorApi } from '../../api/error';
 // frontend/src/components/timers/ExtenderTiempoModal.tsx
 import { useState, useRef, useId } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -27,14 +28,14 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
     const queryClient = useQueryClient();
 
     const mutation = useMutation({
-        mutationFn: (data: any) => api.post('/consumos/extender', data),
+        mutationFn: (data: Record<string, unknown>) => api.post('/consumos/extender', data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['timers'] });
             queryClient.invalidateQueries({ queryKey: ['activos'] });
             toast.success('Tiempo extendido correctamente');
             onClose();
         },
-        onError: (error: any) => {
+        onError: (error: ErrorApi) => {
             toast.error(error.response?.data?.error?.message || 'Error al extender el tiempo');
         }
     });

@@ -1,5 +1,5 @@
 // frontend/src/components/ui/DataTable.tsx
-import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
+import React, { useMemo, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { ChevronDown, ChevronsUpDown, ChevronUp } from 'lucide-react';
 import { useIsTabletUp } from '../../hooks/useMediaQuery';
@@ -151,7 +151,7 @@ export function DataTable<T>({
     onRowClick,
     pageSize,
 }: DataTableProps<T>) {
-    const sinOrdenar = rows ?? [];
+    const sinOrdenar = useMemo(() => rows ?? [], [rows]);
 
     const [orden, setOrden] = useState<{ key: string; asc: boolean } | null>(null);
 
@@ -200,9 +200,11 @@ export function DataTable<T>({
 
     // Al filtrar cambia el número de filas y la página en la que estabas puede
     // haber dejado de existir. Volver a la primera es lo esperable al buscar.
-    useEffect(() => {
+    const [previous, setPrevious] = useState({ pageSize, length: data.length });
+    if (previous.pageSize !== pageSize || previous.length !== data.length) {
+        setPrevious({ pageSize, length: data.length });
         setPagina(1);
-    }, [pageSize, data.length]);
+    }
 
     const paginaValida = Math.min(pagina, totalPaginas);
     const desde = pageSize ? (paginaValida - 1) * pageSize : 0;

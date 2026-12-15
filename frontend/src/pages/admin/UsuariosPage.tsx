@@ -16,7 +16,7 @@ import { useAuthStore } from '../../store/useAuthStore'; // Asumimos que existe
 
 export default function UsuariosPage() {
     const [showModal, setShowModal] = useState(false);
-    const [editingUser, setEditingUser] = useState<any>(null);
+    const [editingUser, setEditingUser] = useState<{id:number} | null>(null);
     const queryClient = useQueryClient();
     const { user: currentUser } = useAuthStore();
 
@@ -45,25 +45,25 @@ export default function UsuariosPage() {
     });
 
     const createMutation = useMutation({
-        mutationFn: (data: any) => api.post('/admin/users', data),
+        mutationFn: (data: Record<string, unknown>) => api.post('/admin/users', data),
         onSuccess: () => {
             toast.success('Usuario creado');
             setShowModal(false);
             resetForm();
             queryClient.invalidateQueries({ queryKey: ['users'] });
         },
-        onError: (err: any) => toast.error(err.response?.data?.message || 'Error al crear usuario')
+        onError: (err: import('axios').AxiosError<{error?: {message?: string}; message?: string}>) => toast.error(err.response?.data?.message || 'Error al crear usuario')
     });
 
     const updateMutation = useMutation({
-        mutationFn: (data: any) => api.post(`/admin/users/update?id=${editingUser.id}`, data),
+        mutationFn: (data: Record<string, unknown>) => api.post(`/admin/users/update?id=${editingUser?.id}`, data),
         onSuccess: () => {
             toast.success('Usuario actualizado');
             setShowModal(false);
             resetForm();
             queryClient.invalidateQueries({ queryKey: ['users'] });
         },
-        onError: (err: any) => toast.error(err.response?.data?.message || 'Error al actualizar')
+        onError: (err: import('axios').AxiosError<{error?: {message?: string}; message?: string}>) => toast.error(err.response?.data?.message || 'Error al actualizar')
     });
 
     const toggleMutation = useMutation({
@@ -93,7 +93,7 @@ export default function UsuariosPage() {
         }
     };
 
-    const handleEdit = (user: any) => {
+    const handleEdit = (user: { id:number; username: string; nombre_completo: string; role_ids: string }) => {
         setEditingUser(user);
         setFormData({
             username: user.username,
@@ -128,7 +128,7 @@ export default function UsuariosPage() {
             />
 
             <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-                {users?.map((user: any) => (
+                {users?.map((user: { id: number; activo: number; nombre_completo: string; username: string; role_ids:string; roles: string }) => (
                     <Card key={user.id} className={`overflow-hidden ${!user.activo ? 'opacity-65' : ''}`}>
                         <div className="p-4">
                             <div className="flex items-start justify-between gap-3">
@@ -233,7 +233,7 @@ export default function UsuariosPage() {
                             <div>
                                 <label className="block text-sm font-medium text-sauna-ink-secondary mb-2">Roles</label>
                                 <div className="grid grid-cols-2 gap-2">
-                                    {roles?.map((rol: any) => {
+                                    {roles?.map((rol: { id: number; nombre: string }) => {
                                         const isSelected = formData.roles.includes(rol.id);
                                         return (
                                             <button

@@ -1,3 +1,5 @@
+import type { ErrorApi } from '../../api/error';
+const TIPOS_PERMITIDOS_RESERVA = ['JACUZZI', 'SAUNA_FAMILIAR', 'SAUNA_PAREJA', 'DUCHA', 'SILLON'];
 import { useState, useEffect } from 'react';
 import { Modal, Button, Input } from '../ui';
 import {
@@ -25,7 +27,7 @@ interface Props {
 
 export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecursoId, initialHora, onSuccess }: Props) {
     const [isLoading, setIsLoading] = useState(false);
-    const [recursos, setRecursos] = useState<any[]>([]);
+    const [recursos, setRecursos] = useState<{id:number;nombre:string;tipo:string;precio:number;duracion_minutos:number;duracion_default:number;capacidad_maxima:number}[]>([]);
     const [error, setError] = useState<string | null>(null);
 
     const [isTemporal, setIsTemporal] = useState(false);
@@ -46,7 +48,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
         precio_total: 0
     });
 
-    const [selectedCliente, setSelectedCliente] = useState<any>(null);
+    const [selectedCliente, setSelectedCliente] = useState<unknown>(null);
 
     // Check-in inmediato
     const [immediateCheckIn, setImmediateCheckIn] = useState(false);
@@ -59,7 +61,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
 
 
     // Tipos de recursos permitidos para reservas
-    const TIPOS_PERMITIDOS_RESERVA = ['JACUZZI', 'SAUNA_FAMILIAR', 'SAUNA_PAREJA', 'DUCHA', 'SILLON'];
+
 
     // Activar check-in inmediato por defecto si es hoy
     // Activar check-in inmediato por defecto si es hoy - DESACTIVADO POR PETICIÓN DE FLUJO 
@@ -79,19 +81,19 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
         api.get('/recursos').then(res => {
             const allRecursos = res.data.data;
             // Filtrar solo los recursos permitidos para reservas
-            const list = allRecursos.filter((r: any) =>
+            const list = allRecursos.filter((r: { tipo: string }) =>
                 TIPOS_PERMITIDOS_RESERVA.includes(r.tipo)
             );
             setRecursos(list);
 
             // Si hay un recurso inicial, establecer su precio y duración
             if (initialRecursoId) {
-                const r = list.find((item: any) => String(item.id) === initialRecursoId);
+                const r = list.find((item: { id: number }) => String(item.id) === initialRecursoId);
                 if (r) {
                     setFormData(prev => ({
                         ...prev,
                         duracion_minutos: String(r.duracion_default),
-                        precio_total: parseFloat(r.precio)
+                        precio_total: parseFloat(String(r.precio))
                     }));
                 }
             }
@@ -104,7 +106,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
         if (!formData.recurso_id) return;
         const recurso = recursos.find(r => String(r.id) === formData.recurso_id);
         if (recurso) {
-            let basePrice = parseFloat(recurso.precio);
+            let basePrice = parseFloat(String(recurso.precio));
 
             // Especial para SILLON
             if (recurso.tipo === 'SILLON') {
@@ -124,7 +126,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const payload = {
+        const payload: Record<string, unknown> = {
             ...formData,
             duracion_minutos: parseInt(formData.duracion_minutos.toString()) || 0,
             adelanto: parseFloat(formData.adelanto.toString().replace(',', '.')) || 0,
@@ -133,10 +135,10 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
         };
 
         if (immediateCheckIn) {
-            (payload as any).immediate_checkin = {
+            payload.immediate_checkin = {
                 monto_efectivo: parseFloat(montoEfectivo.replace(',', '.')) || 0,
                 monto_yape: parseFloat(montoYape.replace(',', '.')) || 0,
-                llaves_entregadas: parseInt(llavesEntregadas) || 0
+                llaves_entregadas: parseInt(String(llavesEntregadas)) || 0
             };
         }
 
@@ -146,9 +148,9 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                 return;
             }
             payload.cliente_id = '';
-            (payload as any).nombre_temporal = nombreTemporal;
-            (payload as any).telefono_contacto = telefonoTemporal;
-            (payload as any).cliente_dni = dniManual || null;
+            payload.nombre_temporal = nombreTemporal;
+            payload.telefono_contacto = telefonoTemporal;
+            payload.cliente_dni = dniManual || null;
         } else {
             if (!formData.cliente_id) {
                 setError('Debe seleccionar un cliente');
@@ -176,8 +178,8 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
 
             // 3. Si es check-in inmediato, crear el ingreso
             if (immediateCheckIn) {
-                const mEfectivo = parseFloat(montoEfectivo || '0');
-                const mYape = parseFloat(montoYape || '0');
+                const mEfectivo = parseFloat(String(montoEfectivo || '0'));
+                const mYape = parseFloat(String(montoYape || '0'));
 
                 await api.post('/ingresos', {
                     cliente_id: formData.cliente_id || null,
@@ -185,10 +187,10 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                     cantidad_adultos: 0,
                     cantidad_ninos: 0,
                     cantidad_adolescentes: 0,
-                    llaves_entregadas: parseInt(llavesEntregadas),
+                    llaves_entregadas: parseInt(String(llavesEntregadas)),
                     monto_efectivo: mEfectivo,
                     monto_yape: mYape,
-                    pago_anticipado: (mEfectivo + mYape) > 0 || parseFloat(formData.adelanto) > 0
+                    pago_anticipado: (mEfectivo + mYape) > 0 || parseFloat(String(formData.adelanto)) > 0
                 });
                 toast.success('Reserva e Ingreso registrados');
             } else {
@@ -197,7 +199,8 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
 
             onSuccess();
             onClose();
-        } catch (err: any) {
+        } catch (cause) {
+            const err = cause as ErrorApi;
             const errorMsg = err.response?.data?.error?.message || err.message || 'Error al crear la reserva. Verifique si el horario está disponible.';
             setError(errorMsg);
         } finally {
@@ -291,7 +294,7 @@ export function NuevaReservaModal({ isOpen, onClose, initialDate, initialRecurso
                                 >
                                     <p className="text-xs font-black uppercase mb-0.5 truncate">{r.nombre}</p>
                                     <p className={`text-xs font-bold ${formData.recurso_id === String(r.id) ? 'text-sauna-on-accent/80' : 'text-sauna-green'}`}>
-                                        S/ {parseFloat(r.precio).toFixed(2)}
+                                        S/ {parseFloat(String(r.precio)).toFixed(2)}
                                     </p>
                                     {formData.recurso_id === String(r.id) && (
                                         <div className="absolute top-1 right-1 w-1.5 h-1.5 bg-sauna-surface rounded-full" />

@@ -1,3 +1,4 @@
+import type { ErrorApi } from '../../api/error';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -12,7 +13,7 @@ export function RecursosServicioSettings() {
     const client=useQueryClient();
     const [form,setForm]=useState<Formulario>(nuevo);
     const {data,isLoading,isError,isRefetchError}=useQuery<{recursos:Recurso[];servicios:Servicio[]}>({queryKey:['admin-recursos-servicio'],queryFn:async()=>(await api.get('/admin/recursos-servicio')).data.data,refetchInterval:5000,refetchIntervalInBackground:false,refetchOnMount:'always'});
-    const save=useMutation({mutationFn:()=>api.post('/admin/recursos-servicio',form),onSuccess:()=>{client.invalidateQueries({queryKey:['admin-recursos-servicio']});client.invalidateQueries({queryKey:['recursos']});setForm(nuevo());toast.success('Recurso guardado');},onError:(e:any)=>toast.error(e.response?.data?.error?.message || 'No se pudo guardar el recurso')});
+    const save=useMutation({mutationFn:()=>api.post('/admin/recursos-servicio',form),onSuccess:()=>{client.invalidateQueries({queryKey:['admin-recursos-servicio']});client.invalidateQueries({queryKey:['recursos']});setForm(nuevo());toast.success('Recurso guardado');},onError:(e: ErrorApi)=>toast.error(e.response?.data?.error?.message || 'No se pudo guardar el recurso')});
     return <section className="rounded-2xl border border-sauna-border bg-sauna-surface p-5 space-y-4">
         <div><h2 className="text-lg font-bold">Saunas y recursos físicos</h2><p className="text-sm text-sauna-ink-muted">Relaciona cada recurso con los servicios que puede atender. Se asigna uno disponible al iniciar cada sesión.</p></div>
         {isLoading && <p>Cargando recursos…</p>}{isError && <p role="alert">No se pudieron actualizar los recursos{isRefetchError ? '; los estados mostrados pueden estar desactualizados' : ''}.</p>}

@@ -1,8 +1,31 @@
+interface Producto {
+    descripcion: string;
+    activo: number;
+    duracion_minutos: number;
+    categoria_id: number;
+    solo_fines_semana: string;
+    ubicacion: 'COCINA' | 'RECEPCION';
+    controla_stock: number;
+    stock: number;
+    stock_minimo: number;
+    costo: string;
+    precio_venta: number;
+    nombre: string;
+    codigo: string;
+    id: number;
+    categoria_nombre: string;
+    imagen: string;
+    unidad_medida: string;
+    tipo: string;
+    precio_compra: number;
+    precio_alquiler: number;
+}
+
 // frontend/src/pages/ProductosPage.tsx
 import { useState, useEffect, useMemo } from 'react';
 import { useAuthStore } from '../store/useAuthStore';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, } from 'framer-motion';
 import {
     Package,
     Plus,
@@ -18,14 +41,14 @@ import {
     AlertTriangle,
     CheckCircle2,
     TrendingUp,
-    DollarSign,
+
     Layers,
     Sparkles,
     X,
     Boxes,
     AlertCircle,
-    Eye,
-    Percent,
+
+
 } from 'lucide-react';
 import { Spinner, Badge, Button, DataTable, BusquedaDiferida } from '../components/ui';
 import api from '../api/axios.config';
@@ -124,7 +147,7 @@ export default function ProductosPage() {
     const [activeLocation, setActiveLocation] = useState<'RECEPCION' | 'COCINA'>('RECEPCION');
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isAjusteOpen, setIsAjusteOpen] = useState(false);
-    const [selectedProducto, setSelectedProducto] = useState<any>(null);
+    const [selectedProducto, setSelectedProducto] = useState<Producto | null>(null);
 
     // Resetear filtro al cambiar de ubicación
     useEffect(() => {
@@ -153,7 +176,7 @@ export default function ProductosPage() {
     // Productos base de la ubicación activa (para KPIs y cómputos de filtros)
     const baseProductos = useMemo(() => {
         if (!productos) return [];
-        return productos.filter((p: any) => {
+        return productos.filter((p: Producto) => {
             if (p.categoria_id === 10) return false; // Excluir Migrados
 
             // Regla usuario COCINA
@@ -173,14 +196,14 @@ export default function ProductosPage() {
 
     // Estadísticas / KPIs de inventario
     const stats = useMemo(() => {
-        let total = baseProductos.length;
+        const total = baseProductos.length;
         let controlados = 0;
         let stockBajo = 0;
         let agotados = 0;
         let valorTotal = 0;
 
-        baseProductos.forEach((p: any) => {
-            const sinControl = !Boolean(Number(p.controla_stock));
+        baseProductos.forEach((p: Producto) => {
+            const sinControl = !Number(p.controla_stock);
             const stockActual = Number(p.stock) || 0;
             const stockMin = Number(p.stock_minimo) || 0;
             const costoUnit = Number(p.costo) || Number(p.precio_venta) || 0;
@@ -203,12 +226,12 @@ export default function ProductosPage() {
             agotados,
             valorTotal,
         };
-    }, [baseProductos, activeLocation]);
+    }, [baseProductos]);
 
     // Conteo por categoría para los chips de filtro
     const categoriaConteos = useMemo(() => {
         const counts: Record<string, number> = { ALL: baseProductos.length };
-        baseProductos.forEach((p: any) => {
+        baseProductos.forEach((p: Producto) => {
             const cid = String(p.categoria_id);
             counts[cid] = (counts[cid] || 0) + 1;
         });
@@ -218,14 +241,14 @@ export default function ProductosPage() {
     // Filtrado de la tabla
     const termino = busquedaAplicada.toLowerCase();
     const filteredProductos = useMemo(() => {
-        return baseProductos.filter((p: any) => {
+        return baseProductos.filter((p: Producto) => {
             const matchesSearch = p.nombre.toLowerCase().includes(termino) ||
                 (p.codigo && p.codigo.toLowerCase().includes(termino));
             const matchesCategory = filterCategory === 'ALL' || String(p.categoria_id) === filterCategory;
 
             // Filtro por alerta de stock
             let matchesAlerta = true;
-            const sinControl = !Boolean(Number(p.controla_stock));
+            const sinControl = !Number(p.controla_stock);
             if (filtroAlerta === 'BAJO') {
                 matchesAlerta = !sinControl && p.stock > 0 && p.stock <= p.stock_minimo;
             } else if (filtroAlerta === 'AGOTADO') {
@@ -236,12 +259,12 @@ export default function ProductosPage() {
         });
     }, [baseProductos, termino, filterCategory, filtroAlerta]);
 
-    const handleEdit = (producto: any) => {
+    const handleEdit = (producto: Producto) => {
         setSelectedProducto(producto);
         setIsFormOpen(true);
     };
 
-    const handleAjuste = (producto: any) => {
+    const handleAjuste = (producto: Producto) => {
         setSelectedProducto(producto);
         setIsAjusteOpen(true);
     };
@@ -258,12 +281,12 @@ export default function ProductosPage() {
             queryClient.invalidateQueries({ queryKey: ['low-stock-alerts'] });
             toast.success('Producto eliminado correctamente');
         },
-        onError: (error: any) => {
-            toast.error(error.response?.data?.error || 'Error al eliminar producto');
+        onError: (error: import('axios').AxiosError<{error?: {message?: string}; message?: string}>) => {
+            toast.error((typeof error.response?.data?.error === 'string' ? error.response.data.error : error.response?.data?.error?.message) || 'Error al eliminar producto');
         }
     });
 
-    const handleDelete = async (producto: any) => {
+    const handleDelete = async (producto: Producto) => {
         const { ok } = await confirmar({
             titulo: `Eliminar «${producto.nombre}»`,
             descripcion: 'Deja de aparecer en el catálogo. No se puede deshacer.',
@@ -520,7 +543,7 @@ export default function ProductosPage() {
 
                     {/* Chips de Categorías dinámicas */}
                     {categorias
-                        ?.filter((cat: any) => {
+                        ?.filter((cat: { id: number; ubicacion: 'COCINA' | 'RECEPCION'; nombre: string }) => {
                             if (currentRole?.nombre === 'COCINA') {
                                 return cat.id === 1 || cat.id === 3 || cat.id === 13;
                             }
@@ -530,7 +553,7 @@ export default function ProductosPage() {
                             }
                             return catLoc === activeLocation;
                         })
-                        .sort((a: any, b: any) => {
+                        .sort((a: { nombre: string }, b: { nombre: string }) => {
                             const order: Record<string, number> = {
                                 'BEBIDAS': 1,
                                 'BEBIDAS PREPARADAS': 2,
@@ -546,7 +569,7 @@ export default function ProductosPage() {
                             const nameB = b.nombre.toUpperCase();
                             return (order[nameA] || 99) - (order[nameB] || 99);
                         })
-                        .map((cat: any) => {
+                        .map((cat: { id: number; nombre: string }) => {
                             const isActive = filterCategory === String(cat.id);
                             const count = categoriaConteos[String(cat.id)] || 0;
 
@@ -629,7 +652,7 @@ export default function ProductosPage() {
             >
                 <DataTable
                     rows={filteredProductos}
-                    rowKey={(p: any) => p.id}
+                    rowKey={(p: Producto) => p.id}
                     pageSize={50}
                     minWidth="760px"
                     tbodyClassName="divide-y divide-sauna-border"
@@ -666,10 +689,10 @@ export default function ProductosPage() {
                             key: 'producto',
                             header: activeLocation === 'COCINA' ? 'Artículo / Insumo' : 'Producto',
                             mobile: 'title',
-                            ordenar: (p: any) => p.nombre || null,
+                            ordenar: (p: Producto) => p.nombre || null,
                             headerClassName: 'pl-6 font-bold text-sauna-ink',
                             cellClassName: 'pl-6 py-3.5',
-                            cell: (p: any) => {
+                            cell: (p: Producto) => {
                                 const catEstilo = getCategoriaEstilo(p.categoria_nombre || '');
                                 return (
                                     <div className="flex items-center gap-3.5">
@@ -718,7 +741,7 @@ export default function ProductosPage() {
                             mobile: 'hidden',
                             header: activeLocation === 'COCINA' ? 'Unidad' : 'Categoría / Tipo',
                             cellClassName: 'py-3.5',
-                            cell: (p: any) => {
+                            cell: (p: Producto) => {
                                 if (activeLocation === 'COCINA' && Boolean(Number(p.controla_stock))) {
                                     return (
                                         <Badge variant="neutral" className="font-mono text-xs font-bold">
@@ -742,9 +765,9 @@ export default function ProductosPage() {
                         {
                             key: 'precio',
                             header: activeLocation === 'COCINA' ? 'Estado / Costo' : 'Precio / Costo',
-                            ordenar: (p: any) => Number(p.precio_venta ?? p.precio_compra) || 0,
+                            ordenar: (p: Producto) => Number(p.precio_venta ?? p.precio_compra) || 0,
                             cellClassName: 'py-3.5',
-                            cell: (p: any) => {
+                            cell: (p: Producto) => {
                                 if (activeLocation === 'COCINA') {
                                     const stockActual = Number(p.stock) || 0;
                                     const stockMin = Number(p.stock_minimo) || 0;
@@ -770,8 +793,8 @@ export default function ProductosPage() {
                                     );
                                 }
 
-                                const precio = parseFloat(p.tipo === 'ALQUILER' ? p.precio_alquiler : p.precio_venta) || 0;
-                                const costo = parseFloat(p.costo) || 0;
+                                const precio = parseFloat(String(p.tipo === 'ALQUILER' ? p.precio_alquiler : p.precio_venta)) || 0;
+                                const costo = parseFloat(String(p.costo)) || 0;
                                 const tieneGanancia = precio > costo && costo > 0;
                                 const margen = tieneGanancia ? Math.round(((precio - costo) / costo) * 100) : 0;
 
@@ -807,11 +830,11 @@ export default function ProductosPage() {
                             key: 'cantidad',
                             header: 'Stock Actual',
                             align: 'center',
-                            ordenar: (p: any) => Number(p.stock) || 0,
+                            ordenar: (p: Producto) => Number(p.stock) || 0,
                             mobile: 'meta',
                             cellClassName: 'py-3.5',
-                            cell: (p: any) => {
-                                const sinControl = !Boolean(Number(p.controla_stock));
+                            cell: (p: Producto) => {
+                                const sinControl = !Number(p.controla_stock);
 
                                 if (sinControl) {
                                     return (
@@ -881,8 +904,8 @@ export default function ProductosPage() {
                             mobile: 'actions',
                             headerClassName: 'pr-6 font-bold text-sauna-ink',
                             cellClassName: 'pr-6 py-3.5',
-                            cell: (p: any) => {
-                                const sinStock = !Boolean(Number(p.controla_stock));
+                            cell: (p: Producto) => {
+                                const sinStock = !Number(p.controla_stock);
 
                                 return (
                                     <div className="flex items-center justify-end gap-2 opacity-100 transition-opacity md:gap-1.5 md:opacity-80 md:group-hover:opacity-100">

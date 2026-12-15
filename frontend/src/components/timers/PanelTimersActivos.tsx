@@ -1,3 +1,4 @@
+import type { ErrorApi } from '../../api/error';
 import { useState } from 'react';
 import { Clock, Trash2 } from 'lucide-react';
 import { Card } from '../ui';
@@ -26,7 +27,8 @@ export function PanelTimersActivos() {
             await api.post('/consumos/iniciar-servicio', { consumo_id: timer.consumo_id });
             toast.success('Servicio iniciado');
             refreshTimers();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             console.error('Error starting timer', error);
             const msg = error.response?.data?.error?.message || 'Error al iniciar el servicio';
             toast.error(msg);
@@ -46,7 +48,8 @@ export function PanelTimersActivos() {
             await api.post('/consumos/delete', { id: timer.consumo_id });
             toast.success('Servicio eliminado correctamente');
             refreshTimers();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             console.error('Error deleting timer', error);
             const msg = error.response?.data?.error?.message || 'Error al eliminar el servicio';
             toast.error(msg);

@@ -14,10 +14,10 @@ import { es } from 'date-fns/locale';
 import { useTemaGrafico } from '../../theme/useTemaGrafico';
 
 interface Props {
-    data: any[];
+    data: Record<string,string>[];
     inicio?: string;
     fin?: string;
-    detalleMovimientos?: any[];
+    detalleMovimientos?: {fecha:string;created_at:string;total:number;monto_efectivo:number;monto_yape:number}[];
     metrica?: 'recaudacion' | 'canales' | 'balance';
 }
 
@@ -42,15 +42,15 @@ export function VentasChart({
             const horas = Array.from({ length: 16 }, (_, i) => i + 8);
             return horas.map((h) => {
                 const horaStr = `${String(h).padStart(2, '0')}:00`;
-                const movs = (detalleMovimientos || []).filter((m: any) => {
+                const movs = (detalleMovimientos || []).filter((m: { fecha: string }) => {
                     if (!m.fecha) return false;
                     const d = new Date(m.fecha);
                     return d.getHours() === h;
                 });
 
-                const total = movs.reduce((sum: number, m: any) => sum + (parseFloat(m.total) || 0), 0);
-                const efectivo = movs.reduce((sum: number, m: any) => sum + (parseFloat(m.monto_efectivo) || 0), 0);
-                const digital = movs.reduce((sum: number, m: any) => sum + (parseFloat(m.monto_yape) || 0), 0);
+                const total = movs.reduce((sum: number, m: { total: number }) => sum + (parseFloat(String(m.total)) || 0), 0);
+                const efectivo = movs.reduce((sum: number, m: { monto_efectivo: number }) => sum + (parseFloat(String(m.monto_efectivo)) || 0), 0);
+                const digital = movs.reduce((sum: number, m: { monto_yape: number }) => sum + (parseFloat(String(m.monto_yape)) || 0), 0);
 
                 return {
                     fecha: horaStr,
@@ -73,7 +73,7 @@ export function VentasChart({
                 const end = parseISO(fin);
                 const diasIntervalo = eachDayOfInterval({ start, end });
 
-                const dataMap = new Map<string, any>();
+                const dataMap = new Map<string, Record<string,string>>();
                 (data || []).forEach((d) => {
                     if (d.fecha) dataMap.set(d.fecha, d);
                 });
@@ -82,13 +82,13 @@ export function VentasChart({
                     const diaStr = format(dia, 'yyyy-MM-dd');
                     const item = dataMap.get(diaStr);
 
-                    const totalVentas = item ? parseFloat(item.total_ventas) || 0 : 0;
-                    const otrosIngresos = item ? parseFloat(item.otros_ingresos) || 0 : 0;
+                    const totalVentas = item ? parseFloat(String(item.total_ventas)) || 0 : 0;
+                    const otrosIngresos = item ? parseFloat(String(item.otros_ingresos)) || 0 : 0;
                     const recaudacion = totalVentas + otrosIngresos;
-                    const efectivo = item ? parseFloat(item.total_efectivo) || 0 : 0;
-                    const yape = item ? parseFloat(item.total_yape) || 0 : 0;
-                    const balance = item ? parseFloat(item.balance_neto) || 0 : 0;
-                    const transacciones = item ? parseInt(item.total_transacciones) || 0 : 0;
+                    const efectivo = item ? parseFloat(String(item.total_efectivo)) || 0 : 0;
+                    const yape = item ? parseFloat(String(item.total_yape)) || 0 : 0;
+                    const balance = item ? parseFloat(String(item.balance_neto)) || 0 : 0;
+                    const transacciones = item ? parseInt(String(item.total_transacciones)) || 0 : 0;
 
                     return {
                         fecha: diaStr,
@@ -113,11 +113,11 @@ export function VentasChart({
             ...item,
             fecha: item.fecha,
             etiqueta: item.fecha,
-            total_ventas: parseFloat(item.total_ventas) || 0,
-            recaudacion_total: (parseFloat(item.total_ventas) || 0) + (parseFloat(item.otros_ingresos) || 0),
-            total_efectivo: parseFloat(item.total_efectivo) || 0,
-            total_yape: parseFloat(item.total_yape) || 0,
-            balance_neto: parseFloat(item.balance_neto) || 0,
+            total_ventas: parseFloat(String(item.total_ventas)) || 0,
+            recaudacion_total: (parseFloat(String(item.total_ventas)) || 0) + (parseFloat(String(item.otros_ingresos)) || 0),
+            total_efectivo: parseFloat(String(item.total_efectivo)) || 0,
+            total_yape: parseFloat(String(item.total_yape)) || 0,
+            balance_neto: parseFloat(String(item.balance_neto)) || 0,
             isHourly: false,
         }));
     }, [data, inicio, fin, isSingleDay, detalleMovimientos]);
@@ -197,7 +197,7 @@ export function VentasChart({
                                 return val;
                             }
                         }}
-                        formatter={(val: any, name: any) => {
+                        formatter={(val, name) => {
                             const etiqueta =
                                 name === 'total_efectivo'
                                     ? 'Efectivo'

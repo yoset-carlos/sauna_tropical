@@ -1,0 +1,8 @@
+/*
+ * Panel central (/central)
+ *
+ * Usa el contenedor `.app-pos` y los tokens semánticos de `index.css`
+ * (`--color-sauna-*`, `--radius-*`, `--sauna-sombra-*`) para compartir
+ * exactamente la misma identidad visual, tipografía (IBM Plex Sans / Mono),
+ * escala de letra y modo claro/oscuro que el Dashboard operativo.
+ */

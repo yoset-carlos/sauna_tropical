@@ -11,7 +11,9 @@ import { queryClient } from './queryClient';
 // al legacy `backend/public`, retirado hace tiempo: quien clonara el repositorio
 // sin crear su `.env.local` acababa hablando con el sistema anterior y viendo
 // diferencias de comportamiento imposibles de explicar leyendo este código.
-const apiBaseUrl = import.meta.env.PROD
+export const apiBaseUrl = import.meta.env.DEV && import.meta.env.VITE_TENANCY_API_PORT
+    ? window.location.protocol + '//' + window.location.hostname + ':' + import.meta.env.VITE_TENANCY_API_PORT
+    : import.meta.env.PROD
     ? '/api/public'
     : import.meta.env.VITE_API_URL || 'http://localhost/sistema_s/api/public';
 

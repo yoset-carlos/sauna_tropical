@@ -35,6 +35,21 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 Env::disablePutenv();
 
+// El servidor integrado puede omitir E en variables_order. Leer únicamente
+// el entorno local del proceso de desarrollo, sin escribir con putenv().
+if (PHP_SAPI === 'cli-server' && getenv('TENANCY_ENABLED', true) !== false) {
+    foreach ([
+        'TENANCY_ENABLED', 'TENANCY_CENTRAL_DOMAIN', 'TENANCY_CENTRAL_DATABASE',
+        'TENANCY_DB_PREFIX', 'TENANCY_FRONTEND_PORT', 'APP_ENV', 'DB_HOST', 'DB_PORT', 'DB_SOCKET',
+        'DB_USERNAME', 'DB_PASSWORD', 'FACTURACION_HABILITADO', 'JWT_SECRET',
+    ] as $key) {
+        $value = getenv($key, true);
+        if ($value !== false) {
+            $_ENV[$key] = $value;
+        }
+    }
+}
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         // SIN prefijo `/api`: las URLs que consume el frontend no cambian.
@@ -60,6 +75,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // preflight como manda la especificación. Se replica para no ir aceptando
         // la desviación endpoint por endpoint según avance la migración.
         $middleware->append(\App\Http\Middleware\CabecerasCorsLegacy::class);
+        $middleware->append(\App\Http\Middleware\LocalPorDominio::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Los errores de negocio son flujo esperado, no incidencias que reportar.

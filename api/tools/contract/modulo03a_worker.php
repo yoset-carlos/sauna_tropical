@@ -6,6 +6,7 @@ require __DIR__.'/../../vendor/autoload.php';
 $app=require __DIR__.'/../../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 $qa=getenv('M03A_QA_SECOND')==='1'?'sauna_m03a_qa2':'sauna_m03a_qa';
+if (getenv('M04_KEYS_COPY') === '1') $qa = 'sauna_m04_qa_llaves_tmp';
 config(['database.connections.mysql.database'=>$qa,'facturacion.habilitado'=>false]);
 Illuminate\Support\Facades\DB::purge('mysql');
 $db=Illuminate\Support\Facades\DB::connection('mysql');
@@ -34,6 +35,7 @@ try {
         'ingreso'=>$i->store($request),'activos'=>$i->getActivos(),'personas'=>$i->addPersonas($request),
         'legacy-devolver'=>$i->devolverLlaves($request),
         'checkout'=>(new App\Http\Controllers\BoletasController())->processCheckout($request),
+        'recibir-prenda'=>(new App\Http\Controllers\ConsumosController())->devolver($request),
         default=>throw new RuntimeException('Acción desconocida')
     };
     $out=['status'=>$result->getStatusCode(),'body'=>$result->getData(true)];

@@ -1,3 +1,16 @@
+type Reserva = React.ComponentProps<typeof DetalleReservaModal>['reserva'] & {
+    id: number;
+    hora_inicio: string;
+    duracion_minutos: number;
+    cliente_nombre: string;
+    codigo: string;
+    recurso_tipo: string;
+    recurso_nombre: string;
+    estado: string;
+    adelanto: string;
+    adelanto_metodo: string;
+}
+
 // frontend/src/pages/ReservasPage.tsx
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -30,7 +43,7 @@ export default function ReservasPage() {
     const [selectedDate, setSelectedDate] = useState(startOfToday());
     const [isNewModalOpen, setIsNewModalOpen] = useState(false);
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-    const [selectedReserva, setSelectedReserva] = useState<any>(null);
+    const [selectedReserva, setSelectedReserva] = useState<Reserva | null>(null);
     const [preselectInfo, setPreselectInfo] = useState<{ recursoId?: string, hora?: string }>({});
 
     // 1. Obtener Reservas del día
@@ -46,7 +59,7 @@ export default function ReservasPage() {
     const handleNextDay = () => setSelectedDate(addDays(selectedDate || new Date(), 1));
     const handleToday = () => setSelectedDate(startOfToday());
 
-    const openDetails = (reserva: any) => {
+    const openDetails = (reserva: Reserva) => {
         setSelectedReserva(reserva);
         setIsDetailModalOpen(true);
     };
@@ -69,7 +82,7 @@ export default function ReservasPage() {
             await api.post(`/reservas/delete?id=${id}`);
             toast.success('Reserva eliminada');
             queryClient.invalidateQueries({ queryKey: ['reservas'] });
-        } catch (err) {
+        } catch {
             toast.error('Error al eliminar la reserva');
         }
     };
@@ -165,7 +178,7 @@ export default function ReservasPage() {
                 <Card className="overflow-hidden border-sauna-border">
                     <DataTable
                         rows={Array.isArray(reservas) ? reservas : []}
-                        rowKey={(r: any, i: number) => r?.id ?? i}
+                        rowKey={(r: Reserva, i: number) => r?.id ?? i}
                         minWidth="820px"
                         tbodyClassName="divide-y divide-sauna-border"
                         empty={
@@ -179,7 +192,7 @@ export default function ReservasPage() {
                                 header: 'Hora',
                                 align: 'center',
                                 mobile: 'meta',
-                                cell: (r: any) => (
+                                cell: (r: Reserva) => (
                                     <div className="flex flex-col">
                                         <span className="font-black text-sauna-ink">{r?.hora_inicio?.substring(0, 5) || '--:--'}</span>
                                         <span className="text-xs text-sauna-ink-muted uppercase font-bold">{r?.duracion_minutos || 0} min</span>
@@ -190,7 +203,7 @@ export default function ReservasPage() {
                                 key: 'cliente',
                                 header: 'Cliente',
                                 mobile: 'title',
-                                cell: (r: any) => (
+                                cell: (r: Reserva) => (
                                     <div>
                                         <p className="font-bold text-sauna-ink leading-none">{r?.cliente_nombre || 'N/A'}</p>
                                         <p className="text-sm text-sauna-ink-muted mt-1">{r?.codigo || '-'}</p>
@@ -200,7 +213,7 @@ export default function ReservasPage() {
                             {
                                 key: 'recurso',
                                 header: 'Recurso',
-                                cell: (r: any) => (
+                                cell: (r: Reserva) => (
                                     <div className="flex items-center gap-2 flex-wrap justify-end md:justify-start">
                                         <Badge variant="neutral" className="bg-sauna-green-soft text-sauna-green border-sauna-green/20">
                                             {r?.recurso_tipo || 'Servicio'}
@@ -213,7 +226,7 @@ export default function ReservasPage() {
                                 key: 'estado',
                                 header: 'Estado',
                                 align: 'center',
-                                cell: (r: any) => (
+                                cell: (r: Reserva) => (
                                     <Badge
                                         variant={
                                             r?.estado === 'CONFIRMADA' ? 'success' :
@@ -230,9 +243,9 @@ export default function ReservasPage() {
                                 key: 'adelanto',
                                 header: 'Adelanto',
                                 align: 'right',
-                                cell: (r: any) => parseFloat(r?.adelanto || '0') > 0 ? (
+                                cell: (r: Reserva) => parseFloat(String(r?.adelanto || '0')) > 0 ? (
                                     <div className="flex flex-col items-end">
-                                        <span className="font-bold text-sauna-green">S/ {parseFloat(r?.adelanto || '0').toFixed(2)}</span>
+                                        <span className="font-bold text-sauna-green">S/ {parseFloat(String(r?.adelanto || '0')).toFixed(2)}</span>
                                         <span className="text-xs text-sauna-ink-muted font-bold">{r?.adelanto_metodo || 'EFECTIVO'}</span>
                                     </div>
                                 ) : (
@@ -244,7 +257,7 @@ export default function ReservasPage() {
                                 header: 'Acciones',
                                 align: 'right',
                                 mobile: 'actions',
-                                cell: (r: any) => (
+                                cell: (r: Reserva) => (
                                     <div className="flex items-center justify-end gap-2 px-2">
                                         {(r?.estado === 'CANCELADA' || r?.estado === 'NO_SHOW') && (
                                             <Button

@@ -10,7 +10,7 @@ import {
 import { useTemaGrafico } from '../../theme/useTemaGrafico';
 
 interface Props {
-    data: any[];
+    data: Record<string,string>[];
 }
 
 export function MetodosPagoChart({ data }: Props) {
@@ -21,7 +21,7 @@ export function MetodosPagoChart({ data }: Props) {
         return data
             .map((item) => ({
                 metodo: item.metodo || item.name || 'Otro',
-                monto: parseFloat(item.monto ?? item.value ?? 0),
+                monto: parseFloat(String(item.monto ?? item.value ?? 0)),
             }))
             .filter((item) => item.monto > 0);
     }, [data]);
@@ -50,7 +50,7 @@ export function MetodosPagoChart({ data }: Props) {
                         animationDuration={300}
                     >
                         {chartData.map((_, index) => (
-                            <Cell key={`cell-${index}`} fill={g.categorica[index % g.categorica.length]} cornerRadius={4} />
+                            <Cell key={`cell-${index}`} fill={g.categorica[index % g.categorica.length]} />
                         ))}
                     </Pie>
                     <Tooltip
@@ -64,7 +64,7 @@ export function MetodosPagoChart({ data }: Props) {
                             fontWeight: 600,
                             padding: '10px'
                         }}
-                        formatter={(val: any) => [`S/ ${Number(val).toFixed(2)}`, 'Total']}
+                        formatter={(val) => [`S/ ${Number(val).toFixed(2)}`, 'Total']}
                     />
                 </PieChart>
             </ResponsiveContainer>

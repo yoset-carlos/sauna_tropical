@@ -730,6 +730,8 @@ final class IngresosController extends Controller
      */
     public function getActivos(): JsonResponse
     {
+        $cutoff = request()->attributes->get('alta')?->suspendido;
+        $limit = $cutoff ? ' AND UNIX_TIMESTAMP(i.fecha_ingreso) < '.(int)$cutoff : '';
         return Legacy::success(ControlLlaves::hidratar(TarifasIngreso::hidratar(Db::all("
             SELECT
                 i.*,
@@ -746,7 +748,7 @@ final class IngresosController extends Controller
             LEFT JOIN clientes c ON i.cliente_id = c.id
             LEFT JOIN reservas r ON i.reserva_id = r.id
             WHERE i.estado IN ('ACTIVO', 'PENDIENTE_PAGO', 'PENDIENTE_DEVOLUCION')
-            ORDER BY i.fecha_ingreso DESC, i.id DESC
+            $limit ORDER BY i.fecha_ingreso DESC, i.id DESC
         "))));
     }
 

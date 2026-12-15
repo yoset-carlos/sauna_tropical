@@ -10,5 +10,6 @@ export * from './DataTable';
 export * from './BusquedaDiferida';
 export * from './Textarea';
 export * from './DialogoConfirmacion';
+export { ProveedorConfirmacion } from './ProveedorConfirmacion';
 export * from './CabeceraPagina';
 export * from './EstadoVacio';

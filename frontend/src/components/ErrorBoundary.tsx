@@ -28,7 +28,7 @@ class ErrorBoundary extends Component<Props, State> {
     public render() {
         if (this.state.hasError) {
             const errorMessage = typeof this.state.error === 'object' && this.state.error !== null
-                ? (this.state.error as any).message || String(this.state.error)
+                ? (this.state.error as Error).message || String(this.state.error)
                 : String(this.state.error || "");
 
             const isChunkError = errorMessage.toLowerCase().includes("failed to fetch") ||

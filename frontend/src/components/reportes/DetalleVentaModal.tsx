@@ -1,3 +1,9 @@
+interface DetalleVenta {
+    descripcion: string;
+    cantidad: number;
+    precio: number;
+}
+
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -83,7 +89,7 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                     <div>
                         <DataTable
                             rows={data.items}
-                            rowKey={(_item: any, idx: number) => idx}
+                            rowKey={(_item: DetalleVenta, idx: number) => idx}
                             minWidth="460px"
                             tbodyClassName="divide-y divide-sauna-border"
                             empty={<p className="text-sauna-ink-muted text-sm">Esta boleta no tiene items</p>}
@@ -92,13 +98,13 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                                 tableRow: (
                                     <tr>
                                         <td colSpan={2} className="px-4 py-3 text-right font-semibold text-sauna-ink-secondary">Total</td>
-                                        <td className="cifras px-4 py-3 text-right text-lg font-bold text-sauna-green">S/ {(parseFloat(data.cabecera.total || '0') || 0).toFixed(2)}</td>
+                                        <td className="cifras px-4 py-3 text-right text-lg font-bold text-sauna-green">S/ {(parseFloat(String(data.cabecera.total || '0')) || 0).toFixed(2)}</td>
                                     </tr>
                                 ),
                                 card: (
                                     <div className="flex items-center justify-between py-3 px-4">
                                         <span className="text-sm font-semibold text-sauna-ink-secondary">Total</span>
-                                        <span className="cifras text-lg font-bold text-sauna-green">S/ {(parseFloat(data.cabecera.total || '0') || 0).toFixed(2)}</span>
+                                        <span className="cifras text-lg font-bold text-sauna-green">S/ {(parseFloat(String(data.cabecera.total || '0')) || 0).toFixed(2)}</span>
                                     </div>
                                 ),
                             }}
@@ -108,14 +114,14 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                                     header: 'Producto / Servicio',
                                     mobile: 'title',
                                     cellClassName: 'text-sauna-ink font-medium',
-                                    cell: (item: any) => item.descripcion,
+                                    cell: (item: DetalleVenta) => item.descripcion,
                                 },
                                 {
                                     key: 'cantidad',
                                     header: 'Cant',
                                     align: 'right',
                                     cellClassName: 'text-sauna-ink-secondary',
-                                    cell: (item: any) => item.cantidad,
+                                    cell: (item: DetalleVenta) => item.cantidad,
                                 },
                                 {
                                     key: 'importe',
@@ -123,7 +129,7 @@ export function DetalleVentaModal({ boletaId, onClose }: Props) {
                                     align: 'right',
                                     mobile: 'meta',
                                     cellClassName: 'text-sauna-ink font-bold',
-                                    cell: (item: any) => <span className="cifras font-semibold text-sauna-ink">S/ {(item.cantidad * item.precio).toFixed(2)}</span>,
+                                    cell: (item: DetalleVenta) => <span className="cifras font-semibold text-sauna-ink">S/ {(item.cantidad * item.precio).toFixed(2)}</span>,
                                 },
                             ]}
                         />

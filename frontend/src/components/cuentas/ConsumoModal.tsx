@@ -1,3 +1,18 @@
+import type { ErrorApi } from '../../api/error';
+interface Producto {
+    descripcion: string;
+    activo: number;
+    duracion_minutos: number;
+    id: number;
+    controla_stock: number;
+    tipo: string;
+    stock: number;
+    nombre: string;
+    precio_alquiler: number;
+    precio_venta: number;
+    categoria_id: number;
+}
+
 import { useState, useMemo, useRef, useId } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ShoppingCart, Timer, X, Search, Check, Plus, CheckCircle2, Minus } from 'lucide-react';
@@ -70,7 +85,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
     });
 
     const mutation = useMutation({
-        mutationFn: (data: any) => api.post('/consumos', data),
+        mutationFn: (data: {producto_id:number; cantidad:number; ingreso_id:number; duracion_minutos?:number}) => api.post('/consumos', data),
         onSuccess: (res, variables) => {
             queryClient.invalidateQueries({ queryKey: ['activos'] });
             queryClient.invalidateQueries({ queryKey: ['timers', 'operativos'] });
@@ -87,7 +102,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
             }
 
             // Agregar al resumen local
-            const prod = productos?.find((p: any) => p.id === variables.producto_id);
+            const prod = productos?.find((p: Producto) => p.id === variables.producto_id);
             if (prod) {
                 const precio = getPrice(prod);
                 setConsumosAgregados(prev => {
@@ -106,7 +121,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
             setIsAdding(false);
             agregandoRef.current = false;
         },
-        onError: (error: any) => {
+        onError: (error: ErrorApi) => {
             toast.error(error.response?.data?.error?.message || 'Error al registrar consumo');
             setIsAdding(false);
             agregandoRef.current = false;
@@ -129,9 +144,9 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
         }
     });
 
-    const isInfiniteStock = (prod: any) => !Boolean(Number(prod.controla_stock));
+    const isInfiniteStock = (prod: Producto) => !Number(prod.controla_stock);
 
-    const handleAddConsumo = async (prod: any) => {
+    const handleAddConsumo = async (prod: Producto) => {
         if (isAdding || agregandoRef.current) return;
         const cantidad = prod.tipo === 'ALQUILER' ? (cantidadesAlquiler[prod.id] ?? 1) : 1;
 
@@ -169,7 +184,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
         });
     };
 
-    const handleRemoveConsumo = (prod: any) => {
+    const handleRemoveConsumo = (prod: Producto) => {
         if (isAdding) return;
         const currentIds = sessionIds[prod.id] || [];
         if (currentIds.length === 0) return;
@@ -198,16 +213,16 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
         });
     };
 
-    const getPrice = (prod: any) => {
-        if (prod.tipo === 'ALQUILER') return parseFloat(prod.precio_alquiler);
-        return parseFloat(prod.precio_venta);
+    const getPrice = (prod: Producto) => {
+        if (prod.tipo === 'ALQUILER') return parseFloat(String(prod.precio_alquiler));
+        return parseFloat(String(prod.precio_venta));
     };
 
     // Memoizado: el modal abre con la categoría en «Todo», así que son las ~277
     // tarjetas del catálogo. Sin esto se refiltraban en cada render.
     const filteredProds = useMemo(() => {
         const termino = busqueda.toLowerCase();
-        return productos?.filter((p: any) => {
+        return productos?.filter((p: Producto) => {
             const matchesSearch = p.nombre.toLowerCase().includes(termino);
             const matchesCategory = selectedCategory === 'ALL' || String(p.categoria_id) === String(selectedCategory);
             return matchesSearch && matchesCategory;
@@ -260,7 +275,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                         Todo
                     </button>
                     {categorias
-                        ?.filter((cat: any) => {
+                        ?.filter((cat: { nombre: string; ubicacion: string; id: number }) => {
                             // Si es COCINA, mostrar solo categorías de cocina
                             if (isCocina) {
                                 const hidden = [
@@ -278,7 +293,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                             const catLoc = cat.ubicacion || 'RECEPCION';
                             return catLoc === 'RECEPCION' || cat.id === 4 || cat.id === 1; // ID 4=Servicios, 1=Alquiler
                         })
-                        .sort((a: any, b: any) => {
+                        .sort((a: { nombre: string }, b: { nombre: string }) => {
                             const order: Record<string, number> = {
                                 'BEBIDAS': 1,
                                 'SNACKS': 2,
@@ -288,7 +303,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                             };
                             return (order[a.nombre.toUpperCase()] || 99) - (order[b.nombre.toUpperCase()] || 99);
                         })
-                        .map((cat: any) => (
+                        .map((cat: { id: number; nombre: string }) => (
                             <button
                                 key={cat.id}
                                 onClick={() => setSelectedCategory(cat.id)}
@@ -320,7 +335,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                     {loadingProds ? (
                         <div className="col-span-full py-20 flex justify-center"><Spinner /></div>
                     ) : (
-                        filteredProds?.map((prod: any) => {
+                        filteredProds?.map((prod: Producto) => {
                             const agregado = consumosAgregados.find(c => c.id === prod.id);
                             return (
                                 // Tarjeta con markup propio y no <Card>: Card trae

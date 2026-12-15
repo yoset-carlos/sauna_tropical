@@ -88,7 +88,8 @@ final class BoletasController extends Controller
          * cadena es exactamente lo que llega si algún día alguien manda el campo
          * por query en vez de por JSON.
          */
-        $emitirComprobante = filter_var($input['emitir_boleta'] ?? true, FILTER_VALIDATE_BOOL);
+        $alta = $request->attributes->get('alta');
+        $emitirComprobante = (!$alta || ($alta->comercial === 'Activo' || $alta->comercial === 'En tolerancia')) && filter_var($input['emitir_boleta'] ?? true, FILTER_VALIDATE_BOOL);
 
         try {
             /*
@@ -122,6 +123,10 @@ final class BoletasController extends Controller
                     throw ApiException::make('Ingreso no encontrado', 404);
                 }
 
+                $cutoff = request()->attributes->get('alta')?->suspendido;
+                if ($cutoff && !Db::one('SELECT id FROM ingresos WHERE id = ? AND UNIX_TIMESTAMP(fecha_ingreso) < ?', [$ingreso['id'], $cutoff])) {
+                    throw ApiException::make('Solo se permite cerrar cuentas previas a la suspensión.', 403);
+                }
                 if (!in_array($ingreso['estado'], ['ACTIVO', 'PENDIENTE_PAGO', 'PENDIENTE_DEVOLUCION'], true)) {
                     throw ApiException::make('Este ingreso ya fue procesado anteriormente', 400);
                 }

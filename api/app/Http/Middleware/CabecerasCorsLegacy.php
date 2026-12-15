@@ -29,6 +29,10 @@ final class CabecerasCorsLegacy
 {
     public function handle(Request $request, Closure $next): Response
     {
+        if (config('tenancy.enabled')) {
+            return app(OrigenPorLocal::class)->handle($request, $next);
+        }
+
         // El legacy corta el preflight con un 200 de cuerpo vacío, no con el 204
         // que devolvería HandleCors.
         if ($request->getMethod() === 'OPTIONS') {

@@ -1,10 +1,11 @@
+import type { ErrorApi } from '../../api/error';
 // frontend/src/components/reportes/SolicitarAjusteModal.tsx
 import { useState } from 'react';
 import { Modal, Button } from '../ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
-import { AlertCircle, ShieldAlert, FileText } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ShieldAlert, FileText } from 'lucide-react';
+
 
 interface Props {
     ingresoId: number | null;
@@ -30,7 +31,8 @@ export function SolicitarAjusteModal({ ingresoId, comprobante, onClose }: Props)
             });
             toast.success('Solicitud de ajuste enviada al administrador');
             onClose();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             toast.error(error.response?.data?.error?.message || 'Error al enviar la solicitud');
         } finally {
             setIsLoading(false);

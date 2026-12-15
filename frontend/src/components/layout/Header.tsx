@@ -133,7 +133,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                                 </div>
                                 <div className="max-h-80 overflow-y-auto custom-scrollbar p-1.5">
                                     {lowStockProducts && lowStockProducts.length > 0 ? (
-                                        lowStockProducts.map((p: any) => (
+                                        lowStockProducts.map((p: { id: number; nombre: string; stock: number }) => (
                                             <button
                                                 type="button"
                                                 key={p.id}

@@ -3,7 +3,7 @@ import { ControlLlavesSettings } from '../../components/admin/ControlLlavesSetti
 // frontend/src/pages/admin/ConfiguracionPage.tsx
 import { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
     Settings,
     Save,
@@ -14,19 +14,21 @@ import {
     Trash2,
     Edit,
     Sliders,
-    CheckCircle2,
-    AlertCircle,
+
+
     Users,
     Baby,
     User,
     Star,
-    Layers,
+
     Sparkles,
     Eye,
     Tag,
-    Clock,
+    KeyRound,
+    DoorOpen,
+
 } from 'lucide-react';
-import { Button, Card, Input, Spinner, Modal } from '../../components/ui';
+import { Button, Spinner, Modal } from '../../components/ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
 import { useConfirmacion } from '../../components/ui';
@@ -97,12 +99,12 @@ export default function ConfiguracionPage() {
     const queryClient = useQueryClient();
     const confirmar = useConfirmacion();
 
-    const [activeTab, setActiveTab] = useState<'tarifas' | 'EMPRESA' | 'SISTEMA' | 'IMPRESION'>('tarifas');
+    const [activeTab, setActiveTab] = useState<'tarifas' | 'EMPRESA' | 'SISTEMA' | 'IMPRESION' | 'llaves' | 'recursos'>('tarifas');
     const [formValues, setFormValues] = useState<Record<string, string>>({});
     const [initialValues, setInitialValues] = useState<Record<string, string>>({});
 
     const [isTarifaModalOpen, setIsTarifaModalOpen] = useState(false);
-    const [editingTarifa, setEditingTarifa] = useState<any>(null);
+    const [editingTarifa, setEditingTarifa] = useState<{id:number} | null>(null);
     const [tarifaForm, setTarifaForm] = useState({
         categoria: '',
         descripcion: '',
@@ -132,8 +134,8 @@ export default function ConfiguracionPage() {
     useEffect(() => {
         if (configs) {
             const initial: Record<string, string> = {};
-            configs.forEach((c: any) => {
-                initial[c.codigo] = c.valor || '';
+            configs.forEach((c: { codigo: string; valor: number }) => {
+                initial[c.codigo] = String(c.valor ?? "") || '';
             });
             setFormValues(initial);
             setInitialValues(initial);
@@ -153,7 +155,7 @@ export default function ConfiguracionPage() {
 
     // Mutación guardar tarifas
     const saveTarifaMutation = useMutation({
-        mutationFn: (data: any) => {
+        mutationFn: (data: Record<string, unknown>) => {
             if (data.id) return api.post(`/tarifas/update`, data);
             return api.post('/tarifas', data);
         },
@@ -162,7 +164,7 @@ export default function ConfiguracionPage() {
             toast.success('Tarifa guardada correctamente');
             setIsTarifaModalOpen(false);
         },
-        onError: (err: any) => toast.error(err.response?.data?.message || 'Error al guardar tarifa'),
+        onError: (err: import('axios').AxiosError<{error?: {message?: string}; message?: string}>) => toast.error(err.response?.data?.message || 'Error al guardar tarifa'),
     });
 
     // Mutación eliminar tarifa
@@ -172,7 +174,7 @@ export default function ConfiguracionPage() {
             queryClient.invalidateQueries({ queryKey: ['tarifas'] });
             toast.success('Tarifa eliminada del catálogo');
         },
-        onError: (err: any) => toast.error(err.response?.data?.message || 'Error al eliminar tarifa'),
+        onError: (err: import('axios').AxiosError<{error?: {message?: string}; message?: string}>) => toast.error(err.response?.data?.message || 'Error al eliminar tarifa'),
     });
 
     const handleDeleteTarifa = async (id: number, nombre: string) => {
@@ -187,7 +189,7 @@ export default function ConfiguracionPage() {
         deleteTarifaMutation.mutate(id);
     };
 
-    const handleOpenTarifaModal = (tarifa?: any) => {
+    const handleOpenTarifaModal = (tarifa?: { id:number; categoria: string; descripcion: string; precio: number; edad_minima: string; edad_maxima: string }) => {
         if (tarifa) {
             setEditingTarifa(tarifa);
             setTarifaForm({
@@ -223,7 +225,7 @@ export default function ConfiguracionPage() {
 
     // Mutación guardar parámetros de configuración
     const configMutation = useMutation({
-        mutationFn: (data: any) => api.post('/admin/config', data),
+        mutationFn: (data: Record<string, unknown>) => api.post('/admin/config', data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['config'] });
             setInitialValues({ ...formValues });
@@ -242,7 +244,7 @@ export default function ConfiguracionPage() {
 
     // Agrupar configuraciones por categoría
     const grouped = useMemo(() => {
-        return configs?.reduce((acc: any, curr: any) => {
+        return configs?.reduce((acc: Record<string,{categoria:string}[]>, curr: { categoria: string }) => {
             const cat = curr.categoria || 'SISTEMA';
             if (!acc[cat]) acc[cat] = [];
             acc[cat].push(curr);
@@ -320,20 +322,22 @@ export default function ConfiguracionPage() {
             </motion.div>
 
             {/* PESTAÑAS DE NAVEGACIÓN TEMÁTICAS */}
-            <div className="flex items-center gap-2 overflow-x-auto rounded-2xl border border-sauna-border bg-sauna-surface p-1.5 shadow-sm no-scrollbar">
+            <div className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-sauna-border bg-sauna-surface p-1.5 shadow-sm no-scrollbar">
                 {[
                     { id: 'tarifas', label: 'Tarifas de Ingreso', icon: Coins, count: tarifas?.length || 0 },
                     { id: 'EMPRESA', label: 'Empresa y Local', icon: Building2 },
                     { id: 'SISTEMA', label: 'Parámetros del Sistema', icon: Sliders },
                     { id: 'IMPRESION', label: 'Impresión y Tickets', icon: Printer },
+                    { id: 'llaves', label: 'Llaves y Candados', icon: KeyRound },
+                    { id: 'recursos', label: 'Saunas y Recursos', icon: DoorOpen },
                 ].map((tab) => {
                     const isActive = activeTab === tab.id;
                     return (
                         <button
                             type="button"
                             key={tab.id}
-                            onClick={() => setActiveTab(tab.id as any)}
-                            className={`relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+                            onClick={() => setActiveTab(tab.id as typeof activeTab)}
+                            className={`relative flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors sm:text-sm ${
                                 isActive
                                     ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/20 ring-1 ring-emerald-500'
                                     : 'text-sauna-ink-secondary hover:bg-sauna-control hover:text-sauna-ink'
@@ -353,11 +357,10 @@ export default function ConfiguracionPage() {
                 })}
             </div>
 
-            <RecursosServicioSettings/>
-            <ControlLlavesSettings/>
-
             {/* CONTENIDO DE PESTAÑAS */}
-            <AnimatePresence mode="wait">
+            <div>
+                {activeTab === 'llaves' && <ControlLlavesSettings />}
+                {activeTab === 'recursos' && <RecursosServicioSettings />}
                 {/* PESTAÑA 1: TARIFAS DE INGRESO */}
                 {activeTab === 'tarifas' && (
                     <motion.div
@@ -391,7 +394,7 @@ export default function ConfiguracionPage() {
 
                         {/* Cuadrícula de tarjetas de tarifas */}
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {tarifas?.map((t: any) => {
+                            {tarifas?.map((t: { categoria: string; id: number; edad_minima: string; edad_maxima: string; descripcion: string; precio: number }) => {
                                 const estilo = getTarifaEstilo(t.categoria);
                                 const IconComponent = estilo.icon;
 
@@ -476,7 +479,7 @@ export default function ConfiguracionPage() {
                 )}
 
                 {/* PESTAÑAS 2, 3 Y 4: PARÁMETROS CONFIGURABLES */}
-                {activeTab !== 'tarifas' && (
+                {(activeTab === 'EMPRESA' || activeTab === 'SISTEMA' || activeTab === 'IMPRESION') && (
                     <motion.div
                         key={`tab-${activeTab}`}
                         initial={{ opacity: 0, y: 10 }}
@@ -506,7 +509,7 @@ export default function ConfiguracionPage() {
 
                         <div className="rounded-2xl border border-sauna-border bg-sauna-surface p-5 shadow-sm">
                             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                                {(grouped[activeTab] || []).map((conf: any) => {
+                                {(grouped[activeTab] || []).map((conf: { codigo: string; descripcion: string }) => {
                                     const valorActual = formValues[conf.codigo] || '';
                                     const valorOriginal = initialValues[conf.codigo] || '';
                                     const fueModificado = valorActual !== valorOriginal;
@@ -561,7 +564,7 @@ export default function ConfiguracionPage() {
                         </div>
                     </motion.div>
                 )}
-            </AnimatePresence>
+            </div>
 
             {/* MODAL DE CREACIÓN / EDICIÓN DE TARIFA */}
             {isTarifaModalOpen && (
@@ -596,7 +599,7 @@ export default function ConfiguracionPage() {
                                         </div>
                                     </div>
                                     <span className="font-mono text-lg font-black text-emerald-600 dark:text-emerald-400">
-                                        S/ {parseFloat(tarifaForm.precio || '0').toFixed(2)}
+                                        S/ {parseFloat(String(tarifaForm.precio || '0')).toFixed(2)}
                                     </span>
                                 </div>
                             </div>

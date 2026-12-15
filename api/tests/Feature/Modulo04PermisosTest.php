@@ -11,4 +11,27 @@ final class Modulo04PermisosTest extends TestCase {
  public function test_recepcion_y_cocina():void {$this->asUser(2);$this->postJson('/productos/ajuste-stock',[])->assertStatus(403);$this->asUser(4);$this->getJson('/perdidas')->assertStatus(403);}
  public function test_administrador_inactivo():void {$this->asUser(3);$this->postJson('/ingresos/anular',[])->assertStatus(403);$this->postJson('/productos/update?id=1',[])->assertStatus(403);}
  public function test_administrador_activo():void {$this->asUser(1);$this->postJson('/productos/ajuste-stock',[])->assertStatus(400);}
+
+ public function test_permisos_de_escritura_por_operacion(): void
+ {
+     $operaciones = ['/consumos', '/consumos/iniciar-servicio', '/consumos/extender', '/consumos/delete'];
+     $devoluciones = ['/consumos/devolver', '/consumos/devolver-todos'];
+     $catalogo = ['/productos', '/productos/update', '/productos/delete', '/productos/ajuste-stock'];
+     foreach (array_merge($operaciones, $devoluciones, $catalogo) as $ruta) {
+         $this->postJson($ruta, [])->assertUnauthorized();
+     }
+     foreach ([1, 2, 3, 4] as $id) {
+         $this->asUser($id);
+         foreach (array_merge($operaciones, $devoluciones, $catalogo) as $ruta) {
+             $permitido = $id === 1 || ($id === 2 && !in_array($ruta, $catalogo, true))
+                 || ($id === 4 && in_array($ruta, $operaciones, true));
+             $respuesta = $this->postJson($ruta, []);
+             if ($permitido) {
+                 $this->assertContains($respuesta->status(), [400, 422], "$id $ruta");
+             } else {
+                 $respuesta->assertForbidden();
+             }
+         }
+     }
+ }
 }

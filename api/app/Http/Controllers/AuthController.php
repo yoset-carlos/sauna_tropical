@@ -44,10 +44,11 @@ final class AuthController extends Controller
             throw ApiException::make('Usuario y contraseña son requeridos', 422);
         }
 
-        $user = Db::one('SELECT id, username, password_hash, nombre_completo, activo FROM usuarios WHERE username = ?',
+        $extra = config('tenancy.enabled') ? ', version_acceso, temporal_emitida' : '';
+        $user = Db::one('SELECT id, username, password_hash, nombre_completo, activo'.$extra.' FROM usuarios WHERE username = ?',
             [$username]);
 
-        if (!$user || !password_verify($password, $user['password_hash'])) {
+        if (!$user || (isset($user['temporal_emitida']) && time() >= $user['temporal_emitida'] + 604800) || !password_verify($password, $user['password_hash'])) {
             throw ApiException::make('Credenciales inválidas', 401);
         }
 
@@ -61,6 +62,8 @@ final class AuthController extends Controller
 
         $ttl = (int) ($_ENV['JWT_ACCESS_TTL'] ?? 3600);
         $token = LegacyJwt::encode([
+            ...(isset($user['version_acceso']) ? ['version' => (int) $user['version_acceso']] : []),
+            ...(config('tenancy.enabled') ? ['sesiones'=>(int) ($request->attributes->get('alta')?->sesiones ?? 0)] : []),
             'sub'      => $user['id'],
             'username' => $user['username'],
             'roles'    => array_column($roles, 'nombre'),
@@ -73,9 +76,26 @@ final class AuthController extends Controller
                 'nombre_completo' => $user['nombre_completo'],
             ],
             'roles'        => $roles,
+            ... (isset($user['temporal_emitida']) ? ['primer_acceso' => true] : []),
             'access_token' => $token,
             'expires_in'   => $ttl,
         ]);
+    }
+
+    public function primerAcceso(Request $request): JsonResponse
+    {
+        abort_unless(config('tenancy.enabled'), 404);
+        $user = auth('api')->user();
+        abort_unless($user?->temporal_emitida !== null, 403);
+        $password = $request->validate(['password' => 'required|string|min:10|max:72|confirmed'])['password'];
+        abort_if(strlen($password) > 72 || password_verify($password, $user->password_hash), 422, 'Elija otra contraseña de hasta 72 bytes.');
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $changed = \Illuminate\Support\Facades\DB::table('usuarios')->where('id', $user->id)
+            ->where('activo', 1)->where('version_acceso', $user->version_acceso)
+            ->where('temporal_emitida', '>', time() - 604800)
+            ->update(['password_hash' => $hash, 'version_acceso' => $user->version_acceso + 1, 'temporal_emitida' => null]);
+        abort_unless($changed, 409, 'Acceso vencido o reemplazado.');
+        return Legacy::success(['actualizado' => true]);
     }
 
     /** Roles activos del usuario, en el orden que devuelva el join. */

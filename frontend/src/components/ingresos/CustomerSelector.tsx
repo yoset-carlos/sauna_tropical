@@ -25,7 +25,7 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
     const [showResults, setShowResults] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [isRegistering, setIsRegistering] = useState(false);
-    const [dniData, setDniData] = useState<any>(null);
+    const [dniData, setDniData] = useState<{dni:string;nombre_completo:string;direccion:string;direccion_completa:string} | null>(null);
     const [isLoadingDni, setIsLoadingDni] = useState(false);
 
     // Detectar si el query es un DNI válido (8 dígitos)
@@ -198,7 +198,7 @@ export function CustomerSelector({ onSelect, selectedId }: Props) {
                     setQuery(customer.nombre_completo);
                     setDniData(null);
                 }}
-                initialData={dniData}
+                initialData={dniData ?? undefined}
             />
         </div>
     );

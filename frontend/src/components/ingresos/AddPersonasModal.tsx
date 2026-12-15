@@ -10,7 +10,7 @@ interface Props {
     onClose: () => void;
     ingresoId: number;
     onSuccess: () => void;
-    currentData?: any;
+    currentData?: { llaves_entregadas: number; modalidad_llaves: string; [key:string]:unknown };
 }
 
 // Map a tariff category to its DB column name
@@ -32,7 +32,7 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
         queryKey: ['tarifas'],
         queryFn: async () => {
             const res = await api.get('/tarifas');
-            return (res.data.data || []).filter((t: any) => t.activo);
+            return (res.data.data || []).filter((t: { activo: number }) => t.activo);
         }
     });
 
@@ -40,11 +40,11 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
     useEffect(() => {
         if (isOpen && currentData && tarifas) {
             const initial: Record<string, number> = {};
-            tarifas.forEach((t: any) => {
+            tarifas.forEach((t: { clave: string; categoria: string }) => {
                 const key = (t.clave || tarifaToKey(t.categoria));
-                initial[key] = parseInt(currentData[key] || 0);
+                initial[key] = parseInt(String(currentData[key] || 0));
             });
-            initial['cantidad_candados'] = parseInt(currentData.llaves_entregadas || 0);
+            initial['cantidad_candados'] = parseInt(String(currentData.llaves_entregadas || 0));
             setCounts(initial);
         }
     }, [isOpen, currentData, tarifas]);
@@ -61,14 +61,14 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
         if (!currentData || !tarifas) return;
 
         const deltas: Record<string, number> = {};
-        tarifas.forEach((t: any) => {
+        tarifas.forEach((t: { clave: string; categoria: string }) => {
             const key = (t.clave || tarifaToKey(t.categoria));
-            const current = parseInt(currentData[key] || 0);
+            const current = parseInt(String(currentData[key] || 0));
             const delta = (counts[key] || 0) - current;
             if (delta !== 0) deltas[key] = delta;
         });
 
-        const candadosDelta = (counts['cantidad_candados'] || 0) - parseInt(currentData.llaves_entregadas || 0);
+        const candadosDelta = (counts['cantidad_candados'] || 0) - parseInt(String(currentData.llaves_entregadas || 0));
         if (currentData.modalidad_llaves!=='NUMERACION' && candadosDelta !== 0) deltas['cantidad_candados'] = candadosDelta;
 
         if (Object.keys(deltas).length === 0) {
@@ -93,7 +93,7 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
         }
     };
 
-    const dynamicCategories = (tarifas || []).map((t: any) => ({
+    const dynamicCategories = (tarifas || []).map((t: { clave: string; categoria: string; precio: number }) => ({
         key: (t.clave || tarifaToKey(t.categoria)),
         label: t.categoria,
         sub: `S/ ${Number(t.precio).toFixed(2)}`

@@ -1,8 +1,33 @@
+interface BoletaDiaria {
+    id: number;
+    cliente_nombre: string;
+    metodo_pago: string;
+    monto_efectivo: number;
+    monto_yape: number;
+    total: number;
+    comprobante: string;
+    fecha: string;
+}
+
+interface VentaDiaria {
+    fecha: string;
+    total_transacciones: number;
+    total_ventas: number;
+    otros_ingresos: string;
+    total_egresos: number;
+    balance_neto: string;
+    total_efectivo: number;
+    total_yape: number;
+    total_plin: number;
+    total_transferencia: number;
+    total_tarjeta: number;
+}
+
 // frontend/src/pages/ReportesPage.tsx
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import {
     Download,
@@ -11,26 +36,26 @@ import {
     Printer,
     Calendar,
     TrendingUp,
-    TrendingDown,
+
     DollarSign,
     Users,
     Clock,
     Award,
-    Wallet,
-    Smartphone,
-    CreditCard,
+
+
+
     ArrowUpRight,
     ArrowDownRight,
     Search,
-    Filter,
+
     X,
     BarChart3,
-    PieChart as PieChartIcon,
-    Layers,
+    PieChart as
+
     Receipt,
     Percent,
 } from 'lucide-react';
-import { Button, Card, Spinner, DataTable, Badge, BusquedaDiferida } from '../components/ui';
+import { Spinner, DataTable, Badge, BusquedaDiferida } from '../components/ui';
 import api from '../api/axios.config';
 import {
     format,
@@ -99,7 +124,7 @@ export default function ReportesPage() {
     });
 
     // 5. Detalle de comprobantes emitidos en el rango
-    const { data: detalleMovimientos, isLoading: loadingDetalle } = useQuery({
+    const { data: detalleMovimientos } = useQuery({
         queryKey: ['reportes', 'detalle-movimientos', dateRange],
         queryFn: async () => {
             const res = await api.get(`/reportes/detalle-movimientos?inicio=${dateRange.inicio}&fin=${dateRange.fin}`);
@@ -183,17 +208,17 @@ export default function ReportesPage() {
             };
         }
 
-        const totalVentas = ventas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.total_ventas) || 0), 0);
-        const otrosIngresos = ventas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.otros_ingresos) || 0), 0);
+        const totalVentas = ventas.reduce((acc: number, curr: { total_ventas: number }) => acc + (parseFloat(String(curr.total_ventas)) || 0), 0);
+        const otrosIngresos = ventas.reduce((acc: number, curr: { otros_ingresos: string }) => acc + (parseFloat(String(curr.otros_ingresos)) || 0), 0);
         const totalIngresosBrutos = totalVentas + otrosIngresos;
-        const totalEgresos = ventas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.total_egresos) || 0), 0);
+        const totalEgresos = ventas.reduce((acc: number, curr: { total_egresos: number }) => acc + (parseFloat(String(curr.total_egresos)) || 0), 0);
         const balanceNeto = totalIngresosBrutos - totalEgresos;
 
-        const transacciones = ventas.reduce((acc: number, curr: any) => acc + (parseInt(curr.total_transacciones) || 0), 0);
+        const transacciones = ventas.reduce((acc: number, curr: { total_transacciones: number }) => acc + (parseInt(String(curr.total_transacciones)) || 0), 0);
         const ticketPromedio = transacciones > 0 ? totalVentas / transacciones : 0;
         const margenOperativo = totalIngresosBrutos > 0 ? (balanceNeto / totalIngresosBrutos) * 100 : 0;
 
-        const diaMax = [...ventas].sort((a, b) => parseFloat(b.total_ventas) - parseFloat(a.total_ventas))[0];
+        const diaMax = [...ventas].sort((a, b) => parseFloat(String(b.total_ventas)) - parseFloat(String(a.total_ventas)))[0];
 
         return {
             totalVentas,
@@ -207,7 +232,7 @@ export default function ReportesPage() {
             diaMax: diaMax
                 ? {
                       fecha: diaMax.fecha,
-                      monto: parseFloat(diaMax.total_ventas),
+                      monto: parseFloat(String(diaMax.total_ventas)),
                   }
                 : null,
         };
@@ -216,9 +241,9 @@ export default function ReportesPage() {
     // Resumen de métodos de pago con porcentajes
     const metodosConPorcentajes = useMemo(() => {
         if (!metodos || metodos.length === 0) return [];
-        const total = metodos.reduce((acc: number, curr: any) => acc + (parseFloat(curr.value ?? curr.monto) || 0), 0);
-        return metodos.map((m: any) => {
-            const monto = parseFloat(m.value ?? m.monto) || 0;
+        const total = metodos.reduce((acc: number, curr: { value: string; monto: number }) => acc + (parseFloat(String(curr.value ?? curr.monto)) || 0), 0);
+        return metodos.map((m: { value: string; monto: number; name: string; metodo: string }) => {
+            const monto = parseFloat(String(m.value ?? m.monto)) || 0;
             const pct = total > 0 ? (monto / total) * 100 : 0;
             return {
                 nombre: m.name ?? m.metodo ?? 'Otro',
@@ -234,7 +259,7 @@ export default function ReportesPage() {
         const q = busquedaBoleta.trim().toLowerCase();
         if (!q) return detalleMovimientos;
 
-        return detalleMovimientos.filter((b: any) => {
+        return detalleMovimientos.filter((b: { comprobante: string; cliente_nombre: string; metodo_pago: string }) => {
             const comp = (b.comprobante || '').toLowerCase();
             const cliente = (b.cliente_nombre || '').toLowerCase();
             const metodo = (b.metodo_pago || '').toLowerCase();
@@ -255,8 +280,8 @@ export default function ReportesPage() {
         const filename = `Reporte_Gerencial_${dateRange.inicio}_${dateRange.fin}_${timestamp}`;
 
         toast.loading('Generando reporte PDF...', { duration: 1500 });
-        const totalEfectivoVentas = ventas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.total_efectivo) || 0), 0);
-        const totalDigitalVentas = ventas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.total_yape) || 0), 0);
+        const totalEfectivoVentas = ventas.reduce((acc: number, curr: { total_efectivo: number }) => acc + (parseFloat(String(curr.total_efectivo)) || 0), 0);
+        const totalDigitalVentas = ventas.reduce((acc: number, curr: { total_yape: number }) => acc + (parseFloat(String(curr.total_yape)) || 0), 0);
         const efectivoFinal = totalEfectivoVentas + stats.otrosIngresos - stats.totalEgresos;
         const totalConsolidado = efectivoFinal + totalDigitalVentas;
 
@@ -295,12 +320,12 @@ export default function ReportesPage() {
             {
                 title: 'RENDIMIENTO POR FECHA',
                 columns: ['FECHA', 'TICKETS', 'VENTAS TOTALES', 'GASTOS', 'SALDO NETO'],
-                rows: ventas.map((v: any) => [
+                rows: ventas.map((v: VentaDiaria) => [
                     format(parseISO(v.fecha), 'dd/MM/yyyy'),
                     (v.total_transacciones || 0).toString(),
-                    formatCurrency(parseFloat(v.total_ventas) + parseFloat(v.otros_ingresos)),
-                    formatCurrency(parseFloat(v.total_egresos)),
-                    formatCurrency(parseFloat(v.balance_neto)),
+                    formatCurrency(parseFloat(String(v.total_ventas)) + parseFloat(String(v.otros_ingresos))),
+                    formatCurrency(parseFloat(String(v.total_egresos))),
+                    formatCurrency(parseFloat(String(v.balance_neto))),
                 ]),
                 columnStyles: {
                     1: { halign: 'center' as const },
@@ -336,7 +361,7 @@ export default function ReportesPage() {
             return;
         }
 
-        const dataExcel = ventas.map((v: any) => ({
+        const dataExcel = ventas.map((v: VentaDiaria) => ({
             'Fecha': v.fecha,
             'Transacciones': Number(v.total_transacciones) || 0,
             'Ventas Boletas (S/)': Number(v.total_ventas) || 0,
@@ -466,7 +491,7 @@ export default function ReportesPage() {
                                 <button
                                     type="button"
                                     key={btn.id}
-                                    onClick={() => setQuickRange(btn.id as any)}
+                                    onClick={() => setQuickRange(btn.id as Parameters<typeof setQuickRange>[0])}
                                     className={`flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-all sm:text-sm ${
                                         isSelected
                                             ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/20 ring-1 ring-emerald-500'
@@ -688,7 +713,7 @@ export default function ReportesPage() {
                         </p>
                         {gerencial?.producto_estrella?.ganancia ? (
                             <p className="text-[11px] font-semibold text-purple-600 dark:text-purple-400">
-                                S/ {parseFloat(gerencial.producto_estrella.ganancia).toFixed(2)} generados
+                                S/ {parseFloat(String(gerencial.producto_estrella.ganancia)).toFixed(2)} generados
                             </p>
                         ) : (
                             <p className="text-[11px] text-sauna-ink-secondary">En el periodo seleccionado</p>
@@ -806,7 +831,7 @@ export default function ReportesPage() {
                         {metodosConPorcentajes.length === 0 ? (
                             <p className="py-2 text-center text-xs text-sauna-ink-muted">Sin métodos registrados</p>
                         ) : (
-                            metodosConPorcentajes.map((m) => (
+                            metodosConPorcentajes.map((m: {nombre:string;monto:number;porcentaje:number}) => (
                                 <div key={m.nombre} className="flex items-center justify-between text-xs">
                                     <div className="flex items-center gap-1.5">
                                         <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -918,7 +943,7 @@ export default function ReportesPage() {
                     >
                         <DataTable
                             rows={ventas}
-                            rowKey={(v: any, idx: number) => v.fecha || idx}
+                            rowKey={(v: VentaDiaria, idx: number) => v.fecha || idx}
                             minWidth="800px"
                             tbodyClassName="divide-y divide-sauna-border/60"
                             empty={
@@ -939,12 +964,12 @@ export default function ReportesPage() {
                                         </td>
                                         <td className="px-4 py-4 text-right">
                                             <span className="text-sm font-bold text-sauna-ink">
-                                                {formatCurrency(ventas?.reduce((a: number, c: any) => a + (parseFloat(c.total_efectivo) || 0), 0) || 0)}
+                                                {formatCurrency(ventas?.reduce((a: number, c: { total_efectivo: number }) => a + (parseFloat(String(c.total_efectivo)) || 0), 0) || 0)}
                                             </span>
                                         </td>
                                         <td className="px-4 py-4 text-right">
                                             <span className="text-sm font-bold text-purple-600 dark:text-purple-400">
-                                                {formatCurrency(ventas?.reduce((a: number, c: any) => a + (parseFloat(c.total_yape) || 0), 0) || 0)}
+                                                {formatCurrency(ventas?.reduce((a: number, c: { total_yape: number }) => a + (parseFloat(String(c.total_yape)) || 0), 0) || 0)}
                                             </span>
                                         </td>
                                         <td className="px-4 py-4 text-right">
@@ -989,7 +1014,7 @@ export default function ReportesPage() {
                                     mobile: 'title',
                                     headerClassName: 'pl-5 font-bold text-sauna-ink',
                                     cellClassName: 'pl-5 py-3.5',
-                                    cell: (v: any) => (
+                                    cell: (v: VentaDiaria) => (
                                         <div className="flex flex-col">
                                             <span className="font-bold text-sauna-ink">
                                                 {v.fecha ? format(parseISO(v.fecha), 'EEEE dd', { locale: es }) : 'Sin fecha'}
@@ -1006,7 +1031,7 @@ export default function ReportesPage() {
                                     align: 'center',
                                     headerClassName: 'font-bold text-sauna-ink',
                                     cellClassName: 'py-3.5',
-                                    cell: (v: any) => (
+                                    cell: (v: VentaDiaria) => (
                                         <span className="inline-flex items-center rounded-lg bg-sauna-control px-2.5 py-1 text-xs font-bold text-sauna-ink">
                                             {v.total_transacciones || 0}
                                         </span>
@@ -1018,7 +1043,7 @@ export default function ReportesPage() {
                                     align: 'right',
                                     headerClassName: 'font-bold text-sauna-ink',
                                     cellClassName: 'py-3.5 font-mono text-xs font-bold text-sauna-ink',
-                                    cell: (v: any) => formatCurrency(parseFloat(v.total_efectivo) || 0),
+                                    cell: (v: VentaDiaria) => formatCurrency(parseFloat(String(v.total_efectivo)) || 0),
                                 },
                                 {
                                     key: 'yape',
@@ -1026,7 +1051,7 @@ export default function ReportesPage() {
                                     align: 'right',
                                     headerClassName: 'font-bold text-sauna-ink',
                                     cellClassName: 'py-3.5 font-mono text-xs font-bold text-purple-600 dark:text-purple-400',
-                                    cell: (v: any) => formatCurrency(parseFloat(v.total_yape) || 0),
+                                    cell: (v: VentaDiaria) => formatCurrency(parseFloat(String(v.total_yape)) || 0),
                                 },
                                 {
                                     key: 'recaudacion',
@@ -1034,7 +1059,7 @@ export default function ReportesPage() {
                                     align: 'right',
                                     headerClassName: 'font-bold text-sauna-ink',
                                     cellClassName: 'py-3.5 font-mono text-xs font-bold text-sauna-ink',
-                                    cell: (v: any) => formatCurrency(parseFloat(v.total_ventas) + parseFloat(v.otros_ingresos)),
+                                    cell: (v: VentaDiaria) => formatCurrency(parseFloat(String(v.total_ventas)) + parseFloat(String(v.otros_ingresos))),
                                 },
                                 {
                                     key: 'gastos',
@@ -1042,7 +1067,7 @@ export default function ReportesPage() {
                                     align: 'right',
                                     headerClassName: 'font-bold text-sauna-ink',
                                     cellClassName: 'py-3.5 font-mono text-xs font-bold text-rose-600 dark:text-rose-400',
-                                    cell: (v: any) => `-${formatCurrency(v.total_egresos || 0)}`,
+                                    cell: (v: VentaDiaria) => `-${formatCurrency(v.total_egresos || 0)}`,
                                 },
                                 {
                                     key: 'saldo',
@@ -1051,8 +1076,8 @@ export default function ReportesPage() {
                                     mobile: 'meta',
                                     headerClassName: 'pr-5 font-bold text-sauna-ink',
                                     cellClassName: 'pr-5 py-3.5',
-                                    cell: (v: any) => {
-                                        const balance = parseFloat(v.balance_neto);
+                                    cell: (v: VentaDiaria) => {
+                                        const balance = parseFloat(String(v.balance_neto));
                                         return (
                                             <span
                                                 className={`inline-flex min-w-24 items-center justify-center rounded-xl px-3 py-1 font-mono text-xs font-bold ${
@@ -1080,7 +1105,7 @@ export default function ReportesPage() {
                     >
                         <DataTable
                             rows={boletasFiltradas}
-                            rowKey={(b: any) => b.id}
+                            rowKey={(b: BoletaDiaria) => b.id}
                             minWidth="760px"
                             pageSize={25}
                             tbodyClassName="divide-y divide-sauna-border/60"
@@ -1096,7 +1121,7 @@ export default function ReportesPage() {
                                     mobile: 'title',
                                     headerClassName: 'pl-5 font-bold text-sauna-ink',
                                     cellClassName: 'pl-5 py-3',
-                                    cell: (b: any) => (
+                                    cell: (b: BoletaDiaria) => (
                                         <div className="flex flex-col">
                                             <span className="font-mono text-sm font-bold text-sauna-ink">
                                                 {b.comprobante || 'S/N'}
@@ -1112,14 +1137,14 @@ export default function ReportesPage() {
                                     header: 'Cliente',
                                     headerClassName: 'font-bold text-sauna-ink',
                                     cellClassName: 'py-3 font-semibold text-sauna-ink',
-                                    cell: (b: any) => b.cliente_nombre || 'Cliente General',
+                                    cell: (b: BoletaDiaria) => b.cliente_nombre || 'Cliente General',
                                 },
                                 {
                                     key: 'metodo',
                                     header: 'Método Principal',
                                     headerClassName: 'font-bold text-sauna-ink',
                                     cellClassName: 'py-3',
-                                    cell: (b: any) => (
+                                    cell: (b: BoletaDiaria) => (
                                         <Badge
                                             variant={
                                                 b.metodo_pago === 'YAPE'
@@ -1140,7 +1165,7 @@ export default function ReportesPage() {
                                     align: 'right',
                                     headerClassName: 'font-bold text-sauna-ink',
                                     cellClassName: 'py-3 font-mono text-xs text-sauna-ink',
-                                    cell: (b: any) => formatCurrency(parseFloat(b.monto_efectivo) || 0),
+                                    cell: (b: BoletaDiaria) => formatCurrency(parseFloat(String(b.monto_efectivo)) || 0),
                                 },
                                 {
                                     key: 'yape',
@@ -1148,7 +1173,7 @@ export default function ReportesPage() {
                                     align: 'right',
                                     headerClassName: 'font-bold text-sauna-ink',
                                     cellClassName: 'py-3 font-mono text-xs text-purple-600 dark:text-purple-400',
-                                    cell: (b: any) => formatCurrency(parseFloat(b.monto_yape) || 0),
+                                    cell: (b: BoletaDiaria) => formatCurrency(parseFloat(String(b.monto_yape)) || 0),
                                 },
                                 {
                                     key: 'total',
@@ -1156,7 +1181,7 @@ export default function ReportesPage() {
                                     align: 'right',
                                     headerClassName: 'pr-5 font-bold text-sauna-ink',
                                     cellClassName: 'pr-5 py-3 font-mono text-sm font-black text-emerald-600 dark:text-emerald-400',
-                                    cell: (b: any) => formatCurrency(parseFloat(b.total) || 0),
+                                    cell: (b: BoletaDiaria) => formatCurrency(parseFloat(String(b.total)) || 0),
                                 },
                             ]}
                         />

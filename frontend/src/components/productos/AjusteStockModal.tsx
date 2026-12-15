@@ -1,3 +1,4 @@
+import type { ErrorApi } from '../../api/error';
 // frontend/src/components/productos/AjusteStockModal.tsx
 import { useState } from 'react';
 import { Modal, Button, Input } from '../ui';
@@ -9,7 +10,7 @@ import toast from 'react-hot-toast';
 interface Props {
     isOpen: boolean;
     onClose: () => void;
-    producto: any;
+    producto: { id: number; stock: number; nombre: string };
     onSuccess: () => void;
 }
 
@@ -21,7 +22,7 @@ export function AjusteStockModal({ isOpen, onClose, producto, onSuccess }: Props
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!cantidad || parseFloat(cantidad) <= 0) return;
+        if (!cantidad || parseFloat(String(cantidad)) <= 0) return;
 
         setIsLoading(true);
         try {
@@ -29,23 +30,24 @@ export function AjusteStockModal({ isOpen, onClose, producto, onSuccess }: Props
             await api.post('/productos/ajuste-stock', {
                 producto_id: producto.id,
                 tipo_movimiento: accion === 'SUMAR' ? 'INGRESO' : 'SALIDA',
-                cantidad: parseInt(cantidad),
+                cantidad: parseInt(String(cantidad)),
                 motivo,
                 usuario_id: userId
             });
             onSuccess();
             onClose();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             console.error('Error al ajustar stock:', error);
-            toast.error(error.response?.data?.error || 'No se pudo ajustar el stock');
+            toast.error((typeof error.response?.data?.error === 'string' ? error.response.data.error : error.response?.data?.error?.message) || 'No se pudo ajustar el stock');
         } finally {
             setIsLoading(false);
         }
     };
 
     const stockResultante = accion === 'SUMAR'
-        ? (parseInt(producto.stock) + (parseInt(cantidad) || 0))
-        : (parseInt(producto.stock) - (parseInt(cantidad) || 0));
+        ? (parseInt(String(producto.stock)) + (parseInt(String(cantidad)) || 0))
+        : (parseInt(String(producto.stock)) - (parseInt(String(cantidad)) || 0));
 
     return (
         <Modal

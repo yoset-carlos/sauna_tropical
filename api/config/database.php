@@ -3,7 +3,7 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
-return [
+$config = [
 
     /*
     |--------------------------------------------------------------------------
@@ -204,3 +204,15 @@ return [
     ],
 
 ];
+
+// Stancl deriva la conexión tenant de central. Nunca heredar DB_URL ni el
+// esquema operativo de la instalación de un solo local.
+$config['connections']['central'] = array_replace($config['connections']['mysql'], [
+    'url' => null,
+    'database' => env('TENANCY_CENTRAL_DATABASE', 'sauna_central'),
+]);
+if (env('TENANCY_ENABLED', false)) {
+    $config['default'] = 'central';
+}
+
+return $config;

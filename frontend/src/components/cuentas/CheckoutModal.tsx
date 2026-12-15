@@ -1,3 +1,4 @@
+import type { ErrorApi } from '../../api/error';
 import { ControlLlavesPanel } from '../ingresos/ControlLlavesPanel';
 // frontend/src/components/cuentas/CheckoutModal.tsx
 import { useEffect, useState, useRef } from 'react';
@@ -14,13 +15,13 @@ import {
     Plus,
     Trash2,
     Users,
-    Smartphone,
+
     Receipt,
     Coins,
     QrCode,
-    Sparkles,
+
     Check,
-    ArrowRight,
+
     Tag,
 } from 'lucide-react';
 import api from '../../api/axios.config';
@@ -30,7 +31,7 @@ import { useConfirmacion } from '../ui';
 import { useDialogoModal } from '../../hooks/useDialogoModal';
 
 interface Props {
-    ingreso: any;
+    ingreso: { llaves_pendientes: number; llaves_entregadas: number; llaves_devueltas: number; subtotal_acceso: number; subtotal_consumos: number; subtotal_servicios: number; monto_pagado_inicio: number; estado: string; total: number; penalidad_llaves: string; id: number; cliente_nombre: string; codigo: string; tarifas_normalizadas: string; tarifas_aplicadas: {nombre:string; cantidad:number; precio:number; tarifa_id:number}[] };
     onClose: () => void;
     initialPayValues?: {
         efectivo?: number;
@@ -110,7 +111,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
         queryKey: ['productos_alquiler'],
         queryFn: async () => {
             const res = await api.get('/productos');
-            return res.data.data.filter((p: any) => p.tipo === 'ALQUILER');
+            return res.data.data.filter((p: { tipo: string }) => p.tipo === 'ALQUILER');
         },
     });
 
@@ -134,20 +135,20 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
 
     const ingreso = ingresoData?.find((i: {id:number})=>i.id===initialIngreso.id) || initialIngreso;
 
-    const alquileres = consumos?.filter((c: any) => c.tipo === 'ALQUILER' || c.estado_alquiler === 'EN_USO') || [];
-    const alquileresPendientes = alquileres.filter((c: any) => c.estado_alquiler === 'EN_USO');
+    const alquileres = consumos?.filter((c: { tipo: string; estado_alquiler: string }) => c.tipo === 'ALQUILER' || c.estado_alquiler === 'EN_USO') || [];
+    const alquileresPendientes = alquileres.filter((c: { estado_alquiler: string }) => c.estado_alquiler === 'EN_USO');
     const llavesPendientes = ingreso.llaves_pendientes ?? ((ingreso.llaves_entregadas || 0) - (ingreso.llaves_devueltas || 0));
 
     const hasPendingItems = llavesPendientes > 0 || alquileresPendientes.length > 0;
 
     const totalBruto =
-        parseFloat(ingreso.subtotal_acceso || 0) +
-        parseFloat(ingreso.subtotal_consumos || 0) +
-        parseFloat(ingreso.subtotal_servicios || 0);
+        parseFloat(String(ingreso.subtotal_acceso || 0)) +
+        parseFloat(String(ingreso.subtotal_consumos || 0)) +
+        parseFloat(String(ingreso.subtotal_servicios || 0));
 
-    const pagadoPreviamente = parseFloat(ingreso.monto_pagado_inicio || 0);
+    const pagadoPreviamente = parseFloat(String(ingreso.monto_pagado_inicio || 0));
 
-    const parseVal = (v: any) => {
+    const parseVal = (v: string | number) => {
         if (typeof v === 'number') return v;
         return parseFloat(v?.toString().replace(',', '.') || '0') || 0;
     };
@@ -171,7 +172,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
             : `Recibe las ${alquileresPendientes.length} prendas`;
 
     const checkoutMutation = useMutation({
-        mutationFn: (data: any) => api.post('/checkout', data, { timeout: 25000 }),
+        mutationFn: (data: Record<string, unknown>) => api.post('/checkout', data, { timeout: 25000 }),
         onSuccess: (res) => {
             queryClient.invalidateQueries({ queryKey: ['activos'] });
             queryClient.invalidateQueries({ queryKey: ['timers', 'operativos'] });
@@ -196,7 +197,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
             toast.success('Salida finalizada. Todo cubierto.');
             onClose();
         },
-        onError: (error: any) => {
+        onError: (error: ErrorApi) => {
             console.error('Checkout error:', error);
             const message = error.response?.data?.error?.message || error.message || 'Error al procesar el pago';
             toast.error(message);
@@ -254,7 +255,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
             }
             toast.success('Línea quitada de la cuenta');
         },
-        onError: (err: any) =>
+        onError: (err: ErrorApi) =>
             toast.error(err.response?.data?.error?.message || 'No se pudo quitar la línea'),
     });
 
@@ -394,11 +395,12 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                     {alquileresPendientes.length > 0 && <button type="button" className="rounded-xl border border-sauna-border px-3 py-2 text-sm font-bold" onClick={async()=>{
                                         const {ok}=await confirmar({titulo:'Recibir todas las prendas',descripcion:'Confirma que recibiste físicamente todas las prendas pendientes de esta cuenta.',textoConfirmar:'Sí, recibí todas'});
                                         if(!ok)return;
-                                        try { const respuesta = await api.post('/consumos/devolver-todos',{ingreso_id:ingreso.id,confirmacion_fisica:true,prendas:alquileresPendientes.map((p:any)=>({id:p.id,cantidad:Number(p.cantidad)}))}); await Promise.all([queryClient.invalidateQueries({queryKey:['activos']}),queryClient.invalidateQueries({queryKey:['consumos',ingreso.id]}),queryClient.invalidateQueries({queryKey:['productos']}),queryClient.invalidateQueries({queryKey:['low-stock-alerts']})]); toast.success('Prendas recibidas'); if (respuesta.data.data.estado_ingreso === 'FINALIZADO') onClose(); }
-                                        catch(e:any) {toast.error(e.response?.data?.error?.message||'No se pudieron devolver las prendas');}
+                                        try { const respuesta = await api.post('/consumos/devolver-todos',{ingreso_id:ingreso.id,confirmacion_fisica:true,prendas:alquileresPendientes.map((p:{ id: number; cantidad: number })=>({id:p.id,cantidad:Number(p.cantidad)}))}); await Promise.all([queryClient.invalidateQueries({queryKey:['activos']}),queryClient.invalidateQueries({queryKey:['consumos',ingreso.id]}),queryClient.invalidateQueries({queryKey:['productos']}),queryClient.invalidateQueries({queryKey:['low-stock-alerts']})]); toast.success('Prendas recibidas'); if (respuesta.data.data.estado_ingreso === 'FINALIZADO') onClose(); }
+                                        catch (cause) {
+            const e = cause as ErrorApi;toast.error(e.response?.data?.error?.message||'No se pudieron devolver las prendas');}
                                     }}>Recibir todas las prendas</button>}
 
-                                    {alquileresPendientes.map((item: any) => (
+                                    {alquileresPendientes.map((item: { id: number; producto_nombre: string }) => (
                                         <div
                                             key={item.id}
                                             className="flex items-center justify-between gap-3 p-3 rounded-xl border border-sauna-border bg-sauna-control/50"
@@ -491,10 +493,10 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                         </optgroup>
                                         {productosAlquiler?.length > 0 && (
                                             <optgroup label="Prendas de alquiler">
-                                                {Array.from(new Set(productosAlquiler.map((p: any) => p.nombre))).map(
-                                                    (name: any) => {
+                                                {Array.from(new Set<string>(productosAlquiler.map((p: { nombre: string }) => p.nombre))).map(
+                                                    (name: string) => {
                                                         const prod = productosAlquiler.find(
-                                                            (p: any) => p.nombre === name
+                                                            (p: { nombre: string }) => p.nombre === name
                                                         );
                                                         return (
                                                             <option key={prod.id} value={`ALQUILER|${prod.nombre}`}>
@@ -629,13 +631,13 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
 
                             <div className="p-2.5 max-h-[260px] overflow-y-auto custom-scrollbar space-y-1">
                                 {(ingreso.tarifas_normalizadas
-                                    ? (ingreso.tarifas_aplicadas || []).map((t: any) => ({
+                                    ? (ingreso.tarifas_aplicadas || []).map((t: { descripcion: string; tarifa_id: number; precio_unitario: number; cantidad: number }) => ({
                                         l: t.descripcion, k: 'tarifa_' + t.tarifa_id,
                                         p: Number(t.precio_unitario), c: Number(t.cantidad),
                                     }))
-                                    : (tarifas || []).map((t: any) => ({
+                                    : (tarifas || []).map((t: { categoria: string; clave: string; precio: number }) => ({
                                         l: t.categoria, k: (t.clave || tarifaToKey(t.categoria)),
-                                        p: parseFloat(t.precio) || 0,
+                                        p: parseFloat(String(t.precio)) || 0,
                                         c: parseInt(ingreso[(t.clave || tarifaToKey(t.categoria))] || 0),
                                     })))
                                     .filter((x: LineaPersonas) => x.c > 0)
@@ -680,8 +682,8 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                     ))}
 
                                 {consumos
-                                    ?.filter((c: any) => ['VENTA', 'ALQUILER', 'SERVICIO'].includes(c.tipo))
-                                    .map((c: any) => (
+                                    ?.filter((c: { tipo: string }) => ['VENTA', 'ALQUILER', 'SERVICIO'].includes(c.tipo))
+                                    .map((c: { id: number; cantidad: number; producto_nombre: string; precio_unitario: number }) => (
                                         <div
                                             key={c.id}
                                             className="px-2.5 py-1.5 flex justify-between items-center gap-3 rounded-xl hover:bg-sauna-control transition-colors text-xs"

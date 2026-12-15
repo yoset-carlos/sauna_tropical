@@ -53,7 +53,14 @@ final class JwtGuard implements Guard
             return null;
         }
 
-        return $this->usuario = $this->provider->retrieveById($claims['sub']);
+        $user = $this->provider->retrieveById($claims['sub']);
+        if (config('tenancy.enabled') && (!$user || !$user->activo
+            || (int) ($this->request->attributes->get('alta')?->sesiones ?? 0) !== ($claims['sesiones'] ?? 0)
+            || (int) $user->version_acceso !== ($claims['version'] ?? 0)
+            || ($user->temporal_emitida !== null && time() >= $user->temporal_emitida + 604800))) {
+            return null;
+        }
+        return $this->usuario = $user;
     }
 
     /**

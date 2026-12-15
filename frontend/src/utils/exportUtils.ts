@@ -6,8 +6,8 @@ import { format } from 'date-fns';
 export interface PDFTableSection {
     title: string;
     columns: string[];
-    rows: any[][];
-    columnStyles?: { [key: string]: { halign?: 'left' | 'center' | 'right'; fontStyle?: 'normal' | 'bold' | 'italic' | 'bolditalic';[key: string]: any } };
+    rows: (string | number)[][];
+    columnStyles?: { [key: string]: { halign?: 'left' | 'center' | 'right'; fontStyle?: 'normal' | 'bold' | 'italic' | 'bolditalic';[key: string]: unknown } | undefined };
 }
 
 export interface PDFExportOptions {
@@ -21,8 +21,8 @@ export interface PDFExportOptions {
 /**
  * Utility to format currency values safely, avoiding NaN
  */
-export const formatCurrency = (value: any): string => {
-    const num = parseFloat(value);
+export const formatCurrency = (value: number | string): string => {
+    const num = parseFloat(String(value));
     if (isNaN(num)) return 'S/ 0.00';
     return `S/ ${num.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 };
@@ -88,7 +88,7 @@ export const exportToPDF = (options: PDFExportOptions) => {
 
     sections.forEach((section, index) => {
         if (index > 0) {
-            currentY = (doc as any).lastAutoTable.finalY + 15;
+            currentY = (doc as typeof doc & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
             if (currentY > 260) {
                 doc.addPage();
                 currentY = 20;
@@ -133,14 +133,14 @@ export const exportToPDF = (options: PDFExportOptions) => {
             alternateRowStyles: {
                 fillColor: [255, 255, 255]
             },
-            columnStyles: section.columnStyles as any,
+            columnStyles: section.columnStyles as import('jspdf-autotable').UserOptions['columnStyles'],
             margin: { left: margin, right: margin }
         });
     });
 
     // --- Summary Box (Modern Clean) ---
     if (summary && summary.length > 0) {
-        let finalY = (doc as any).lastAutoTable.finalY + 20;
+        let finalY = (doc as typeof doc & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 20;
         const boxHeight = (summary.length * 10) + 20;
 
         if (finalY + boxHeight > 280) {
@@ -189,7 +189,7 @@ export const exportToPDF = (options: PDFExportOptions) => {
     doc.save(`${filename}.pdf`);
 };
 
-export const exportToExcel = (data: any[], filename: string, sheetName: string = 'Reporte') => {
+export const exportToExcel = (data: object[], filename: string, sheetName: string = 'Reporte') => {
     try {
         const ws = XLSX.utils.json_to_sheet(data);
         const wb = XLSX.utils.book_new();

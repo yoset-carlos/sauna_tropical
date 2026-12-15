@@ -4,14 +4,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     DollarSign,
-    Smartphone,
+
     Receipt,
     TrendingUp,
     Lock,
     Unlock,
     History,
     Plus,
-    Calendar,
+
     ArrowUpRight,
     ArrowDownLeft,
     Minus,
@@ -22,9 +22,9 @@ import {
     Clock,
     User,
     CheckCircle2,
-    Filter,
+
 } from 'lucide-react';
-import { Card, Spinner, Badge, Button } from '../components/ui';
+import { Spinner, Button } from '../components/ui';
 import api from '../api/axios.config';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -74,21 +74,21 @@ export default function CajaPage() {
     const totalIngresos =
         sesionActual?.resumen?.ingresos ||
         movimientos?.reduce(
-            (sum: number, m: any) =>
+            (sum: number, m: { tipo_flujo: string; total: number; monto: number }) =>
                 sum +
                 (m.tipo_flujo === 'INGRESO' || !m.tipo_flujo
-                    ? parseFloat(m.total || m.monto || 0)
+                    ? parseFloat(String(m.total || m.monto || 0))
                     : 0),
             0
         ) ||
         0;
 
-    const montoInicial = parseFloat(sesionActual?.monto_inicial || '0');
+    const montoInicial = parseFloat(String(sesionActual?.monto_inicial || '0'));
     const totalEgresos =
         sesionActual?.resumen?.egresos ||
         movimientos?.reduce(
-            (sum: number, m: any) =>
-                sum + (m.tipo_flujo === 'EGRESO' ? parseFloat(m.monto || 0) : 0),
+            (sum: number, m: { tipo_flujo: string; monto: number }) =>
+                sum + (m.tipo_flujo === 'EGRESO' ? parseFloat(String(m.monto || 0)) : 0),
             0
         ) ||
         0;
@@ -121,7 +121,8 @@ export default function CajaPage() {
             await api.post('/ingresos/anular', { id: ingresoId, motivo });
             toast.success('Registro anulado correctamente');
             handleSuccess();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as import('axios').AxiosError<{error?: {message?: string}; message?: string}>;
             toast.error(error.response?.data?.message || 'Error al anular');
         } finally {
             setIsAnulando(null);
@@ -131,7 +132,7 @@ export default function CajaPage() {
     const movimientosFiltrados = useMemo(() => {
         if (!movimientos) return [];
         if (filtroTipo === 'TODOS') return movimientos;
-        return movimientos.filter((m: any) => m.tipo_flujo === filtroTipo);
+        return movimientos.filter((m: { tipo_flujo: string }) => m.tipo_flujo === filtroTipo);
     }, [movimientos, filtroTipo]);
 
     if (isLoadingSesion) {
@@ -199,9 +200,9 @@ export default function CajaPage() {
                 <div className="flex flex-wrap items-center gap-2.5">
                     <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }}>
                         <Button
-                            variant="secondary"
-                            size="sm"
-                            className="gap-2 rounded-xl"
+                            variant="accent"
+                            size="md"
+                            className="gap-2 rounded-xl shadow-2xs"
                             onClick={() => setIsHistoryOpen(true)}
                         >
                             <History className="w-4 h-4" />
@@ -213,8 +214,8 @@ export default function CajaPage() {
                         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }}>
                             <Button
                                 variant="danger"
-                                size="sm"
-                                className="gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-xs"
+                                size="md"
+                                className="gap-2 rounded-xl !bg-red-500 hover:!bg-red-400 !text-white shadow-md shadow-red-500/25"
                                 onClick={() => setIsCierreOpen(true)}
                             >
                                 <Lock className="w-4 h-4" />
@@ -224,7 +225,7 @@ export default function CajaPage() {
                     ) : (
                         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }}>
                             <Button
-                                size="sm"
+                                size="md"
                                 className="gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-md shadow-emerald-700/20"
                                 onClick={() => setIsAperturaOpen(true)}
                             >
@@ -279,7 +280,7 @@ export default function CajaPage() {
                         <span>Monto Inicial</span>
                     </div>
                     <p className="relative mt-3 text-3xl font-black text-sauna-ink tabular-nums tracking-tight">
-                        S/ {isCajaAbierta ? parseFloat(sesionActual.monto_inicial).toFixed(2) : '0.00'}
+                        S/ {isCajaAbierta ? parseFloat(String(sesionActual.monto_inicial)).toFixed(2) : '0.00'}
                     </p>
                     <p className="relative mt-1 text-xs text-sauna-ink-muted">Fondo asignado de apertura</p>
                 </motion.div>
@@ -440,9 +441,9 @@ export default function CajaPage() {
                     ) : movimientosFiltrados.length > 0 ? (
                         <div className="divide-y divide-sauna-border/70">
                             <AnimatePresence mode="popLayout">
-                                {movimientosFiltrados.map((mov: any, idx: number) => {
+                                {movimientosFiltrados.map((mov: { tipo_flujo: string; monto: number; total: number; id: number; codigo: string; fecha_hora: string; created_at: string; tipo_movimiento: string; descripcion: string; cliente_nombre: string; concepto: string; atendido_por: string; monto_efectivo: number; monto_yape: number; ingreso_id: number }, idx: number) => {
                                     const esEgreso = mov.tipo_flujo === 'EGRESO';
-                                    const monto = parseFloat(mov.monto || mov.total || 0);
+                                    const monto = parseFloat(String(mov.monto || mov.total || 0));
 
                                     return (
                                         <motion.div
@@ -524,9 +525,9 @@ export default function CajaPage() {
                                                         {esEgreso ? '−' : '+'} S/ {monto.toFixed(2)}
                                                     </p>
                                                     <span className="inline-block text-[11px] font-bold text-sauna-ink-muted uppercase tracking-wider">
-                                                        {parseFloat(mov.monto_efectivo || '0') > 0
+                                                        {parseFloat(String(mov.monto_efectivo || '0')) > 0
                                                             ? 'Efectivo'
-                                                            : parseFloat(mov.monto_yape || '0') > 0
+                                                            : parseFloat(String(mov.monto_yape || '0')) > 0
                                                             ? 'Yape'
                                                             : 'Movimiento'}
                                                     </span>
@@ -591,10 +592,10 @@ export default function CajaPage() {
                                         sesionActual?.resumen?.detalle?.ventas_efectivo !== undefined
                                             ? sesionActual.resumen.detalle.ventas_efectivo
                                             : movimientos
-                                                  ?.filter((m: any) => m.tipo_movimiento === 'VENTA')
+                                                  ?.filter((m: { tipo_movimiento: string }) => m.tipo_movimiento === 'VENTA')
                                                   .reduce(
-                                                      (s: number, m: any) =>
-                                                          s + parseFloat(m.monto_efectivo || 0),
+                                                      (s: number, m: { monto_efectivo: number }) =>
+                                                          s + parseFloat(String(m.monto_efectivo || 0)),
                                                       0
                                                   ) ?? 0
                                     ).toFixed(2)}
@@ -622,9 +623,9 @@ export default function CajaPage() {
                                         sesionActual?.resumen?.detalle?.ventas_yape !== undefined
                                             ? sesionActual.resumen.detalle.ventas_yape
                                             : movimientos
-                                                  ?.filter((m: any) => m.tipo_movimiento === 'VENTA')
+                                                  ?.filter((m: { tipo_movimiento: string }) => m.tipo_movimiento === 'VENTA')
                                                   .reduce(
-                                                      (s: number, m: any) => s + parseFloat(m.monto_yape || 0),
+                                                      (s: number, m: { monto_yape: number }) => s + parseFloat(String(m.monto_yape || 0)),
                                                       0
                                                   ) ?? 0
                                     ).toFixed(2)}

@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 
 import { formatCurrency } from '../utils/exportUtils';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
 import { PanelTimersActivos } from '../components/timers/PanelTimersActivos';
 import { CheckCircle2, XCircle, Clock, Bell, Pencil } from 'lucide-react';
@@ -23,10 +23,11 @@ import { useAlertasStock } from '../hooks/useAlertasStock';
 export default function DashboardPage() {
     const confirmar = useConfirmacion();
 
+    const suspendido = useOutletContext<{suspendido?:boolean}>()?.suspendido
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { currentRole, user } = useAuthStore();
-    const [ajusteAdminData, setAjusteAdminData] = useState<any | null>(null);
+    const [ajusteAdminData, setAjusteAdminData] = useState<{id:number;boleta_id:number;comprobante:string;total:number} | null>(null);
 
     const isAdmin = currentRole?.nombre === 'ADMIN' || currentRole?.nombre === 'ADMINISTRADOR' || Number(currentRole?.id) === 1;
     const isCocina = currentRole?.nombre === 'COCINA';
@@ -35,9 +36,9 @@ export default function DashboardPage() {
     const canSeeCaja = isCocina || isRecepcionista;
     const { timers } = useTimers();
     const { data: alertas } = useAlertasStock();
-    const { data: activos } = useQuery({ queryKey: ['activos'], queryFn: async ({ signal }) => (await api.get('/ingresos/activos', { signal })).data.data as any[], refetchInterval: 5000 });
-    const { data: sesion } = useQuery({ queryKey: ['caja-sesion'], queryFn: async ({ signal }) => (await api.get('/caja/sesion-actual', { signal })).data.data, enabled: !isCocina, refetchInterval: 5000 });
-    const { data: pendientes } = useQuery({ queryKey: ['solicitudes-pendientes', user?.id], queryFn: async ({ signal }) => (await api.get('/dashboard/solicitudes', { signal })).data.data as any[], enabled: isAdmin, refetchInterval: 5000 });
+    const { data: activos } = useQuery({ queryKey: ['activos'], queryFn: async ({ signal }) => (await api.get('/ingresos/activos', { signal })).data.data , refetchInterval: 5000 });
+    const { data: sesion } = useQuery({ queryKey: ['caja-sesion'], queryFn: async ({ signal }) => (await api.get('/caja/sesion-actual', { signal })).data.data, enabled: !isCocina && !suspendido, refetchInterval: 5000 });
+    const { data: pendientes } = useQuery({ queryKey: ['solicitudes-pendientes', user?.id], queryFn: async ({ signal }) => (await api.get('/dashboard/solicitudes', { signal })).data.data as {monto_display:number;id:number;cliente_nombre:string;motivo:string;solicitante_nombre:string}[], enabled: isAdmin && !suspendido, refetchInterval: 5000 });
 
     // Fetch dashboard metrics
     const { data: datosMetrics, isLoading, error } = useQuery({
@@ -50,17 +51,17 @@ export default function DashboardPage() {
         },
         refetchInterval: 30000 // Refresh every 30 seconds
     });
-    const cuentas = activos?.filter((item: any) => item.estado === 'ACTIVO');
+    const cuentas = activos?.filter((item: { estado: string }) => item.estado === 'ACTIVO');
     const metrics = datosMetrics ? { ...datosMetrics, metrics: {
         ...datosMetrics.metrics,
         cuentas_activas: cuentas?.length ?? datosMetrics.metrics.cuentas_activas,
-        personas_dentro: cuentas ? cuentas.reduce((n: number, item: any) => n + Number(item.total_personas || 0), 0) : datosMetrics.metrics.personas_dentro,
+        personas_dentro: cuentas ? cuentas.reduce((n: number, item: { total_personas: number }) => n + Number(item.total_personas || 0), 0) : datosMetrics.metrics.personas_dentro,
         servicios_activos: timers.filter(t => t.creado_epoch_ms != null && t.creado_epoch_ms >= t.servidor_epoch_ms - 86400000).length,
         caja_abierta: isCocina || sesion === undefined ? datosMetrics.metrics.caja_abierta : !!sesion,
         monto_inicial: sesion?.monto_inicial ?? datosMetrics.metrics.monto_inicial,
         alertas_stock: alertas?.length ?? (isCocina ? 0 : datosMetrics.metrics.alertas_stock),
         productos_stock_bajo: alertas ? [...alertas].sort((a, b) => Number(a.stock) - Number(b.stock)).slice(0, 10) : [],
-        solicitudes_pendientes: pendientes ? pendientes.slice(0, 10).map((p: any) => ({ ...p, monto: p.monto_display })) : [],
+        solicitudes_pendientes: !suspendido && pendientes ? pendientes.slice(0, 10).map((p: { monto_display: number }) => ({ ...p, monto: p.monto_display })) : [],
     } } : undefined;
 
     // Fetch notifications for staff (only if isStaff)
@@ -74,13 +75,13 @@ export default function DashboardPage() {
         refetchInterval: 5000
     });
 
-    const handleAprobarSolicitud = async (solicitud: any) => {
+    const handleAprobarSolicitud = async (solicitud: { id: number }) => {
         try {
             await api.post(`/solicitudes/aprobar`, { id: solicitud.id });
             toast.success('Solicitud confirmada');
             queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
             queryClient.invalidateQueries({ queryKey: ['solicitudes-pendientes'] });
-        } catch (err) {
+        } catch {
             toast.error('Error al aprobar solicitud');
         }
     };
@@ -97,7 +98,7 @@ export default function DashboardPage() {
             toast.success('Solicitud rechazada');
             queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
             queryClient.invalidateQueries({ queryKey: ['solicitudes-pendientes'] });
-        } catch (err) {
+        } catch {
             toast.error('Error al rechazar');
         }
     };
@@ -106,7 +107,7 @@ export default function DashboardPage() {
         try {
             await api.post(`/solicitudes/marcar-vista`, { id });
             refetchNotif();
-        } catch (err) { }
+        } catch { /* La petición es opcional. */ }
     };
 
     if (isLoading) {
@@ -125,6 +126,7 @@ export default function DashboardPage() {
         );
     }
 
+    if (suspendido) return <InicioResumen metrics={metrics?.metrics ?? {}} nombre={user?.nombre_completo} />;
     return (
         <div className="space-y-5 pb-8">
             <InicioResumen metrics={metrics?.metrics ?? {}} nombre={user?.nombre_completo} />
@@ -207,11 +209,11 @@ export default function DashboardPage() {
                                 </span>
                             </div>
                             <div className="space-y-3">
-                                {metrics.metrics.solicitudes_pendientes.map((sol: any) => (
+                                {metrics.metrics.solicitudes_pendientes.map((sol: { id: number; cliente_nombre: string; monto: number; motivo: string; solicitante_nombre: string }) => (
                                     <div key={sol.id} className="p-3 bg-sauna-control rounded-xl border border-sauna-border text-sm">
                                         <div className="flex justify-between items-start mb-1">
                                             <span className="font-bold text-sauna-ink-secondary">{sol.cliente_nombre}</span>
-                                            <span className="text-sm font-black text-sauna-green">S/ {parseFloat(sol.monto).toFixed(2)}</span>
+                                            <span className="text-sm font-black text-sauna-green">S/ {parseFloat(String(sol.monto)).toFixed(2)}</span>
                                         </div>
                                         <p className="text-sm text-sauna-ink-secondary mb-2 line-clamp-1 italic">"{sol.motivo}"</p>
                                         <div className="flex justify-between items-center mt-3">
@@ -252,7 +254,7 @@ export default function DashboardPage() {
                                 </div>
                             </div>
                             <div className="space-y-3">
-                                {misNotificaciones.map((notif: any) => (
+                                {misNotificaciones.map((notif: { id: number; motivo: string; estado: string; boleta_id: number; ingreso_id: number; comprobante: string; total: number; boletas: {comprobante:string}[]; resuelto_at: string }) => (
                                     <div key={notif.id} className="p-3 bg-sauna-control rounded-xl border border-sauna-border text-sm relative group">
                                         <div className="flex justify-between items-start mb-1">
                                             <span className="font-bold text-sauna-ink-secondary italic text-sm truncate max-w-[120px] leading-none">
@@ -281,7 +283,7 @@ export default function DashboardPage() {
                                             </div>
                                         </div>
                                         {notif.estado === 'APROBADA' && notif.boletas?.length > 1 && (
-                                            <div className="mt-2 space-y-1"><p>Esta cuenta tiene varias boletas: {notif.boletas.map((b: any) => b.comprobante).join(', ')}.</p><p>La corrección individual aún no está disponible para esta cuenta.</p></div>
+                                            <div className="mt-2 space-y-1"><p>Esta cuenta tiene varias boletas: {notif.boletas.map((b: { comprobante: string }) => b.comprobante).join(', ')}.</p><p>La corrección individual aún no está disponible para esta cuenta.</p></div>
                                         )}
                                         <button
                                             onClick={() => handleMarcarVista(notif.id)}

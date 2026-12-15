@@ -8,8 +8,8 @@ import toast from 'react-hot-toast';
 interface Props {
     isOpen: boolean;
     onClose: () => void;
-    onSuccess: (customer: any) => void;
-    initialData?: any;
+    onSuccess: (customer: {id:number;dni:string;nombre_completo:string;es_academia:boolean;direccion?:string}) => void;
+    initialData?: { nombre_completo: string; direccion_completa: string; direccion: string };
 }
 
 export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Props) {
@@ -68,7 +68,7 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
                     toast.success('Cliente encontrado en el sistema');
                     return; // Salir, ya lo encontramos localmente
                 }
-            } catch (error) {
+            } catch {
                 // Ignorar error 404 local, continuar con externa
             }
 
@@ -83,7 +83,8 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
             });
 
             toast.success('Datos encontrados en Reniec');
-        } catch (e: any) {
+        } catch (cause) {
+            const e = cause as import('axios').AxiosError<{error?: {message?: string}; message?: string; data?: {existing_id?:number}}>;
             const errorMsg = e.response?.data?.error?.message || 'No se pudo consultar el DNI';
             toast.error(errorMsg);
         } finally {
@@ -96,17 +97,17 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
         try {
             const res = await api.get(`/clientes/buscar-dni?dni=${dni}`);
             if (res.data.data) return res.data.data;
-        } catch (e) { console.log('buscar-dni falló, intentando search...'); }
+        } catch { console.log('buscar-dni falló, intentando search...'); }
 
         // Estrategia 2: Búsqueda general
         try {
             const res = await api.get(`/clientes/search?q=${dni}`);
             if (res.data.data && Array.isArray(res.data.data)) {
                 // Filtrar exact match
-                const exact = res.data.data.find((c: any) => c.dni === dni);
+                const exact = res.data.data.find((c: { dni: string }) => c.dni === dni);
                 if (exact) return exact;
             }
-        } catch (e) { console.log('search falló'); }
+        } catch { console.log('search falló'); }
 
         return null;
     };
@@ -157,7 +158,8 @@ export function NewCustomerModal({ isOpen, onClose, onSuccess, initialData }: Pr
                 direccion: '',
                 es_academia: false
             });
-        } catch (e: any) {
+        } catch (cause) {
+            const e = cause as import('axios').AxiosError<{error?: {message?: string}; message?: string; data?: {existing_id?:number}}>;
             // 3. Fallback duplicado (409)
             if (e.response?.status === 409) {
                 // Direct recovery from backend response (Best/Fastest)

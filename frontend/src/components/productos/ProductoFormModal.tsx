@@ -1,3 +1,4 @@
+import type { ErrorApi } from '../../api/error';
 // frontend/src/components/productos/ProductoFormModal.tsx
 import { useState, useEffect } from 'react';
 import { Modal, Button, Input } from '../ui';
@@ -8,8 +9,8 @@ import toast from 'react-hot-toast';
 interface Props {
     isOpen: boolean;
     onClose: () => void;
-    producto?: any;
-    categorias: any[];
+    producto?: null | { codigo: string; nombre: string; categoria_id: number; tipo: string; ubicacion: 'COCINA' | 'RECEPCION'; unidad_medida: string; descripcion: string; precio_venta: number; precio_alquiler: number; stock: number; stock_minimo: number; controla_stock: number; activo: number; duracion_minutos: number; id: number };
+    categorias: {ubicacion:string;id:number;nombre:string;tipo:string;activo:number}[];
     onSuccess: () => void;
     activeLocation: 'RECEPCION' | 'COCINA';
 }
@@ -118,7 +119,8 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
             console.log('✅ Product saved successfully');
             onSuccess();
             onClose();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             console.error('❌ Error al guardar producto:', error);
             console.error('❌ Error response:', error.response);
             let msg = error.response?.data?.error || error.message || 'Error desconocido';
@@ -344,7 +346,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                             setFormData({
                                 ...formData,
                                 controla_stock: controlaStock,
-                                stock: controlaStock && producto && !Boolean(Number(producto.controla_stock)) ? '' : formData.stock,
+                                stock: controlaStock && producto && !Number(producto.controla_stock) ? '' : formData.stock,
                             });
                         }}
                         className="mt-0.5 h-5 w-5 rounded border-sauna-border-strong text-sauna-green focus:ring-sauna-green"
@@ -365,7 +367,7 @@ export function ProductoFormModal({ isOpen, onClose, producto, categorias, onSuc
                             <h3 className="text-sm font-semibold text-sauna-ink">Control de inventario</h3>
                         </div>
 
-                        {producto && !Boolean(Number(producto.controla_stock)) && (
+                        {producto && !Number(producto.controla_stock) && (
                             <p className="rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-800">
                                 Al activar el control, ingresa el stock físico actual para iniciar el seguimiento.
                             </p>

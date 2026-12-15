@@ -4,7 +4,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { Card, Badge } from '../../components/ui';
 import { UserCheck, ShieldCheck, ClipboardList, Utensils } from 'lucide-react';
 
-const roleIcons: Record<string, any> = {
+const roleIcons: Record<string, import('lucide-react').LucideIcon> = {
     'ADMINISTRADOR': ShieldCheck,
     'SUPERVISOR': UserCheck,
     'RECEPCIONISTA': ClipboardList,
@@ -18,7 +18,7 @@ export default function RoleSelectionPage() {
     if (!isAuthenticated()) return <Navigate to="/login" replace />;
     if (!roles || roles.length === 0) return <Navigate to="/login" replace />;
 
-    const handleSelect = (role: any) => {
+    const handleSelect = (role: (typeof roles)[number]) => {
         setCurrentRole(role);
         navigate('/dashboard');
     };

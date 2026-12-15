@@ -1,12 +1,15 @@
-"""Pruebas de integración y concurrencia reales. Solo sauna_m03a_qa (datos anonimizados)."""
+"""Pruebas de integración en QA M03-A o copia desechable de M04."""
+import os
 import base64, concurrent.futures, json, pathlib, statistics, subprocess, time, uuid
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 MYSQL=r"C:\laragon\bin\mysql\mariadb-10.11.18-winx64\bin\mysql.exe"
-RESULT={"database":"sauna_m03a_qa","engine":"MariaDB 10.11","cases":{},"measurements":{}}
+COPY = os.getenv("M04_KEYS_COPY") == "1"
+DATABASE = "sauna_m04_qa_llaves_tmp" if COPY else "sauna_m03a_qa"
+RESULT={"database":DATABASE,"engine":"MariaDB 10.11","cases":{},"measurements":{}}
 def sql(q):
-    p=subprocess.run([MYSQL,"--host=127.0.0.1","--user=root","--default-character-set=utf8mb4","--batch","--skip-column-names","--raw","sauna_m03a_qa","-e",q],capture_output=True,check=True,encoding="utf-8")
+    p=subprocess.run([MYSQL,"--host=127.0.0.1","--user=root","--default-character-set=utf8mb4","--batch","--skip-column-names","--raw",DATABASE,"-e",q],capture_output=True,check=True,encoding="utf-8")
     return p.stdout.strip()
-assert sql("SELECT DATABASE()") == "sauna_m03a_qa"
+assert sql("SELECT DATABASE()") == DATABASE
 def start(action,p=None,target=0):
     enc=base64.b64encode(json.dumps(p or {}).encode()).decode()
     return subprocess.Popen(["php","tools/contract/modulo03a_worker.php",action,enc,str(target)],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE,encoding="utf-8")
@@ -38,9 +41,62 @@ def pending(i):return [a for a in asignaciones(i) if a["resuelta_at"] is None]
 def finish_fixtures():
     # Solo fixtures QA: no se fabrican devoluciones. Se conservan cantidades históricas.
     sql("UPDATE ingresos SET estado='ANULADO' WHERE modalidad_llaves='CANTIDAD'")
+def verify_returns(numbered):
+    product = int(sql("""INSERT INTO productos(nombre,tipo,controla_stock,stock,precio_alquiler,activo)
+        VALUES ('Toalla QA','ALQUILER',1,10,2.25,1); SELECT LAST_INSERT_ID()"""))
+    for key_first in (True, False):
+        keys = {"ids": [ids()[-1]]} if numbered else {"llaves_entregadas": 1}
+        i = ingreso(**keys, consumos=[{"producto_id": product, "cantidad": 2}])
+        c = int(sql(f"SELECT id FROM consumos WHERE ingreso_id={i} AND producto_id={product}"))
+        key = op(i, asignacion_ids=[pending(i)[0]["id"]]) if numbered else op(i, cantidad=1)
+        total = float(sql(f"SELECT subtotal_acceso FROM ingresos WHERE id={i}")) + 4.50
+        checkout = dict(ingreso_id=i, monto_efectivo=total, emitir_boleta=False)
+        if key_first:
+            call("devolver", key)
+        call("checkout", checkout, 400)
+        assert sql(f"SELECT COUNT(*) FROM boletas WHERE ingreso_id={i}") == "0"
+        call("recibir-prenda", dict(consumo_id=c, estado="DEVUELTO"))
+        call("checkout", checkout, 201)
+        if not key_first:
+            assert sql(f"SELECT estado FROM ingresos WHERE id={i}") == "PENDIENTE_DEVOLUCION"
+            call("devolver", key)
+        assert sql(f"SELECT estado FROM ingresos WHERE id={i}") == "FINALIZADO"
+        assert sql(f"SELECT stock FROM productos WHERE id={product}") == "10"
+        assert sql(f"SELECT COUNT(*) FROM boletas WHERE ingreso_id={i}") == "1"
+        assert sql(f"SELECT total={total} AND monto_efectivo={total} FROM boletas WHERE ingreso_id={i}") == "1"
+        print("PASS devoluciones", numbered, key_first, flush=True)
+
+
+def verify_charges(numbered):
+    sql("UPDATE sesiones_caja SET estado='CERRADA' WHERE estado='ABIERTA'; INSERT INTO sesiones_caja(usuario_id,monto_inicial,estado,fecha_apertura) VALUES(1,0,'ABIERTA',NOW())")
+    if numbered:
+        cfg(penalidad_activa=True, penalidad_importe="7.50")
+        i = ingreso([ids()[-1]])
+        call("perdida", op(i, asignacion_ids=[pending(i)[0]["id"]], observaciones="Prueba de caja"))
+    else:
+        i = ingreso(llaves_entregadas=1)
+        call("devolver", op(i, cantidad=1))
+    fee = 7.5 if numbered else 0
+    price = float(sql(f"SELECT subtotal_acceso FROM ingresos WHERE id={i}")) + fee + 2 - 1
+    call("checkout", dict(ingreso_id=i, descuento=1, recargo_penalidad=2,
+                           monto_efectivo=price, emitir_boleta=False), 201)
+    assert sql(f"""SELECT COUNT(*) FROM ingresos i JOIN boletas b ON i.id=b.ingreso_id
+        JOIN sesiones_caja s ON b.sesion_caja_id=s.id WHERE i.id={i} AND s.estado='ABIERTA'
+        AND i.penalidad_llaves={fee} AND i.descuento=1 AND i.total={price}
+        AND b.monto_efectivo={price} AND b.total=i.total AND b.anulada=0""") == "1"
+    if numbered:
+        call("estado", {"llave_id":ids()[-1],"estado_operativo":"ACTIVA","observaciones":"Recuperada QA"})
+        cfg(penalidad_activa=False)
+    verify_returns(numbered)
+    print("PASS caja, descuento y recargo", numbered, flush=True)
+
+
 def mark(case,details):
     RESULT["cases"][case]={"result":"PASS",**details}; print(case, "PASS", flush=True)
 def save():
+    if COPY:
+        print(RESULT["status"], len(RESULT["cases"]), "casos", flush=True)
+        return
     (ROOT/"tools/contract/modulo03a_resultados.json").write_text(json.dumps(RESULT,ensure_ascii=False,indent=2),encoding="utf-8")
 if __name__=='__main__':
     try:
@@ -48,6 +104,8 @@ if __name__=='__main__':
         # Clean fixture state by using a fresh QA database for each full invocation (README procedure).
         assert sql("SELECT COUNT(*) FROM llaves")=="0", "Restaurar QA antes de repetir la suite completa"
         cfg("CANTIDAD")
+        if COPY:
+            verify_charges(False)
         before=sql("SELECT COUNT(*) FROM ingresos")
         i=ingreso(llaves_entregadas=3)
         assert not collect(start("medir-ingreso",{"cantidad_adultos":1,"llaves_entregadas":0}))["catalog_queries"]
@@ -74,6 +132,8 @@ if __name__=='__main__':
         assert sql("SELECT COUNT(*) FROM llaves")=="32"
         call("crear",{"desde":0,"hasta":500},422)
         call("crear",{"codigo":"vip-01"},409)
+        if COPY:
+            verify_charges(True)
         l=ids();i=ingreso([l[4],l[11],l[24]])
         assert [a["codigo"] for a in pending(i)]==["05","12","25"]
         assert len(call("catalogo")["data"])==32

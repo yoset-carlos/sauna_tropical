@@ -1,5 +1,5 @@
 // frontend/src/pages/auth/LoginPage.tsx
-import { useState, forwardRef } from 'react';
+import { useEffect, useState, forwardRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,7 +9,7 @@ import { clsx } from 'clsx';
 import axios from 'axios';
 import { Loader2, Lock, User, type LucideIcon } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
-import api from '../../api/axios.config';
+import api, { apiBaseUrl } from '../../api/axios.config';
 import toast from 'react-hot-toast';
 import { PanelPromocional } from './PanelPromocional';
 
@@ -81,6 +81,13 @@ const CampoLogin = forwardRef<HTMLInputElement, CampoLoginProps>(
 export default function LoginPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [serverError, setServerError] = useState<string | null>(null);
+    const [temporary, setTemporary] = useState('');
+    const [identity, setIdentity] = useState<{nombre:string,logo?:string}>();
+    useEffect(() => {
+        if (import.meta.env.VITE_TENANCY_API_PORT || import.meta.env.VITE_TENANCY === 'true') {
+            axios.get(apiBaseUrl + '/auth/identidad').then(res => setIdentity(res.data)).catch(() => undefined);
+        }
+    }, []);
     const navigate = useNavigate();
     const setAuth = useAuthStore((state) => state.setAuth);
 
@@ -95,6 +102,10 @@ export default function LoginPage() {
             const response = await api.post('/auth/login', data);
             const { user, roles, access_token } = response.data.data;
 
+            if (response.data.data.primer_acceso) {
+                setTemporary(access_token);
+                return;
+            }
             setAuth(user, roles, access_token);
 
             if (roles.length > 1) {
@@ -104,7 +115,7 @@ export default function LoginPage() {
             }
             toast.success('¡Bienvenido de nuevo!');
         } catch (error: unknown) {
-            console.error('Login error:', error);
+
             // El error va en línea y no en un toast: el toast desaparece solo y
             // en una pantalla de entrada conviene que el motivo se quede a la
             // vista junto al formulario que hay que corregir.
@@ -120,6 +131,32 @@ export default function LoginPage() {
         }
     };
 
+    if (temporary) return <main className="min-h-dvh grid place-items-center p-5 bg-sauna-canvas text-sauna-ink">
+        <form className="w-full max-w-md rounded-2xl p-7 shadow-xl bg-sauna-surface space-y-5" onSubmit={async e => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.currentTarget));
+            setIsLoading(true);
+            setServerError(null);
+            try {
+                await axios.post(apiBaseUrl + '/auth/primer-acceso', data, {headers:{Authorization:'Bearer '+temporary}});
+                toast.success('Contraseña guardada. Ingresa con tu nueva clave.');
+                setTemporary('');
+            } catch (err) {
+                setServerError(axios.isAxiosError(err) && err.response?.status === 422
+                    ? 'Confirma que ambas claves coincidan y sean distintas de la temporal.'
+                    : 'No se pudo cambiar la clave. Vuelve a iniciar sesión o solicita otra temporal.');
+            } finally { setIsLoading(false); }
+        }}>
+            <h1 className="font-bold text-2xl">Crea tu contraseña</h1>
+            <p>Para comenzar a operar, reemplaza tu clave temporal por una de al menos 10 caracteres.</p>
+            <CampoLogin id="password" etiqueta="Nueva contraseña" icono={Lock} type="password" name="password" autoComplete="new-password" required minLength={10} maxLength={72}/>
+            <CampoLogin id="password_confirmation" etiqueta="Repite la contraseña" icono={Lock} type="password" name="password_confirmation" autoComplete="new-password" required minLength={10} maxLength={72}/>
+            {serverError && <p role="alert">{serverError}</p>}
+            <button disabled={isLoading} className="bg-emerald-800 text-white p-3 rounded-xl w-full">Guardar contraseña</button>
+            <button type="button" onClick={()=>{setTemporary('');setServerError(null)}}>Volver al inicio</button>
+        </form>
+    </main>;
+
     return (
         <div className="isolate flex h-dvh overflow-hidden bg-sauna-canvas text-sauna-ink antialiased">
             <PanelPromocional />
@@ -128,11 +165,11 @@ export default function LoginPage() {
                 <div className="flex w-full max-w-md flex-col gap-8 rounded-modal bg-sauna-surface border border-sauna-border p-6 sombra-flotante sm:p-8">
                     <div className="flex flex-col items-center gap-4">
                         <div className="px-8 py-3">
-                            <img
-                                src="/logo-tropical.png"
-                                alt="Sauna Tropical"
+                            {identity && !identity.logo ? <strong className="text-xl">{identity.nombre}</strong> : <img
+                                src={identity?.logo || '/logo-tropical.png'}
+                                alt={identity?.nombre || 'Sauna Tropical'}
                                 className="h-24 w-auto object-contain"
-                            />
+                            />}
                         </div>
                         <div className="text-center">
                             <h1 className="text-balance text-2xl font-semibold tracking-tight text-sauna-ink">Iniciar sesión</h1>

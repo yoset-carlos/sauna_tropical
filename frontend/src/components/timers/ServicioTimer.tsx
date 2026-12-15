@@ -1,3 +1,4 @@
+import type { ErrorApi } from '../../api/error';
 // frontend/src/components/timers/ServicioTimer.tsx
 import { useState, useEffect, useRef } from 'react';
 import { Timer, AlertTriangle, AlertCircle, Play } from 'lucide-react';
@@ -16,7 +17,7 @@ interface Props {
 export function ServicioTimer({ consumoId, showLabel = true, onExpire, onClick, className = '' }: Props) {
     const { timers, refreshTimers } = useTimers();
     const status = timers.find(timer => timer.consumo_id === consumoId);
-    const [ahora, setAhora] = useState(Date.now());
+    const [ahora, setAhora] = useState(Date.now);
     const expiredRef = useRef(false);
     const [isStarting, setIsStarting] = useState(false);
     const timeLeft = status ? segundosRestantes(status, ahora) : 0;
@@ -30,7 +31,8 @@ export function ServicioTimer({ consumoId, showLabel = true, onExpire, onClick, 
             await api.post('/consumos/iniciar-servicio', { consumo_id: consumoId });
             toast.success('Servicio iniciado');
             await refreshTimers();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             toast.error(error.response?.data?.error?.message || 'Error al iniciar servicio');
         } finally {
             setIsStarting(false);

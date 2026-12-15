@@ -1,3 +1,4 @@
+import type { ErrorApi } from '../../api/error';
 // frontend/src/components/caja/RegistroMovimientoModal.tsx
 import { useState, useEffect } from 'react';
 import { Modal, Button, Input } from '../ui';
@@ -56,7 +57,7 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
         try {
             await api.post('/caja/movimiento', {
                 tipo,
-                monto: parseFloat(normalizedMonto),
+                monto: parseFloat(String(normalizedMonto)),
                 // `caja_movimientos` no tiene columna `categoria`, así que la
                 // categoría se incrusta en el concepto. Comprobado en el
                 // esquema, no supuesto.
@@ -73,7 +74,8 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
             setConcepto('');
             setCategoria('OTROS');
             setNotas('');
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             console.error('Error al registrar movimiento:', error);
             toast.error(
                 error.response?.status === 400

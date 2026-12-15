@@ -1,3 +1,12 @@
+interface Perdida {
+    id: number;
+    created_at: string;
+    producto: string;
+    cantidad: number;
+    motivo: string;
+    responsable: string;
+}
+
 // frontend/src/pages/PerdidasPage.tsx
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -37,7 +46,7 @@ export default function PerdidasPage() {
     });
 
     const mutation = useMutation({
-        mutationFn: (data: any) => api.post('/perdidas', { ...data, usuario_id: user?.id }),
+        mutationFn: (data: Record<string, unknown>) => api.post('/perdidas', { ...data, usuario_id: user?.id }),
         onSuccess: () => {
             toast.success('Pérdida registrada y stock actualizado');
             setShowForm(false);
@@ -85,7 +94,7 @@ export default function PerdidasPage() {
                                 required
                             >
                                 <option value="">Seleccionar…</option>
-                                {productos?.filter((p: any) => Boolean(Number(p.controla_stock))).map((p: any) => (
+                                {productos?.filter((p: { controla_stock: number }) => Boolean(Number(p.controla_stock))).map((p: { id: number; nombre: string; stock: number }) => (
                                     <option key={p.id} value={p.id}>{p.nombre} (Stock: {p.stock})</option>
                                 ))}
                             </select>
@@ -137,7 +146,7 @@ export default function PerdidasPage() {
                 </div>
                 <DataTable
                     rows={perdidas}
-                    rowKey={(item: any) => item.id}
+                    rowKey={(item: Perdida) => item.id}
                     minWidth="700px"
                     tbodyClassName="divide-y divide-sauna-border"
                     empty={
@@ -151,14 +160,14 @@ export default function PerdidasPage() {
                             key: 'fecha',
                             header: 'Fecha',
                             cellClassName: 'text-sauna-ink-secondary font-mono tabular-nums',
-                            cell: (item: any) => new Date(item.created_at).toLocaleString(),
+                            cell: (item: Perdida) => new Date(item.created_at).toLocaleString(),
                         },
                         {
                             key: 'producto',
                             header: 'Producto',
                             mobile: 'title',
                             cellClassName: 'font-bold text-sauna-ink',
-                            cell: (item: any) => item.producto,
+                            cell: (item: Perdida) => item.producto,
                         },
                         {
                             key: 'cantidad',
@@ -166,19 +175,19 @@ export default function PerdidasPage() {
                             align: 'center',
                             mobile: 'meta',
                             cellClassName: 'font-bold text-sauna-danger tabular-nums',
-                            cell: (item: any) => <span className="font-bold text-sauna-danger">-{item.cantidad}</span>,
+                            cell: (item: Perdida) => <span className="font-bold text-sauna-danger">-{item.cantidad}</span>,
                         },
                         {
                             key: 'motivo',
                             header: 'Motivo',
                             cellClassName: 'text-sauna-ink-secondary',
-                            cell: (item: any) => item.motivo,
+                            cell: (item: Perdida) => item.motivo,
                         },
                         {
                             key: 'responsable',
                             header: 'Responsable',
                             cellClassName: 'text-sauna-ink-secondary',
-                            cell: (item: any) => item.responsable,
+                            cell: (item: Perdida) => item.responsable,
                         },
                     ]}
                 />

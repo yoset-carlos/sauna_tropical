@@ -13,5 +13,35 @@ $db->beginTransaction();try{
  foreach($cases as $case){try{$c->store($req($case));throw new RuntimeException('Aceptó entrada inválida: '.json_encode($case));}catch(App\Exceptions\ApiException $e){if($e->status!==422)throw $e;}}
  try{$c->devolver($req(['consumo_id'=>true,'estado'=>'DEVUELTO']));throw new RuntimeException('Aceptó ID booleano');}catch(App\Exceptions\ApiException $e){if($e->status!==422)throw $e;}
  if((int)$db->table('productos')->where('id',$p)->value('stock')!==10 || $db->table('consumos')->where('ingreso_id',$i)->count() || $db->table('inventario_movimientos')->where('ingreso_id',$i)->count())throw new RuntimeException('Entrada inválida alteró datos');
- echo "PASS: cinco entradas de consumo y ID booleano rechazados sin efectos\n";
+ foreach ([-1, 'texto', 10001, true] as $cantidad) {
+  try {
+   $c->store($req(['producto_id'=>$p,'ingreso_id'=>$i,'cantidad'=>$cantidad]));
+   throw new RuntimeException('Cantidad inválida aceptada');
+  } catch (App\Exceptions\ApiException $e) {
+   if ($e->status !== 422) throw $e;
+  }
+ }
+ if ($db->table('consumos')->where('ingreso_id',$i)->exists() ||
+     $db->table('inventario_movimientos')->where('ingreso_id',$i)->exists() ||
+     (int)$db->table('productos')->where('id',$p)->value('stock') !== 10) {
+  throw new RuntimeException('Cantidad inválida alteró datos');
+ }
+ echo "PASS: nueve entradas de consumo y ID booleano rechazados sin efectos\n";
+ foreach (['VENTA','SERVICIO','ALQUILER'] as $tipo) {
+  $db->table('productos')->where('id',$p)->update(['tipo'=>$tipo,'activo'=>0]);
+  foreach ([$p, 2147483647] as $producto) {
+   try {
+    $c->store($req(['ingreso_id'=>$i,'producto_id'=>$producto,'cantidad'=>1]));
+    throw new RuntimeException('Producto no disponible aceptado');
+   } catch (App\Exceptions\ApiException $e) {
+    if ($e->status !== 404) throw $e;
+   }
+  }
+ }
+ if ($db->table('consumos')->where('ingreso_id',$i)->exists() ||
+     $db->table('inventario_movimientos')->where('ingreso_id',$i)->exists() ||
+     (int)$db->table('productos')->where('id',$p)->value('stock') !== 10) {
+  throw new RuntimeException('Producto no disponible alteró datos');
+ }
+ echo "PASS: productos inexistentes e inactivos\n";
 }finally{$db->rollBack();}

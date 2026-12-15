@@ -11,7 +11,7 @@ import {
 import { useTemaGrafico } from '../../theme/useTemaGrafico';
 
 interface Props {
-    data: any[];
+    data: Record<string,string>[];
     dataKeyName: string;
     dataKeyValue: string;
 }
@@ -29,7 +29,7 @@ export function ProductosChart({ data, dataKeyName, dataKeyValue }: Props) {
 
     // Sort data descending
     const sortedData = [...data]
-        .sort((a, b) => b[dataKeyValue] - a[dataKeyValue])
+        .sort((a, b) => Number(b[dataKeyValue]) - Number(a[dataKeyValue]))
         .slice(0, 5); // Solo top 5 para que se vea limpio
 
     return (
@@ -57,7 +57,7 @@ export function ProductosChart({ data, dataKeyName, dataKeyValue }: Props) {
                             fontWeight: 600,
                             padding: '10px'
                         }}
-                        formatter={(val: any) => [`S/ ${Number(val).toFixed(2)}`, 'Total']}
+                        formatter={(val) => [`S/ ${Number(val).toFixed(2)}`, 'Total']}
                     />
                     <Bar dataKey={dataKeyValue} radius={[0, 4, 4, 0]} barSize={10}>
                         {sortedData.map((_, index) => (

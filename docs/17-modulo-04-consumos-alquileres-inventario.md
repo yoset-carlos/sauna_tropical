@@ -1,5 +1,13 @@
 # Módulo 04 — consumos, alquileres e inventario
 
+## Cierre local aprobado por resultados de la fase 0
+
+**M04 cerrado en QA local.** Rama `Sauna-tenant`, base `9da33cce8f0b8fdf8e29014ae9eaf7931e05f7e9` más cambios locales. Pasaron T01–T08 y las 22 regresiones M03/M03-A. El [informe de fase 0](18-fase-0-validacion-local.md) contiene los casos individuales, los comandos, las métricas y el ensayo de recuperación de las seis migraciones. La revisión de inventario, bloqueo de cuentas, importes, permisos, entrega física y capacidad de recursos cerró sin hallazgos críticos o altos en el alcance probado.
+
+Carlos aceptó únicamente para QA los nueve saldos negativos heredados. La repetición en la copia temporal conservó exactamente esos saldos y confirmó cero movimientos duplicados. Conciliar inventario antes de migrar datos reales. Las reservas quedan fuera de V1, con historial, recursos y temporizadores preservados. Los cambios de rutas corresponden a M10.
+
+## Registro histórico previo al cierre
+
 Fecha de corte: 2026-12-09. **Estado: en desarrollo; no apto para integración.** El trabajo parte del commit `86e4e9fe22c9b01d5626d839e3bee3e91d46de77` en `codex/modulo-04` y conserva cambios previos sin confirmar. No existe SHA candidato: los cambios de esta sesión permanecen sin commit y las condiciones de cierre no se han satisfecho.
 
 ## Continuación en la carpeta principal

@@ -1,9 +1,10 @@
+import type { ErrorApi } from '../../api/error';
 import { ControlLlavesPanel } from './ControlLlavesPanel';
-import { useRef } from 'react';
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Modal, Button, Badge, Spinner } from '../ui';
-import { Key, Package, RotateCcw, Clock, Play, Trash2, ShoppingBag } from 'lucide-react';
+import { Package, Clock, Play, Trash2, ShoppingBag } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
@@ -82,7 +83,8 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
             await api.post('/consumos/iniciar-servicio', { consumo_id: consumoId });
             toast.success('¡Servicio iniciado!');
             refreshTimers();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as ErrorApi;
             const msg = error.response?.data?.error?.message || 'Error al iniciar el servicio';
             toast.error(msg);
         } finally {
@@ -109,12 +111,12 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
 
     if (!isOpen) return null;
 
-    const alquileres = consumos?.filter((c: any) => c.tipo === 'ALQUILER');
-    const llavesPendientes = ingreso?.llaves_pendientes ?? ((ingreso?.llaves_entregadas || 0) - (ingreso?.llaves_devueltas || 0));
+    const alquileres = consumos?.filter((c: { tipo: string }) => c.tipo === 'ALQUILER');
+
 
     // Servicios con timers
-    const pendienteTimers = timers?.filter((t: any) => t.estado === 'PENDIENTE') || [];
-    const activeTimers = timers?.filter((t: any) => t.estado !== 'PENDIENTE') || [];
+    const pendienteTimers = timers?.filter((t: { estado: string }) => t.estado === 'PENDIENTE') || [];
+    const activeTimers = timers?.filter((t: { estado: string }) => t.estado !== 'PENDIENTE') || [];
     const hasTimers = timers && timers.length > 0;
 
     return (
@@ -135,7 +137,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
 
                         <div className="space-y-3">
                             {/* Servicios PENDIENTES - con botón Iniciar grande */}
-                            {pendienteTimers.map((timer: any) => (
+                            {pendienteTimers.map((timer: { consumo_id: number; producto_nombre: string; minutos_restantes: number }) => (
                                 <div key={timer.consumo_id} className="flex items-center justify-between p-3 bg-sauna-surface border border-sauna-warning/20 rounded-xl shadow-sm">
                                     <div className="flex items-center gap-3">
                                         <div className="w-2 h-2 rounded-full bg-sauna-warning animate-pulse" />
@@ -162,7 +164,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                             ))}
 
                             {/* Servicios EN_CURSO - con timer countdown */}
-                            {activeTimers.map((timer: any) => (
+                            {activeTimers.map((timer: { consumo_id: number; vencido: boolean; producto_nombre: string }) => (
                                 <div key={timer.consumo_id} className="flex items-center justify-between p-3 bg-sauna-surface border border-sauna-green/20 rounded-xl shadow-sm">
                                     <div className="flex items-center gap-3">
                                         <div className={`w-2 h-2 rounded-full ${timer.vencido ? 'bg-sauna-danger animate-pulse' : 'bg-sauna-green'}`} />
@@ -194,7 +196,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                             </div>
                         ) : (
                             <div className="space-y-3">
-                                {alquileres?.map((item: any) => (
+                                {alquileres?.map((item: { id: number; producto_nombre: string; estado_alquiler: string }) => (
                                     <div key={item.id} className="flex justify-between items-center p-3 bg-sauna-surface border border-sauna-border rounded-xl shadow-sm">
                                         <div>
                                             <p className="font-bold text-sauna-ink">{item.producto_nombre}</p>
@@ -250,13 +252,13 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                         <ShoppingBag className="w-4 h-4" /> Productos y Bebidas
                     </h3>
 
-                    {consumos?.filter((c: any) => c.tipo === 'VENTA').length === 0 ? (
+                    {consumos?.filter((c: { tipo: string }) => c.tipo === 'VENTA').length === 0 ? (
                         <div className="text-center py-8 bg-sauna-control rounded-xl border border-dashed border-sauna-border">
                             <p className="text-sauna-ink-muted font-medium">No hay productos registrados</p>
                         </div>
                     ) : (
                         <div className="space-y-2">
-                            {consumos?.filter((c: any) => c.tipo === 'VENTA').map((item: any) => (
+                            {consumos?.filter((c: { tipo: string }) => c.tipo === 'VENTA').map((item: { id: number; cantidad: number; producto_nombre: string; total: number }) => (
                                 <div key={item.id} className="flex justify-between items-center p-3 bg-sauna-surface border border-sauna-border rounded-xl shadow-sm group">
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-control bg-sauna-control flex items-center justify-center text-sauna-ink-muted font-bold text-xs">
@@ -266,7 +268,7 @@ export function DetalleIngresoModal({ ingresoId, isOpen, onClose }: Props) {
                                             <p className="font-bold text-sauna-ink text-sm">{item.producto_nombre}</p>
                                             {!isCocina && (
                                                 <span className="text-xs text-sauna-ink-muted font-bold uppercase">
-                                                    S/ {parseFloat(item.total).toFixed(2)}
+                                                    S/ {parseFloat(String(item.total)).toFixed(2)}
                                                 </span>
                                             )}
                                         </div>

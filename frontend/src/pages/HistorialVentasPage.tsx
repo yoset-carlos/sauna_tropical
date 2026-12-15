@@ -128,7 +128,8 @@ export default function HistorialVentasPage() {
             await api.post('/ingresos/anular', { id: ingresoId, motivo });
             toast.success('Registro anulado y caja sincronizada correctamente');
             refetch();
-        } catch (error: any) {
+        } catch (cause) {
+            const error = cause as import('axios').AxiosError<{error?: {message?: string}; message?: string}>;
             toast.error(error.response?.data?.message || 'Error al anular registro');
         } finally {
             setIsAnulando(null);
@@ -139,7 +140,7 @@ export default function HistorialVentasPage() {
     useEffect(() => {
         const highlightId = searchParams.get('highlight');
         if (highlightId && movimientos && movimientos.length > 0) {
-            const ingresoId = parseInt(highlightId);
+            const ingresoId = parseInt(String(highlightId));
             // Buscar la boleta correspondiente a este ingreso
             const boleta = movimientos.find((m) => m.ingreso_id === ingresoId);
 
@@ -212,7 +213,7 @@ export default function HistorialVentasPage() {
             // Sobre la cadena ISO cruda, no sobre lo que se pinta: «24/08/2026»
             // ordenado como texto pone diciembre antes que febrero.
             ordenar: (mov) => mov.fecha ?? null,
-            cell: (mov) => {
+            cell: (mov: Movimiento) => {
                 const d = mov.fecha ? new Date(mov.fecha) : null;
                 const valido = d && !isNaN(d.getTime());
                 return (
@@ -230,7 +231,7 @@ export default function HistorialVentasPage() {
         {
             key: 'comprobante',
             header: 'Comprobante',
-            cell: (mov) => (
+            cell: (mov: Movimiento) => (
                 <Badge variant="neutral" className="font-mono text-xs">
                     {mov.comprobante}
                 </Badge>
@@ -239,7 +240,7 @@ export default function HistorialVentasPage() {
         ...(sunatDisponible ? [{
             key: 'sunat',
             header: 'SUNAT',
-            cell: (mov) => {
+            cell: (mov: Movimiento) => {
                 const fila = mapaSunat.get(mov.id);
 
                 // Sin estado no se pinta nada. Son las boletas anteriores al
@@ -466,11 +467,11 @@ export default function HistorialVentasPage() {
                 onClose={() => setAjusteData(null)}
             />
 
-            <AjusteAdminModal
+            {ajusteAdminData && <AjusteAdminModal
                 isOpen={!!ajusteAdminData}
                 boleta={ajusteAdminData}
                 onClose={() => setAjusteAdminData(null)}
-            />
+            />}
 
             <BoletaModal boletaId={verTicketId} onClose={() => setVerTicketId(null)} />
         </div>

@@ -1,5 +1,6 @@
+import type { ErrorApi } from '../../api/error';
 import { useState, useEffect } from 'react';
-import { User, CreditCard, Search, CheckCircle2, AlertTriangle, Check } from 'lucide-react';
+import { User, CreditCard, Search, Check } from 'lucide-react';
 import { Modal, Button, Spinner } from '../ui';
 import api from '../../api/axios.config';
 import toast from 'react-hot-toast';
@@ -41,7 +42,7 @@ export function EditarClienteModal({ isOpen, onClose, ingreso, onSuccess }: Prop
         try {
             // 1. Buscar en clientes locales
             const localRes = await api.get(`/clientes/search?q=${val}`);
-            const exacto = (localRes.data?.data || []).find((c: any) => c.dni === val);
+            const exacto = (localRes.data?.data || []).find((c: { dni: string }) => c.dni === val);
             if (exacto?.nombre_completo) {
                 setNombre(exacto.nombre_completo);
                 setDniEncontrado(true);
@@ -94,7 +95,8 @@ export function EditarClienteModal({ isOpen, onClose, ingreso, onSuccess }: Prop
             toast.success('Cliente actualizado correctamente');
             onSuccess();
             onClose();
-        } catch (err: any) {
+        } catch (cause) {
+            const err = cause as ErrorApi;
             const msg = err.response?.data?.error?.message || err.response?.data?.message || 'Error al actualizar cliente';
             toast.error(msg);
         } finally {
