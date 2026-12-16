@@ -1,13 +1,14 @@
 // frontend/src/components/layout/Sidebar.tsx
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Waves, X } from 'lucide-react';
 import { clsx } from 'clsx';
-import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useIsDesktop } from '../../hooks/useMediaQuery';
 import { precargarRuta } from '../../api/prefetch';
+import { useQueryClient } from '@tanstack/react-query';
 import { gruposDe } from './navegacion';
+import { identidadPredeterminada, useIdentidadSauna } from '../../hooks/useIdentidadSauna';
 
 interface SidebarProps {
     className?: string;
@@ -18,9 +19,11 @@ interface SidebarProps {
 
 export function Sidebar({ className, isOpen = false, onClose }: SidebarProps) {
     const { currentRole } = useAuthStore();
+    const queryClient = useQueryClient();
     const isDesktop = useIsDesktop();
     const location = useLocation();
-    const queryClient = useQueryClient();
+    const { data: identidad } = useIdentidadSauna();
+    const marca = identidad ?? identidadPredeterminada;
 
     /**
      * Se dispara al pasar el ratón, al enfocar con el teclado y al apoyar el dedo
@@ -122,15 +125,13 @@ export function Sidebar({ className, isOpen = false, onClose }: SidebarProps) {
                         )}
                         aria-label="Ir al inicio"
                     >
-                        <img
-                            src="/logo-tropical.png?v=1"
-                            alt=""
-                            className="size-10 shrink-0 object-contain"
-                        />
+                        {marca.logo
+                            ? <img src={marca.logo} alt="" className="size-10 shrink-0 object-contain" />
+                            : <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-sauna-green-soft font-bold text-sauna-green"><Waves size={22} /></span>}
                         {!collapsed && (
                             <span className="min-w-0">
                                 <strong className="block truncate text-base font-bold tracking-[-0.02em] text-sauna-ink">
-                                    Sauna Tropical
+                                    {marca.nombre}
                                 </strong>
                                 <span className="block truncate text-xs font-medium text-sauna-ink-muted">
                                     Gestión integral

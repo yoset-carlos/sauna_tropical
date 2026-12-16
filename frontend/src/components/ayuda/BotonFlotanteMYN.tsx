@@ -22,7 +22,7 @@
 export function BotonFlotanteMYN({ abierto, onAbrir }: { abierto: boolean; onAbrir: () => void }) {
     return (
         <div
-            className="fixed z-30 print:hidden right-4 lg:right-6
+            className="ayuda-myn fixed z-30 print:hidden right-4 lg:right-6
                        bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-6"
         >
             <div className={abierto ? undefined : 'flotar'}>
@@ -41,9 +41,7 @@ export function BotonFlotanteMYN({ abierto, onAbrir }: { abierto: boolean; onAbr
                                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green
                                focus-visible:ring-offset-2 focus-visible:ring-offset-sauna-canvas"
                 >
-                    {/* La marca es azul y la paleta del producto es verde. Se
-                        contiene por geometría, no por color: dentro de un disco
-                        de superficie neutra, a 28 px, ocupa lo que un favicon. */}
+
                     <img
                         src="/logo-myn.png?v=1"
                         alt=""

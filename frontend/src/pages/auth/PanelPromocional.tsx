@@ -1,6 +1,6 @@
 // frontend/src/pages/auth/PanelPromocional.tsx
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Waves } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { clsx } from 'clsx';
 import { SLIDES_LOGIN } from './slides';
@@ -43,7 +43,9 @@ function FirmaAnimada({ animar }: { animar: boolean }) {
  * la pantalla — en un celular una foto de fondo solo estorbaría, y así tampoco
  * se descargan tres imágenes que nadie va a ver.
  */
-export function PanelPromocional() {
+export function PanelPromocional({ identidad = { nombre: 'Sauna' } }: {
+    identidad?: { nombre: string; logo?: string | null };
+}) {
     const [actual, setActual] = useState(0);
     const menosMovimiento = useMediaQuery('(prefers-reduced-motion: reduce)');
 
@@ -94,14 +96,8 @@ export function PanelPromocional() {
 
             <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-14">
                 <div className="flex flex-col gap-1">
-                    {/* `w-auto`: el logo es casi cuadrado, no un wordmark alargado
-                        como el del original. Con un ancho fijo `object-contain` lo
-                        dejaba diminuto en medio de una caja vacía. */}
-                    <img
-                        src="/logo-tropical.png"
-                        alt="Sauna Tropical"
-                        className="h-16 w-auto object-contain object-left"
-                    />
+                    {identidad.logo ? <img src={identidad.logo} alt="" className="h-16 w-auto object-contain object-left" /> : <Waves aria-hidden size={40} className="text-white" />}
+                    <p className="text-lg font-bold text-white">{identidad.nombre}</p>
                     <p className="text-2xs font-bold tracking-[0.12em] text-white/45 uppercase">
                         Sistema de gestión
                     </p>

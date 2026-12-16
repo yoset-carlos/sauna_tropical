@@ -27,6 +27,10 @@ const api = axios.create({
 
 // Interceptor para añadir el token JWT
 api.interceptors.request.use((config) => {
+    // Factiliza puede tardar más de 20 s. Laravel espera hasta 30 s.
+    if (config.url?.split('?')[0] === '/clientes/consultar-dni') {
+        config.timeout = 35_000;
+    }
     const token = useAuthStore.getState().token;
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -47,22 +51,15 @@ api.interceptors.response.use(
             return Promise.reject(new Error(message));
         }
 
-        if (error.response?.status === 401) {
-            /*
-             * Cierre de sesión cuando el token caduca o deja de valer.
-             *
-             * Antes esta línea era `localStorage.removeItem('auth-token')`, y esa
-             * clave NO EXISTE: el store persiste bajo `auth-storage`. Resultado:
-             * te mandaba al login pero la sesión seguía intacta en el navegador,
-             * así que al entrar de nuevo `ProtectedRoute` veía un token, te dejaba
-             * pasar, y la siguiente petición volvía a fallar. Un bucle del que
-             * solo se salía borrando los datos del sitio a mano.
-             *
-             * `logout()` del store limpia la memoria Y el almacenamiento, porque
-             * el middleware `persist` propaga el cambio. Se llama ANTES de
-             * redirigir para que la recarga arranque ya sin sesión.
-             */
-            useAuthStore.getState().logout();
+        const current = useAuthStore.getState();
+        // Una respuesta tardía no debe cerrar una sesión más reciente.
+        if (error.response.status === 401 && current.token &&
+            error.config?.headers?.Authorization === 'Bearer ' + current.token &&
+            error.config.url !== '/auth/login') {
+            if (error.response.data?.code === 'SESSION_REPLACED') {
+                sessionStorage.setItem('sesion-reemplazada', '1');
+            }
+            current.logout();
             queryClient.clear();
             if (window.location.pathname !== '/login') {
                 window.location.href = '/login';

@@ -63,15 +63,15 @@ final class FactilizaService
                 'Authorization' => 'Bearer ' . $apiKey,
                 'Content-Type'  => 'application/json',
                 'Accept'        => 'application/json',
-            ])->timeout(10)->get($url);
+            ])->connectTimeout(5)->timeout(30)->get($url);
         } catch (Throwable $e) {
-            error_log('Factiliza API Error: ' . $e->getMessage());
+            logger()->warning('Factiliza: conexión fallida', ['tipo' => $e::class]);
 
             return null;
         }
 
         if ($respuesta->status() !== 200) {
-            error_log('Factiliza API HTTP Error: ' . $respuesta->status());
+            logger()->warning('Factiliza: error HTTP', ['estado' => $respuesta->status()]);
 
             return null;
         }
@@ -79,7 +79,7 @@ final class FactilizaService
         $datos = $respuesta->json();
 
         if (!$datos || !isset($datos['success']) || !$datos['success']) {
-            error_log('Factiliza API Response Error: ' . print_r($datos, true));
+            logger()->warning('Factiliza: respuesta sin éxito');
 
             return null;
         }

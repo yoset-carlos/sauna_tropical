@@ -242,7 +242,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                 aria-modal="true"
                 aria-labelledby={tituloId}
                 tabIndex={-1}
-                className="bg-sauna-elevated border border-sauna-border sombra-flotante relative overflow-hidden group max-w-4xl w-full h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-modal outline-none anima-entrada"
+                className="bg-sauna-elevated border border-sauna-border sombra-flotante relative overflow-y-auto group max-w-4xl w-full h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-modal outline-none anima-entrada"
             >
                 <div className="p-4 sm:p-6 border-b border-sauna-border flex items-center justify-between bg-sauna-control shrink-0">
                     <div className="flex items-center gap-3">
@@ -331,7 +331,7 @@ export function ConsumoModal({ ingresoId, onClose }: Props) {
                     </BusquedaDiferida>
                 </div>
 
-                <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-sauna-control/30">
+                <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 flex-1 min-h-40 overflow-y-auto custom-scrollbar bg-sauna-control/30">
                     {loadingProds ? (
                         <div className="col-span-full py-20 flex justify-center"><Spinner /></div>
                     ) : (

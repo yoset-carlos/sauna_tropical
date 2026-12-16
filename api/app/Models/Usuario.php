@@ -27,7 +27,7 @@ class Usuario extends Authenticatable
 
     protected $guarded = [];
 
-    protected $hidden = ['password_hash', 'pin_code'];
+    protected $hidden = ['password_hash', 'pin_code', 'sesion_actual'];
 
     /**
      * Laravel busca `password` por defecto.

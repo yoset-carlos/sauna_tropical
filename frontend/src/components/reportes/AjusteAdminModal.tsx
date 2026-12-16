@@ -185,7 +185,7 @@ export default function AjusteAdminModal({ isOpen, onClose, boleta }: AjusteAdmi
             <div className="space-y-5">
                 {/* Cabecera del comprobante en ajuste */}
                 <div className="flex flex-col gap-3 rounded-2xl border border-sauna-border bg-sauna-control/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3 wrap-anywhere">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
                             <Receipt className="h-5 w-5" />
                         </div>

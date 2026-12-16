@@ -1,3 +1,4 @@
+import { IdentidadSettings } from '../../components/admin/IdentidadSettings';
 import { RecursosServicioSettings } from '../../components/admin/RecursosServicioSettings';
 import { ControlLlavesSettings } from '../../components/admin/ControlLlavesSettings';
 // frontend/src/pages/admin/ConfiguracionPage.tsx
@@ -270,18 +271,18 @@ export default function ConfiguracionPage() {
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
-                className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 p-5 text-white shadow-xl sm:p-6"
+                className="cabecera-modulo relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 p-5 text-white shadow-xl sm:p-6"
             >
                 <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-400/20 blur-3xl" />
                 <div className="pointer-events-none absolute -bottom-16 left-1/3 h-56 w-56 rounded-full bg-teal-300/15 blur-3xl" />
 
-                <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative z-10 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                     <div className="flex items-center gap-4">
                         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 shadow-inner backdrop-blur-md ring-1 ring-white/25">
                             <Settings className="h-7 w-7 text-emerald-300" />
                         </div>
                         <div>
-                            <div className="flex items-center gap-2.5">
+                            <div className="titulo-configuracion flex items-center gap-2.5">
                                 <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
                                     Configuración Global
                                 </h1>
@@ -310,7 +311,7 @@ export default function ConfiguracionPage() {
                             disabled={configMutation.isPending || cambiosPendientes === 0}
                             className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold shadow-lg transition-all ${
                                 cambiosPendientes > 0
-                                    ? 'bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 shadow-emerald-950/30 hover:brightness-105'
+                                    ? 'accion-principal bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 shadow-emerald-950/30 hover:brightness-105'
                                     : 'bg-white/10 text-white/50 backdrop-blur-md cursor-not-allowed'
                             }`}
                         >
@@ -488,6 +489,7 @@ export default function ConfiguracionPage() {
                         transition={{ duration: 0.2 }}
                         className="space-y-4"
                     >
+                        {activeTab === 'EMPRESA' && <IdentidadSettings />}
                         <div className="flex items-center justify-between">
                             <div>
                                 <h2 className="text-base font-black tracking-tight text-sauna-ink sm:text-lg">

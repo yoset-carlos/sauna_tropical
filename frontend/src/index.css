@@ -580,17 +580,6 @@ html.dark .app-pos,
 }
 
 
-/* Gráfico de tendencia blanco en tarjeta destacada de Inicio */
-[data-destacado="true"] svg.recharts-surface,
-[data-destacado="true"] svg.recharts-surface path {
-  stroke: #ffffff !important;
-}
-
-[data-destacado="true"] svg.recharts-surface .recharts-area-area {
-  fill: #ffffff !important;
-  fill-opacity: 0.25 !important;
-}
-
 .animar-subir {
   animation: aparecerSubir 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -846,4 +835,378 @@ html[data-letra="muygrande"] {
   html[data-tema="oscuro"] .tarifa-color[data-tono="indigo"], html.dark .tarifa-color[data-tono="indigo"] { --tarifa-fondo: #252B49; --tarifa-texto: #BDC8FF; --tarifa-borde: #6774AD; }
   html[data-tema="oscuro"] .metodo-color[data-metodo="efectivo"], html.dark .metodo-color[data-metodo="efectivo"] { --metodo-fondo: #382A15; --metodo-texto: #F0CD89; --metodo-borde: #9A753A; }
   html[data-tema="oscuro"] .metodo-color[data-metodo="yape"], html.dark .metodo-color[data-metodo="yape"] { --metodo-fondo: #302441; --metodo-texto: #D7BAF0; --metodo-borde: #9472B4; }
+}
+
+@theme inline {
+  --color-sauna-tarjeta: var(--borde-tarjeta, color-mix(in oklab, var(--color-sauna-border) 70%, transparent));
+}
+
+/* Alias de marca para el panel operativo. */
+@theme {
+  --color-sauna-brand: var(--color-sauna-green);
+  --color-sauna-brand-hover: var(--color-sauna-green-hover);
+  --color-sauna-brand-soft: var(--color-sauna-green-soft);
+  --color-sauna-on-brand: var(--color-sauna-on-accent);
+  --color-sauna-notificacion: var(--color-emerald-500);
+}
+
+/* Tema del panel operativo y acceso suspendido. Excluye el panel central y la impresión. */
+@media screen {
+  html:is([data-tema="oscuro"], .dark) .app-pos[data-operacion] {
+    --color-sauna-canvas: #0B1117;
+    --color-sauna-sidebar: #070C11;
+    --color-sauna-surface: #121A22;
+    --color-sauna-elevated: #1A242E;
+    --color-sauna-control: #1F2A35;
+    --color-sauna-border: #344350;
+    --borde-tarjeta: var(--color-sauna-border);
+    --color-sauna-sidebar-border: var(--color-sauna-border);
+    --color-sauna-border-strong: #6B8190;
+    --color-sauna-ink: #F1F5FA;
+    --color-sauna-ink-secondary: #D6DCE3;
+    --color-sauna-ink-muted: #9AA7B4;
+    --color-sauna-brand: #2DD4BF;
+    --color-sauna-brand-strong: var(--color-sauna-brand);
+    --color-sauna-brand-hover: #5EEAD4;
+    --color-sauna-brand-soft: #0B2F2B;
+    --color-sauna-on-brand: #04130E;
+    --color-sauna-notificacion: var(--color-sauna-brand);
+    --color-sauna-green: #34D399;
+    --color-sauna-action-neutral: var(--color-sauna-elevated);
+    --color-sauna-action-edit: var(--color-sauna-brand-soft);
+    --color-sauna-action-accent: var(--color-sauna-control);
+    --color-sauna-action-print: var(--color-sauna-control);
+    --color-sauna-action-info: var(--color-sauna-info-soft);
+    --color-sauna-action-warning: var(--color-sauna-warning-soft);
+    --color-sauna-action-danger: var(--color-sauna-danger-soft);
+    /* Espejo de GRAFICO_OSCURO en theme/paleta.ts. */
+    --pago-efectivo: #22D3EE;
+    --pago-yape: #C4A0FF;
+    --pago-plin: #699CFF;
+    --pago-transferencia: #F09DDA;
+    --pago-tarjeta: #CFDCE6;
+    --sauna-rampa-3: #26B9A7;
+    --sauna-rampa-4: #209F92;
+    --sauna-rampa-5: #188479;
+
+    :focus-visible {
+      outline: 2px solid var(--color-sauna-brand);
+      outline-offset: 2px;
+      --tw-ring-color: transparent;
+    }
+    :is([data-variante], header button, header a, aside button, aside nav a, summary) {
+      min-height: 40px;
+      min-width: 40px;
+    }
+    :is([data-variante="primary"], .cabecera-modulo button.bg-white, button.bg-emerald-600, button.bg-sauna-green, .accion-principal) {
+      box-shadow: none;
+      border-color: var(--color-sauna-brand);
+      background: var(--color-sauna-brand);
+      color: var(--color-sauna-on-brand);
+      &:hover { background: var(--color-sauna-brand-hover); }
+    }
+    :is([data-variante="outline"], [data-variante="edit"]) {
+      background: var(--color-sauna-action-edit);
+      color: var(--color-sauna-brand);
+      border-color: var(--color-sauna-brand);
+      &:hover { background: var(--color-sauna-brand); color: var(--color-sauna-on-brand); }
+    }
+    --borde-tarjeta: var(--color-sauna-border);
+
+
+    [data-acento="turquesa"] { --acento-indicador: #51E0CC; }
+    [data-acento="lavanda"] { --acento-indicador: #C3A6FF; }
+    [data-acento="azul"] { --acento-indicador: #8ABEFF; }
+    [data-acento="dorado"] { --acento-indicador: #F5C575; }
+    .inicio-acciones button[data-acento] {
+      color: var(--acento-indicador);
+      background-color: color-mix(in srgb, currentColor 13%, var(--color-sauna-surface));
+    }
+    .inicio-acciones button[data-acento] {
+      border-color: color-mix(in srgb, currentColor 56%, var(--color-sauna-surface));
+      &:hover {
+        background-color: color-mix(in srgb, currentColor 21%, var(--color-sauna-surface));
+        border-color: currentColor;
+      }
+    }
+    aside nav p { font-size: 12px; }
+    nav [aria-current="page"] {
+      background: var(--color-sauna-brand-soft);
+      color: var(--color-sauna-brand);
+      box-shadow: none;
+    }
+    header a[href$="/caja"] { border-radius: 999px; font-size: 13px; }
+    header .bg-sauna-green { background: var(--color-sauna-brand); }
+  }
+  html:is([data-tema="oscuro"], .dark) .app-pos[data-operacion],
+  .app-pos[data-operacion]:has(.inicio-indicadores) {
+    /* Reservar un carril en escritorio y un pie sobre la navegación móvil. */
+    position: relative;
+    @media (width >= 64rem) { main { padding-right: 5.5rem; } }
+    .ayuda-myn {
+      right: 1rem;
+      button {
+        width: 48px;
+        height: 48px;
+        color: var(--color-sauna-brand);
+        border-color: currentColor;
+        box-shadow: none;
+      }
+    }
+    @media (width < 64rem) {
+      main { padding-bottom: 5rem; }
+      .ayuda-myn { position: absolute; }
+    }
+  }
+}
+
+@media screen {
+  html:is([data-tema="oscuro"], .dark) .app-pos[data-operacion] {
+    .inicio-estado button {
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr) auto;
+      align-items: center;
+      row-gap: 0.15rem;
+      svg { grid-row: 1 / 3; }
+      svg:last-child { grid-column: 3; }
+      span { grid-column: 2; }
+      &:hover { color: var(--color-sauna-brand); }
+    }
+    .inicio-ranking li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      border: none;
+      gap: 0.5rem;
+      overflow-wrap: anywhere;
+      @media (width < 40rem) { grid-template-columns: 1fr; }
+    }
+    .inicio-stock {
+      background: var(--color-sauna-warning-soft);
+      padding: 0.15rem 0.5rem;
+      border-radius: 0.5rem;
+    }
+  }
+}
+
+@keyframes inicio-crecer {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes inicio-repartir {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@media screen {
+  /* La fila comparte geometría y animaciones. Solo varían los colores. */
+  .app-pos[data-operacion] {
+    .inicio-acciones button { min-height: 40px; }
+    @media (width < 40rem) {
+      .inicio-acciones {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        button { padding-inline: 0.375rem; }
+      }
+    }
+    .inicio-indicadores > [data-acento] {
+      border-top: 3px solid var(--acento-indicador);
+      &:hover { border-color: var(--acento-indicador); }
+    }
+    /* El icono ocupa su propia columna, sin cubrir notas ni importes. */
+    .inicio-indicadores > [data-acento] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      container-type: inline-size;
+      align-content: start;
+      align-items: center;
+      overflow-wrap: anywhere;
+      > :not(.inicio-ilustracion, .cifras) { grid-column: 1 / -1; }
+      .cifras { grid-column: 1; grid-row: 2; font-size: clamp(1.25rem, 11.3cqw, 1.75rem); }
+    }
+    .inicio-ilustracion {
+      grid-column: 2;
+      grid-row: 2;
+      width: clamp(34px, 20cqw, 64px);
+      height: auto;
+      margin: 0.5rem 0 0 0.25rem;
+      color: var(--acento-indicador);
+      opacity: 0.28;
+    }
+    .inicio-icono {
+      color: var(--acento-indicador);
+      background-color: color-mix(in srgb, currentColor 13%, var(--color-sauna-surface));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .inicio-indicadores :is([data-acento], .inicio-icono, .inicio-ilustracion, p, .inicio-mini span, .inicio-mini > div, .recharts-area path),
+      .inicio-indicadores :is(.inicio-efectivo, .inicio-yape)::before {
+        transition-property: color, background-color, border-color, fill, stroke, box-shadow, scale, translate;
+        transition-duration: 250ms;
+        transition-timing-function: ease-out;
+      }
+    }
+  }
+  html:not(.dark):not([data-tema="oscuro"]) .app-pos[data-operacion]:has(.inicio-indicadores) {
+    .inicio-indicadores {
+      --pago-yape: #8054CC;
+      [data-acento="turquesa"] { --acento-indicador: #0F9488; }
+      [data-acento="lavanda"] { --acento-indicador: #8054CC; }
+      [data-acento="azul"] { --acento-indicador: #3478D4; }
+      [data-acento="dorado"] { --acento-indicador: #B77913; }
+    }
+  }
+  .app-pos[data-operacion] {
+    .inicio-indicadores > [data-acento] { grid-template-rows: auto auto 1fr auto; }
+    .inicio-indicadores > [data-acento] > p:not(.cifras) { align-self: start; }
+    .inicio-mini {
+      grid-row: 4;
+      height: 24px;
+      margin-top: 8px;
+      min-width: 0;
+    }
+    .inicio-llegadas {
+      display: flex;
+      align-items: end;
+      gap: 4px;
+      span {
+        flex: 1;
+        min-height: 3px;
+        border-radius: 4px 4px 1px 1px;
+        background: var(--acento-indicador);
+        transform-origin: bottom;
+      }
+      [data-vacia] { min-height: 0; background: var(--color-sauna-border-strong); }
+    }
+    .inicio-efectivo, .inicio-yape {
+      white-space: nowrap;
+      &::before {
+        content: "";
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin-right: 4px;
+        vertical-align: middle;
+        border-radius: 50%;
+        background: var(--acento-indicador);
+      }
+    }
+    .inicio-yape::before { background: var(--pago-yape); }
+    .inicio-distribucion {
+      display: grid;
+      align-items: center;
+      > div {
+        display: flex;
+        gap: 3px;
+        height: 9px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--color-sauna-control);
+      }
+      span { background: var(--acento-indicador); transition: flex-grow 300ms; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .inicio-llegadas span:not([data-vacia]) { animation: inicio-crecer 525ms ease-out backwards; }
+      .inicio-distribucion > div { animation: inicio-repartir 800ms ease-out; }
+    }
+  }
+}
+
+/* Indicadores comunes de Cuentas, Caja, Inventario y Reportes. */
+@media screen {
+  html:is([data-tema="oscuro"], .dark) .app-pos[data-operacion] {
+    [data-variante] { box-shadow: none; }
+    button:is(.bg-emerald-600, .bg-sauna-green) .text-white { color: inherit; }
+    [data-acento="rojo"] { --acento-indicador: var(--color-sauna-danger); }
+
+    .periodos-reporte, .titulo-configuracion {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+    .periodos-reporte button { min-height: 40px; }
+    .cerrar-turno {
+      background: var(--color-sauna-danger) !important;
+      color: var(--color-sauna-on-accent) !important;
+      box-shadow: none;
+      &:hover { filter: brightness(1.08); }
+    }
+    .cabecera-modulo {
+      background: var(--color-sauna-surface);
+      color: var(--color-sauna-ink);
+      border: 1px solid var(--color-sauna-border);
+      box-shadow: none;
+      :is(div, h1) { min-width: 0; }
+      h1 { overflow-wrap: anywhere; }
+      .titulo-configuracion h1 { font-size: clamp(1.15rem, 3vw, 1.75rem); }
+      > .blur-3xl { display: none; }
+      p { color: var(--color-sauna-ink-secondary); }
+      button { min-height: 40px; }
+    }
+
+    .indicadores-modulo > [data-acento] {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      background: var(--color-sauna-surface);
+      color: var(--color-sauna-ink);
+      border: 1px solid var(--color-sauna-border);
+      border-top: 3px solid var(--acento-indicador);
+      border-radius: var(--radius-card);
+      padding: 1rem;
+      box-shadow: none;
+
+      &:is(.cursor-pointer, .group):hover { border-color: var(--acento-indicador); }
+      &.ring-2 {
+        border-color: var(--acento-indicador);
+        background: color-mix(in srgb, var(--acento-indicador) 10%, var(--color-sauna-surface));
+      }
+      > svg.absolute {
+        color: var(--acento-indicador);
+        opacity: 0.08;
+        width: 4.5rem;
+        height: 4.5rem;
+      }
+      .uppercase {
+        font-size: 0.8125rem;
+        text-transform: none;
+        letter-spacing: normal;
+        font-weight: 600;
+        color: var(--color-sauna-ink-secondary);
+      }
+      .uppercase > span:not(:has(svg)) { color: inherit; }
+      :is(.uppercase > span, div.h-9, div.h-8):has(> svg) {
+        color: var(--acento-indicador);
+        background: color-mix(in srgb, currentColor 13%, var(--color-sauna-surface));
+        border: none;
+        flex-shrink: 0;
+        border-radius: 0.5rem;
+      }
+      > p:is(.text-3xl, .text-2xl, .text-xl):not([class*="rose"]) { color: var(--color-sauna-ink); }
+      > p:last-child { color: var(--color-sauna-ink-muted); opacity: 1; }
+      :is(.text-3xl, .text-2xl, .text-xl) {
+        font-size: clamp(1.125rem, 1.65vw, 1.625rem);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.025em;
+      }
+    }
+    @media (width < 36rem) {
+      .indicadores-modulo > [data-acento] { padding: 0.75rem; }
+    }
+
+  }
+}
+
+/* El ancho disponible cambia al desplegar la barra lateral. */
+@media screen {
+  .app-pos .cabecera-modulo {
+    :is(div, h1) { min-width: 0; }
+    h1 { overflow-wrap: anywhere; }
+    div:has(> h1) { flex-wrap: wrap; }
+  }
+  .app-pos .indicadores-modulo > [data-acento] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    > .flex { flex-wrap: wrap; }
+  }
+  .app-pos[data-operacion] .indicadores-modulo:is(.lg\:grid-cols-4, .lg\:grid-cols-6) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
 }

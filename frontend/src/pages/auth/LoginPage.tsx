@@ -1,5 +1,6 @@
 // frontend/src/pages/auth/LoginPage.tsx
-import { useEffect, useState, forwardRef } from 'react';
+import { Modal } from '../../components/ui/Modal';
+import { useState, forwardRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,11 +8,12 @@ import { z } from 'zod';
 import { motion } from 'framer-motion';
 import { clsx } from 'clsx';
 import axios from 'axios';
-import { Loader2, Lock, User, type LucideIcon } from 'lucide-react';
+import { Waves, Loader2, Lock, User, type LucideIcon } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import api, { apiBaseUrl } from '../../api/axios.config';
 import toast from 'react-hot-toast';
 import { PanelPromocional } from './PanelPromocional';
+import { identidadPredeterminada, useIdentidadSauna } from '../../hooks/useIdentidadSauna';
 
 const loginSchema = z.object({
     username: z.string().min(3, 'Usuario demasiado corto'),
@@ -79,15 +81,15 @@ const CampoLogin = forwardRef<HTMLInputElement, CampoLoginProps>(
  * contraste, mientras el carrusel mantiene su tratamiento fotográfico oscuro.
  */
 export default function LoginPage() {
+    const [replaced, setReplaced] = useState(() => sessionStorage.getItem('sesion-reemplazada') === '1');
+    const dismiss = () => {
+        sessionStorage.removeItem('sesion-reemplazada');
+        setReplaced(false);
+    };
     const [isLoading, setIsLoading] = useState(false);
     const [serverError, setServerError] = useState<string | null>(null);
     const [temporary, setTemporary] = useState('');
-    const [identity, setIdentity] = useState<{nombre:string,logo?:string}>();
-    useEffect(() => {
-        if (import.meta.env.VITE_TENANCY_API_PORT || import.meta.env.VITE_TENANCY === 'true') {
-            axios.get(apiBaseUrl + '/auth/identidad').then(res => setIdentity(res.data)).catch(() => undefined);
-        }
-    }, []);
+    const { data: identity = identidadPredeterminada } = useIdentidadSauna();
     const navigate = useNavigate();
     const setAuth = useAuthStore((state) => state.setAuth);
 
@@ -159,17 +161,20 @@ export default function LoginPage() {
 
     return (
         <div className="isolate flex h-dvh overflow-hidden bg-sauna-canvas text-sauna-ink antialiased">
-            <PanelPromocional />
+            <Modal isOpen={replaced} onClose={dismiss} title="Sesión finalizada" size="sm">
+                <p>Tu cuenta ha iniciado sesión en otro dispositivo. Por seguridad, esta sesión se ha cerrado. Si no reconoces este acceso, comunícate con tu administrador.</p>
+                <button type="button" onClick={dismiss} className="mt-5 w-full rounded-lg bg-sauna-ink px-4 py-3 font-semibold text-white">
+                    Volver al inicio de sesión
+                </button>
+            </Modal>
+            <PanelPromocional identidad={identity} />
 
             <div className="flex flex-1 items-center justify-center overflow-y-auto border-l border-sauna-border bg-sauna-canvas p-4 sm:p-6">
                 <div className="flex w-full max-w-md flex-col gap-8 rounded-modal bg-sauna-surface border border-sauna-border p-6 sombra-flotante sm:p-8">
                     <div className="flex flex-col items-center gap-4">
-                        <div className="px-8 py-3">
-                            {identity && !identity.logo ? <strong className="text-xl">{identity.nombre}</strong> : <img
-                                src={identity?.logo || '/logo-tropical.png'}
-                                alt={identity?.nombre || 'Sauna Tropical'}
-                                className="h-24 w-auto object-contain"
-                            />}
+                        <div className="flex flex-col items-center gap-2 px-8 py-3 text-center">
+                            {identity.logo ? <img src={identity.logo} alt="" className="h-24 w-auto object-contain" /> : <Waves aria-hidden size={48} />}
+                            <strong className="text-xl">{identity.nombre}</strong>
                         </div>
                         <div className="text-center">
                             <h1 className="text-balance text-2xl font-semibold tracking-tight text-sauna-ink">Iniciar sesión</h1>
@@ -224,7 +229,7 @@ export default function LoginPage() {
                     </form>
 
                     <p className="border-t border-sauna-border pt-4 text-center text-xs text-sauna-ink-secondary">
-                        © {new Date().getFullYear()} Sauna Tropical · Desarrollado por MYN Systems.
+                        © {new Date().getFullYear()} {identity.nombre} · Desarrollado por MYN Systems.
                     </p>
                 </div>
             </div>

@@ -112,7 +112,7 @@ export function NotificacionReservaModal({
                     aria-modal="true"
                     aria-labelledby={tituloId}
                     tabIndex={-1}
-                    className={`relative outline-none ${mainBg} rounded-modal sombra-flotante max-w-lg w-full overflow-hidden ${isCocina ? '' : 'border border-sauna-border'}`}
+                    className={`relative outline-none ${mainBg} rounded-modal sombra-flotante max-w-lg w-full max-h-full overflow-y-auto wrap-anywhere ${isCocina ? '' : 'border border-sauna-border'}`}
                 >
                     {/* Cabecera: el color solido ES la senal de urgencia. */}
                     <div className={`relative p-8 overflow-hidden ${fondoAcento}`}>
@@ -146,7 +146,7 @@ export function NotificacionReservaModal({
                     </div>
 
                     {/* Contenido */}
-                    <div className="p-8 space-y-8 relative z-20">
+                    <div className="px-4 py-8 sm:px-8 space-y-8 relative z-20">
                         {/* Tiempo Restante - Central Feature */}
                         <div className="flex justify-center -mt-16 relative z-30">
                             <motion.div
@@ -171,7 +171,7 @@ export function NotificacionReservaModal({
 
                         {/* Detalles Card */}
                         <div className={`${detailsBg} rounded-card p-5 ${borderStyle} space-y-4`}>
-                            <div className={`flex items-center justify-between ${isCocina ? 'border-sauna-green/20' : 'border-sauna-border'} border-b pb-3 last:border-0 last:pb-0`}>
+                            <div className={`flex flex-wrap gap-2 items-center justify-between ${isCocina ? 'border-sauna-green/20' : 'border-sauna-border'} border-b pb-3 last:border-0 last:pb-0`}>
                                 <div className="flex items-center gap-3">
                                     <div className={`p-2 rounded-control ${lightBg} ${textColor}`}>
                                         <Clock className="w-5 h-5" />
@@ -181,19 +181,19 @@ export function NotificacionReservaModal({
                                 <span className={`font-extrabold ${primaryText} text-xl text-right`}>{productoNombre}</span>
                             </div>
 
-                            <div className={`flex items-center justify-between ${isCocina ? 'border-sauna-green/20' : 'border-sauna-border'} border-b pb-3 last:border-0 last:pb-0`}>
+                            <div className={`flex flex-wrap gap-2 items-center justify-between ${isCocina ? 'border-sauna-green/20' : 'border-sauna-border'} border-b pb-3 last:border-0 last:pb-0`}>
                                 <div className="flex items-center gap-3">
                                     <div className={`p-2 rounded-control ${lightBg} ${textColor}`}>
                                         <User className="w-5 h-5" />
                                     </div>
                                     <span className={`text-base font-bold ${secondaryText} uppercase tracking-wide`}>Cliente</span>
                                 </div>
-                                <span className={`font-bold ${accentText} text-lg text-right max-w-[180px] truncate`} title={clienteNombre}>
+                                <span className={`font-bold ${accentText} text-lg text-right max-w-full wrap-anywhere`} title={clienteNombre}>
                                     {clienteNombre}
                                 </span>
                             </div>
 
-                            <div className="flex items-center justify-between">
+                            <div className="flex flex-wrap gap-2 items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <div className={`p-2 rounded-control ${lightBg} ${textColor}`}>
                                         <Calendar className="w-5 h-5" />

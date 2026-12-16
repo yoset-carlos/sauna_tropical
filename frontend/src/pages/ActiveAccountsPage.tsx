@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
     Plus,
@@ -9,6 +9,7 @@ import {
     Key,
     Users,
     FileText,
+    Check,
     CheckCircle,
     Trash2,
     Clock,
@@ -16,7 +17,6 @@ import {
     Search,
     Coins,
     Timer,
-    Check,
     Receipt,
     Edit2,
     X,
@@ -66,8 +66,8 @@ const getEstadiaSemaforo = (fechaIngreso: string) => {
         return {
             tiempo: '0m',
             horas: 0,
-            badgeClass: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-            iconoColor: 'text-emerald-600 dark:text-emerald-400',
+            badgeClass: 'bg-sauna-green-soft text-sauna-green border-sauna-green/25',
+            iconoColor: 'text-sauna-green',
             prolongada: false,
             alerta: false,
             tooltip: 'Tiempo transcurrido: 0m',
@@ -102,8 +102,8 @@ const getEstadiaSemaforo = (fechaIngreso: string) => {
     return {
         tiempo,
         horas: h,
-        badgeClass: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-        iconoColor: 'text-emerald-600 dark:text-emerald-400',
+        badgeClass: 'bg-sauna-green-soft text-sauna-green border-sauna-green/25',
+        iconoColor: 'text-sauna-green',
         prolongada: false,
         alerta: false,
         tooltip: 'Tiempo transcurrido (< 2 horas)',
@@ -173,6 +173,7 @@ function CuentaCard({
     index?: number;
 }) {
     const { total, pagado, saldo, saldado } = resumenDe(item);
+    const reducirMovimiento = useReducedMotion();
     const estadia = getEstadiaSemaforo(item.fecha_ingreso);
     const esNumeracion = item.modalidad_llaves === 'NUMERACION';
     const codigosLlave = esNumeracion
@@ -185,105 +186,98 @@ function CuentaCard({
 
     return (
         <motion.article
-            layout
-            initial={{ opacity: 0, y: 10 }}
+            layout={!reducirMovimiento}
+            initial={reducirMovimiento ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97 }}
-            transition={{ duration: 0.18, delay: Math.min(index * 0.03, 0.24) }}
-            whileHover={{ y: -2 }}
-            className={`group relative flex flex-col justify-between gap-3.5 overflow-hidden rounded-card border bg-sauna-surface p-4 shadow-[var(--sauna-sombra-menu)] transition-all duration-150 sm:p-5 ${
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={reducirMovimiento ? { duration: 0 } : { duration: 0.22, delay: Math.min(index * 0.04, 0.3) }}
+            whileHover={reducirMovimiento ? undefined : { y: -4 }}
+            className={`@container group relative flex flex-col justify-between gap-4 p-4 sm:p-5 rounded-3xl border transition-colors duration-200 overflow-hidden shadow-xs hover:shadow-xl ${
                 estadia.alerta
-                    ? 'border-rose-500/45 hover:border-rose-400'
+                    ? 'bg-sauna-surface border-rose-500/40 hover:border-rose-500 shadow-rose-500/5'
                     : saldado
-                      ? 'border-emerald-500/40 hover:border-emerald-400'
-                      : 'border-sauna-border hover:border-sky-400/50'
+                    ? 'bg-sauna-surface border-emerald-500/40 hover:border-emerald-500/80 shadow-emerald-500/5'
+                    : 'bg-sauna-surface border-sauna-border hover:border-sauna-border-strong hover:bg-sauna-surface/90'
             }`}
         >
-            {/* Línea de estado superior sobria */}
-            <div
-                className={`absolute inset-x-0 top-0 h-1 ${
-                    estadia.alerta
-                        ? 'bg-rose-500'
-                        : saldado
-                          ? 'bg-emerald-500'
-                          : 'bg-gradient-to-r from-sky-500/70 to-emerald-500/70 opacity-75'
-                }`}
-            />
+            {/* Acento superior sutil si la estadía es prolongada o si está saldado */}
+            {estadia.alerta ? (
+                <div className="absolute top-0 inset-x-0 h-1.5 bg-sauna-danger" />
+            ) : saldado ? (
+                <div className="absolute top-0 inset-x-0 h-1.5 bg-sauna-green" />
+            ) : null}
 
-            {/* Cabecera: Insignia de Casillero + Cliente + Acciones rápidas */}
-            <div className="flex items-start gap-3">
-                <div
-                    className={`flex h-12 min-w-12 shrink-0 flex-col items-center justify-center rounded-xl border px-2 text-center ${
-                        tieneLlave
-                            ? 'border-emerald-500/35 bg-gradient-to-br from-emerald-500/15 to-teal-500/10 text-emerald-700 dark:text-emerald-300'
-                            : 'border-sauna-border bg-sauna-control text-sauna-ink-muted'
-                    }`}
-                    title={
-                        esNumeracion
-                            ? codigosLlave.length
-                                ? `Llaves: ${codigosLlave.join(', ')}`
-                                : 'Sin llaves pendientes'
-                            : `Candados entregados: ${cantidadCandados}`
-                    }
-                >
-                    <span className="text-[9px] font-bold uppercase tracking-wider opacity-80">
-                        {esNumeracion ? (codigosLlave.length === 1 ? 'Llave' : 'Llaves') : 'Cand.'}
-                    </span>
-                    <span className="mono max-w-[68px] truncate text-sm font-black leading-tight cifras">
-                        {esNumeracion
-                            ? codigosLlave.length === 1
-                                ? codigosLlave[0]
-                                : codigosLlave.length > 1
-                                  ? `${codigosLlave.length}`
-                                  : '—'
-                            : cantidadCandados || '0'}
-                    </span>
+            {/* Cabecera: Llave Squircle + Nombre de Cliente + Botones de gestión */}
+            <div className="flex flex-wrap items-start gap-3 relative z-10 @max-[13rem]:flex-col">
+                {/* Squircle de Llave */}
+                <div className="relative shrink-0">
+                    <div
+                        className={`min-w-13 max-w-20 min-h-13 rounded-2xl flex flex-col items-center justify-center border shadow-xs transition-transform duration-200 group-hover:scale-105 p-1 ${
+                            tieneLlave
+                                ? 'bg-sauna-brand text-sauna-on-brand border-sauna-brand'
+                                : 'bg-sauna-control text-sauna-ink-muted border-sauna-border'
+                        }`}
+                        title={esNumeracion ? codigosLlave.join(', ') || 'Sin llaves pendientes' : 'Candados entregados: ' + cantidadCandados}
+                    >
+                        <span className="text-[10px] font-black uppercase tracking-wider opacity-80 leading-none">
+                            {esNumeracion ? (codigosLlave.length > 1 ? 'Llaves' : 'Llave') : 'Cand.'}
+                        </span>
+                        <span className="text-xl font-black tracking-tight leading-tight tabular-nums wrap-anywhere">
+                            {esNumeracion ? (codigosLlave.length > 1 ? codigosLlave.length : codigosLlave[0] || '—') : cantidadCandados || '—'}
+                        </span>
+                    </div>
+
+                    {/* Indicador de cuenta activa con pulso */}
+                    <div className="absolute -bottom-1 -right-1 size-4 bg-emerald-500 rounded-full border-2 border-sauna-surface flex items-center justify-center shadow-xs">
+                        <div className="size-1.5 bg-white rounded-full motion-safe:animate-ping" />
+                    </div>
                 </div>
 
-                <div className="min-w-0 flex-1">
+                {/* Nombre y metadatos */}
+                <div className="flex-1 min-w-0 pt-0.5 @max-[13rem]:w-full">
                     <div className="flex items-center gap-1.5">
-                        <h3
-                            className="truncate text-base font-bold tracking-tight text-sauna-ink"
+                        <h4
+                            className="text-base font-black text-sauna-ink tracking-tight truncate @max-[13rem]:whitespace-normal @max-[13rem]:wrap-anywhere leading-snug group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors"
                             title={item.cliente_nombre || 'Cliente General'}
                         >
                             {item.cliente_nombre || 'Cliente General'}
-                        </h3>
+                        </h4>
+
                         {!isCocina && (
-                            <button
+                            <motion.button
                                 type="button"
+                                whileTap={reducirMovimiento ? undefined : { scale: 0.88 }}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     onEditarCliente();
                                 }}
-                                className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-md text-sauna-ink-muted transition-colors hover:bg-sauna-control hover:text-sauna-ink"
-                                title="Editar cliente"
+                                className="size-6 text-sauna-ink-muted hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10 rounded-md transition-colors flex items-center justify-center shrink-0"
+                                title="Editar nombre del cliente"
                             >
-                                <Edit2 className="size-3.5" />
-                            </button>
+                                <Edit2 className="w-3.5 h-3.5" />
+                            </motion.button>
                         )}
                     </div>
 
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-sauna-ink-secondary">
-                        <span className="mono rounded border border-sauna-border bg-sauna-control px-1.5 py-0.5 text-[11px] font-bold text-sauna-ink">
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-sauna-ink-secondary">
+                        <span className="inline-flex items-center gap-1 font-bold text-sauna-brand font-mono text-[11px] bg-sauna-brand-soft wrap-anywhere px-1.5 py-0.2 rounded border border-emerald-500/20">
                             {item.codigo}
                         </span>
-                        <span className="text-sauna-ink-muted">·</span>
-                        <span className="font-semibold cifras">
+                        <span className="text-sauna-ink-muted">•</span>
+                        <span className="font-semibold tabular-nums text-sauna-ink">
                             {format(new Date(item.fecha_ingreso), 'HH:mm', { locale: es })}
                         </span>
-                        <span className="text-sauna-ink-muted">·</span>
-                        <span className="inline-flex items-center gap-1 font-semibold cifras">
-                            <Users className="size-3 text-sauna-ink-muted" />
-                            {item.total_personas}
+                        <span className="text-sauna-ink-muted">•</span>
+                        <span className="text-[11px] font-medium text-sauna-ink-muted">
+                            Entrada
                         </span>
                     </div>
-
                     {esNumeracion && codigosLlave.length > 1 && (
                         <div className="mt-1.5 flex flex-wrap items-center gap-1">
                             {codigosLlave.map((cod: string) => (
                                 <span
                                     key={cod}
-                                    className="mono inline-flex items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300"
+                                    className="mono inline-flex items-center gap-1 rounded-md border border-sauna-info/30 bg-sauna-info-soft px-1.5 py-0.5 text-[11px] font-bold text-sauna-info"
                                 >
                                     <Key className="size-2.5" />
                                     {cod}
@@ -293,119 +287,151 @@ function CuentaCard({
                     )}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
-                    <button
+                {/* Acciones superiores: Detalle, Personas y Anular */}
+                <div className="ml-auto flex items-center gap-1 shrink-0 @max-[16rem]:w-full @max-[16rem]:justify-end @max-[8rem]:flex-wrap">
+                    <motion.button
                         type="button"
+                        whileTap={reducirMovimiento ? undefined : { scale: 0.88 }}
                         onClick={onDetalle}
-                        className="grid size-8 cursor-pointer place-items-center rounded-lg border border-sauna-border bg-sauna-control/70 text-sauna-ink-secondary transition-colors hover:border-sky-400/40 hover:bg-sky-500/15 hover:text-sky-600 dark:hover:text-sky-300"
-                        title="Ver detalle de la cuenta"
+                        className="size-8 bg-sauna-control hover:bg-sauna-accent-soft text-sauna-ink-secondary hover:text-sauna-accent rounded-xl border border-sauna-border transition-colors flex items-center justify-center shadow-2xs"
+                        title="Ver detalle del ingreso"
                     >
-                        <FileText className="size-4" />
-                    </button>
+                        <FileText className="w-4 h-4" />
+                    </motion.button>
 
                     {!isCocina && (
-                        <button
+                        <motion.button
                             type="button"
+                            whileTap={reducirMovimiento ? undefined : { scale: 0.88 }}
                             onClick={onPersonas}
-                            className="grid size-8 cursor-pointer place-items-center rounded-lg border border-sauna-border bg-sauna-control/70 text-sauna-ink-secondary transition-colors hover:border-emerald-500/40 hover:bg-emerald-500/15 hover:text-emerald-600 dark:hover:text-emerald-300"
-                            title={`Agregar personas (${item.total_personas})`}
+                            className="size-8 bg-sauna-control hover:bg-emerald-500/15 text-sauna-ink-secondary hover:text-emerald-600 rounded-xl border border-sauna-border transition-colors flex items-center justify-center shadow-2xs"
+                            title={`Gestionar personas (${item.total_personas})`}
                         >
-                            <Users className="size-4" />
-                        </button>
+                            <Users className="w-4 h-4" />
+                        </motion.button>
                     )}
 
                     {esAdmin && (
-                        <button
+                        <motion.button
                             type="button"
+                            whileTap={reducirMovimiento ? undefined : { scale: 0.88 }}
                             onClick={onAnular}
                             disabled={isAnulando}
-                            className="grid size-8 cursor-pointer place-items-center rounded-lg border border-rose-500/25 bg-rose-500/10 text-rose-600 transition-colors hover:bg-rose-500 hover:text-white disabled:opacity-40 dark:text-rose-300"
-                            title="Anular cuenta por error"
+                            className="size-8 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 rounded-xl border border-rose-500/25 transition-colors flex items-center justify-center disabled:opacity-40 shadow-2xs"
+                            title="Anular ingreso registrado por error"
                         >
-                            {isAnulando ? <Spinner size="sm" /> : <Trash2 className="size-3.5" />}
-                        </button>
+                            {isAnulando ? <Spinner size="sm" /> : <Trash2 className="w-4 h-4" />}
+                        </motion.button>
                     )}
                 </div>
             </div>
 
-            {/* Bloque central: Estadía y Estado financiero claro */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sauna-border/80 bg-sauna-control/45 px-3.5 py-2.5">
-                <div className="flex items-center gap-2" title={estadia.tooltip}>
-                    <span
-                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-bold cifras ${estadia.badgeClass}`}
-                    >
-                        <Clock className={`size-3.5 ${estadia.iconoColor}`} />
-                        {estadia.tiempo}
-                    </span>
-                    {estadia.alerta && (
-                        <span className="size-2 rounded-full bg-rose-500 animate-pulse" title="+3 horas en sala" />
-                    )}
-                </div>
-
-                <div className="text-right">
-                    {saldado ? (
-                        <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                            <Check className="size-3.5" /> Saldado · S/ {total.toFixed(2)}
+            {/* Panel de Métricas: Tiempo + Balance + Personas */}
+            <div className="grid grid-cols-2 @max-[14rem]:grid-cols-1 gap-2.5 bg-sauna-control/60 p-3 @min-[17rem]:p-3.5 rounded-2xl border border-sauna-border/80">
+                {/* Tiempo Transcurrido */}
+                <div className="space-y-1">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-sauna-ink-secondary flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-sauna-ink-muted" /> Tiempo
+                    </p>
+                    <div className="flex items-center gap-1.5" title={estadia.tooltip}>
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs border ${estadia.badgeClass}`}>
+                            <Clock className={`w-3.5 h-3.5 ${estadia.iconoColor}`} />
+                            <span className="tabular-nums font-bold">{estadia.tiempo}</span>
                         </span>
-                    ) : (
-                        <div className="flex flex-col items-end">
-                            <span className="text-sm font-black text-amber-700 dark:text-amber-300 cifras">
-                                Por cobrar S/ {saldo.toFixed(2)}
+                        {estadia.alerta && (
+                            <span className="size-2 rounded-full bg-rose-500 motion-safe:animate-ping" title="Estadía prolongada" />
+                        )}
+                    </div>
+                </div>
+
+                {/* Balance / Estado de Cobro */}
+                <div className="space-y-1">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-sauna-ink-secondary flex items-center gap-1">
+                        <CreditCard className="w-3 h-3 text-sauna-ink-muted" /> Balance
+                    </p>
+                    <div className="flex items-center gap-1.5">
+                        {saldado ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+                                <Check className="w-3.5 h-3.5" /> Saldado
                             </span>
-                            {pagado > 0 && (
-                                <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 cifras">
-                                    Adelanto S/ {pagado.toFixed(2)} de S/ {total.toFixed(2)}
-                                </span>
-                            )}
-                        </div>
-                    )}
+                        ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-sm font-black bg-sauna-danger-soft text-sauna-danger-strong border border-sauna-danger/30 wrap-anywhere tabular-nums">
+                                S/ {saldo.toFixed(2)}
+                            </span>
+                        )}
+                    </div>
+                </div>
+
+                {/* Total Personas & Adelantos si los hay */}
+                <div className="col-span-full pt-2 border-t border-sauna-border/70 flex flex-wrap items-center justify-between gap-1 text-xs">
+                    <div className="flex items-center gap-1.5 text-sauna-ink-secondary">
+                        <Users className="w-3.5 h-3.5 text-sauna-ink-muted" />
+                        <span className="font-bold text-sauna-ink tabular-nums">
+                            {item.total_personas} {Number(item.total_personas) === 1 ? 'persona' : 'personas'}
+                        </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {pagado > 0 && !saldado && (
+                            <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20 tabular-nums">
+                                Adelanto: S/ {pagado.toFixed(2)}
+                            </span>
+                        )}
+                        <span className="text-[11px] text-sauna-ink-secondary tabular-nums">
+                            Total: S/ {total.toFixed(2)}
+                        </span>
+                    </div>
                 </div>
             </div>
 
-            {/* Temporizadores de servicios si existen */}
+            {/* Timers de servicios activos */}
             <div className="empty:hidden">
                 <AccountTimers ingresoId={item.id} onExtend={onExtenderTimer} />
             </div>
 
-            {/* Botonera inferior con contraste nítido en modo oscuro */}
-            <div className="flex gap-2">
-                <button
+            {/* Botones de acción principales: Consumo + Cobrar/Dar Salida */}
+            <div className="flex gap-2.5 pt-1 @max-[16rem]:flex-col">
+                <motion.button
                     type="button"
+                    whileHover={reducirMovimiento ? undefined : { scale: 1.02 }}
+                    whileTap={reducirMovimiento ? undefined : { scale: 0.95 }}
                     onClick={(e) => {
                         e.stopPropagation();
                         onConsumo();
                     }}
-                    className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-sky-400/35 bg-sky-500/12 px-3 text-xs font-bold text-sky-700 transition-all duration-150 hover:border-sky-400 hover:bg-sky-500 hover:text-white hover:shadow-md hover:shadow-sky-500/20 active:scale-98 dark:text-sky-300 dark:hover:bg-sky-500 dark:hover:text-white"
+                    className="flex-1 min-h-11 px-2 rounded-xl border border-sauna-border bg-sauna-surface hover:border-sauna-accent hover:bg-sauna-accent-soft text-sauna-accent font-black uppercase text-xs tracking-wide transition-colors flex items-center justify-center gap-2 shadow-2xs"
                 >
-                    <Plus className="size-4" />
+                    <Plus className="w-4 h-4 stroke-[2.5]" />
                     <span>Consumo</span>
-                </button>
+                </motion.button>
 
                 {!isCocina && (
-                    <button
+                    <motion.button
                         type="button"
+                        whileHover={reducirMovimiento ? undefined : { scale: 1.02 }}
+                        whileTap={reducirMovimiento ? undefined : { scale: 0.95 }}
                         onClick={(e) => {
                             e.stopPropagation();
                             onCobrar();
                         }}
-                        className={`inline-flex h-10 flex-[1.35] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-3 text-xs font-black transition-all duration-150 active:scale-98 ${
+                        className={`flex-[1.4] min-h-11 px-2 rounded-xl font-black text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-xs ${
                             saldado
-                                ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/25 hover:bg-emerald-500'
-                                : 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/20 hover:bg-amber-400'
+                                ? 'bg-sauna-brand text-sauna-on-brand hover:bg-sauna-brand-hover'
+                                : 'bg-sauna-gold text-sauna-gold-on hover:bg-sauna-gold-hover'
                         }`}
                     >
                         {saldado ? (
                             <>
-                                <CheckCircle className="size-4" />
+                                <CheckCircle className="w-4 h-4 stroke-[2.5]" />
                                 <span>Dar Salida</span>
                             </>
                         ) : (
                             <>
-                                <span>Cobrar S/ {saldo.toFixed(2)}</span>
-                                <ChevronRight className="size-4" />
+                                <span className="wrap-anywhere">Cobrar <span className="inline-block">S/ {saldo.toFixed(2)}</span></span>
+                                <ChevronRight className="w-4 h-4 stroke-[2.5]" />
                             </>
                         )}
-                    </button>
+                    </motion.button>
                 )}
             </div>
         </motion.article>
@@ -585,8 +611,8 @@ export default function ActiveAccountsPage() {
             </div>
 
             {/* 4 Indicadores KPI coherentes con InicioResumen */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="relative overflow-hidden rounded-card border border-sauna-green bg-sauna-green p-4 text-sauna-on-accent">
+            <div className="indicadores-modulo grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+                <div data-acento="lavanda" className="relative overflow-hidden rounded-card border border-sauna-green bg-sauna-green p-4 text-sauna-on-accent">
                     <Users className="pointer-events-none absolute -right-2 -bottom-3 size-20 opacity-15" />
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-95">
                         <span className="rounded-lg bg-white/20 p-1.5">
@@ -600,7 +626,7 @@ export default function ActiveAccountsPage() {
                     </p>
                 </div>
 
-                <div className="relative overflow-hidden rounded-card border border-amber-500/30 bg-sauna-surface p-4">
+                <div data-acento="dorado" className="relative overflow-hidden rounded-card border border-amber-500/30 bg-sauna-surface p-4">
                     <Coins className="pointer-events-none absolute -right-2 -bottom-3 size-20 text-amber-500/10" />
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sauna-ink-secondary">
                         <span className="rounded-lg bg-amber-500/15 p-1.5 text-amber-600 dark:text-amber-300">
@@ -614,7 +640,7 @@ export default function ActiveAccountsPage() {
                     <p className="mt-0.5 text-xs text-sauna-ink-muted">Saldo acumulado pendiente</p>
                 </div>
 
-                <div className="relative overflow-hidden rounded-card border border-sky-500/30 bg-sauna-surface p-4">
+                <div data-acento="azul" className="relative overflow-hidden rounded-card border border-sky-500/30 bg-sauna-surface p-4">
                     <Key className="pointer-events-none absolute -right-2 -bottom-3 size-20 text-sky-500/10" />
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sauna-ink-secondary">
                         <span className="rounded-lg bg-sky-500/15 p-1.5 text-sky-600 dark:text-sky-300">
@@ -626,7 +652,7 @@ export default function ActiveAccountsPage() {
                     <p className="mt-0.5 text-xs text-sauna-ink-muted">Entregados actualmente</p>
                 </div>
 
-                <div
+                <div data-acento="turquesa"
                     onClick={() => setFiltro((f) => (f === 'prolongadas' ? 'todas' : 'prolongadas'))}
                     className="relative cursor-pointer overflow-hidden rounded-card border border-sauna-border bg-sauna-surface p-4 transition-colors hover:border-sauna-green/50"
                 >

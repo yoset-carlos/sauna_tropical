@@ -73,6 +73,8 @@ Route::get('/recursos/disponibilidad', [CatalogoController::class, 'disponibilid
 // Solo las consultan las pantallas de administración, así que van protegidas
 // igual que sus hermanas de escritura (ver el bloque de la fase A5).
 Route::middleware(RequiereRol::class . ':ADMINISTRADOR')->group(function (): void {
+    Route::post('/admin/identidad', [\App\Http\Controllers\CentralController::class, 'identidadLocal'])
+        ->middleware(\App\Http\Middleware\UsuarioActivo::class);
     Route::get('/admin/recursos-servicio', [\App\Http\Controllers\RecursosServicioController::class, 'index'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
     Route::post('/admin/recursos-servicio', [\App\Http\Controllers\RecursosServicioController::class, 'guardar'])->middleware(\App\Http\Middleware\UsuarioActivo::class);
     Route::get('/admin/roles', [CatalogoController::class, 'roles']);
@@ -413,11 +415,14 @@ Route::post('/solicitudes-ajuste/{id}/rechazar', [SolicitudAjusteController::cla
     ->where('id', '[0-9]+');
 
 /* Fase A11 — auth y setup: las últimas rutas que quedaban en el puente. */
+Route::get('/auth/identidad', [\App\Http\Controllers\CentralController::class, 'identidadIndependiente']);
 Route::post('/auth/login', [AuthController::class, 'login']);
 Route::post('/auth/primer-acceso', [AuthController::class, 'primerAcceso']);
 Route::prefix('central')->controller(\App\Http\Controllers\CentralController::class)->group(function () {
     Route::post('login', 'login')->middleware('throttle:8,1');
     Route::post('logout', 'logout');
+    Route::post('password', 'cambiarPassword')->middleware('throttle:8,1');
+    Route::post('perfil', 'guardarPerfil')->middleware('throttle:8,1');
     Route::get('locales', 'index');
     Route::post('locales/{local}/ciclo', 'ciclo');
     Route::post('locales/{local}/exportar', 'exportar')->middleware('throttle:6,1');
@@ -426,6 +431,7 @@ Route::prefix('central')->controller(\App\Http\Controllers\CentralController::cl
     Route::post('locales/{local}/preparar', 'preparar');
     Route::post('locales/{local}/reintentar', 'reintentar');
     Route::match(['get','post'], 'locales/{local}/acceso', 'emitir');
+    Route::post('locales/{local}/recuperar-acceso', 'recuperar')->middleware('throttle:6,1,recuperacion-central');
     Route::post('locales/{local}/logo', 'logo');
 });
 

@@ -82,7 +82,6 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                 </button>
 
                 <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-sauna-ink-muted">Sauna Tropical</p>
                     <h1 className="truncate text-sm font-bold tracking-[-0.01em] text-sauna-ink sm:text-base">
                         {destinoActual?.label ?? 'Panel de gestión'}
                     </h1>

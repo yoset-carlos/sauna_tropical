@@ -57,7 +57,13 @@ final class JwtGuard implements Guard
         if (config('tenancy.enabled') && (!$user || !$user->activo
             || (int) ($this->request->attributes->get('alta')?->sesiones ?? 0) !== ($claims['sesiones'] ?? 0)
             || (int) $user->version_acceso !== ($claims['version'] ?? 0)
-            || ($user->temporal_emitida !== null && time() >= $user->temporal_emitida + 604800))) {
+            || ($user->temporal_emitida !== null && time() >= ($user->temporal_vence ?? $user->temporal_emitida + 604800)))) {
+            return null;
+        }
+        if (config('tenancy.enabled') && (!$user->sesion_actual || $user->sesion_actual !== ($claims['sid'] ?? null))) {
+            if ($user->sesion_actual && isset($claims['sid'])) {
+                $this->request->attributes->set('sesion_reemplazada', true);
+            }
             return null;
         }
         return $this->usuario = $user;

@@ -30,8 +30,8 @@ Artisan::command('central:admin {usuario}', function () {
     if (! config('tenancy.enabled') || tenancy()->initialized || ! preg_match('/^[a-zA-Z0-9_.-]{3,50}$/D', $usuario)) {
         return 1;
     }
-    $clave = (string) $this->secret('Contraseña del operador central (12 a 72 bytes)');
-    if (strlen($clave) < 12 || strlen($clave) > 72 || $clave !== $this->secret('Repita la contraseña')) {
+    $clave = (string) $this->secret('Contraseña del operador central (mínimo 8 caracteres, máximo 72 bytes)');
+    if (mb_strlen($clave) < 8 || strlen($clave) > 72 || str_contains($clave, "\0") || $clave !== $this->secret('Repita la contraseña')) {
         $this->error('Clave inválida o no coincide.');
 
         return 1;

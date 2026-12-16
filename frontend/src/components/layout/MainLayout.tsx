@@ -31,7 +31,7 @@ export function MainLayout() {
             ...(estado.data.admin?[['/dashboard','Dashboard'],['/reportes','Reportes'],['/ingresos/historial','Historial'],['/productos','Inventario']]:[]),
             ...(estado.data.cierre?[['/ingresos','Cuentas abiertas'],['/caja','Caja']]:[])
         ]
-        return <TimerProvider activo={false}><div className="app-pos min-h-dvh bg-sauna-canvas p-4 sm:p-7">
+        return <TimerProvider activo={false}><div data-operacion="" className="app-pos min-h-dvh bg-sauna-canvas p-4 sm:p-7">
             <div className="mx-auto max-w-6xl space-y-5">
                 <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950"><div className="min-w-44 flex-1">
                     <h1 className="font-bold">Suscripción suspendida</h1>
@@ -50,7 +50,7 @@ export function MainLayout() {
     }
     return (
         <TimerProvider>
-            <div className="app-pos isolate flex min-h-dvh bg-sauna-canvas pb-20 antialiased lg:pb-0">
+            <div data-operacion="" className="app-pos isolate flex min-h-dvh bg-sauna-canvas pb-20 antialiased lg:pb-0">
                 <Sidebar isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
 
                 {/* El área principal conserva min-w-0 para que una tabla ancha

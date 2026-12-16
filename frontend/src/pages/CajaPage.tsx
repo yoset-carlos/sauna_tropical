@@ -215,7 +215,7 @@ export default function CajaPage() {
                             <Button
                                 variant="danger"
                                 size="md"
-                                className="gap-2 rounded-xl !bg-red-500 hover:!bg-red-400 !text-white shadow-md shadow-red-500/25"
+                                className="gap-2 rounded-xl cerrar-turno !bg-red-500 hover:!bg-red-400 !text-white shadow-md shadow-red-500/25"
                                 onClick={() => setIsCierreOpen(true)}
                             >
                                 <Lock className="w-4 h-4" />
@@ -226,7 +226,7 @@ export default function CajaPage() {
                         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }}>
                             <Button
                                 size="md"
-                                className="gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-md shadow-emerald-700/20"
+                                className="gap-2 rounded-xl accion-principal bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-md shadow-emerald-700/20"
                                 onClick={() => setIsAperturaOpen(true)}
                             >
                                 <Unlock className="w-4 h-4" />
@@ -264,9 +264,9 @@ export default function CajaPage() {
             )}
 
             {/* Indicadores Principales del Turno */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Indicadores del turno">
+            <div className="indicadores-modulo grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Indicadores del turno">
                 {/* 1. Monto Inicial */}
-                <motion.div
+                <motion.div data-acento="azul"
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     whileHover={{ y: -3 }}
@@ -286,7 +286,7 @@ export default function CajaPage() {
                 </motion.div>
 
                 {/* 2. Ingresos del Turno */}
-                <motion.div
+                <motion.div data-acento="turquesa"
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.04 }}
@@ -322,7 +322,7 @@ export default function CajaPage() {
                 </motion.div>
 
                 {/* 3. Egresos del Turno */}
-                <motion.div
+                <motion.div data-acento="rojo"
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.08 }}
@@ -358,7 +358,7 @@ export default function CajaPage() {
                 </motion.div>
 
                 {/* 4. Efectivo Físico Esperado (Hero Card) */}
-                <motion.div
+                <motion.div data-acento="dorado"
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.12 }}
@@ -661,7 +661,7 @@ export default function CajaPage() {
                                 whileHover={{ scale: 1.01 }}
                                 whileTap={{ scale: 0.98 }}
                                 onClick={() => setIsCierreOpen(true)}
-                                className="w-full h-11 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-xs uppercase tracking-wider transition-all shadow-md shadow-emerald-700/20 flex items-center justify-center gap-2"
+                                className="w-full h-11 rounded-xl accion-principal bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-xs uppercase tracking-wider transition-all shadow-md shadow-emerald-700/20 flex items-center justify-center gap-2"
                             >
                                 <Lock className="size-4" />
                                 Iniciar Cierre de Caja

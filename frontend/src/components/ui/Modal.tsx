@@ -77,7 +77,7 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
                 className={`
                     relative w-full outline-none anima-entrada
                     rounded-none sm:rounded-modal
-                    h-full max-h-full sm:h-auto sm:max-h-[85vh]
+                    h-full max-h-full sm:h-auto sm:max-h-[min(85dvh,100%)]
                     ${sizeClasses[size]}
                     bg-sauna-elevated border border-sauna-border sombra-flotante
                     overflow-hidden flex flex-col
@@ -99,7 +99,7 @@ export function Modal({ isOpen, onClose, children, title, size = 'md' }: ModalPr
                     </button>
                 </div>
 
-                <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 min-h-0">
+                <div className="min-w-0 wrap-anywhere p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 min-h-0">
                     {children}
                 </div>
             </div>

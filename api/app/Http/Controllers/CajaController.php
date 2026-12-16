@@ -139,11 +139,24 @@ final class CajaController extends Controller
     {
         $data = json_decode($request->getContent(), true);
 
-        if (!isset($data['monto']) || $data['monto'] <= 0 || !isset($data['concepto']) || !isset($data['tipo'])) {
-            throw ApiException::make('Datos de movimiento inválidos', 400);
+        $monto = $data['monto'] ?? null;
+        if (!is_numeric($monto) || !is_finite((float) $monto)
+            || (float) $monto <= 0 || (float) $monto > 99999999.99
+            || round((float) $monto, 2) !== (float) $monto) {
+            throw ApiException::make('Ingrese un monto positivo con hasta dos decimales y un máximo de S/ 99 999 999,99.');
         }
 
-        if (!in_array($data['tipo'], ['INGRESO', 'EGRESO'])) {
+        $concepto = $data['concepto'] ?? null;
+        if (!is_string($concepto) || trim($concepto) === '' || mb_strlen(trim($concepto)) > 255) {
+            throw ApiException::make('Ingrese un concepto de hasta 255 caracteres.');
+        }
+
+        $notas = $data['notas'] ?? null;
+        if ($notas !== null && (!is_string($notas) || strlen($notas) > 65535)) {
+            throw ApiException::make('Las notas del movimiento no son válidas.');
+        }
+
+        if (!in_array($data['tipo'] ?? null, ['INGRESO', 'EGRESO'], true)) {
             throw ApiException::make('Tipo de movimiento inválido', 400);
         }
 
@@ -179,9 +192,9 @@ final class CajaController extends Controller
                 $sesion['id'],
                 $usuarioId,
                 $data['tipo'],
-                $data['monto'],
-                $data['concepto'],
-                $data['notas'] ?? null,
+                $monto,
+                trim($concepto),
+                $notas,
             ]);
 
             return Legacy::success(['id' => $id], 'Movimiento registrado correctamente');

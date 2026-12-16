@@ -90,12 +90,12 @@ export default function ReservasPage() {
     return (
         <div className="space-y-6 pb-20">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl md:text-3xl font-extrabold text-sauna-ink leading-tight">Gestión de Reservas</h1>
                     <p className="text-sauna-ink-secondary font-medium">Control de agendas y ocupación de recursos</p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     <div className="bg-sauna-control p-1 rounded-card flex">
                         <button
                             onClick={() => setViewMode('CALENDAR')}

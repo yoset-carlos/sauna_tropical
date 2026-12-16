@@ -68,7 +68,7 @@ final class LocalPorDominio
                 if ($request->is('auth/identidad') && $request->isMethod('GET')) {
                     $identity = DB::table('altas')->where('local', $local->id)->first(['nombre', 'logo']);
 
-                    return response()->json($identity ?? ['nombre' => $local->id]);
+                    return response()->json($identity ?? ['nombre' => 'Sauna'])->header('Cache-Control', 'no-store');
                 }
                 tenancy()->initialize($local);
                 $actual = DB::selectOne('SELECT DATABASE() AS nombre')->nombre;
@@ -84,6 +84,9 @@ final class LocalPorDominio
             }
 
             if (! $request->is('auth/login', 'health') && ! auth('api')->check()) {
+                if ($request->attributes->get('sesion_reemplazada')) {
+                    return response()->json(['code' => 'SESSION_REPLACED', 'message' => 'Sesión finalizada.'], 401);
+                }
                 return response()->json(['message' => 'Sesión de local requerida.'], 401);
             }
 

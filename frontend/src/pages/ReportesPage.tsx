@@ -1,3 +1,5 @@
+import { colorMedioOscuro } from '../theme/paleta';
+import { useTema } from '../theme/useTema';
 interface BoletaDiaria {
     id: number;
     cliente_nombre: string;
@@ -76,6 +78,7 @@ import { MetodosPagoChart } from '../components/reportes/MetodosPagoChart';
 import { exportToPDF, exportToExcel, formatCurrency } from '../utils/exportUtils';
 
 export default function ReportesPage() {
+    const { resuelto } = useTema();
     const navigate = useNavigate();
     const [vistaActiva, setVistaActiva] = useState<'movimientos' | 'boletas'>('movimientos');
     const [busquedaBoleta, setBusquedaBoleta] = useState('');
@@ -399,7 +402,7 @@ export default function ReportesPage() {
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
-                className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 p-5 text-white shadow-xl print:hidden sm:p-6"
+                className="cabecera-modulo relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 p-5 text-white shadow-xl print:hidden sm:p-6"
             >
                 <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-400/20 blur-3xl" />
                 <div className="pointer-events-none absolute -bottom-16 left-1/3 h-56 w-56 rounded-full bg-teal-300/15 blur-3xl" />
@@ -463,7 +466,7 @@ export default function ReportesPage() {
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={() => navigate('/ingresos/historial')}
-                            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-950/30 transition-all hover:brightness-105 sm:text-sm"
+                            className="flex items-center gap-2 rounded-xl accion-principal bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-950/30 transition-all hover:brightness-105 sm:text-sm"
                         >
                             <FileText className="h-4 w-4 stroke-[2.5]" />
                             <span>Historial Ventas</span>
@@ -476,7 +479,7 @@ export default function ReportesPage() {
             <section className="space-y-3 rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm print:hidden" aria-label="Periodo del reporte">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     {/* Botones de periodo rápido */}
-                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <div className="periodos-reporte flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                         {[
                             { id: 'hoy', label: 'Hoy' },
                             { id: 'ayer', label: 'Ayer' },
@@ -539,9 +542,9 @@ export default function ReportesPage() {
             </section>
 
             {/* 3. GRID DE 6 KPIS FINANCIEROS Y OPERATIVOS */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
+            <div className="indicadores-modulo grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
                 {/* 1. Recaudación Bruta */}
-                <motion.div
+                <motion.div data-acento="turquesa"
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.15 }}
                     className="rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm"
@@ -561,7 +564,7 @@ export default function ReportesPage() {
                 </motion.div>
 
                 {/* 2. Egresos Totales */}
-                <motion.div
+                <motion.div data-acento="rojo"
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.15 }}
                     className="rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm"
@@ -581,7 +584,7 @@ export default function ReportesPage() {
                 </motion.div>
 
                 {/* 3. Balance Neto */}
-                <motion.div
+                <motion.div data-acento="dorado"
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.15 }}
                     className={`rounded-2xl border p-4 shadow-sm ${
@@ -611,7 +614,7 @@ export default function ReportesPage() {
                 </motion.div>
 
                 {/* 4. Ticket Promedio */}
-                <motion.div
+                <motion.div data-acento="azul"
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.15 }}
                     className="rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm"
@@ -631,7 +634,7 @@ export default function ReportesPage() {
                 </motion.div>
 
                 {/* 5. Transacciones / Clientes */}
-                <motion.div
+                <motion.div data-acento="lavanda"
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.15 }}
                     className="rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm"
@@ -651,7 +654,7 @@ export default function ReportesPage() {
                 </motion.div>
 
                 {/* 6. Margen Operativo */}
-                <motion.div
+                <motion.div data-acento="turquesa"
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.15 }}
                     className="rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm"
@@ -672,7 +675,7 @@ export default function ReportesPage() {
             </div>
 
             {/* 4. INTELIGENCIA DE NEGOCIO Y HÁBITOS DE CLIENTES */}
-            <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-4">
                 {/* Hora Pico */}
                 <div className="flex items-center gap-3.5 rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
@@ -742,7 +745,7 @@ export default function ReportesPage() {
             <div className="grid gap-5 lg:grid-cols-3">
                 {/* Gráfico 1: Evolución Temporal según Rango Filtrado */}
                 <div className="rounded-2xl border border-sauna-border bg-sauna-surface p-5 shadow-sm lg:col-span-2">
-                    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="mb-4 flex flex-col gap-3 sm:flex-wrap sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <div className="flex items-center gap-2">
                                 <h2 className="text-base font-black tracking-tight text-sauna-ink sm:text-lg">
@@ -762,7 +765,7 @@ export default function ReportesPage() {
                         </div>
 
                         {/* Selector de variable en el gráfico */}
-                        <div className="flex items-center rounded-xl bg-sauna-control p-1">
+                        <div className="flex flex-wrap items-center rounded-xl bg-sauna-control p-1">
                             <button
                                 type="button"
                                 onClick={() => setMetricaGrafico('recaudacion')}
@@ -834,7 +837,7 @@ export default function ReportesPage() {
                             metodosConPorcentajes.map((m: {nombre:string;monto:number;porcentaje:number}) => (
                                 <div key={m.nombre} className="flex items-center justify-between text-xs">
                                     <div className="flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                                        <span className="h-2 w-2 rounded-full bg-emerald-500" style={resuelto === "oscuro" ? { background: colorMedioOscuro(m.nombre) } : undefined} />
                                         <span className="font-semibold text-sauna-ink">{m.nombre}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
@@ -868,8 +871,8 @@ export default function ReportesPage() {
             {/* 6. TABLAS DETALLADAS CON PESTAÑAS */}
             <div className="space-y-4">
                 {/* Selector de pestañas */}
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center rounded-xl bg-sauna-control p-1">
+                <div className="flex flex-col gap-3 sm:flex-wrap sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-wrap items-center rounded-xl bg-sauna-control p-1">
                         <button
                             type="button"
                             onClick={() => setVistaActiva('movimientos')}

@@ -48,8 +48,12 @@ async function main(){
     await page.goto('http://sauna.test:5192/central')
     await field('usuario').fill('operador');await field('password').fill(pwd)
     const auth=page.waitForResponse(r=>r.url().endsWith('/central/login'))
-    await click('Ingresar al panel');await click('Crear local')
+    await click('Ingresar al panel')
     const op=(await (await auth).json()).token
+    await page.getByRole('button', {name:'Editar perfil',exact:true}).waitFor()
+    await page.reload()
+    await page.getByRole('button', {name:'Editar perfil',exact:true}).waitFor()
+    await click('Crear local')
     const register=async data=>page.evaluate(async({op,data})=>{
       const result=await fetch('http://sauna.test:8042/central/locales',{method:'POST',headers:{Authorization:'Bearer '+op,'Content-Type':'application/json'},body:JSON.stringify(data)})
       return result.status
@@ -87,7 +91,19 @@ async function main(){
     await click('Actualizar');await click('Suscripción')
     await field('accion').selectOption({label:'Cambiar subdominio'})
     await field('subdominio').fill('prueba')
-    await click('Volver a locales');await click('Gestionar acceso')
+    await click('Volver a locales')
+    const tarjeta=page.locator('article').filter({has:page.getByRole('heading',{name:'Sauna QA',exact:true})})
+    for(const width of [390,768,1280,1600]){
+      await page.setViewportSize({width,height:844})
+      const comercial=await tarjeta.getByText('En configuración',{exact:true}).boundingBox()
+      const propietario=await tarjeta.getByText('Dueño QA',{exact:true}).boundingBox()
+      assert(comercial && propietario)
+      assert(comercial.x+comercial.width<=propietario.x || propietario.x+propietario.width<=comercial.x
+        || comercial.y+comercial.height<=propietario.y || propietario.y+propietario.height<=comercial.y,
+      'El estado comercial se superpone al propietario con '+width+' px')
+    }
+    await page.setViewportSize({width:390,height:844})
+    await click('Gestionar acceso')
     await page.getByRole('checkbox').first().check()
     await click('Emitir contraseña')
     const first=(await page.locator('pre').innerText()).match(/temporal: (\w+)/)[1]
@@ -100,7 +116,8 @@ async function main(){
     await click('Emitir contraseña')
     const temp=(await page.locator('pre').innerText()).match(/temporal: (\w+)/)[1]
     assert.notEqual(first,temp)
-    await click('Salir')
+    await click('Abrir menú');await click('Salir')
+    await field('usuario').waitFor()
     await page.goto('http://lima.sauna.test:5192/login')
     const login=async password=>{
       await field('username').fill('dueno');await field('password').fill(password)
@@ -108,15 +125,15 @@ async function main(){
     }
     await login(first)
     await page.getByRole('alert').waitFor()
+    const temporaryLogin=page.waitForResponse(r=>r.url().endsWith('/auth/login') && r.request().method()==='POST')
     await login(temp)
+    const token=(await (await temporaryLogin).json()).data.access_token
     await field('password_confirmation').waitFor()
     const request=async(path,token,data)=>page.evaluate(async({path,token,data})=>{
       const res=await fetch('http://lima.sauna.test:8042/'+path,{method:data?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data)})
       return [res.status,(await res.json()).data?.access_token]
     },{path,token,data})
     const creds={username:'dueno',password:temp}
-    const [status,token]=await request('auth/login','',creds)
-    assert.equal(status,200)
     const timestamp=Number(sql('SELECT temporal_emitida FROM '+local+'.usuarios'))
     sql('UPDATE '+local+'.usuarios SET temporal_emitida=UNIX_TIMESTAMP()-604800')
     assert.equal((await request('auth/login','',creds))[0],401)
@@ -145,10 +162,43 @@ async function main(){
     assert.equal((await request('auth/login','',creds))[0],401)
     await login(permanent)
     await page.waitForURL('**/dashboard')
-    const [ok,normal]=await request('auth/login','',{username:'dueno',password:permanent})
+    const browserToken=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('auth-storage')).state.token)
+    const previous=await browserToken()
+    assert.equal((await request('auth/login','',{username:'dueno',password:'incorrecta'}))[0],401)
+    assert.equal((await request('productos',previous))[0],200)
+    const [ok,anterior]=await request('auth/login','',{username:'dueno',password:permanent})
     assert.equal(ok,200)
-    assert.equal((await request('productos',normal))[0],200)
+    assert.notEqual(previous,anterior)
+    assert.equal((await request('productos',previous))[0],401)
+    await page.getByRole('button',{name:'Volver al inicio de sesión'}).click({timeout:25000})
+    assert.equal((await request('productos',anterior))[0],200)
     console.log('PASS clave temporal, bloqueo, cambio, revocación y dashboard')
+    await page.goto('http://sauna.test:5192/central')
+    await field('usuario').fill('operador');await field('password').fill(pwd)
+    await click('Ingresar al panel');await click('Gestionar acceso')
+    await page.getByRole('checkbox',{name:/Verifiqué la identidad/}).check()
+    await click('Restablecer contraseña')
+    const recuperacion=(await page.locator('pre').innerText()).match(/temporal: (\w+)/)[1]
+    assert.equal(sql('SELECT temporal_vence-temporal_emitida FROM '+local+".usuarios WHERE username='dueno'"),'86400')
+    assert.equal(sql("SELECT COUNT(*) FROM "+central+".historial_local WHERE accion='Recuperación de acceso' AND operador='operador'"),'1')
+    assert.equal(sql("SELECT COUNT(*) FROM "+central+".historial_local WHERE despues LIKE '%"+recuperacion+"%'"),'0')
+    await page.goto('http://lima.sauna.test:5192/login')
+    assert.equal((await request('productos',anterior))[0],401)
+    assert.equal((await request('auth/login','',{username:'dueno',password:permanent}))[0],401)
+    const [recuperado,provisional]=await request('auth/login','',{username:'dueno',password:recuperacion})
+    assert.equal(recuperado,200)
+    assert.equal((await request('productos',provisional))[0],403)
+    const venceRecuperacion=sql("SELECT temporal_vence FROM "+local+".usuarios WHERE username='dueno'")
+    sql("UPDATE "+local+".usuarios SET temporal_vence=UNIX_TIMESTAMP() WHERE username='dueno'")
+    assert.equal((await request('auth/login','',{username:'dueno',password:recuperacion}))[0],401)
+    assert.equal((await request('auth/primer-acceso',provisional,{password:permanent,password_confirmation:permanent}))[0],401)
+    sql("UPDATE "+local+".usuarios SET temporal_vence="+venceRecuperacion+" WHERE username='dueno'")
+    assert.equal((await request('auth/primer-acceso',provisional,{password:permanent,password_confirmation:permanent}))[0],200)
+    assert.equal((await request('auth/login','',{username:'dueno',password:recuperacion}))[0],401)
+    await login(permanent)
+    await page.waitForURL('**/dashboard')
+    const normal=await browserToken()
+    console.log('PASS recuperación, vigencia de 24 horas, auditoría y revocación inmediata')
     await require('./ciclo_comercial.cjs')({sql,central,local,pwd,normal,permanent,page,opts,browser})
   }finally{
     await browser?.close();server?.kill();second?.kill();vite?.kill()

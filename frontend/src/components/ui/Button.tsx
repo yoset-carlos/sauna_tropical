@@ -55,6 +55,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         return (
             <button
                 ref={ref}
+                data-variante={variant}
                 className={clsx(
                     baseStyles,
                     variants[variant],

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios.config';
 import { AlertTriangle } from 'lucide-react';
 import { Card } from '../components/ui/Card';
+import { useTema } from '../theme/useTema';
 import { Button } from '../components/ui/Button';
 import AjusteAdminModal from '../components/reportes/AjusteAdminModal';
 import toast from 'react-hot-toast';
@@ -21,6 +22,7 @@ import { useTimers } from '../context/TimerContext';
 import { useAlertasStock } from '../hooks/useAlertasStock';
 
 export default function DashboardPage() {
+    const { resuelto } = useTema();
     const confirmar = useConfirmacion();
 
     const suspendido = useOutletContext<{suspendido?:boolean}>()?.suspendido
@@ -126,10 +128,10 @@ export default function DashboardPage() {
         );
     }
 
-    if (suspendido) return <InicioResumen metrics={metrics?.metrics ?? {}} nombre={user?.nombre_completo} />;
+    if (suspendido) return <InicioResumen cuentas={cuentas} metrics={metrics?.metrics ?? {}} nombre={user?.nombre_completo} />;
     return (
         <div className="space-y-5 pb-8">
-            <InicioResumen metrics={metrics?.metrics ?? {}} nombre={user?.nombre_completo} />
+            <InicioResumen cuentas={cuentas} metrics={metrics?.metrics ?? {}} nombre={user?.nombre_completo} />
             {/* Main Content Grid */}
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                 {/* Left Column (2/3) */}
@@ -230,7 +232,8 @@ export default function DashboardPage() {
                                                 </Button>
                                                 <Button
                                                     size="sm"
-                                                    className="h-8 px-3 text-xs font-black uppercase bg-sauna-green hover:bg-sauna-green-hover shadow-md"
+                                                    variant={resuelto === 'oscuro' ? 'edit' : 'primary'}
+                                                    className={resuelto === 'oscuro' ? 'px-3' : 'h-8 px-3 text-xs font-black uppercase bg-sauna-green hover:bg-sauna-green-hover shadow-md'}
                                                     onClick={() => handleAprobarSolicitud(sol)}
                                                 >
                                                     <CheckCircle2 className="w-3 h-3 mr-1" />
@@ -246,7 +249,7 @@ export default function DashboardPage() {
 
                     {/* Panel de Notificaciones (Staff Only: Recepcionista/Cocina) */}
                     {isStaff && misNotificaciones?.length > 0 && (
-                        <Card className="border-l-4 border-l-emerald-500">
+                        <Card className="border-l-4 border-l-sauna-notificacion">
                             <div className="flex items-center justify-between mb-4">
                                 <div className="flex items-center gap-2">
                                     <Bell className="w-5 h-5 text-sauna-green" />

@@ -24,7 +24,7 @@ export function Card({ children, className, onClick, hoverable = false, noBackgr
         <div
             onClick={onClick}
             className={clsx(
-                !noBackground && 'bg-sauna-surface border border-sauna-border/70 shadow-[var(--sauna-sombra-menu)]',
+                !noBackground && 'sauna-card bg-sauna-surface border border-sauna-tarjeta shadow-[var(--sauna-sombra-menu)]',
                 // `group` y `overflow-hidden` no son decorativos: varias pantallas
                 // revelan controles con `group-hover:opacity-100` colgando de esta
                 // tarjeta, y recortan aquí sus adornos absolutos. Quitarlos dejaría

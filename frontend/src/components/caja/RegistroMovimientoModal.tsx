@@ -57,7 +57,7 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
         try {
             await api.post('/caja/movimiento', {
                 tipo,
-                monto: parseFloat(String(normalizedMonto)),
+                monto: normalizedMonto,
                 // `caja_movimientos` no tiene columna `categoria`, así que la
                 // categoría se incrusta en el concepto. Comprobado en el
                 // esquema, no supuesto.
@@ -79,7 +79,7 @@ export function RegistroMovimientoModal({ isOpen, onClose, onSuccess, tipo }: Pr
             console.error('Error al registrar movimiento:', error);
             toast.error(
                 error.response?.status === 400
-                    ? 'No hay una caja abierta para registrar el movimiento.'
+                    ? error.response.data?.error?.message ?? 'Revisa los datos del movimiento y el estado de la caja.'
                     : 'No se pudo registrar el movimiento. Inténtalo de nuevo.'
             );
         } finally {

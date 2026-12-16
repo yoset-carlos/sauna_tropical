@@ -92,7 +92,7 @@ export function PaletaComandos({ onCerrar, onAbrirAyuda }: { onCerrar: () => voi
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.18, ease: 'easeOut' }}
                 onKeyDown={onKeyDown}
-                className="relative w-full max-w-xl outline-none overflow-hidden
+                className="relative w-full max-w-xl max-h-[85dvh] outline-none overflow-y-auto
                            rounded-modal bg-sauna-elevated border border-sauna-border sombra-flotante"
             >
                 <div className="flex items-center gap-3 px-4 border-b border-sauna-border">

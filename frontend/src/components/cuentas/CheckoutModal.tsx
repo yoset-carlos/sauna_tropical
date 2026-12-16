@@ -323,12 +323,12 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, y: 10 }}
                 transition={{ duration: 0.22, ease: 'easeOut' }}
-                className="relative w-full max-w-7xl h-full sm:h-[92vh] bg-sauna-control rounded-none sm:rounded-3xl shadow-2xl flex flex-col md:flex-row overflow-y-auto md:overflow-hidden outline-none border border-sauna-border"
+                className="relative w-full max-w-7xl h-full sm:h-[92vh] bg-sauna-control rounded-none sm:rounded-3xl shadow-2xl flex flex-col lg:flex-row overflow-y-auto outline-none border border-sauna-border"
             >
                 {/* ------------------------------------------------------------------
                  * IZQUIERDA · Devoluciones, incidencias y detalle de la cuenta (60%)
                  * ------------------------------------------------------------------ */}
-                <div className="w-full md:w-[60%] flex flex-col h-auto md:h-full min-h-0 relative z-10 bg-sauna-control">
+                <div className="w-full shrink-0 lg:w-[60%] flex flex-col h-auto lg:h-full lg:min-h-[28rem] relative z-10 bg-sauna-control">
                     {/* Encabezado Izquierdo */}
                     <div className="px-5 py-3.5 bg-sauna-surface border-b border-sauna-border flex justify-between items-center sticky top-0 z-20">
                         <div className="flex items-center gap-3 min-w-0">
@@ -362,7 +362,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                         </motion.button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 custom-scrollbar">
+                    <div className="lg:flex-1 lg:overflow-y-auto p-4 sm:p-5 space-y-4 custom-scrollbar">
                         {/* 1 · Devolución de Activos */}
                         <section className="bg-sauna-surface rounded-2xl border border-sauna-border p-4 shadow-xs">
                             <div className="flex items-center justify-between gap-3 mb-3">
@@ -741,10 +741,10 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                 {/* ------------------------------------------------------------------
                  * DERECHA · Terminal de Cobro POS (40%)
                  * ------------------------------------------------------------------ */}
-                <div className="w-full md:w-[40%] bg-sauna-surface flex flex-col min-h-0 z-20 border-t md:border-t-0 md:border-l border-sauna-border">
-                    <div className="flex-1 overflow-y-auto custom-scrollbar">
+                <div className="w-full shrink-0 lg:w-[40%] bg-sauna-surface flex flex-col lg:min-h-[28rem] z-20 border-t lg:border-t-0 lg:border-l border-sauna-border">
+                    <div className="lg:flex-1 lg:overflow-y-auto custom-scrollbar">
                         {/* Hero Card: Saldo Neto a Cobrar */}
-                        <div className="sticky top-0 z-10 bg-sauna-surface border-b border-sauna-border p-5 pb-4 space-y-3">
+                        <div className="lg:sticky top-0 z-10 bg-sauna-surface border-b border-sauna-border p-5 pb-4 space-y-3">
                             <div className="flex items-center justify-between gap-2">
                                 <h2 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-sauna-ink">
                                     <Wallet className="w-4 h-4 text-emerald-600" /> Terminal de Cobro
@@ -1051,7 +1051,7 @@ export function CheckoutModal({ ingreso: initialIngreso, onClose, initialPayValu
                                     ? 'bg-sauna-control text-sauna-ink-muted cursor-not-allowed border border-sauna-border'
                                     : bloqueadoPorPendientes
                                     ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 cursor-not-allowed'
-                                    : 'bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-emerald-700/25'
+                                    : 'accion-principal bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-emerald-700/25'
                             }`}
                         >
                             {checkoutMutation.isPending ? (

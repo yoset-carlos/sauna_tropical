@@ -1,3 +1,4 @@
+import { GRAFICO_OSCURO } from '../../theme/paleta';
 // frontend/src/components/reportes/VentasChart.tsx
 import { useMemo } from 'react';
 import {
@@ -140,12 +141,12 @@ export function VentasChart({
                             <stop offset="95%" stopColor={g.serie} stopOpacity={0} />
                         </linearGradient>
                         <linearGradient id="colorEfectivo" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#10B981" stopOpacity={0.25} />
-                            <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+                            <stop offset="5%" stopColor={g.esOscuro ? GRAFICO_OSCURO.categorica.Efectivo : '#10B981'} stopOpacity={0.25} />
+                            <stop offset="95%" stopColor={g.esOscuro ? GRAFICO_OSCURO.categorica.Efectivo : '#10B981'} stopOpacity={0} />
                         </linearGradient>
                         <linearGradient id="colorYape" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.25} />
-                            <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0} />
+                            <stop offset="5%" stopColor={g.esOscuro ? GRAFICO_OSCURO.categorica.Yape : '#8B5CF6'} stopOpacity={0.25} />
+                            <stop offset="95%" stopColor={g.esOscuro ? GRAFICO_OSCURO.categorica.Yape : '#8B5CF6'} stopOpacity={0} />
                         </linearGradient>
                     </defs>
 
@@ -216,7 +217,7 @@ export function VentasChart({
                                 type="monotone"
                                 dataKey="total_efectivo"
                                 name="total_efectivo"
-                                stroke="#10B981"
+                                stroke={g.esOscuro ? GRAFICO_OSCURO.categorica.Efectivo : '#10B981'}
                                 strokeWidth={2}
                                 fillOpacity={1}
                                 fill="url(#colorEfectivo)"
@@ -226,7 +227,7 @@ export function VentasChart({
                                 type="monotone"
                                 dataKey="total_yape"
                                 name="total_yape"
-                                stroke="#8B5CF6"
+                                stroke={g.esOscuro ? GRAFICO_OSCURO.categorica.Yape : '#8B5CF6'}
                                 strokeWidth={2}
                                 fillOpacity={1}
                                 fill="url(#colorYape)"
@@ -238,7 +239,7 @@ export function VentasChart({
                             type="monotone"
                             dataKey="balance_neto"
                             name="balance_neto"
-                            stroke="#0D9488"
+                            stroke={g.esOscuro ? g.serie : '#0D9488'}
                             strokeWidth={2}
                             fillOpacity={1}
                             fill="url(#colorRecaudacion)"

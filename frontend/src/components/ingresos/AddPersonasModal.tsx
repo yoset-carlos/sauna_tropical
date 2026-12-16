@@ -121,8 +121,8 @@ export function AddPersonasModal({ isOpen, onClose, ingresoId, onSuccess, curren
                     {allCategories.map((cat) => {
                         const val = counts[cat.key] || 0;
                         return (
-                            <div key={cat.key} className="flex items-center justify-between gap-3 border-b border-sauna-border py-3 last:border-0">
-                                <div className="flex-1">
+                            <div key={cat.key} className="flex flex-wrap items-center justify-between gap-3 border-b border-sauna-border py-3 last:border-0">
+                                <div className="min-w-24 flex-1 wrap-anywhere">
                                     <p className="font-bold text-sauna-ink">{cat.label}</p>
                                     <p className="text-xs text-sauna-ink-muted font-medium mt-1">{cat.sub}</p>
                                 </div>

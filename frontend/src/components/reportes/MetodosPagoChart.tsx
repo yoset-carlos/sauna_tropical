@@ -1,3 +1,4 @@
+import { colorMedioOscuro } from '../../theme/paleta';
 // frontend/src/components/reportes/MetodosPagoChart.tsx
 import { useMemo } from 'react';
 import {
@@ -49,8 +50,8 @@ export function MetodosPagoChart({ data }: Props) {
                         nameKey="metodo"
                         animationDuration={300}
                     >
-                        {chartData.map((_, index) => (
-                            <Cell key={`cell-${index}`} fill={g.categorica[index % g.categorica.length]} />
+                        {chartData.map((item, index) => (
+                            <Cell key={`cell-${index}`} fill={g.esOscuro ? colorMedioOscuro(item.metodo) : g.categorica[index % g.categorica.length]} />
                         ))}
                     </Pie>
                     <Tooltip

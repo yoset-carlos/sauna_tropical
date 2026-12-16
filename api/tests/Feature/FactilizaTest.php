@@ -35,6 +35,38 @@ final class FactilizaTest extends TestCase
     }
 
     #[Test]
+    public function usa_la_url_global_si_el_entorno_la_deja_vacia(): void
+    {
+        $env = \Illuminate\Support\Env::getRepository();
+        $anterior = $env->get('FACTILIZA_API_URL');
+        try {
+            $env->clear('FACTILIZA_API_URL');
+            $env->set('FACTILIZA_API_URL', '');
+            $config = require config_path('legacy.php');
+            $this->assertSame('https://api.factiliza.com/v1', $config['factiliza']['url']);
+        } finally {
+            $env->clear('FACTILIZA_API_URL');
+            if ($anterior !== null) {
+                $env->set('FACTILIZA_API_URL', $anterior);
+            }
+        }
+    }
+
+    #[Test]
+    public function dos_dominios_consultan_con_la_misma_clave_global(): void
+    {
+        Http::fake(['*' => Http::response(['success' => true, 'data' => ['nombre_completo' => 'ANA TORRES']])]);
+        foreach (['norte.test', 'sur.test'] as $host) {
+            $this->getJson("https://{$host}/clientes/consultar-dni?dni=12345678")
+                ->assertOk()->assertJsonPath('data.nombre_completo', 'ANA TORRES');
+        }
+        Http::assertSentCount(2);
+        $this->assertCount(2, Http::recorded(fn ($request) =>
+            $request->hasHeader('Authorization', 'Bearer clave-de-prueba')
+        ));
+    }
+
+    #[Test]
     public function devuelve_los_datos_cuando_la_api_responde_bien(): void
     {
         Http::fake([

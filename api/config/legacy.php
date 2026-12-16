@@ -29,10 +29,9 @@ return [
     ],
 
     'factiliza' => [
-        'url' => env('FACTILIZA_API_URL', 'https://api.factiliza.com/v1'),
-        // Hoy está incrustada en el código (FactilizaService:13). Al portarla hay
-        // que rotarla en el panel de Factiliza: lleva tiempo en el repositorio.
-        'api_key' => env('FACTILIZA_API_KEY'),
+        // Una sola cuenta para todos los locales. El .env puede dejar la URL vacía.
+        'url' => trim((string) env('FACTILIZA_API_URL')) ?: 'https://api.factiliza.com/v1',
+        'api_key' => trim((string) env('FACTILIZA_API_KEY')),
     ],
 
     'auth' => [

@@ -13,7 +13,7 @@ php artisan central:admin operador
 php artisan schedule:work
 ~~~
 
-El comando de operador solicita una contraseña oculta y confirmación. No existe un usuario predeterminado. La sesión central dura ocho horas como máximo, se conserva en memoria de la pestaña y se revoca al salir o iniciar otra sesión. El programador procesa altas cada minuto en local y testing. Para una ejecución manual usar php artisan central:preparar.
+El comando de operador solicita una contraseña oculta y confirmación. No existe un usuario predeterminado. La sesión central dura ocho horas como máximo. El panel conserva la sesión al recargar la misma pestaña y comprueba su vigencia con la API. El servidor revoca la sesión al salir, al cambiar la contraseña o al iniciar otra sesión. El programador procesa altas cada minuto en local y testing. Para una ejecución manual usar php artisan central:preparar.
 
 En otra consola de api con la misma central, prefijo y dominio, pasar DB_USERNAME y DB_PASSWORD de una cuenta web con permisos de lectura y escritura de datos en la central y las bases autorizadas, sin permisos DDL. El administrador de SQL debe disponer los permisos para cada nuevo esquema. Evitar el uso compartido de configuración cacheada entre ambos procesos.
 
@@ -37,6 +37,12 @@ Abrir http://sauna.test:5192/central. En una compilación multitenant usar VITE_
 3. Si falla, revisar el paso y la consola. Corregir y pulsar Reintentar. Si murió el proceso durante Preparando, usar php artisan central:preparar lima sustituyendo lima por el identificador. El bloqueo SQL evita dos preparaciones simultáneas. Un esquema ausente después de registrar el tenant, un esquema ajeno o DDL aplicado parcialmente requieren inspección manual. No borrar bases ni marcar migraciones como aplicadas para forzar el alta.
 4. Verificar al destinatario y emitir la contraseña en Gestionar acceso. Copiar manualmente el mensaje a WhatsApp. Si se pierde, regenerarla explícitamente. La vigencia es de 604800 segundos desde cada emisión. El cambio obligatorio revoca el acceso provisional y requiere iniciar sesión de nuevo. El panel ya no puede regenerar la contraseña del dueño tras ese cambio.
 5. La prueba comercial no se inicia. Efectivo y Yape se guardan activos, Plin y transferencia inactivos. La personalización y aplicación en todos los cobros quedan para los módulos de pagos. Las categorías opcionales no crean artículos, tarifas, cajas ni movimientos.
+
+### Recuperación de acceso del administrador titular
+
+En **Gestionar acceso → Restablecer contraseña**, confirma la identidad del titular y su WhatsApp registrado. Envía manualmente la clave temporal que muestra el panel. La clave vence a las 24 horas y obliga al titular a elegir una nueva contraseña con su mismo usuario. Emitirla invalida sus sesiones anteriores y registra la acción en el historial del local sin incluir la contraseña. El plazo de 7 días del primer acceso sigue vigente para el alta inicial.
+
+Antes de habilitar la recuperación en un local existente, aplica la migración operativa que añade `usuarios.temporal_vence` con `tenants:migrate` para ese local. La conexión web del panel necesita acceso a la central del local, permiso para escribir en `historial_local` y permiso para actualizar la cuenta del titular en la base operativa. La actualización y el registro se confirman en la misma transacción de MariaDB.
 
 ## Verificación
 

@@ -44,11 +44,11 @@ final class AuthController extends Controller
             throw ApiException::make('Usuario y contraseña son requeridos', 422);
         }
 
-        $extra = config('tenancy.enabled') ? ', version_acceso, temporal_emitida' : '';
-        $user = Db::one('SELECT id, username, password_hash, nombre_completo, activo'.$extra.' FROM usuarios WHERE username = ?',
+        $campos = config('tenancy.enabled') ? '*' : 'id, username, password_hash, nombre_completo, activo';
+        $user = Db::one('SELECT '.$campos.' FROM usuarios WHERE username = ?',
             [$username]);
 
-        if (!$user || (isset($user['temporal_emitida']) && time() >= $user['temporal_emitida'] + 604800) || !password_verify($password, $user['password_hash'])) {
+        if (!$user || (isset($user['temporal_emitida']) && time() >= ($user['temporal_vence'] ?? $user['temporal_emitida'] + 604800)) || !password_verify($password, $user['password_hash'])) {
             throw ApiException::make('Credenciales inválidas', 401);
         }
 
@@ -61,13 +61,27 @@ final class AuthController extends Controller
         $roles = $this->rolesDe($user['id']);
 
         $ttl = (int) ($_ENV['JWT_ACCESS_TTL'] ?? 3600);
+        $sid = config('tenancy.enabled') ? bin2hex(random_bytes(16)) : null;
         $token = LegacyJwt::encode([
+            ...($sid ? ['sid' => $sid] : []),
             ...(isset($user['version_acceso']) ? ['version' => (int) $user['version_acceso']] : []),
             ...(config('tenancy.enabled') ? ['sesiones'=>(int) ($request->attributes->get('alta')?->sesiones ?? 0)] : []),
             'sub'      => $user['id'],
             'username' => $user['username'],
             'roles'    => array_column($roles, 'nombre'),
         ], $ttl);
+
+        if ($sid !== null) {
+            // El último UPDATE válido gana incluso con dos accesos en el mismo segundo.
+            $changed = \Illuminate\Support\Facades\DB::table('usuarios')
+                ->where('id', $user['id'])->where('activo', 1)
+                ->where('password_hash', $user['password_hash'])
+                ->where('version_acceso', $user['version_acceso'])
+                ->update(['sesion_actual' => $sid]);
+            if (!$changed) {
+                throw ApiException::make('Credenciales inválidas', 401);
+            }
+        }
 
         return Legacy::success([
             'user' => [
@@ -90,10 +104,16 @@ final class AuthController extends Controller
         $password = $request->validate(['password' => 'required|string|min:10|max:72|confirmed'])['password'];
         abort_if(strlen($password) > 72 || password_verify($password, $user->password_hash), 422, 'Elija otra contraseña de hasta 72 bytes.');
         $hash = password_hash($password, PASSWORD_DEFAULT);
+        $cambios = ['password_hash' => $hash, 'version_acceso' => $user->version_acceso + 1, 'temporal_emitida' => null];
+        if ($user->temporal_vence !== null) {
+            $cambios['temporal_vence'] = null;
+        }
+        abort_if(time() >= ($user->temporal_vence ?? $user->temporal_emitida + 604800), 409, 'Acceso vencido o reemplazado.');
         $changed = \Illuminate\Support\Facades\DB::table('usuarios')->where('id', $user->id)
             ->where('activo', 1)->where('version_acceso', $user->version_acceso)
-            ->where('temporal_emitida', '>', time() - 604800)
-            ->update(['password_hash' => $hash, 'version_acceso' => $user->version_acceso + 1, 'temporal_emitida' => null]);
+            ->where('sesion_actual', $user->sesion_actual)
+            ->where('temporal_emitida', $user->temporal_emitida)
+            ->update($cambios);
         abort_unless($changed, 409, 'Acceso vencido o reemplazado.');
         return Legacy::success(['actualizado' => true]);
     }

@@ -35,6 +35,8 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { CabeceraPagina } from '../components/ui/CabeceraPagina';
 import { Card } from '../components/ui/Card';
+import { Input } from '../components/ui/Input';
+import { Modal } from '../components/ui/Modal';
 import { useIsDesktop } from '../hooks/useMediaQuery';
 import { useTema } from '../theme/useTema';
 import { PanelPromocional } from './auth/PanelPromocional';
@@ -56,6 +58,7 @@ type Local = Comercial & {
 };
 
 type Registro = {
+    operador: { usuario: string; nombre: string | null; logo: string | null };
     dominio: string;
     locales: Local[];
     precios: Record<string, number[]>;
@@ -106,6 +109,7 @@ const urlLocal = (dominio: string) => {
 };
 
 const client = axios.create({ baseURL: apiBaseUrl + '/central', timeout: 15000 });
+const SESION_CENTRAL = 'sauna.central.sesion';
 
 const uuid = () =>
     'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -139,7 +143,11 @@ const claseCampo = (conError?: boolean) =>
 
 export default function Central() {
     const [registro, setRegistro] = useState<Registro>();
-    const [token, setToken] = useState('');
+    const [token, setToken] = useState(() => sessionStorage.getItem(SESION_CENTRAL) ?? '');
+    const [errorRestauracion, setErrorRestauracion] = useState(false);
+    const [cambioPassword, setCambioPassword] = useState(false);
+    const [editandoPerfil, setEditandoPerfil] = useState(false);
+    const [passwordActualizada, setPasswordActualizada] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -149,7 +157,9 @@ export default function Central() {
     const [existing, setExisting] = useState(false);
     const [previewSubdominio, setPreviewSubdominio] = useState('');
     const [ciclo, setCiclo] = useState<{ local: Local; historial: Historial }>();
-    const [selected, setSelected] = useState<Local & { version: number; finalizado: boolean }>();
+    const [selected, setSelected] = useState<Local & {
+        version: number; finalizado: boolean; venceClave?: number | null; puedeRecuperar: boolean;
+    }>();
     const [message, setMessage] = useState('');
     const [copied, setCopied] = useState(false);
 
@@ -164,6 +174,28 @@ export default function Central() {
     const [prefsOpen, setPrefsOpen] = useState(false);
     const prefsRef = useRef<HTMLDivElement>(null);
     const crearFormRef = useRef<HTMLFormElement>(null);
+
+    useEffect(() => {
+        const guardado = sessionStorage.getItem(SESION_CENTRAL);
+        if (!guardado) return;
+
+        const solicitud = new AbortController();
+        void client.get<Registro>('/locales', {
+            headers: { Authorization: 'Bearer ' + guardado },
+            signal: solicitud.signal,
+        }).then(({ data }) => {
+            if (!solicitud.signal.aborted) setRegistro(data);
+        }).catch((err: unknown) => {
+            if (solicitud.signal.aborted) return;
+            if (axios.isAxiosError(err) && err.response?.status === 401) {
+                sessionStorage.removeItem(SESION_CENTRAL);
+                setToken('');
+                return;
+            }
+            setErrorRestauracion(true);
+        });
+        return () => solicitud.abort();
+    }, []);
 
     useEffect(() => {
         localStorage.setItem('centralSidebarCollapsed', String(sidebarCollapsed));
@@ -209,6 +241,9 @@ export default function Central() {
 
     function exit() {
         close();
+        setEditandoPerfil(false);
+        setCambioPassword(false);
+        sessionStorage.removeItem(SESION_CENTRAL);
         setToken('');
         setRegistro(undefined);
         setQuery('');
@@ -286,7 +321,21 @@ export default function Central() {
         </div>
     ) : null;
 
-    // ── Pantalla de acceso del proveedor (mismo lenguaje visual que LoginPage) ──
+    if (!registro && token) {
+        return (
+            <main className="grid min-h-dvh place-items-center bg-sauna-canvas p-4 text-sauna-ink">
+                <Card className="space-y-4 p-6">
+                    {errorRestauracion ? (
+                        <>
+                            <p role="alert">No se pudo comprobar la sesión. Revisa la conexión y vuelve a intentar.</p>
+                            <Button onClick={() => window.location.reload()}>Reintentar</Button>
+                        </>
+                    ) : <p role="status">Comprobando sesión…</p>}
+                </Card>
+            </main>
+        );
+    }
+
     if (!registro) {
         return (
             <div className="app-pos isolate flex min-h-dvh w-full max-w-full overflow-x-hidden bg-sauna-canvas text-sauna-ink antialiased">
@@ -321,14 +370,21 @@ export default function Central() {
                             className="flex flex-col gap-4"
                             onSubmit={(e) => {
                                 e.preventDefault();
+                                setPasswordActualizada(false);
                                 const data = new FormData(e.currentTarget);
                                 void run(async () => {
                                     const key = (await client.post('/login', data)).data.token;
-                                    setToken(key);
                                     await refresh(key);
+                                    sessionStorage.setItem(SESION_CENTRAL, key);
+                                    setToken(key);
                                 });
                             }}
                         >
+                            {passwordActualizada && (
+                                <p role="status" className="text-sm text-sauna-ink">
+                                    Contraseña actualizada. Ingresa con tu nueva contraseña.
+                                </p>
+                            )}
                             <div className="space-y-1.5">
                                 <label
                                     htmlFor="central-usuario"
@@ -697,6 +753,54 @@ export default function Central() {
                     </div>
                 </nav>
 
+                <div className={clsx('space-y-1 border-t border-sauna-sidebar-border py-3', collapsed ? 'px-2' : 'px-3')}>
+                    <button
+                        type="button"
+                        title="Editar perfil"
+                        aria-label="Editar perfil"
+                        disabled={busy}
+                        className={clsx('flex w-full min-w-0 items-center gap-3 rounded-control p-2 text-left text-sauna-ink hover:bg-sauna-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sauna-green', collapsed && 'justify-center')}
+                        onClick={() => {
+                            setDrawerOpen(false);
+                            setError('');
+                            setFieldErrors({});
+                            setEditandoPerfil(true);
+                        }}
+                    >
+                        {registro.operador.logo ? (
+                            <img src={registro.operador.logo} alt="" className="size-9 shrink-0 rounded-control object-contain" />
+                        ) : (
+                            <span className="grid size-9 shrink-0 place-items-center rounded-control bg-sauna-green-soft text-sauna-green">
+                                <User aria-hidden="true" className="size-4" />
+                            </span>
+                        )}
+                        {!collapsed && (
+                            <span className="min-w-0">
+                                <span className="block truncate text-sm font-semibold">{registro.operador.nombre || registro.operador.usuario}</span>
+                                <span className="block text-xs text-sauna-ink-muted">Editar perfil</span>
+                            </span>
+                        )}
+                    </button>
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        className="w-full"
+                        title="Salir"
+                        aria-label="Salir"
+                        disabled={busy}
+                        onClick={() => run(async () => {
+                            try {
+                                await client.post('/logout', null, { headers });
+                            } finally {
+                                exit();
+                            }
+                        })}
+                        icon={<LogOut aria-hidden="true" className="size-4" />}
+                    >
+                        {!collapsed && 'Salir'}
+                    </Button>
+                </div>
+
                 {!collapsed && (
                     <div className="border-t border-sauna-sidebar-border p-3">
                         <div className="rounded-card border border-sauna-border bg-sauna-control/60 p-3 text-xs">
@@ -763,25 +867,75 @@ export default function Central() {
                             )}
                         </div>
 
-                        <Button
-                            variant="secondary"
-                            size="sm"
-                            disabled={busy}
-                            onClick={() =>
-                                run(async () => {
-                                    try {
-                                        await client.post('/logout', null, { headers });
-                                    } finally {
-                                        exit();
-                                    }
-                                })
-                            }
-                            icon={<LogOut aria-hidden="true" className="size-4" />}
-                        >
-                            Salir
-                        </Button>
                     </div>
                 </header>
+
+                <Modal isOpen={editandoPerfil} title="Perfil del proveedor" onClose={() => {
+                    if (!busy) setEditandoPerfil(false);
+                }}>
+                    {editandoPerfil && (
+                        <form className="space-y-4" onSubmit={(e) => {
+                            e.preventDefault();
+                            const datos = new FormData(e.currentTarget);
+                            const logo = datos.get('logo');
+                            if (logo instanceof File && !logo.size) datos.delete('logo');
+                            void run(async () => {
+                                const { data } = await client.post<Registro['operador']>('/perfil', datos, { headers });
+                                setRegistro({ ...registro, operador: data });
+                                setEditandoPerfil(false);
+                            });
+                        }}>
+                            <Input id="operador-usuario" name="usuario" label="Usuario de acceso"
+                                defaultValue={registro.operador.usuario} required minLength={3} maxLength={50}
+                                autoComplete="username" autoCapitalize="none" spellCheck={false}
+                                helperText="Usa este usuario para iniciar sesión en el panel."
+                                error={fieldErrors.usuario} />
+                            <Input id="operador-nombre" name="nombre" label="Tu nombre" defaultValue={registro.operador.nombre ?? ''}
+                                maxLength={100} autoComplete="name" error={fieldErrors.nombre} />
+                            {registro.operador.logo && (
+                                <img src={registro.operador.logo} alt="Logo actual" className="size-16 rounded-control object-contain" />
+                            )}
+                            <Input id="operador-logo" name="logo" label="Logo" type="file" accept="image/png,image/jpeg,image/webp"
+                                helperText="PNG, JPEG o WebP de hasta 4 MB." error={fieldErrors.logo} />
+                            {error && !Object.keys(fieldErrors).length && <p role="alert" className="text-sm">{error}</p>}
+                            <div className="flex flex-wrap gap-2">
+                                <Button type="submit" disabled={busy}>Guardar perfil</Button>
+                                <Button type="button" variant="secondary" disabled={busy} onClick={() => {
+                                    setError('');
+                                    setFieldErrors({});
+                                    setEditandoPerfil(false);
+                                    setCambioPassword(true);
+                                }}>Cambiar contraseña</Button>
+                            </div>
+                        </form>
+                    )}
+                </Modal>
+
+                <Modal isOpen={cambioPassword} title="Cambiar contraseña" onClose={() => {
+                    if (!busy) setCambioPassword(false);
+                }}>
+                    <form className="space-y-4" onSubmit={(e) => {
+                        e.preventDefault();
+                        const data = Object.fromEntries(new FormData(e.currentTarget));
+                        void run(async () => {
+                            await client.post('/password', data, { headers });
+                            exit();
+                            setPasswordActualizada(true);
+                        });
+                    }}>
+                        <Input id="central-clave-actual" name="current_password" label="Contraseña actual"
+                            type="password" autoComplete="current-password" required maxLength={72}
+                            error={fieldErrors.current_password} />
+                        <Input id="central-clave-nueva" name="password" label="Nueva contraseña"
+                            type="password" autoComplete="new-password" required minLength={8} maxLength={72}
+                            helperText="Mínimo 8 caracteres."
+                            error={fieldErrors.password} />
+                        <Input id="central-clave-confirmacion" name="password_confirmation" label="Confirmar nueva contraseña"
+                            type="password" autoComplete="new-password" required maxLength={72} />
+                        {error && !Object.keys(fieldErrors).length && <p role="alert" className="text-sm">{error}</p>}
+                        <Button type="submit" disabled={busy}>Guardar contraseña</Button>
+                    </form>
+                </Modal>
 
                 <main className="mx-auto w-full min-w-0 max-w-[1640px] flex-1 p-4 sm:p-6 lg:px-8 lg:py-7">
                     {ciclo ? (
@@ -1115,7 +1269,7 @@ export default function Central() {
                                                 </span>
                                             ) : (
                                                 <span className="block text-xs font-normal text-sauna-ink-muted">
-                                                    PNG, JPEG o WebP · hasta 1 MB y 2048 px por lado.
+                                                    PNG, JPEG o WebP · hasta 4 MB y 2048 px por lado.
                                                 </span>
                                             )}
                                         </label>
@@ -1213,7 +1367,7 @@ export default function Central() {
                             ) : (
                                 <div className="grid gap-5">
                                     <Card>
-                                        {selected.finalizado ? (
+                                        {selected.finalizado && !selected.puedeRecuperar ? (
                                             <div className="flex items-start gap-3 rounded-control bg-sauna-control p-4 text-sm text-sauna-ink-secondary">
                                                 <ShieldCheck
                                                     aria-hidden="true"
@@ -1221,11 +1375,10 @@ export default function Central() {
                                                 />
                                                 <div>
                                                     <h2 className="font-bold text-sauna-ink">
-                                                        Primer acceso completado
+                                                        Emisión de contraseña no disponible
                                                     </h2>
                                                     <p className="mt-1">
-                                                        El primer acceso ya terminó o está bloqueado. El propietario ya
-                                                        estableció su contraseña personal.
+                                                        Comprueba que la cuenta del administrador titular esté activa.
                                                     </p>
                                                 </div>
                                             </div>
@@ -1237,10 +1390,10 @@ export default function Central() {
                                                     const data = new FormData(e.currentTarget);
                                                     void run(async () => {
                                                         const res = await client.post(
-                                                            '/locales/' + selected.local + '/acceso',
+                                                            '/locales/' + selected.local + (selected.puedeRecuperar ? '/recuperar-acceso' : '/acceso'),
                                                             {
                                                                 version: selected.version,
-                                                                verificado: true,
+                                                                verificado: data.has('verificado'),
                                                                 regenerar: data.has('regenerar'),
                                                             },
                                                             { headers }
@@ -1255,7 +1408,7 @@ export default function Central() {
                                                             [
                                                                 selected.nombre,
                                                                 url.href,
-                                                                'Usuario: ' + selected.usuario,
+                                                                'Usuario: ' + res.data.usuario,
                                                                 'Clave temporal: ' + res.data.password,
                                                                 'Vence el ' + expiry + ' (Lima). Cámbiala al ingresar.',
                                                             ].join('\n')
@@ -1265,35 +1418,38 @@ export default function Central() {
                                             >
                                                 <div>
                                                     <h2 className="text-base font-bold text-sauna-ink">
-                                                        Primer acceso ·{' '}
+                                                        {selected.puedeRecuperar ? 'Restablecer contraseña' : 'Primer acceso'} ·{' '}
                                                         <span className="mono text-sauna-green">{selected.usuario}</span>
                                                     </h2>
                                                     <p className="mt-1 text-sm text-sauna-ink-secondary">
-                                                        La clave temporal vencerá 168 horas (7 días) después de emitirla y
-                                                        exigirá cambio obligatorio al iniciar sesión.
+                                                        {selected.puedeRecuperar
+                                                            ? 'La clave temporal vence 24 horas después de emitirla. Al generarla se cierran las sesiones del titular.'
+                                                            : 'La clave temporal vence 7 días después de emitirla.'}
+                                                        {' '}El titular deberá elegir una nueva contraseña al ingresar.
                                                     </p>
                                                 </div>
 
                                                 <label className="flex cursor-pointer items-start gap-2.5 rounded-control border border-sauna-border bg-sauna-control p-3 text-sm font-medium text-sauna-ink">
                                                     <input
                                                         type="checkbox"
+                                                        name="verificado"
                                                         required
                                                         className="mt-0.5 size-4 shrink-0 accent-sauna-green"
                                                     />
-                                                    <span>Verifiqué al destinatario y su número de WhatsApp</span>
+                                                    <span>Verifiqué la identidad del titular y su WhatsApp registrado ({selected.whatsapp})</span>
                                                 </label>
 
-                                                {selected.vence && (
+                                                {selected.venceClave && (
                                                     <div className="space-y-3 rounded-control border border-sauna-warning/30 bg-sauna-warning-soft p-3.5">
                                                         <p className="text-xs font-medium text-sauna-warning cifras">
                                                             Vencimiento de la última clave emitida (Lima):{' '}
                                                             <strong>
-                                                                {new Date(selected.vence * 1000).toLocaleString('es-PE', {
+                                                                {new Date(selected.venceClave * 1000).toLocaleString('es-PE', {
                                                                     timeZone: 'America/Lima',
                                                                 })}
                                                             </strong>
                                                         </p>
-                                                        <label className="flex cursor-pointer items-start gap-2.5 text-sm font-semibold text-sauna-ink">
+                                                        {!selected.puedeRecuperar && <label className="flex cursor-pointer items-start gap-2.5 text-sm font-semibold text-sauna-ink">
                                                             <input
                                                                 type="checkbox"
                                                                 required
@@ -1301,7 +1457,7 @@ export default function Central() {
                                                                 className="mt-0.5 size-4 shrink-0 accent-sauna-green"
                                                             />
                                                             <span>Regenerar e invalidar la clave temporal anterior</span>
-                                                        </label>
+                                                        </label>}
                                                     </div>
                                                 )}
 
@@ -1311,7 +1467,7 @@ export default function Central() {
                                                         disabled={busy}
                                                         icon={<KeyRound aria-hidden="true" className="size-4" />}
                                                     >
-                                                        Emitir contraseña
+                                                        {selected.puedeRecuperar ? 'Restablecer contraseña' : 'Emitir contraseña'}
                                                     </Button>
                                                 </div>
                                             </form>
@@ -1336,7 +1492,7 @@ export default function Central() {
                                             <div>
                                                 <h2 className="text-base font-bold text-sauna-ink">Logo del negocio</h2>
                                                 <p className="mt-0.5 text-xs text-sauna-ink-secondary">
-                                                    PNG, JPEG o WebP de hasta 1 MB y 2048 px por lado.
+                                                    PNG, JPEG o WebP de hasta 4 MB y 2048 px por lado.
                                                 </p>
                                             </div>
                                             <label className="block space-y-1.5 text-sm font-semibold text-sauna-ink-secondary">
@@ -1526,8 +1682,8 @@ export default function Central() {
                                             key={l.local}
                                             className="space-y-3 rounded-card border border-sauna-border/80 bg-sauna-surface p-4 shadow-[var(--sauna-sombra-menu)] transition-colors duration-150 hover:border-sauna-green/50 sm:p-5"
                                         >
-                                            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-                                                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                                            <div className="grid items-start gap-4 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,3fr)]">
+                                                <div className="flex min-w-0 items-start gap-3.5">
                                                     {l.logo ? (
                                                         <img
                                                             src={l.logo}
@@ -1541,32 +1697,31 @@ export default function Central() {
                                                     )}
 
                                                     <div className="min-w-0 flex-1">
-                                                        <div className="flex flex-wrap items-center gap-2">
-                                                            <h2 className="truncate text-base font-bold text-sauna-ink">
-                                                                {l.nombre}
-                                                            </h2>
-                                                            <Badge variant={varianteEstadoComercial(l)}>
-                                                                {l.eliminado ? 'Retirado' : l.comercial}
-                                                                {l.plan ? ` · ${l.plan}` : ''}
-                                                            </Badge>
-                                                        </div>
-                                                        <p className="mono mt-0.5 truncate text-xs text-sauna-ink-muted">
+                                                        <h2 className="text-base font-bold text-sauna-ink [overflow-wrap:anywhere]">
+                                                            {l.nombre}
+                                                        </h2>
+                                                        <p className="mono mt-0.5 text-xs text-sauna-ink-muted [overflow-wrap:anywhere]">
                                                             {l.dominio}
                                                         </p>
+                                                        <div className="mt-2">
+                                                            <Badge variant={varianteEstadoComercial(l)} className="max-w-full whitespace-normal! [overflow-wrap:anywhere]">
+                                                                {`${l.eliminado ? 'Retirado' : l.comercial}${l.plan ? ` · ${l.plan}` : ''}`}
+                                                            </Badge>
+                                                        </div>
                                                     </div>
                                                 </div>
 
-                                                <div className="min-w-44 text-sm sm:border-l sm:border-sauna-border sm:pl-4">
-                                                    <p className="truncate font-semibold text-sauna-ink">
+                                                <div className="min-w-0 text-sm sm:border-l sm:border-sauna-border sm:pl-4">
+                                                    <p className="font-semibold text-sauna-ink [overflow-wrap:anywhere]">
                                                         {l.propietario}
                                                     </p>
-                                                    <p className="mt-0.5 truncate text-xs text-sauna-ink-secondary cifras">
+                                                    <p className="mt-0.5 text-xs text-sauna-ink-secondary cifras [overflow-wrap:anywhere]">
                                                         {l.ciudad ? `${l.ciudad} · ${l.whatsapp}` : l.whatsapp}
                                                     </p>
                                                 </div>
 
-                                                <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-                                                    <Badge variant={varianteEstadoTecnico(l.estado)} dots>
+                                                <div className="flex min-w-0 flex-wrap items-center gap-2 sm:col-span-2 2xl:col-span-1 2xl:justify-end">
+                                                    <Badge variant={varianteEstadoTecnico(l.estado)} dots className="max-w-full whitespace-normal! [overflow-wrap:anywhere]">
                                                         {[l.estado, l.paso].filter(Boolean).join(' ')}
                                                     </Badge>
 

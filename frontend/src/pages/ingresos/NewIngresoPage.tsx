@@ -190,7 +190,7 @@ function Encabezado({
                 {icono && <span className="text-sauna-ink-secondary">{icono}</span>}
                 <span className="tracking-tight">{titulo}</span>
                 {badgeAtajo && (
-                    <kbd className="mono ml-0.5 inline-flex items-center rounded-md border border-sauna-border bg-sauna-control px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sauna-ink-secondary">
+                    <kbd className="mono shrink-0 whitespace-nowrap ml-0.5 inline-flex items-center rounded-md border border-sauna-border bg-sauna-control px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sauna-ink-secondary">
                         {badgeAtajo}
                     </kbd>
                 )}
@@ -319,7 +319,7 @@ function ContadorTarifa({
                             <Icono className="size-4" />
                         </span>
                         <div className="min-w-0">
-                            <p className="truncate text-xs font-black uppercase tracking-wide text-sauna-ink">
+                            <p className="wrap-anywhere text-xs font-black uppercase tracking-wide text-sauna-ink">
                                 {categoria}
                             </p>
                             <p className="text-xs font-semibold text-sauna-ink-secondary cifras">
@@ -340,7 +340,7 @@ function ContadorTarifa({
                     </kbd>
                 </div>
 
-                <div className="mt-3 flex h-5 items-center justify-between">
+                <div className="mt-3 flex min-h-5 flex-wrap items-center justify-between">
                     <span className="text-[11px] font-medium text-sauna-ink-muted">
                         {activo ? 'Subtotal' : 'Toca para sumar'}
                     </span>
@@ -541,7 +541,7 @@ export default function NewIngresoPage() {
                 const reniec = await api.get(`/clientes/consultar-dni?dni=${valor}`);
                 if (token !== dniToken.current) return;
 
-                const encontrado = reniec.data.data?.nombre_completo || '';
+                const encontrado = reniec.data.data?.nombre_completo?.trim() || '';
                 setClienteId(null);
                 setNombre(encontrado);
                 setDniEstado(encontrado ? 'ok' : 'sin_datos');
@@ -843,7 +843,7 @@ export default function NewIngresoPage() {
     const puedeRegistrar = !enviando && (totalPax > 0 || consumos.length > 0);
 
     return (
-        <div className="mx-auto max-w-[1560px] space-y-5 pb-16 lg:pb-8">
+        <div className="mx-auto max-w-[1560px] space-y-5 pb-28 xl:pb-8">
             {/* Cabecera sobria y elegante de recepción */}
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
@@ -923,7 +923,7 @@ export default function NewIngresoPage() {
             )}
 
             {/* Layout POS unificado de 2 columnas desde arriba */}
-            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_390px]">
+            <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_clamp(21rem,27vw,390px)]">
                 {/* COLUMNA IZQUIERDA: Pasos operativos */}
                 <div className="min-w-0 space-y-5">
                     {/* 1 · Cliente */}
@@ -936,7 +936,7 @@ export default function NewIngresoPage() {
                             pista="Opcional · Ingresa 8 dígitos para búsqueda automática"
                         />
 
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-[210px_minmax(0,1fr)]">
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-[190px_minmax(0,1fr)]">
                             <div className="relative">
                                 <input
                                     ref={dniRef}
@@ -980,7 +980,14 @@ export default function NewIngresoPage() {
                                 <input
                                     ref={nombreRef}
                                     value={nombre}
-                                    onChange={(e) => setNombre(e.target.value)}
+                                    onChange={(e) => {
+                                        // Una respuesta tardía no debe borrar el nombre ingresado a mano.
+                                        if (dniEstado === 'buscando') {
+                                            dniToken.current++;
+                                            setDniEstado('vacio');
+                                        }
+                                        setNombre(e.target.value);
+                                    }}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
                                             e.preventDefault();
@@ -991,7 +998,7 @@ export default function NewIngresoPage() {
                                         dniEstado === 'buscando'
                                             ? 'Consultando en RENIEC…'
                                             : dniEstado === 'sin_datos'
-                                              ? 'No figura en padrón · Escribe el nombre'
+                                              ? 'No se pudo consultar el DNI · Escribe el nombre'
                                               : 'Nombre o razón social (opcional)'
                                     }
                                     className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-sauna-ink outline-none placeholder:font-normal placeholder:text-sauna-ink-muted"
@@ -1043,13 +1050,7 @@ export default function NewIngresoPage() {
                         <div
                             ref={personasRef}
                             tabIndex={-1}
-                            className={`grid gap-3 rounded-control outline-none ${
-                                (tarifas?.length || 0) <= 3
-                                    ? 'grid-cols-1 sm:grid-cols-3'
-                                    : (tarifas?.length || 0) === 4
-                                      ? 'grid-cols-2 sm:grid-cols-4'
-                                      : 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4'
-                            }`}
+                            className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3 rounded-control outline-none"
                         >
                             {(tarifas || []).map(
                                 (
@@ -1212,7 +1213,7 @@ export default function NewIngresoPage() {
                                 <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sauna-ink-muted">
                                     <Zap className="size-3.5 text-amber-500" /> Acceso rápido de mostrador
                                 </p>
-                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2">
                                     {favoritos.map((p: Producto) => (
                                         <motion.button
                                             key={p.id}
@@ -1289,11 +1290,11 @@ export default function NewIngresoPage() {
                 </div>
 
                 {/* COLUMNA DERECHA: Comanda / Orden de Ingreso (Pegajosa desde arriba) */}
-                <div ref={ticketRef} className="lg:sticky lg:top-[86px]">
+                <div ref={ticketRef} className="xl:sticky xl:top-[86px]">
                     <Panel className="overflow-hidden border-sauna-border">
                         {/* Cabecera del Ticket */}
                         <div className="border-b border-sauna-border bg-sauna-control/40 px-5 py-4">
-                            <div className="flex items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="flex items-center gap-2 text-sm font-bold text-sauna-ink">
                                     <Receipt className="size-4 text-emerald-500" />
                                     Orden de Ingreso
@@ -1498,7 +1499,7 @@ export default function NewIngresoPage() {
                                 className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-all ${
                                     !puedeRegistrar
                                         ? 'cursor-not-allowed border border-sauna-border bg-sauna-control text-sauna-ink-muted'
-                                        : 'cursor-pointer bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/25 hover:brightness-105'
+                                        : 'cursor-pointer accion-principal bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/25 hover:brightness-105'
                                 }`}
                             >
                                 {enviando ? (
@@ -1524,7 +1525,7 @@ export default function NewIngresoPage() {
 
             {/* Resumen móvil rápido (solo en pantallas pequeñas, sin duplicar el botón Abrir cuenta) */}
             {(totalPax > 0 || consumos.length > 0) && (
-                <div className="fixed right-4 bottom-20 left-4 z-30 lg:hidden">
+                <div className="fixed right-20 bottom-20 left-4 z-30 lg:right-24 lg:bottom-4 lg:left-[282px] xl:hidden">
                     <button
                         type="button"
                         onClick={() => ticketRef.current?.scrollIntoView({ behavior: 'smooth' })}

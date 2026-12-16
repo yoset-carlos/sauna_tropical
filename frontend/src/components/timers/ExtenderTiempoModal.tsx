@@ -58,9 +58,9 @@ export function ExtenderTiempoModal({ consumoId, servicioNombre, onClose }: Prop
                 aria-modal="true"
                 aria-labelledby={tituloId}
                 tabIndex={-1}
-                className="max-w-md w-full overflow-hidden rounded-modal bg-sauna-elevated border border-sauna-border sombra-flotante outline-none anima-entrada"
+                className="max-w-md w-full max-h-full overflow-y-auto wrap-anywhere rounded-modal bg-sauna-elevated border border-sauna-border sombra-flotante outline-none anima-entrada"
             >
-                <div className="flex items-center justify-between border-b border-sauna-border bg-sauna-control p-4">
+                <div className="flex flex-wrap gap-2 items-center justify-between border-b border-sauna-border bg-sauna-control p-4">
                     <div className="flex items-center gap-2">
                         <Clock className="w-5 h-5 text-sauna-green" />
                         <h2 id={tituloId} className="text-lg font-bold text-sauna-ink">Extender Tiempo</h2>

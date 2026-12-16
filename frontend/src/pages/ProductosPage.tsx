@@ -315,13 +315,13 @@ export default function ProductosPage() {
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
-                className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 p-5 text-white shadow-xl sm:p-6"
+                className="cabecera-modulo relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 p-5 text-white shadow-xl sm:p-6"
             >
                 {/* Background decorative glow */}
                 <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-400/20 blur-3xl" />
                 <div className="pointer-events-none absolute -bottom-16 left-1/3 h-56 w-56 rounded-full bg-teal-300/15 blur-3xl" />
 
-                <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                <div className="relative z-10 flex flex-col gap-5 lg:flex-wrap lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex items-center gap-4">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 shadow-inner backdrop-blur-md ring-1 ring-white/25 sm:h-14 sm:w-14">
                             {activeLocation === 'COCINA' ? (
@@ -385,7 +385,7 @@ export default function ProductosPage() {
                             onClick={handleNew}
                             disabled={currentRole?.nombre !== 'ADMINISTRADOR'}
                             title={currentRole?.nombre !== 'ADMINISTRADOR' ? 'Solo administración puede crear productos' : undefined}
-                            className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-950/30 transition-all hover:brightness-105"
+                            className="flex items-center justify-center gap-2 rounded-xl accion-principal bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-950/30 transition-all hover:brightness-105"
                         >
                             <Plus className="h-4 w-4 stroke-[3]" />
                             <span>Nuevo {activeLocation === 'COCINA' ? 'Insumo' : 'Producto'}</span>
@@ -395,9 +395,9 @@ export default function ProductosPage() {
             </motion.div>
 
             {/* KPI STATS CARDS */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <div className="indicadores-modulo grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 {/* 1. Total Artículos */}
-                <motion.div
+                <motion.div data-acento="turquesa"
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.15 }}
                     onClick={() => { setFiltroAlerta('TODOS'); setFilterCategory('ALL'); }}
@@ -420,7 +420,7 @@ export default function ProductosPage() {
                 </motion.div>
 
                 {/* 2. Stock Bajo / Alerta */}
-                <motion.div
+                <motion.div data-acento="dorado"
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.15 }}
                     onClick={() => setFiltroAlerta(filtroAlerta === 'BAJO' ? 'TODOS' : 'BAJO')}
@@ -448,7 +448,7 @@ export default function ProductosPage() {
                 </motion.div>
 
                 {/* 3. Agotados */}
-                <motion.div
+                <motion.div data-acento="rojo"
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.15 }}
                     onClick={() => setFiltroAlerta(filtroAlerta === 'AGOTADO' ? 'TODOS' : 'AGOTADO')}
@@ -476,7 +476,7 @@ export default function ProductosPage() {
                 </motion.div>
 
                 {/* 4. Valor del Inventario */}
-                <motion.div
+                <motion.div data-acento="lavanda"
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.15 }}
                     className="min-w-0 rounded-2xl border border-sauna-border bg-sauna-surface p-4 shadow-sm transition-all hover:border-teal-500/50 hover:shadow-md"

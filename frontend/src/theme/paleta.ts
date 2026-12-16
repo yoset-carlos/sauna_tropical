@@ -16,6 +16,32 @@
  * ⚠ Si tocas un token de color en `index.css`, mira si tiene pareja aquí.
  */
 
+// Valores comunes al panel operativo y los informes.
+export const GRAFICO_OSCURO = {
+    esOscuro: true,
+    rejilla: '#344350',      // = --color-sauna-border
+    eje: '#9AA7B4',          // = --color-sauna-ink-muted
+    serie: '#2DD4BF',        // = --color-sauna-brand
+    cursor: '#1F2A35',       // = --color-sauna-control
+    tooltipFondo: '#1A242E', // = --color-sauna-elevated
+    tooltipBorde: '#6B8190', // = --color-sauna-border-strong
+    tooltipTexto: '#F1F5FA', // = --color-sauna-ink
+    categorica: {
+        Efectivo: '#22D3EE',      // = --pago-efectivo
+        Yape: '#C4A0FF',          // = --pago-yape
+        Plin: '#699CFF',          // = --pago-plin
+        Transferencia: '#F09DDA', // = --pago-transferencia
+        Tarjeta: '#CFDCE6',       // = --pago-tarjeta
+    },
+    rampaVerde: [
+        '#5EEAD4', // = --color-sauna-brand-hover
+        '#2DD4BF', // = --color-sauna-brand
+        '#26B9A7', // = --sauna-rampa-3
+        '#209F92', // = --sauna-rampa-4
+        '#188479', // = --sauna-rampa-5
+    ],
+} as const;
+
 /** Ejes, rejilla y superficie del tooltip. */
 export const PALETA_GRAFICO = {
     claro: {
@@ -27,15 +53,7 @@ export const PALETA_GRAFICO = {
         tooltipBorde: '#DCE4E1',
         tooltipTexto: '#172C29',   // = --color-sauna-ink
     },
-    oscuro: {
-        rejilla: '#29343C',
-        eje: '#98A4B1',
-        serie: '#13806A',
-        cursor: '#161E26',
-        tooltipFondo: '#131A22',   // el tooltip flota: superficie elevada
-        tooltipBorde: '#687C82',
-        tooltipTexto: '#F1F5FA',
-    },
+    oscuro: GRAFICO_OSCURO,
 } as const;
 
 /**
@@ -48,7 +66,7 @@ export const PALETA_GRAFICO = {
  */
 export const PALETA_CATEGORICA = {
     claro: ['#0F5C4D', '#1F5F99', '#7A5602', '#D4304A', '#6D5BB5'],
-    oscuro: ['#13806A', '#8FC6F5', '#FDB502', '#FF7D8E', '#A99AE8'],
+    oscuro: Object.values(GRAFICO_OSCURO.categorica),
 } as const;
 
 /**
@@ -57,5 +75,11 @@ export const PALETA_CATEGORICA = {
  */
 export const RAMPA_VERDE = {
     claro: ['#047857', '#059669', '#10B981', '#34D399', '#A7F3D0'],
-    oscuro: ['#10B981', '#059669', '#047857', '#065F46', '#064E3B'],
+    oscuro: GRAFICO_OSCURO.rampaVerde,
 } as const;
+
+export function colorMedioOscuro(nombre: string) {
+    const clave = nombre.trim().toLowerCase();
+    return Object.entries(GRAFICO_OSCURO.categorica)
+        .find(([medio]) => medio.toLowerCase() === clave)?.[1] ?? GRAFICO_OSCURO.eje;
+}
