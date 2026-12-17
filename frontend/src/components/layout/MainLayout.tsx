@@ -1,5 +1,5 @@
 // frontend/src/components/layout/MainLayout.tsx
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
@@ -8,8 +8,21 @@ import { TimerProvider } from '../../context/TimerContext';
 import { AvisoNuevaVersion } from './AvisoNuevaVersion';
 import { AsistenteMYN } from '../ayuda/AsistenteMYN';
 
+import api from '../../api/axios.config';
+
 export function MainLayout() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+    useEffect(() => {
+        const check = () => { void api.get('/auth/session').catch(() => {}); };
+        check();
+        const interval = window.setInterval(check, 15000);
+        window.addEventListener('focus', check);
+        return () => {
+            window.clearInterval(interval);
+            window.removeEventListener('focus', check);
+        };
+    }, []);
 
     return (
         <TimerProvider>

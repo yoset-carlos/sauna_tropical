@@ -398,6 +398,8 @@ Route::post('/solicitudes-ajuste/{id}/rechazar', [SolicitudAjusteController::cla
     ->where('id', '[0-9]+');
 
 /* Fase A11 — auth y setup: las últimas rutas que quedaban en el puente. */
+Route::get('/auth/session', static fn () => Legacy::success(['valid' => true]));
+
 Route::post('/auth/login', [AuthController::class, 'login']);
 
 /*

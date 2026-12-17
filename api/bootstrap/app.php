@@ -48,6 +48,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // El legacy nunca recortó cadenas ni convirtió "" en null. Mantener
         // estos middlewares cambiaría los datos que llegan a los controladores.
+        $middleware->api(append: [\App\Http\Middleware\ValidarSesion::class]);
+
         $middleware->remove([
             \Illuminate\Foundation\Http\Middleware\TrimStrings::class,
             \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
