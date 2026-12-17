@@ -38,6 +38,12 @@ final class JwtGuard implements Guard
             return null;
         }
 
+        // La validación debe correr en todas las rutas legacy que consultan el
+        // guard, aunque no lleven el middleware de rol.
+        if (empty($claims['jti'])) {
+            return null;
+        }
+
         return $this->usuario = $this->provider->retrieveById($claims['sub']);
     }
 

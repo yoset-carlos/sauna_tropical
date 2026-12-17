@@ -68,10 +68,14 @@ final class AuthController extends Controller
             'roles'    => array_column($roles, 'nombre'),
         ], $ttl);
 
-        \Illuminate\Support\Facades\DB::table('sesiones_usuario')->upsert(
-            [['usuario_id' => $user['id'], 'token_id' => $sessionId]],
-            ['usuario_id'], ['token_id']
-        );
+        // Reemplazar la sesión activa de la cuenta, sea cual sea el rol
+        // seleccionado en el frontend.
+        \Illuminate\Support\Facades\DB::transaction(function () use ($user, $sessionId): void {
+            \Illuminate\Support\Facades\DB::table('sesiones_usuario')->updateOrInsert(
+                ['usuario_id' => $user['id']],
+                ['token_id' => $sessionId]
+            );
+        });
 
         return Legacy::success([
             'user' => [
