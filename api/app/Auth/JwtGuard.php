@@ -10,22 +10,7 @@ use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Http\Request;
 
-/**
- * Guard que valida los tokens EXISTENTES del sistema legacy.
- *
- * Envuelve `App\Utils\JWT` sin tocarlo, en lugar de instalar tymon/jwt-auth o
- * Sanctum. El motivo es concreto: esas librerías imponen sus propios claims y su
- * propio formato, así que los tokens que ya viven en el `localStorage` de los
- * cajeros dejarían de validar y **todo el mundo se desconectaría el día del
- * despliegue**. Con el mismo secreto, el mismo algoritmo y el mismo margen, los
- * tokens viejos siguen siendo válidos y los nuevos son indistinguibles.
- *
- * Hereda también el margen de un año de `JWT.php`: en la práctica los tokens no
- * expiran. Es deliberado en el legacy y revisarlo es un proyecto aparte.
- *
- * En la fase A2 este guard NO rechaza a nadie: se limita a resolver el usuario
- * cuando hay token. La autorización real se activa con `AUTH_ENFORCE`.
- */
+/** Valida expiración y sesión única mediante el JWT compartido. */
 final class JwtGuard implements Guard
 {
     private ?Authenticatable $usuario = null;

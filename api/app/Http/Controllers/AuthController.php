@@ -59,12 +59,19 @@ final class AuthController extends Controller
 
         $roles = $this->rolesDe($user['id']);
 
-        $ttl = (int) ($_ENV['JWT_ACCESS_TTL'] ?? 3600);
+        $ttl = 12 * 60 * 60;
+        $sessionId = bin2hex(random_bytes(32));
         $token = LegacyJwt::encode([
+            'jti'      => $sessionId,
             'sub'      => $user['id'],
             'username' => $user['username'],
             'roles'    => array_column($roles, 'nombre'),
         ], $ttl);
+
+        \Illuminate\Support\Facades\DB::table('sesiones_usuario')->upsert(
+            [['usuario_id' => $user['id'], 'token_id' => $sessionId]],
+            ['usuario_id'], ['token_id']
+        );
 
         return Legacy::success([
             'user' => [

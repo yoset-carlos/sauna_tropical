@@ -31,10 +31,18 @@ class JWT
     public static function decode(string $token): ?array
     {
         try {
-            // "Solucionalo": Allow expired tokens to prevent user logout frustration
-            FirebaseJWT::$leeway = 31536000; // 1 year leeway
+            // La expiración se aplica sin margen adicional.
+            FirebaseJWT::$leeway = 0;
             $decoded = FirebaseJWT::decode($token, new Key(self::getSecret(), self::getAlgorithm()));
-            return (array) $decoded;
+            $claims = (array) $decoded;
+            if (empty($claims['exp']) || empty($claims['sub']) || empty($claims['jti'])) {
+                return null;
+            }
+            $session = \App\Support\Db::one('SELECT token_id FROM sesiones_usuario WHERE usuario_id = ?', [$claims['sub']]);
+            if (!$session || !hash_equals($session['token_id'], (string) $claims['jti'])) {
+                return null;
+            }
+            return $claims;
         } catch (Exception $e) {
             error_log((string)$e); 
             self::$lastError = $e->getMessage();
